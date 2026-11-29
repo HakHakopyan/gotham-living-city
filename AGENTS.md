@@ -24,3 +24,6 @@ Use assets/materials/catalog.json and docs/MATERIAL_LIBRARY.md. Assign stable ma
 
 ## Pipeline Core
 Use docs/PIPELINE_CORE.md and `gotham pipeline` as the single task runner. Declare each new adapter's dependencies, exact input files, owned output files and validators. Preserve technical versus art/device review boundaries; do not treat local checkpoint reuse as clean acceptance or a shared cache. Use fresh clean CI for repeat validation. No S02 before S01 acceptance.
+
+## Central component integration
+Follow docs/COMPONENT_INTEGRATION.md. All current component source groups are pinned in components.lock.json; update component version, exact blob pins and dependent compatibility versions explicitly when changing owned files. Verify lock before integration. Do not claim external packages or separate repositories exist while layout is local_snapshot. Central integration manifest and actual APK verification are mandatory; stage/visual gates unchanged.
