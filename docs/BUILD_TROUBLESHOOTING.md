@@ -133,3 +133,10 @@ textures/vram_compression/import_etc2_astc=true
 - Diagnosis: a functional software OpenGL context does not guarantee Vulkan availability; Godot may initialize Vulkan for texture compression. Missing Vulkan extension is confirmed; exact driver configuration cause remains a hypothesis.
 - Fix [6a0b7e0](https://github.com/HakHakopyan/gotham-living-city/commit/6a0b7e0682b6d0122ec61f6592c8d30627e5337a): install Mesa Vulkan drivers and loader, select lavapipe ICD explicitly, validate VK_KHR_surface and software device with vulkaninfo under Xvfb, use Mobile/Vulkan for editor import. Preserve strict error checks, Godot 4.4.1 and Android rendering settings. No APK readiness or device performance claim until verified.
 - Status: fix committed; CI verification pending.
+
+## 13. Godot 4.4.1 render-thread shutdown error after GLB import
+
+- [Run 53, apk job](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46258571804/job/141333277678): artwork, resource hashes and Vulkan validation passed. Editor recognized Vulkan 1.4.318 Mobile on llvmpipe. GLB texture imports ran, then `ERROR: This function (finalize) can only be called from the render thread.` at `rendering_device.cpp:7094`, followed by leaked ObjectDB warning. Strict log check failed, no APK.
+- The missing Vulkan driver problem from section 12 no longer reproduced. Render-thread finalization is a different failure; exact cause not established.
+- Change: migrate experimental branch only to pinned Godot 4.5.1 and matching Android templates/editor settings; upstream GH-109116 fixes the original headless GLB preview regression. Return to headless import with safe render-thread mode; keep software Vulkan available for texture compression. No log filters relaxed. Commits d284a477, 582ca113, d215d3c, c2e0b565. This is a proposed remedy, not a confirmed fix for the finalize error.
+- Status: CI verification pending; no APK readiness claim.
