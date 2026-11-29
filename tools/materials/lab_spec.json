@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "resolution": [
+    1440,
+    880
+  ],
+  "camera": {
+    "position": [
+      0,
+      -16,
+      0
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "width": 14.4
+  },
+  "profiles": {
+    "neutral": {
+      "background": "#7e8388",
+      "ambient": "#a0a0a0",
+      "ambient_energy": 0.42,
+      "key": "#ffffff",
+      "key_energy": 1.6,
+      "fill": "#ffffff",
+      "fill_energy": 0.55,
+      "emission_scale": 0
+    },
+    "warm": {
+      "background": "#5a5350",
+      "ambient": "#8894b0",
+      "ambient_energy": 0.26,
+      "key": "#ffcb93",
+      "key_energy": 1.45,
+      "fill": "#b5caff",
+      "fill_energy": 0.4,
+      "emission_scale": 0.35
+    },
+    "night": {
+      "background": "#202a40",
+      "ambient": "#839ecc",
+      "ambient_energy": 0.18,
+      "key": "#9dbdff",
+      "key_energy": 0.75,
+      "fill": "#ffc18c",
+      "fill_energy": 0.65,
+      "emission_scale": 1
+    }
+  },
+  "light_vectors": {
+    "key": [
+      -5,
+      -8,
+      6
+    ],
+    "fill": [
+      5,
+      -7,
+      2
+    ]
+  },
+  "layout": {
+    "columns": 4,
+    "cell_width": 3.4,
+    "cell_height": 3.4,
+    "radius": 0.65,
+    "plate_width": 1.32,
+    "plate_height": 1.32
+  }
+}
