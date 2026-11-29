@@ -84,3 +84,12 @@ textures/vram_compression/import_etc2_astc=true
 - [Инструкция по preview](preview.md)
 
 При новых сбоях дополнять этот файл, не удаляя историю и отмечая, какие решения проверены.
+
+## 7. Проверка AndroidManifest.xml после успешного подписания
+
+- [Сборка №15](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46246811156) и [№17](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46246969506).
+- Исправление иконки подтверждено: экспорт завершился без прежней ошибки, тесты Failures: 0, apksigner verify прошёл (v1/v2/v3). Публикация не выполнена.
+- Новая ошибка aapt dump badging: `AndroidManifest.xml:0: error: failed to read attribute 'android:required': attribute is not an integer value`.
+- Причина: валидатор не может прочитать тип атрибута android:required. Пока не установлено, является ли это дефектом бинарного манифеста или несовместимостью инструмента. Нельзя считать APK готовым к установке лишь на основании подписи.
+- Следующий шаг: исследовать бинарный манифест через aapt2 dump xmltree и сравнить с исходным шаблоном, затем при необходимости перейти на Gradle export (https://docs.godotengine.org/en/stable/tutorials/export/android_gradle_build.html), чтобы манифест компилировался стандартным Android toolchain. Сохранить строгую проверку манифеста, подписи и архитектуры. Gradle также пригодится для WallpaperService и нативных интеграций.
+- Статус: открыто, исправление ещё не реализовано и не проверено. APK не опубликован.
