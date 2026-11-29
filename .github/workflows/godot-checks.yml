@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 10
     env:
       GODOT_VERSION: 4.4.1-stable
+      GOTHAM_REQUIRE_PBR: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Godot
@@ -26,6 +27,8 @@ jobs:
           chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Fetch CC0 material maps
+        run: python3 tools/fetch_pbr_assets.py
       - name: Import project
         shell: bash
         run: |
