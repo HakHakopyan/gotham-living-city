@@ -4,6 +4,7 @@ const SIZE := Vector2i(720, 960)
 const WARMUP_FRAMES := 24
 const STABILITY_LIMIT := 0.5
 const PBR = preload("res://city/pbr_materials.gd")
+const HeroMaterials = preload("res://city/hero_materials.gd")
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -54,6 +55,10 @@ func _capture() -> void:
 	viewport.add_child(stage)
 	var building := packed.instantiate() as Node3D
 	stage.add_child(building)
+	var glazing: Dictionary = HeroMaterials.bind(building)
+	if glazing.size()!=3:
+		_fail("Incomplete hero glazing")
+		return
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -68,7 +73,10 @@ func _capture() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(150,150)
 	ground.mesh = plane
-	ground.material_override = PBR.make("road", Color("#777d86"), Vector3(3,3,3), true)
+	ground.material_override = HeroMaterials.reference_ground()
+	if ground.material_override == null:
+		_fail("Missing reference ground material")
+		return
 	stage.add_child(ground)
 	var moon := DirectionalLight3D.new()
 	moon.shadow_enabled = true
@@ -108,18 +116,7 @@ func _capture() -> void:
 		fill.light_energy = 0.0 if day else 2.0
 		rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
 		rim.light_energy = 0.24 if day else 0.15
-		for label: String in ["WarmWindows","CoolWindows"]:
-			var mesh := building.find_child(label,true,false) as MeshInstance3D
-			if mesh == null:
-				_fail("Missing window group "+label)
-				return
-			var mat := mesh.get_active_material(0).duplicate() as StandardMaterial3D
-			if mat == null:
-				_fail("Missing window material")
-				return
-			mat.emission_enabled = not day
-			mat.emission_energy_multiplier = 1.5 if label=="WarmWindows" else 0.8
-			mesh.material_override = mat
+		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
 		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"rim_energy":rim.light_energy,"exposure":env.tonemap_exposure,"background":env.background_color.to_html()}
 		var views: Array = manifest["views"]
 		for i: int in range(views.size()):

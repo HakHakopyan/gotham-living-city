@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "color_space": "sRGB hex color; normal/roughness maps are linear data. Textured entries use white base color and roughness factor 1; wet variants require separate calibrated maps.",
+  "bindings": {
+    "Masonry": "brick_weathered_01",
+    "Stone": "limestone_neutral_01",
+    "Roof": "slate_dark_01",
+    "Metal": "bronze_patinated_01",
+    "WarmWindows": "glass_amber_01",
+    "CoolWindows": "glass_cool_01",
+    "UnlitWindows": "glass_dark_01"
+  },
+  "materials": {
+    "brick_weathered_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Weathered brick",
+      "maps": "brick",
+      "base_color": "#ffffff",
+      "roughness": 1,
+      "metallic": 0,
+      "normal_strength": 0.6,
+      "tile_m": [
+        2,
+        1
+      ],
+      "emission_color": "#000000",
+      "emission_strength": 0
+    },
+    "limestone_neutral_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Carved limestone",
+      "maps": "stone",
+      "base_color": "#ffffff",
+      "roughness": 1,
+      "metallic": 0,
+      "normal_strength": 0.45,
+      "tile_m": [
+        2,
+        1
+      ],
+      "emission_color": "#000000",
+      "emission_strength": 0
+    },
+    "slate_dark_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Slate roof",
+      "maps": null,
+      "base_color": "#3c4653",
+      "roughness": 0.65,
+      "metallic": 0,
+      "normal_strength": 0,
+      "tile_m": [
+        2,
+        2
+      ],
+      "emission_color": "#000000",
+      "emission_strength": 0
+    },
+    "bronze_patinated_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Patinated bronze",
+      "maps": null,
+      "base_color": "#725d41",
+      "roughness": 0.48,
+      "metallic": 0.6,
+      "normal_strength": 0,
+      "tile_m": [
+        2,
+        2
+      ],
+      "emission_color": "#000000",
+      "emission_strength": 0
+    },
+    "glass_amber_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Warm windows",
+      "maps": null,
+      "base_color": "#393631",
+      "roughness": 0.28,
+      "metallic": 0.12,
+      "normal_strength": 0,
+      "tile_m": [
+        2,
+        2
+      ],
+      "emission_color": "#ffd09a",
+      "emission_strength": 1.25
+    },
+    "glass_cool_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Cool windows",
+      "maps": null,
+      "base_color": "#303843",
+      "roughness": 0.28,
+      "metallic": 0.12,
+      "normal_strength": 0,
+      "tile_m": [
+        2,
+        2
+      ],
+      "emission_color": "#a5c5df",
+      "emission_strength": 0.65
+    },
+    "glass_dark_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Dark glazing",
+      "maps": null,
+      "base_color": "#202934",
+      "roughness": 0.28,
+      "metallic": 0.12,
+      "normal_strength": 0,
+      "tile_m": [
+        2,
+        2
+      ],
+      "emission_color": "#000000",
+      "emission_strength": 0
+    },
+    "asphalt_reference_01": {
+      "revision": 1,
+      "state": "REWORK",
+      "name": "Asphalt reference",
+      "maps": "road",
+      "base_color": "#ffffff",
+      "roughness": 1,
+      "metallic": 0,
+      "normal_strength": 0.45,
+      "tile_m": [
+        3,
+        3
+      ],
+      "emission_color": "#000000",
+      "emission_strength": 0
+    }
+  }
+}

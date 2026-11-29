@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib
 import json
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "pbr_downloaded"
 ASSETS = {"brick": "Bricks075B", "stone": "Bricks100", "road": "Asphalt019"}
 MAPS = {"albedo": "Color", "normal_gl": "NormalGL", "roughness": "Roughness"}
+lock = json.loads((ROOT / 'tools/materials/recipe.json').read_text())['materials']
 OUT.mkdir(parents=True, exist_ok=True)
 manifest = {}
 with tempfile.TemporaryDirectory() as tmp:
@@ -28,9 +30,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 data = z.read(matches[0])
                 if not data.startswith(b"\xff\xd8"):
                     raise RuntimeError(f"Invalid JPEG: {asset} {role}")
+                if hashlib.sha256(data).hexdigest() != lock[label]["hashes"][role]:
+                    raise RuntimeError(f"Unapproved source texture: {label}/{role}")
                 dest = OUT / f"{label}_{role}.jpg"
                 dest.write_bytes(data)
                 record["files"][dest.name] = hashlib.sha256(data).hexdigest()
         manifest[label] = record
         print(f"Fetched {asset}: {len(record['files'])} maps")
 (OUT / "provenance.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+subprocess.run([sys.executable, str(ROOT / "tools/materials/studio.py")], check=True)

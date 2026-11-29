@@ -3,8 +3,10 @@ const Layout = preload("res://city/district_layout.gd")
 const Profiles = preload("res://city/architecture_profiles.gd")
 const Roofs = preload("res://city/landmark_roofs.gd")
 const PBR = preload("res://city/pbr_materials.gd")
+const HeroMaterials = preload("res://city/hero_materials.gd")
 const BLENDER_ASSET: String = "res://assets/generated/old_01.glb"
 
+var hero_glazing: Dictionary = {}
 var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
 var dark_window: StandardMaterial3D
@@ -100,15 +102,7 @@ func _add_blender_building(parent: Node3D) -> void:
 	var asset := packed.instantiate() as Node3D
 	asset.name = "BlenderArchitecture"
 	parent.add_child(asset)
-	for label: String in ["WarmWindows", "CoolWindows", "UnlitWindows"]:
-		var mesh: MeshInstance3D = asset.find_child(label, true, false) as MeshInstance3D
-		if mesh == null:
-			push_error("Missing Blender dynamic window mesh: " + label)
-			continue
-		match label:
-			"WarmWindows": mesh.material_override = window_material
-			"CoolWindows": mesh.material_override = cold_window
-			_: mesh.material_override = dark_window
+	hero_glazing = HeroMaterials.bind(asset)
 
 func _register_pbr(target: MeshInstance3D, material: Material) -> void:
 	pbr_targets.append(target)
@@ -120,6 +114,7 @@ func set_pbr_enabled(enabled: bool) -> void:
 		pbr_targets[i].material_override = pbr_overrides[i] if pbr_enabled else null
 
 func set_daylight(day: float, hour: float) -> void:
+	HeroMaterials.set_daylight(hero_glazing,day)
 	window_material.emission_energy_multiplier = lerpf(1.7, 0.035, day)
 	cold_window.emission_energy_multiplier = lerpf(0.95, 0.025, day)
 	road_material.set_shader_parameter("night", 1.0-day)

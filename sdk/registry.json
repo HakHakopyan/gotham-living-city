@@ -10,7 +10,7 @@
     {
       "id": "old_01",
       "kind": "building",
-      "revision": "S01-r3",
+      "revision": "S01-r4",
       "state": "REWORK",
       "dimensions_m": [
         23,
@@ -28,7 +28,13 @@
         "tools/visual/check_frames.py",
         "project.godot",
         "tools/blender/architecture.py",
-        "tools/blender/old_01_geometry.py"
+        "tools/blender/old_01_geometry.py",
+        "tools/materials/recipe.json",
+        "tools/materials/studio.py",
+        "city/hero_materials.gd",
+        "city/district_preview.gd",
+        "assets/materials/catalog.json",
+        "tools/materials/validate_catalog.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

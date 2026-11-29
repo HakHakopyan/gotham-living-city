@@ -64,3 +64,6 @@ go build -o gotham ./cmd/gotham
 6. SDK06: Performance Lab — структурированные измерения на Android, сравнение A/B; затем City Composer только после S04.
 
 Не реализовывать сервер, БД, визуальный редактор или AI API, пока CLI и плоский реестр достаточны. В следующей итерации S01-r3 применить общие архитектурные модули для доработки здания по фактическому review run 61.
+
+## Material Studio / shared catalog
+See [MATERIAL_LIBRARY.md](MATERIAL_LIBRARY.md). S01-r4 introduces pinned source maps, deterministic albedo variants, eight versioned material definitions and shared Blender/Godot parameters for the hero asset. Cache, standardized material 3D previews and cross-building deduplication remain planned. All initial entries REWORK; verify real frames before acceptance.

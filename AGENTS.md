@@ -18,3 +18,6 @@ Follow P01–P10 in docs/ART_PIPELINE.md. Download and actually inspect the real
 
 ## Gotham SDK
 Read docs/GOTHAM_SDK.md before art tooling changes. Prefer the CLI and existing Blender/Godot adapters over per-asset CI rewrites. Keep registry IDs immutable, dependency graph explicit and geometry budgets enforced. Source fingerprint is not a trusted artifact cache key. No stage or art acceptance inferred from technical SDK success. Use a separate SDK test pass and real artifact verification; do not expand beyond S01.
+
+## Material library
+Use assets/materials/catalog.json and docs/MATERIAL_LIBRARY.md. Assign stable material IDs instead of per-building color constants. Lock source maps, keep color and data map semantics distinct, validate physical UV dimensions and catalog hashes. Do not mark material approved based on a swatch or a green CI; review real neutral and atmospheric renders. Approved revisions must not be silently changed; record new variants separately.

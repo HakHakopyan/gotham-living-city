@@ -19,7 +19,12 @@ W, D, H = 23.0, 25.0, 29.0  # old_01 canonical dimensions; checked in Godot CI
 groups = {}
 model = []
 
-def material(name, color, roughness, metallic=0, emission=0, maps=None):
+def srgb(hex_color):
+    hex_color=hex_color.lstrip("#")
+    rgb = [int(hex_color[i:i+2],16)/255 for i in (0,2,4)]
+    return tuple(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4 for v in rgb)
+
+def material(name, color, roughness, metallic=0, emission=0, maps=None, emission_color=None, normal_strength=0.6):
     m = bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1)
     m.use_nodes = True
@@ -30,11 +35,13 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None):
     bs.inputs["Roughness"].default_value = roughness
     bs.inputs["Metallic"].default_value = metallic
     if emission:
-        bs.inputs["Emission Color"].default_value = (*color, 1)
+        bs.inputs["Emission Color"].default_value = (*(emission_color or color), 1)
         bs.inputs["Emission Strength"].default_value = emission
     if maps:
         for role, inp in [("albedo", "Base Color"), ("roughness", "Roughness"), ("normal_gl", "Normal")]:
             p = ROOT / "assets/pbr_downloaded" / f"{maps}_{role}.jpg"
+            if role == "albedo" and maps in ("brick","stone"):
+                p = ROOT / "build/material-studio" / f"{maps}_albedo.png"
             image = bpy.data.images.load(str(p), check_existing=True)
             image.colorspace_settings.name = "sRGB" if role == "albedo" else "Non-Color"
             image.pack()
@@ -42,22 +49,22 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None):
             tex.image = image
             if role == "normal_gl":
                 normal = nodes.new("ShaderNodeNormalMap")
-                normal.inputs["Strength"].default_value = 0.65
+                normal.inputs["Strength"].default_value = normal_strength
                 links.new(tex.outputs["Color"], normal.inputs["Color"])
                 links.new(normal.outputs["Normal"], bs.inputs[inp])
             else:
                 links.new(tex.outputs["Color"], bs.inputs[inp])
     return m
 
-mats = {
-    "Masonry": material("Weathered brick", (0.32,0.24,0.20), 0.86, maps="brick"),
-    "Stone": material("Carved limestone", (0.40,0.38,0.34), 0.82, maps="stone"),
-    "Roof": material("Slate roof", (0.045,0.06,0.075), 0.65),
-    "Metal": material("Patinated bronze", (0.17,0.12,0.065), 0.48, 0.6),
-    "WarmWindows": material("Warm windows", (0.75,0.39,0.12), 0.32, emission=2.2),
-    "CoolWindows": material("Cool windows", (0.20,0.43,0.62), 0.32, emission=1.1),
-    "UnlitWindows": material("Dark glazing", (0.018,0.033,0.05), 0.24, 0.2),
-}
+CATALOG_PATH = ROOT / "assets/materials/catalog.json"
+catalog = json.loads(CATALOG_PATH.read_text())
+def catalog_material(material_id):
+    spec=catalog["materials"][material_id]
+    return material(material_id, srgb(spec["base_color"]), spec["roughness"],
+        spec["metallic"], spec["emission_strength"], spec["maps"],
+        srgb(spec["emission_color"]), spec["normal_strength"])
+
+mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -65,7 +72,8 @@ from architecture import Architecture
 from old_01_geometry import build_geometry
 groups=build_geometry(W,D,H)
 
-def mesh_object(name, verts, faces, mat, tile=2.0):
+def mesh_object(name, verts, faces, mat):
+    tile_u,tile_v=catalog["materials"][catalog["bindings"][name]]["tile_m"]
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
     if mesh.validate(verbose=False):
@@ -87,7 +95,7 @@ def mesh_object(name, verts, faces, mat, tile=2.0):
         for li in face.loop_indices:
             p=mesh.vertices[mesh.loops[li].vertex_index].co
             u,v=(p.y,p.z) if axis==0 else ((p.x,p.z) if axis==1 else (p.x,p.y))
-            uv.data[li].uv=(u/tile,v/tile)
+            uv.data[li].uv=(u/tile_u,v/tile_v)
     obj=bpy.data.objects.new(name,mesh)
     scene.collection.objects.link(obj)
     mesh.materials.append(mat)
@@ -107,10 +115,14 @@ if not target.is_file():
     raise RuntimeError("GLB export missing")
 
 # Reference art: the same model, with offline lights and a ground plane.
-ground_mat=material("Wet pavement",(0.045,0.055,0.065),0.23,maps="road")
+ground_mat=catalog_material("asphalt_reference_01")
 bpy.ops.mesh.primitive_plane_add(size=150,location=(0,0,0))
 ground=bpy.context.object
 ground.data.materials.append(ground_mat)
+for face in ground.data.polygons:
+    for li in face.loop_indices:
+        v=ground.data.vertices[ground.data.loops[li].vertex_index].co
+        ground.data.uv_layers.active.data[li].uv=(v.x/3.0,v.y/3.0)
 def aim(obj,target):
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
 def area(name,loc,watts,color,size,target):
@@ -172,6 +184,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","revision":"S01-r3","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r4","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

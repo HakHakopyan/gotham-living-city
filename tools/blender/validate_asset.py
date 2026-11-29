@@ -43,6 +43,27 @@ for record in provenance.values():
     for name,digest in record["files"].items():
         assert Path(name).name==name
         assert hashlib.sha256((ASSETS/"pbr_downloaded"/name).read_bytes()).hexdigest()==digest
+assert hashlib.sha256((ASSETS/"materials/catalog.json").read_bytes()).hexdigest()==manifest["catalog_sha256"]
+catalog=json.loads((ASSETS/"materials/catalog.json").read_text())
+assert set(catalog["bindings"].values()) <= {m.get("name") for m in doc["materials"]}, "missing catalog material in GLB"
+studio_path=P/"material-studio.json"
+assert hashlib.sha256(studio_path.read_bytes()).hexdigest()==manifest["material_studio_sha256"]
+studio=json.loads(studio_path.read_text())
+recipe_path=ROOT/"tools/materials/recipe.json"
+assert studio["recipe_sha256"]==hashlib.sha256(recipe_path.read_bytes()).hexdigest()
+recipe=json.loads(recipe_path.read_text())["materials"]
+assert set(studio["materials"])==set(recipe)
+for label,spec in recipe.items():
+    record=studio["materials"][label]
+    assert record["source_hashes"]==spec["hashes"]
+    assert record["size"]==spec["size"]
+    for role,expected in spec["hashes"].items():
+        assert provenance[label]["files"][f"{label}_{role}.jpg"]==expected
+    if "albedo_target" in spec:
+        derived=record["derived_albedo"]
+        assert len(derived["sha256"])==64
+        assert derived["file"]==f"{label}_albedo.png"
+        assert all(0<=v<=255 for v in derived["mean_rgb"])
 report={"triangles":triangles,"vertices":vertices,"primitives":primitives,"glb_bytes":len(raw),"embedded_images":len(doc.get("images",[])), "sha256":manifest["glb_sha256"]}
 (P/"validation.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))

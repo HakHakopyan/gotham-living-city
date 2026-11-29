@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "source": "ambientCG CC0-1.0; source bytes verified against run 63",
+  "materials": {
+    "brick": {
+      "asset": "Bricks075B",
+      "size": [
+        1024,
+        512
+      ],
+      "albedo_target": 94,
+      "contrast": 1.04,
+      "tint": [
+        1.035,
+        0.99,
+        0.94
+      ],
+      "hashes": {
+        "albedo": "7b7be53a175a7e134421b6e594ad1bc7a40de0167b6d39686af7371497b12d19",
+        "normal_gl": "37b7dec14ed930f90dce78a9352719aad951260ad4f3283d5041f428614cfd0f",
+        "roughness": "5a986e9a9874c91bae98113530974fae39b857fa7523b70ef6cedada4ca2105c"
+      }
+    },
+    "stone": {
+      "asset": "Bricks100",
+      "size": [
+        1024,
+        512
+      ],
+      "albedo_target": 126,
+      "contrast": 0.87,
+      "tint": [
+        1.015,
+        1,
+        0.975
+      ],
+      "hashes": {
+        "albedo": "e5596ce79d9a63d6b9a9e9ac15a0bb60d8a5c39b684999a872467641bc91d30d",
+        "normal_gl": "3fd468809d149512cbbb7a0ee298bdb1d7c2213da05e5453e6612b8006bd3708",
+        "roughness": "907a11988e16ff1ec831523b8fd31a61b3493a37b2253b04718b7f711356786f"
+      }
+    },
+    "road": {
+      "asset": "Asphalt019",
+      "size": [
+        1024,
+        1024
+      ],
+      "hashes": {
+        "albedo": "1996c0080690eeadc2a7f07106341d9c2456da56baa03781617f27484beac8d6",
+        "normal_gl": "2708a6b5ee8f84311afab419ef432b3dfe83a786b05257e8054e5888b8313527",
+        "roughness": "16cac8e5077e25c9dd6e82ae01fe59c1d5d352a8e79e9fb16cac4b2b958eb7c5"
+      }
+    }
+  }
+}
