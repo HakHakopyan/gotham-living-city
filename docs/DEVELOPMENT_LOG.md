@@ -64,3 +64,7 @@
 - Architecture 0.1.2, Render 0.1.6 (только метка manifest S01-r6-N01); обновлены точные зависимые pins, другие версии исходников без изменений. ICD/schema прежние.
 - Локально 6/6 source tests PASS на точных Git blob исходников; 23 890 source triangles, семь групп. Это не GLB-метрика и не результат рендера. CI, layer A/B/C на r5 и N01, чистый повтор, APK и устройство PENDING; [валидация](STAGE_VALIDATION.md).
 - Snapshot подготовлен без перемещения HEAD, поскольку Actions не показывает CI для f7713ce0/bee1c4574. Сначала получить/проверить A/B/C исходного r5, затем публиковать N01 и проверять actual PNG. N02–N04 и S02 не начинать.
+
+
+### S01-13a — независимый запуск валидации N01
+30.11.2026 / PR #14 / PENDING. GitHub REST сообщает mergeable=false, mergeable_state=dirty, merge_commit_sha=null для f7713ce0; после #78 на ветке отсутствуют новые runs. Прямой запуск существующих четырёх workflows по push только feature/s01-cinematic-facade обеспечивает чистый checkout собственного SHA, без merge с чужой веткой. Не изменены jobs, validators, cache, permissions или concurrency; прежние PR и prod triggers сохранены. Альтернативы: объединять текущую интеграцию (нарушает независимость), ручной dispatch (недоступен через текущий API). Подготовленный N01 snapshot 3ed7b11b — родитель этой записи. Триггер диагностический, не означает merge readiness и не заменяет будущую интеграционную приемку. Следующее: проверить фактический push run и реальные A/B/C, повтор того же SHA, N02 только после оценки N01.

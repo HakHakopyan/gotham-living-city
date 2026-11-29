@@ -1,5 +1,7 @@
 name: Lighting Studio
 on:
+  push:
+    branches: [feature/s01-cinematic-facade]
   pull_request:
     paths:
       - 'sdk/**'

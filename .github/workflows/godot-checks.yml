@@ -2,7 +2,7 @@ name: Godot checks
 on:
   pull_request:
   push:
-    branches: [prod]
+    branches: [prod, feature/s01-cinematic-facade]
   workflow_dispatch:
 
 permissions:

@@ -1,5 +1,7 @@
 name: Blender to Android pipeline
 on:
+  push:
+    branches: [feature/s01-cinematic-facade]
   pull_request:
   workflow_dispatch:
 
