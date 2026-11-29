@@ -1,5 +1,6 @@
 extends Node3D
 const Route = preload("res://engine/camera/camera_route.gd")
+const StreetRoute = preload("res://engine/camera/street_route.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
 @onready var camera: Camera3D = $Camera3D
 @onready var sun: DirectionalLight3D = $Sun
@@ -9,6 +10,7 @@ var route_time: float = 0.0
 var refresh_time: float = 0.0
 var preview_hour: float = -1.0
 var camera_paused: bool = false
+var street_mode: bool = false
 var storm_time: float = 0.0
 var base_sun_energy: float = 0.18
 var sky_material: ShaderMaterial
@@ -22,6 +24,7 @@ func _ready() -> void:
 	sky_resource.sky_material = sky_material
 	environment.sky = sky_resource
 	environment.background_mode = Environment.BG_SKY
+	$StormOverlay.route_requested.connect(_toggle_route)
 	_update_camera()
 	_update_lighting()
 
@@ -59,12 +62,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_4: preview_hour = 0.0
 		KEY_SPACE: camera_paused = not camera_paused
 		KEY_L: lightning_enabled = not lightning_enabled
+		KEY_C: _toggle_route()
 		_: return
 	_update_lighting()
 
+func _toggle_route() -> void:
+	street_mode = not street_mode
+	route_time = 0.0
+	$StormOverlay.set_street_mode(street_mode)
+	_update_camera()
+
 func _update_camera() -> void:
-	camera.position = Route.position_at(route_time)
-	camera.look_at(Route.target_at(route_time), Vector3.UP)
+	camera.position = StreetRoute.position_at(route_time) if street_mode else Route.position_at(route_time)
+	var target: Vector3 = StreetRoute.target_at(route_time) if street_mode else Route.target_at(route_time)
+	camera.look_at(target, Vector3.UP)
 
 func _update_lighting() -> void:
 	var hour: float = preview_hour if preview_hour >= 0.0 else Clock.local_hour()
@@ -84,7 +95,8 @@ func _update_lighting() -> void:
 	sun.light_energy = base_sun_energy
 	sun.light_color = Color("#8caaff").lerp(Color("#fff2db"), day).lerp(Color("#ffb47d"), dusk * 0.6)
 	sun.rotation_degrees = Vector3(-lerpf(28.0, 58.0, day), hour * 15.0, 0)
-	district.window_material.emission_energy_multiplier = lerpf(1.3, 0.04, day)
+	district.set_daylight(day, hour)
+	$Horizon.set_daylight(day)
 
 # Tap the preview to cycle time-of-day presets on a phone.
 func _unhandled_input(event: InputEvent) -> void:
