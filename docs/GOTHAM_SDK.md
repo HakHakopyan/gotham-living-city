@@ -67,3 +67,6 @@ go build -o gotham ./cmd/gotham
 
 ## Material Studio / shared catalog
 See [MATERIAL_LIBRARY.md](MATERIAL_LIBRARY.md). S01-r4 introduces pinned source maps, deterministic albedo variants, eight versioned material definitions and shared Blender/Godot parameters for the hero asset. Cache, standardized material 3D previews and cross-building deduplication remain planned. All initial entries REWORK; verify real frames before acceptance.
+
+## Pipeline Core v1
+See [PIPELINE_CORE.md](PIPELINE_CORE.md). Executable task profiles now centralize art, engine, review and lighting diagnostics; `run` compatibility commands delegate to the core. Local checkpoint resume validates bytes and does not replace clean acceptance. Full Android signing/export and human approval remain outside the core. CI integration is pending validation.
