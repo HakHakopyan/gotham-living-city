@@ -9,9 +9,19 @@ var route_time: float = 0.0
 var refresh_time: float = 0.0
 var preview_hour: float = -1.0
 var camera_paused: bool = false
+var storm_time: float = 0.0
+var base_sun_energy: float = 0.18
+var sky_material: ShaderMaterial
+var lightning_enabled: bool = true
 
 func _ready() -> void:
 	Engine.max_fps = 30
+	sky_material = ShaderMaterial.new()
+	sky_material.shader = preload("res://shaders/storm_sky.gdshader")
+	var sky_resource := Sky.new()
+	sky_resource.sky_material = sky_material
+	environment.sky = sky_resource
+	environment.background_mode = Environment.BG_SKY
 	_update_camera()
 	_update_lighting()
 
@@ -19,6 +29,10 @@ func _process(delta: float) -> void:
 	if not camera_paused:
 		route_time += delta
 		_update_camera()
+	storm_time += delta
+	var phase: float = fposmod(storm_time, 37.0)
+	var flash: float = maxf(0.0, 1.0 - absf(phase - 30.0) / 0.14) if lightning_enabled else 0.0
+	sun.light_energy = base_sun_energy + flash * 1.8
 	refresh_time += delta
 	if refresh_time >= 5.0:
 		refresh_time = 0.0
@@ -58,10 +72,15 @@ func _update_lighting() -> void:
 	var sky: Color = Color("#101d35").lerp(Color("#849aaf"), day)
 	sky = sky.lerp(Color("#73576a"), dusk * 0.48)
 	environment.background_color = sky
+	sky_material.set_shader_parameter("horizon", sky)
+	sky_material.set_shader_parameter("zenith", sky.darkened(0.65))
+	sky_material.set_shader_parameter("daylight", day)
 	environment.ambient_light_color = Color("#536887").lerp(Color("#c5d0db"), day)
-	environment.ambient_light_energy = lerpf(0.3, 0.85, day)
+	environment.ambient_light_energy = lerpf(0.43, 0.68, day)
 	environment.fog_light_color = sky
-	sun.light_energy = lerpf(0.18, 1.25, day)
+	environment.fog_density = lerpf(0.0014, 0.0018, day)
+	base_sun_energy = lerpf(0.32, 1.1, day)
+	sun.light_energy = base_sun_energy
 	sun.light_color = Color("#8caaff").lerp(Color("#fff2db"), day).lerp(Color("#ffb47d"), dusk * 0.6)
 	sun.rotation_degrees = Vector3(-lerpf(28.0, 58.0, day), hour * 15.0, 0)
 	district.window_material.emission_energy_multiplier = lerpf(1.3, 0.04, day)
