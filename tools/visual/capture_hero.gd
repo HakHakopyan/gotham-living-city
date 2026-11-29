@@ -73,7 +73,10 @@ func _capture() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(150,150)
 	ground.mesh = plane
-	ground.material_override = PBR.make("road", Color("#b8bec7"), Vector3(3,3,3), true)
+	ground.material_override = HeroMaterials.reference_ground()
+	if ground.material_override == null:
+		_fail("Missing reference ground material")
+		return
 	stage.add_child(ground)
 	var moon := DirectionalLight3D.new()
 	moon.shadow_enabled = true
