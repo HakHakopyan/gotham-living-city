@@ -1,0 +1,50 @@
+# Gotham Pipeline Core v1
+
+## Why
+
+The existing SDK, Blender generators, material lab, lighting calibration and GitHub workflows had overlapping execution logic and informal file handoffs. Core is the single local execution layer on Go, not another renderer or service. GitHub Actions provisions pinned tools, transports artifacts between isolated jobs and handles Android signing/export. Core owns the work graph and technical evidence inside each job.
+
+## Profiles and dependency contracts
+
+| Profile | Tasks | Result |
+|---|---|---|
+| fast | preflight | Actual architecture and material tests |
+| art | preflight → materials → lab_blender → hero_blender → art_validate → art_package | GLBs, packed .blend, nine Blender frames, catalog/provenance and validation reports |
+| engine | handoff → engine_import → engine_tests → lab_godot → lab_compare → hero_godot → hero_compare | Godot imports/tests/smoke; six hero and three lab frames and paired metrics |
+| review | art and engine in one workspace; engine_import depends on art_package | Complete technical art/engine evidence locally; no deployment |
+| lighting | preflight + handoff → lighting_reference → lighting_import → lighting_sweep → lighting_fit → lighting_actual → lighting_compare | Locked reference, 24 test frames, independently rerendered candidate and metrics |
+
+Every task declares file inputs, outputs, dependencies and a trusted Go adapter. The graph rejects unknown dependencies, cycles, duplicate producers and generated inputs without a transitive producer dependency. Execution is sequential initially because Blender and Godot share generated directories. No arbitrary shell instructions from JSON manifests. Existing Python validators and Godot scripts remain authoritative; Core also validates registry budgets and hero frame evidence. Art and engine share the exact manifest through the artifact handoff.
+
+## Commands
+
+From the repository root:
+
+```sh
+(cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+build/gotham-sdk pipeline plan old_01 review
+build/gotham-sdk pipeline run old_01 fast
+build/gotham-sdk pipeline run old_01 review
+build/gotham-sdk pipeline status old_01 review
+build/gotham-sdk pipeline diagnose old_01 review
+build/gotham-sdk pipeline resume old_01 review
+```
+
+The default profile is review. Legacy `run old_01 art|engine|fast` delegates to this runner. The existing `plan ID MODE` is a legacy asset fingerprint/roadmap interface, not the executable task graph. For actual task planning use `pipeline plan`.
+
+Python with Pillow 11.3.0, Git, the pinned Blender/Godot versions and suitable display/Vulkan environment must be provisioned. Set GOTHAM_PYTHON, GOTHAM_BLENDER and GOTHAM_GODOT to local executable paths; CI sets GOTHAM_CAPTURE_XVFB=1. Lighting profile requires the exact locked run-65 reference artifacts; if expired or changed, fail and prepare a reviewed new reference. It is not a cache of a full build.
+
+## State, safety and recovery
+
+- build/pipeline/old_01-<profile>.json is an atomically replaced journal: per-task status, attempts, timestamps, error, input/output SHA-256, source fingerprint and technical/review state. CI uploads art, engine and lighting journals, including on failure. No credentials in journal.
+- A single workspace lock prevents concurrent runs writing shared generated paths. On abrupt termination the lock may remain; verify that no process is active before manually removing build/pipeline/active.lock. There is no automatic stale-lock deletion.
+- Fresh run clears only declared generated files; reject path traversal/symlinks and never recursively delete directories. Missing/empty outputs fail, even if an old file existed before a command. Input mutations fail.
+- Resume requires the same source fingerprint (tracked source bytes, asset config, graph, executable hashes and local tool/environment identifiers). It may reuse only a declared safe material checkpoint with matching input/output bytes; reruns validation, import, rendering and non-file tests. No cross-machine/shared artifact cache or automatic dependency parallelism yet. Clean acceptance run always uses run on a clean checkout, not resume.
+- diagnose compares declared file hashes and propagates stale dependency state; it is not a substitute for re-execution or a complete external environment audit. status reports recorded state, not current artistic approval.
+- Technical pass yields AWAITING_VISUAL_AND_REPEAT_VALIDATION. Lighting JSON CANDIDATE applies only to its experiment, not the building or stage. No automatic APK delivery. Android export/signature/manifest/ABI checks remain in existing CI outside Core. Actual artist judgment, independent repeat validation, phone testing and stage progression remain mandatory.
+
+## Architecture audit / next work
+
+Use this core for new tools instead of copy-pasted runner scripts. Each future adapter must specify input closure, owned output paths, validators and dependencies. Current v1 supports old_01 and fixed workspace layout only. Before adding many objects, implement per-asset workspaces and immutable material revision dependencies. Shared cache requires environment-complete keys, immutable artifacts and verified outputs; do not generalize local checkpoints prematurely. Add event summaries from the journal rather than a broker/database. Bake/LOD/reflection and performance tasks should be added only as needed for S01. Full CI remains separate from fast diagnostic runs. No city expansion.
+
+Validation: unit tests cover DAG ordering, missing edges, cycles, duplicate producers, injected failure, verified resume, changed/tampered files, stale outputs and workspace lock. Cross-platform SDK CI exercises the real fast profile and plans. Existing art and Lighting Studio workflows now invoke Core. End-to-end results and repeat validation must be recorded separately in STAGE_VALIDATION.md.
