@@ -46,7 +46,8 @@
       },
       "dependencies": {
         "architecture": "0.1.0",
-        "materials": "0.1.0"
+        "materials": "0.1.0",
+        "runtime": "0.1.1"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -70,7 +71,8 @@
       },
       "dependencies": {
         "materials": "0.1.0",
-        "render": "0.1.0"
+        "render": "0.1.0",
+        "runtime": "0.1.1"
       },
       "files": {
         "tests/preview_checks.gd": "e352149827f620066cd9c8a5f770cde759801547",
@@ -92,7 +94,8 @@
         "architecture": "0.1.0",
         "materials": "0.1.0",
         "render": "0.1.0",
-        "quality": "0.1.0"
+        "quality": "0.1.0",
+        "runtime": "0.1.1"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
@@ -107,11 +110,11 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "276329a3dd9d90a26c813dbbcb280387d9398ff0"
+        "base_commit": "fb4297b0567b2a88d575e977b20ec6e0eb6b151b"
       },
       "dependencies": {
         "materials": "0.1.0",
@@ -134,7 +137,7 @@
         "engine/camera/camera_route.gd": "33ecdc6964f2f84ecda8e366fb23b8aca243c928",
         "engine/camera/street_route.gd": "28e44803ddbe16a2e9f9d536ace1b174ee079b1a",
         "engine/lighting/day_cycle.gd": "38b50db1bc6f33a1f4a874b701a817f05a47fb1b",
-        "export_presets.cfg": "cd42ffbbc9df84c39f9f05dc0cf507e68af1e39d",
+        "export_presets.cfg": "7ff7ce3b33ff503000bc03b8decdbc87876e9ddd",
         "project.godot": "113d51762713afaa20c96f7d56cfc104a4e53802",
         "shaders/distant_facade.gdshader": "e6dc2ea355457744620934e2ed9b0d5948a8c28b",
         "shaders/masonry.gdshader": "f3055d7274cf16721c3f52cdbdba2a44a3edb06a",
