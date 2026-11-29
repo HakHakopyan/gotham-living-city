@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import math
 from pathlib import Path
 from PIL import Image,ImageStat,ImageDraw
 
@@ -14,6 +15,32 @@ FIT=("brick_weathered_01","limestone_neutral_01","slate_dark_01","asphalt_refere
 HOLDOUT=("bronze_patinated_01","glass_dark_01")
 EMISSIVE=("glass_amber_01","glass_cool_01")
 PROFILES=("neutral","warm","night")
+POLICY_PATH=Path(__file__).with_name("lighting_policy.json")
+POLICY=json.loads(POLICY_PATH.read_text())
+
+def validate_policy(policy):
+    assert policy["schema"]==1 and policy["policy_id"]=="s01-balanced-materials-v1"
+    assert policy["metric"]=="mean_absolute_srgb_equivalent_of_linear_roi_means"
+    assert tuple(policy["search_factors"])==FACTORS
+    for key in ("fit_min_improvement","holdout_max_regression_rgb","material_max_regression_rgb","emissive_max_regression_rgb","emissive_max_clip_growth","balance_penalty"):
+        assert type(policy[key]) in (int,float) and math.isfinite(policy[key]) and policy[key]>=0, key
+    assert 0<policy["fit_min_improvement"]<1 and 0<=policy["emissive_max_clip_growth"]<=1
+    assert type(policy["clip_threshold_rgb"]) is int and 0<=policy["clip_threshold_rgb"]<=255
+validate_policy(POLICY)
+
+def policy_sha():
+    return hashlib.sha256(POLICY_PATH.read_bytes()).hexdigest()
+
+def guard_violations(fit_before,fit_after,held_before,held_after,material_errors,clip_growth):
+    violations=[]
+    if not fit_after<fit_before*(1-POLICY["fit_min_improvement"]): violations.append("fit_improvement")
+    if held_after>held_before+POLICY["holdout_max_regression_rgb"]: violations.append("holdout_mean")
+    for mid,v in material_errors.items():
+        limit=POLICY["emissive_max_regression_rgb"] if mid in EMISSIVE else POLICY["material_max_regression_rgb"]
+        if v["after"]>v["before"]+limit+1e-8: violations.append("material:"+mid)
+    if any(v>POLICY["emissive_max_clip_growth"]+1e-8 for v in clip_growth): violations.append("emissive_clip_growth")
+    return violations
+
 
 def check_profile(meta,profile):
     assert profile in PROFILES and meta["schema"]==2 and meta["profile"]==profile, "Lighting profile mismatch"
@@ -21,8 +48,8 @@ def check_profile(meta,profile):
     return meta["profile_settings"]
 
 def candidate_state(fit_before,fit_after,held_before,held_after,emissive_errors,clip_growth):
-    improved=fit_after<fit_before*.85 and held_after<=held_before+2
-    emission_preserved=all(after<=before+2 for before,after in emissive_errors) and all(v<=.02 for v in clip_growth)
+    improved=fit_after<fit_before*(1-POLICY["fit_min_improvement"]) and held_after<=held_before+POLICY["holdout_max_regression_rgb"]
+    emission_preserved=all(after<=before+POLICY["emissive_max_regression_rgb"] for before,after in emissive_errors) and all(v<=POLICY["emissive_max_clip_growth"] for v in clip_growth)
     return "CANDIDATE" if improved and emission_preserved else "REWORK"
 
 def clipped(path,meta):
@@ -31,7 +58,7 @@ def clipped(path,meta):
         result={}
         for mid in EMISSIVE:
             crop=rgb.crop(regions(meta)[mid]);hist=crop.histogram();n=crop.width*crop.height
-            result[mid]=[sum(hist[c*256+250:c*256+256])/n for c in range(3)]
+            result[mid]=[sum(hist[c*256+POLICY["clip_threshold_rgb"]:c*256+256])/n for c in range(3)]
         return result
 
 def linear(v):
@@ -67,16 +94,35 @@ def error(a,b,ids):
 def predict(base,responses,factors):
     return {mid:[max(0,base[mid][c]+sum(responses[ch][factor][mid][c]-base[mid][c] for ch,factor in zip(CHANNELS[:3],factors))) for c in range(3)] for mid in base}
 
-def fit(target,base,responses):
-    # Discrete grid with conservative tie-break: preserve ambient/direct ratios.
-    candidates=[]
+def choose_candidate(target,base,responses):
+    """Prefer feasible candidates; otherwise explicitly flag the least-regressive diagnostic."""
+    baseline=responses["combined"][1.0]
+    ids=tuple(base)
+    before={mid:error(target,baseline,[mid]) for mid in ids}
+    fit_before=error(target,baseline,FIT)
+    held_before=error(target,baseline,HOLDOUT)
+    options=[]
     for factors in itertools.product(FACTORS,repeat=3):
         if max(factors)==0: continue
         result=predict(base,responses,factors)
         score=error(target,result,FIT)
-        balance=.25*(max(factors)-min(factors))
-        candidates.append((score+balance,factors,score,error(target,result,HOLDOUT)))
-    return min(candidates)
+        held=error(target,result,HOLDOUT)
+        material_errors={mid:{"before":before[mid],"after":error(target,result,[mid])} for mid in ids}
+        violations=guard_violations(fit_before,score,held_before,held,material_errors,[])
+        regressions=[max(0.0,v["after"]-v["before"]-(POLICY["emissive_max_regression_rgb"] if mid in EMISSIVE else POLICY["material_max_regression_rgb"])) for mid,v in material_errors.items()]
+        balance=POLICY["balance_penalty"]*(max(factors)-min(factors))
+        # Never trade a failing material for a better mean without reporting it.
+        # If all candidates fail, favor average improvement, then worst material.
+        rank=(bool(violations), "fit_improvement" in violations, max(regressions,default=0), sum(regressions), max(0,held-held_before-POLICY["holdout_max_regression_rgb"]), score+balance, factors)
+        options.append((rank,factors,score,held,material_errors,violations))
+    selected=min(options,key=lambda item:item[0])
+    _,factors,score,held,material_errors,violations=selected
+    return {"factors":factors,"fit_error":score,"holdout_error":held,"material_errors":material_errors,"violations":violations,"evaluated_candidates":len(options),"feasible_candidates":sum(not item[5] for item in options)}
+
+def fit(target,base,responses):
+    choice=choose_candidate(target,base,responses)
+    factors=choice["factors"];score=choice["fit_error"]
+    return score+POLICY["balance_penalty"]*(max(factors)-min(factors)),factors,score,choice["holdout_error"]
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -105,11 +151,13 @@ def analyze(blender,sweep,out,profile="neutral"):
     assert all(set(r)==set(FACTORS) for r in responses.values())
     target=measure(blender/(profile+".png"),m)
     base=responses["combined"][0.0]
-    _,factors,fit_error,holdout_error=fit(target,base,responses)
+    assert set(target)==set(FIT+HOLDOUT+EMISSIVE)==set(base), "Unexpected material sample IDs"
+    choice=choose_candidate(target,base,responses)
+    factors,fit_error,holdout_error=choice["factors"],choice["fit_error"],choice["holdout_error"]
     baseline=error(target,responses["combined"][1.0],FIT)
     baseline_holdout=error(target,responses["combined"][1.0],HOLDOUT)
     residuals={str(x):error(responses["combined"][x],predict(base,responses,(x,x,x)),FIT) for x in FACTORS}
-    report={"schema":2,"profile":profile,"state":"EXPERIMENTAL","catalog_sha256":m["catalog_sha256"],"glb_sha256":m["glb_sha256"],"spec_sha256":m["spec_sha256"],"reference_sha256":sha(blender/(profile+".png")),"frame_hashes":hashes,"factors":dict(zip(CHANNELS[:3],factors)),"baseline_fit_error":baseline,"predicted_fit_error":fit_error,"baseline_holdout_error":baseline_holdout,"predicted_holdout_error":holdout_error,"additive_model_residuals":residuals,"fit_materials":FIT,"holdout_materials":HOLDOUT,"note":"Predicted factors require actual rerender; not approved lighting or physical colorimetry."}
+    report={"schema":2,"profile":profile,"state":"EXPERIMENTAL","policy_sha256":policy_sha(),"policy_id":POLICY["policy_id"],"selection":choice,"catalog_sha256":m["catalog_sha256"],"glb_sha256":m["glb_sha256"],"spec_sha256":m["spec_sha256"],"reference_sha256":sha(blender/(profile+".png")),"frame_hashes":hashes,"factors":dict(zip(CHANNELS[:3],factors)),"baseline_fit_error":baseline,"predicted_fit_error":fit_error,"baseline_holdout_error":baseline_holdout,"predicted_holdout_error":holdout_error,"additive_model_residuals":residuals,"fit_materials":FIT,"holdout_materials":HOLDOUT,"note":"Predicted factors require actual rerender; not approved lighting or physical colorimetry."}
     out.mkdir(parents=True,exist_ok=True)
     (out/"lighting-candidate.json").write_text(json.dumps(report,indent=2)+"\n")
     sheet=Image.new("RGB",(6*360,4*250),"#20242a")
@@ -132,6 +180,8 @@ def verify_actual(blender,sweep,candidate_dir,actual,out,profile="neutral"):
     settings=check_profile(sweep_meta,profile)
     assert check_profile(actual_meta,profile)==settings
     assert candidate["schema"]==2 and candidate["profile"]==profile
+    assert candidate["policy_sha256"]==policy_sha() and candidate["policy_id"]==POLICY["policy_id"]
+    assert actual_meta["candidate_sha256"]==sha(candidate_dir/"lighting-candidate.json"), "Candidate file mismatch"
     for k in ("glb_sha256","catalog_sha256","spec_sha256"):
         assert reference[k]==sweep_meta[k]==actual_meta[k]==candidate[k],f"Different evidence {k}"
     for k in ("spec","samples"):
@@ -140,7 +190,10 @@ def verify_actual(blender,sweep,candidate_dir,actual,out,profile="neutral"):
         assert sweep_meta[k]==actual_meta[k],f"Different rendering environment {k}"
     assert actual_meta["renderer"]=="mobile" and actual_meta["driver"]=="vulkan"
     assert sha(blender/(profile+".png"))==candidate["reference_sha256"]
-    assert sha(sweep/"combined_100.png")==candidate["frame_hashes"]["combined_100.png"]
+    expected_names={f"{ch}_{round(factor*100):03}.png" for ch in CHANNELS for factor in FACTORS}
+    assert set(candidate["frame_hashes"])==expected_names
+    for name in expected_names:
+        assert sha(sweep/name)==candidate["frame_hashes"][name], f"Sweep frame hash mismatch {name}"
     assert len(actual_meta["frames"])==1
     frame=actual_meta["frames"][0]
     assert frame["name"]=="candidate_100.png"
@@ -155,9 +208,10 @@ def verify_actual(blender,sweep,candidate_dir,actual,out,profile="neutral"):
     clip_before=clipped(sweep/"combined_100.png",reference)
     clip_after=clipped(actual/frame["name"],reference)
     growth=[b-a for mid in EMISSIVE for a,b in zip(clip_before[mid],clip_after[mid])]
-    state=candidate_state(fit_before,fit_after,held_before,held_after,
-                          [(v["before"],v["after"]) for v in emissive.values()],growth)
-    report={"schema":2,"profile":profile,"state":state,"emissive_errors":emissive,"emissive_clip_before":clip_before,"emissive_clip_after":clip_after,"factors":candidate["factors"],"reference_sha256":candidate["reference_sha256"],"baseline_sha256":sha(sweep/"combined_100.png"),"actual_sha256":sha(actual/frame["name"]),"catalog_sha256":candidate["catalog_sha256"],"glb_sha256":candidate["glb_sha256"],"fit_before":fit_before,"fit_after":fit_after,"holdout_before":held_before,"holdout_after":held_after,"predicted_fit_error":candidate["predicted_fit_error"],"prediction_actual_gap":abs(candidate["predicted_fit_error"]-fit_after),"material_errors":{mid:{"before":error(target,baseline,[mid]),"after":error(target,rendered,[mid])} for mid in target},"note":"Profile-specific laboratory experiment only; not art, runtime lighting or Android approval."}
+    material_errors={mid:{"before":error(target,baseline,[mid]),"after":error(target,rendered,[mid])} for mid in target}
+    violations=guard_violations(fit_before,fit_after,held_before,held_after,material_errors,growth)
+    state="CANDIDATE" if not violations else "REWORK"
+    report={"schema":2,"profile":profile,"state":state,"policy_sha256":policy_sha(),"policy_id":POLICY["policy_id"],"candidate_sha256":sha(candidate_dir/"lighting-candidate.json"),"violations":violations,"preexisting_emissive_clipping":{mid:values for mid,values in clip_before.items() if max(values)>.02},"emissive_errors":emissive,"emissive_clip_before":clip_before,"emissive_clip_after":clip_after,"factors":candidate["factors"],"reference_sha256":candidate["reference_sha256"],"baseline_sha256":sha(sweep/"combined_100.png"),"actual_sha256":sha(actual/frame["name"]),"catalog_sha256":candidate["catalog_sha256"],"glb_sha256":candidate["glb_sha256"],"fit_before":fit_before,"fit_after":fit_after,"holdout_before":held_before,"holdout_after":held_after,"predicted_fit_error":candidate["predicted_fit_error"],"prediction_actual_gap":abs(candidate["predicted_fit_error"]-fit_after),"material_errors":material_errors,"note":"Profile-specific laboratory experiment only; not art, runtime lighting or Android approval."}
     out.mkdir(parents=True,exist_ok=True)
     (out/"lighting-validation.json").write_text(json.dumps(report,indent=2)+"\n")
     sheet=Image.new("RGB",(1440,3*920),"#20242a")

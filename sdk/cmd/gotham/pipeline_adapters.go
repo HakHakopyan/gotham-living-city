@@ -124,7 +124,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  if mode=="lighting"&&profile!="neutral"&&profile!="warm"&&profile!="night"{return nil,fmt.Errorf("unknown lighting profile %q",profile)}
  sweep:=paths("build/lighting-sweep","metadata.json")
  for _,ch:=range []string{"ambient","key","fill","combined"}{for _,factor:=range []int{0,20,35,50,70,100}{sweep=append(sweep,fmt.Sprintf("build/lighting-sweep/%s_%03d.png",ch,factor))}}
- reference:=combine(generated,raw,catalog,labFrames("build/artwork/material-lab"),paths("build/material-lab-review","material-lab-metrics.json"))
+ reference:=combine(generated,raw,catalog,labFrames("build/artwork/material-lab"),paths("build/material-lab-review","material-lab-metrics.json"),[]string{"tools/materials/lighting_policy.json","tools/materials/lighting_reference.lock.json","tools/materials/lab_spec.json"})
  fitFiles:=paths("build/lighting-fit","lighting-candidate.json","lighting-sweep.png")
  actual:=paths("build/lighting-actual","metadata.json","candidate_100.png")
  lighting:=[]pipelineTask{preflight,handoff,

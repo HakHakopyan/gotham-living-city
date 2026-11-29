@@ -69,3 +69,5 @@ CI уже проверяет уникальных владельцев файл�
 ## Дополнение ICD: Lighting Lab v2
 
 Render owns profile selection, sweep/candidate metadata and measurement algorithm; quality validates pinned Blender references; core passes explicit profile into the existing adapter and tracks all three reference PNGs. Profile is one of neutral/warm/night; colors, energies and emission scale come from lab_spec. Schema 2 metadata includes profile and profile_settings; candidate/actual must match exact profile and source hashes. Reports include fit and holdout errors (RGB levels 0–255), emissive per-material error and per-channel clipping fraction 0–1. Nonzero exit for mismatched evidence; REWORK for quality threshold miss. Previous schema 1 evidence remains historical only. No new dependency on runtime internals, no new component. CI matrix artifacts and journals are profile-suffixed. No automatic transfer to product lighting.
+
+Lighting Studio detailed interface: [LIGHTING_STUDIO_ICD.md](LIGHTING_STUDIO_ICD.md). Render owns the policy and candidate selection. Core declares the policy and reference lock as inputs; no new dependencies or duplicated material logic.

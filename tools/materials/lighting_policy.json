@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "policy_id": "s01-balanced-materials-v1",
+  "metric": "mean_absolute_srgb_equivalent_of_linear_roi_means",
+  "fit_min_improvement": 0.15,
+  "holdout_max_regression_rgb": 2,
+  "material_max_regression_rgb": 2,
+  "emissive_max_regression_rgb": 2,
+  "emissive_max_clip_growth": 0.02,
+  "clip_threshold_rgb": 250,
+  "search_factors": [
+    0,
+    0.2,
+    0.35,
+    0.5,
+    0.7,
+    1
+  ],
+  "balance_penalty": 0.25
+}

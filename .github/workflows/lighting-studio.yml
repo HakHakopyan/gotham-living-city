@@ -6,6 +6,7 @@ on:
       - 'components.lock.json'
       - 'tools/integration/**'
       - 'tools/materials/fit_lighting.py'
+      - 'tools/materials/lighting_policy.json'
       - 'tools/materials/test_fit_lighting.py'
       - 'tools/materials/lighting_reference.lock.json'
       - 'tools/materials/verify_lighting_reference.py'

@@ -102,12 +102,17 @@ func _run() -> void:
 			mesh.material_override = mat
 	var candidate_path: String = OS.get_environment("GOTHAM_LIGHTING_CANDIDATE")
 	var candidate: Dictionary = {}
+	var candidate_sha256: String = ""
 	if not candidate_path.is_empty():
 		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(candidate_path))
 		if not raw is Dictionary:
 			_fail("Invalid lighting candidate")
 			return
 		candidate = raw
+		candidate_sha256 = FileAccess.get_sha256(candidate_path)
+		if candidate_sha256.length()!=64 or String(candidate.get("policy_sha256","")).length()!=64:
+			_fail("Missing candidate or policy identity")
+			return
 		if candidate.get("profile","")!=profile or candidate.get("schema",0)!=2:
 			_fail("Candidate lighting profile mismatch")
 			return
@@ -151,6 +156,6 @@ func _run() -> void:
 	if file == null:
 		_fail("Failed writing sweep metadata")
 		return
-	file.store_string(JSON.stringify({"schema":2,"profile":profile,"profile_settings":p,"spec":spec,"samples":manifest["samples"],"glb_sha256":manifest["glb_sha256"],"catalog_sha256":manifest["catalog_sha256"],"spec_sha256":manifest["spec_sha256"],"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),"gpu_api":RenderingServer.get_video_adapter_api_version(),"engine":Engine.get_version_info(),"frames":files}, "\t"))
+	file.store_string(JSON.stringify({"schema":2,"profile":profile,"candidate_sha256":candidate_sha256,"profile_settings":p,"spec":spec,"samples":manifest["samples"],"glb_sha256":manifest["glb_sha256"],"catalog_sha256":manifest["catalog_sha256"],"spec_sha256":manifest["spec_sha256"],"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),"gpu_api":RenderingServer.get_video_adapter_api_version(),"engine":Engine.get_version_info(),"frames":files}, "\t"))
 	file.close()
 	quit(0)

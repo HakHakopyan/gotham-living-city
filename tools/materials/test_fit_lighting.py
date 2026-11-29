@@ -1,6 +1,6 @@
 """Test calibration mathematics without Blender, Godot or network."""
 import unittest
-from fit_lighting import FACTORS, CHANNELS, FIT, HOLDOUT, linear, srgb, error, fit, predict, check_profile, candidate_state
+from fit_lighting import FACTORS, CHANNELS, FIT, HOLDOUT, linear, srgb, error, fit, predict, check_profile, candidate_state, choose_candidate, guard_violations, EMISSIVE, POLICY, validate_policy
 
 class LightingTests(unittest.TestCase):
     def test_profile_identity(self):
@@ -14,6 +14,34 @@ class LightingTests(unittest.TestCase):
         self.assertEqual(candidate_state(40,5,20,10,[(3,6),(2,3)],[.01]),"REWORK")
         self.assertEqual(candidate_state(40,5,20,10,[(3,4),(2,3)],[.03]),"REWORK")
         self.assertEqual(candidate_state(40,5,20,23,[(3,4),(2,3)],[.01]),"REWORK")
+    def test_every_material_has_guard(self):
+        violations=guard_violations(40,5,20,10,{"slate_dark_01":{"before":1,"after":4}},[])
+        self.assertIn("material:slate_dark_01",violations)
+        self.assertEqual(guard_violations(40,5,20,10,{"slate_dark_01":{"before":1,"after":3}},[]),[])
+    def test_fit_protects_withheld_bronze(self):
+        ids=FIT+HOLDOUT+EMISSIVE
+        base={mid:[.01]*3 for mid in ids}
+        slopes={"ambient":.15,"key":.35,"fill":.20}
+        response={}
+        for ch in CHANNELS:
+            response[ch]={}
+            for f in FACTORS:
+                row={}
+                for mid in ids:
+                    slope=sum(slopes.values()) if ch=="combined" else slopes[ch]
+                    if mid=="bronze_patinated_01":
+                        slope=.6 if ch in ("ambient","combined") else 0
+                    row[mid]=[.01+slope*f]*3
+                response[ch][f]=row
+        target={mid:[.16]*3 for mid in ids}
+        target["bronze_patinated_01"]=[.61]*3
+        choice=choose_candidate(target,base,response)
+        self.assertGreater(choice["feasible_candidates"],0)
+        self.assertEqual(choice["factors"],(1.0,0.0,0.0))
+        self.assertEqual(choice["violations"],[])
+    def test_invalid_policy(self):
+        bad=dict(POLICY,search_factors=[0,1])
+        with self.assertRaises(AssertionError): validate_policy(bad)
     def test_srgb_roundtrip(self):
         for v in range(256):
             self.assertAlmostEqual(srgb(linear(v)),v,places=8)
