@@ -5,7 +5,6 @@ import (
  "fmt"
  "os"
  "os/exec"
- "path/filepath"
  "strings"
 )
 
@@ -24,7 +23,7 @@ func pipelineCLI(root string,args []string)error{
   var j pipelineJournal;if err=readJSON(path,&j);err!=nil{return err}
   if op=="status"{return e.Encode(j)}
   type result struct{ID string `json:"id"`;Status string `json:"status"`;Issue string `json:"issue,omitempty"`}
-  rows:=[]result{}
+  rows:=[]result{}; healthy:=map[string]bool{}
   for _,t:=range tasks{
    rec,ok:=j.Tasks[t.ID];row:=result{ID:t.ID,Status:"NOT_RUN"}
    if ok{
@@ -33,7 +32,9 @@ func pipelineCLI(root string,args []string)error{
      inputs,ie:=fileHashes(root,t.Inputs);outputs,oe:=fileHashes(root,t.Outputs)
      if ie!=nil||oe!=nil||!sameHashes(inputs,rec.Inputs)||!sameHashes(outputs,rec.Outputs){row.Status="STALE";row.Issue="declared inputs or outputs changed or missing"}
     }
-   };rows=append(rows,row)
+   }
+   if row.Status=="PASS"{for _,dep:=range t.Deps{if !healthy[dep]{row.Status="STALE";row.Issue="dependency not verified: "+dep;break}}}
+   healthy[t.ID]=row.Status=="PASS";rows=append(rows,row)
   }
   return e.Encode(rows)
  case "run","resume":
@@ -51,5 +52,3 @@ func pipelineCLI(root string,args []string)error{
  }
 }
 
-// Keep path semantics portable between the Mac and CI runner.
-var _ = filepath.Separator
