@@ -1,0 +1,130 @@
+package main
+
+import (
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "runtime"
+ "strings"
+)
+
+func paths(prefix string,names ...string)[]string{
+ out:=make([]string,0,len(names));for _,name:=range names{out=append(out,prefix+"/"+name)};return out
+}
+func combine(lists ...[]string)[]string{
+ var out []string;seen:=map[string]bool{}
+ for _,list:=range lists{for _,p:=range list{if !seen[p]{out=append(out,p);seen[p]=true}}};return out
+}
+func heroFrames(dir string)[]string{return paths(dir,"day.png","day_2.png","day_3.png","night.png","night_2.png","night_3.png")}
+func labFrames(dir string)[]string{return paths(dir,"neutral.png","warm.png","night.png","metadata.json")}
+func sourceMaps()[]string{
+ out:=paths("assets/pbr_downloaded","provenance.json")
+ for _,label:=range []string{"brick","stone","road"}{for _,role:=range []string{"albedo","normal_gl","roughness"}{out=append(out,"assets/pbr_downloaded/"+label+"_"+role+".jpg")}}
+ return out
+}
+func copyOutput(root,from,to string)error{
+ p,err:=inside(root,from);if err!=nil{return err}
+ dest,err:=outputPath(root,to);if err!=nil{return err}
+ data,err:=os.ReadFile(p);if err!=nil{return err};if err=os.MkdirAll(filepath.Dir(dest),0755);err!=nil{return err}
+ return os.WriteFile(dest,data,0644)
+}
+func toolIdentities(mode string)([]string,error){
+ tools:=[]string{executable("GOTHAM_PYTHON","python3")}
+ if mode=="art"||mode=="review"{tools=append(tools,executable("GOTHAM_BLENDER","blender"))}
+ if mode=="engine"||mode=="review"||mode=="lighting"{tools=append(tools,executable("GOTHAM_GODOT","godot"))}
+ ids:=[]string{runtime.GOOS,runtime.GOARCH}
+ for _,tool:=range tools{
+  p,err:=exec.LookPath(tool);if err!=nil{return nil,err}
+  p,err=filepath.EvalSymlinks(p);if err!=nil{return nil,err}
+  sum,err:=digest(p);if err!=nil{return nil,err}
+  ids=append(ids,p+":"+sum)
+ }
+ py:=exec.Command(tools[0],"-c","import sys,PIL; print(sys.version); print(PIL.__version__)")
+ b,err:=py.Output();if err!=nil{return nil,fmt.Errorf("Python/Pillow identity: %w",err)};ids=append(ids,string(b))
+ for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB"}{ids=append(ids,k+"="+os.Getenv(k))}
+ return ids,nil
+}
+func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
+ py:=executable("GOTHAM_PYTHON","python3")
+ blender:=executable("GOTHAM_BLENDER","blender")
+ godot:=executable("GOTHAM_GODOT","godot")
+ python:=func(args ...string)error{return executeEnv(root,[]string{"PYTHONOPTIMIZE=0"},append([]string{py},args...)...)}
+ render:=func(script string,env ...string)error{
+  args:=[]string{godot,"--rendering-method","mobile","--rendering-driver","vulkan","--audio-driver","Dummy","--render-thread","safe","--path",".","--script",script}
+  if os.Getenv("GOTHAM_CAPTURE_XVFB")=="1"{args=append([]string{"xvfb-run","-a"},args...)}
+  return executeEnv(root,env,args...)
+ }
+ importGodot:=func()error{return execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import")}
+ runBlender:=func(script string)error{return execute(root,blender,"--background","--factory-startup","--threads","4","--python-exit-code","1","--python",script)}
+ catalog:=[]string{"assets/materials/catalog.json","tools/materials/recipe.json"}
+ generated:=paths("assets/generated","old_01.glb","manifest.json","material-studio.json","material_lab/lab.glb","material_lab/manifest.json")
+ raw:=sourceMaps()
+ calibrated:=paths("build/material-studio","brick_albedo.png","stone_albedo.png","material-swatches.png")
+ materialOutputs:=combine(raw,calibrated,paths("assets/generated","material-studio.json"))
+ labOutputs:=combine(paths("assets/generated/material_lab","lab.glb","manifest.json"),labFrames("build/artwork/material-lab"))
+ heroOutputs:=combine(paths("assets/generated","old_01.glb","manifest.json"),paths("build/artwork","old_01.blend"),heroFrames("build/artwork"))
+ reviewMeta:=paths("build/artwork","manifest.json","validation.json","material-studio.json","provenance.json","old_01.glb","source-commit.txt","materials/brick_albedo.png","materials/stone_albedo.png","materials/material-swatches.png")
+ preflight:=pipelineTask{ID:"preflight",Inputs:catalog,Action:func()error{
+  if err:=python("tools/materials/validate_catalog.py");err!=nil{return err}
+  if err:=python("-m","unittest","discover","-s","tools/blender","-p","test_*.py");err!=nil{return err}
+  return python("-m","unittest","discover","-s","tools/materials","-p","test_*.py")
+ }}
+ art:=[]pipelineTask{preflight,
+  {ID:"materials",Deps:[]string{"preflight"},Inputs:catalog,Outputs:materialOutputs,ResumeSafe:true,Action:func()error{return python("tools/fetch_pbr_assets.py")}},
+  {ID:"lab_blender",Deps:[]string{"materials"},Inputs:combine(materialOutputs,catalog),Outputs:labOutputs,Action:func()error{return runBlender("tools/blender/build_material_lab.py")}},
+  {ID:"hero_blender",Deps:[]string{"materials","lab_blender"},Inputs:combine(materialOutputs,catalog),Outputs:heroOutputs,Action:func()error{return runBlender(a.Builder)}},
+  {ID:"art_validate",Deps:[]string{"hero_blender"},Inputs:combine(generated,raw,catalog),Outputs:paths("assets/generated","validation.json"),Action:func()error{
+   if err:=python("tools/blender/validate_asset.py");err!=nil{return err};if err:=python("tools/materials/validate_lab.py");err!=nil{return err};return verifyBudget(root,a)
+  }},
+  {ID:"art_package",Deps:[]string{"art_validate"},Inputs:combine(generated,raw,calibrated,paths("assets/generated","validation.json"),heroFrames("build/artwork"),labFrames("build/artwork/material-lab")),Outputs:reviewMeta,Action:func()error{
+   for _,name:=range []string{"manifest.json","validation.json","material-studio.json","old_01.glb"}{if err:=copyOutput(root,"assets/generated/"+name,"build/artwork/"+name);err!=nil{return err}}
+   if err:=copyOutput(root,"assets/pbr_downloaded/provenance.json","build/artwork/provenance.json");err!=nil{return err}
+   for _,name:=range []string{"brick_albedo.png","stone_albedo.png","material-swatches.png"}{if err:=copyOutput(root,"build/material-studio/"+name,"build/artwork/materials/"+name);err!=nil{return err}}
+   sha:=os.Getenv("GITHUB_SHA")
+   if sha==""{cmd:=exec.Command("git","rev-parse","HEAD");cmd.Dir=root;b,err:=cmd.Output();if err!=nil{return err};sha=strings.TrimSpace(string(b))}
+   p,err:=outputPath(root,"build/artwork/source-commit.txt");if err!=nil{return err};return os.WriteFile(p,[]byte(sha+"\n"),0644)
+  }},
+ }
+ handoff:=pipelineTask{ID:"handoff",Inputs:combine(generated,raw,catalog),Outputs:paths("assets/generated","validation.json"),Action:func()error{
+  if err:=python("tools/blender/validate_asset.py");err!=nil{return err};if err:=python("tools/materials/validate_lab.py");err!=nil{return err};return verifyBudget(root,a)
+ }}
+ engineDep:="handoff";if mode=="review"{engineDep="art_package"}
+ engine:=[]pipelineTask{
+  {ID:"engine_import",Deps:[]string{engineDep},Inputs:combine(generated,raw),Action:importGodot},
+  {ID:"engine_tests",Deps:[]string{"engine_import"},Inputs:generated,Action:func()error{
+   if err:=executeEnv(root,[]string{"GOTHAM_REQUIRE_PBR=1","GOTHAM_REQUIRE_BLENDER=1"},godot,"--headless","--path",".","--script","res://tests/preview_checks.gd");err!=nil{return err}
+   return execute(root,godot,"--headless","--path",".","--quit-after","120")
+  }},
+  {ID:"lab_godot",Deps:[]string{"engine_tests"},Inputs:combine(generated,labFrames("build/artwork/material-lab")),Outputs:labFrames("build/material-lab-godot"),Action:func()error{return render("res://tools/visual/capture_material_lab.gd")}},
+  {ID:"lab_compare",Deps:[]string{"lab_godot"},Inputs:combine(generated,labFrames("build/artwork/material-lab"),labFrames("build/material-lab-godot")),Outputs:paths("build/material-lab-review","neutral-comparison.png","warm-comparison.png","night-comparison.png","material-lab-metrics.json"),Action:func()error{return python("tools/materials/validate_lab.py","--review","build/artwork/material-lab","build/material-lab-godot","build/material-lab-review")}},
+  {ID:"hero_godot",Deps:[]string{"lab_compare"},Inputs:combine(generated,raw),Outputs:combine(heroFrames("build/godot-review"),paths("build/godot-review","metadata.json")),Action:func()error{return render("res://tools/visual/capture_hero.gd")}},
+  {ID:"hero_compare",Deps:[]string{"hero_godot"},Inputs:combine(heroFrames("build/artwork"),heroFrames("build/godot-review"),paths("build/artwork","manifest.json"),paths("build/godot-review","metadata.json"),paths("assets/generated","manifest.json")),Outputs:paths("build/visual-review","contact-sheet.png","visual-metrics.json"),Action:func()error{
+   h,err:=fileHashes(root,[]string{"build/artwork/manifest.json","assets/generated/manifest.json"});if err!=nil{return err}
+   if h["build/artwork/manifest.json"]!=h["assets/generated/manifest.json"]{return fmt.Errorf("hero reference manifest mismatch")}
+   if err=python("tools/visual/check_frames.py","build/artwork","build/godot-review","build/visual-review");err!=nil{return err}
+   return verifyReview(filepath.Join(root,"build/artwork"),filepath.Join(root,"build/godot-review"),filepath.Join(root,"build/visual-review/visual-metrics.json"))
+  }},
+ }
+ sweep:=paths("build/lighting-sweep","metadata.json")
+ for _,ch:=range []string{"ambient","key","fill","combined"}{for _,factor:=range []int{0,20,35,50,70,100}{sweep=append(sweep,fmt.Sprintf("build/lighting-sweep/%s_%03d.png",ch,factor))}}
+ reference:=combine(generated,raw,catalog,paths("build/artwork/material-lab","metadata.json","neutral.png"),paths("build/material-lab-review","material-lab-metrics.json"))
+ fitFiles:=paths("build/lighting-fit","lighting-candidate.json","lighting-sweep.png")
+ actual:=paths("build/lighting-actual","metadata.json","candidate_100.png")
+ lighting:=[]pipelineTask{preflight,handoff,
+  {ID:"lighting_reference",Deps:[]string{"preflight","handoff"},Inputs:reference,Action:func()error{return python("tools/materials/verify_lighting_reference.py")}},
+  {ID:"lighting_import",Deps:[]string{"lighting_reference"},Inputs:generated,Action:importGodot},
+  {ID:"lighting_sweep",Deps:[]string{"lighting_import"},Inputs:reference,Outputs:sweep,Action:func()error{return render("res://tools/visual/capture_lighting_sweep.gd","GOTHAM_LIGHTING_CANDIDATE=")}},
+  {ID:"lighting_fit",Deps:[]string{"lighting_sweep"},Inputs:combine(reference,sweep),Outputs:fitFiles,Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-fit")}},
+  {ID:"lighting_actual",Deps:[]string{"lighting_fit"},Inputs:combine(reference,fitFiles),Outputs:actual,Action:func()error{return render("res://tools/visual/capture_lighting_sweep.gd","GOTHAM_LIGHTING_CANDIDATE="+filepath.Join(root,"build/lighting-fit/lighting-candidate.json"))}},
+  {ID:"lighting_compare",Deps:[]string{"lighting_actual"},Inputs:combine(reference,sweep,fitFiles,actual),Outputs:paths("build/lighting-review","lighting-validation.json","lighting-before-after.png"),Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-review","--actual","build/lighting-actual","--candidate","build/lighting-fit")}},
+ }
+ switch mode{
+ case "fast":return []pipelineTask{preflight},nil
+ case "art":return art,nil
+ case "engine":return append([]pipelineTask{handoff},engine...),nil
+ case "review":return append(art,engine...),nil
+ case "lighting":return lighting,nil
+ default:return nil,fmt.Errorf("unknown pipeline mode %q (fast/art/engine/review/lighting)",mode)
+ }
+}
