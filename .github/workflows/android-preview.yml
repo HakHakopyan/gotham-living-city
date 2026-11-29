@@ -50,6 +50,10 @@ jobs:
         run: python3 -m unittest discover -s tools/blender -p 'test_*.py'
       - name: Install Material Studio dependencies
         run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Validate material catalog before download
+        run: |
+          python3 tools/materials/validate_catalog.py
+          python3 -m unittest discover -s tools/materials -p 'test_*.py'
       - name: Fetch locked CC0 material maps and calibrate albedo
         run: python3 tools/fetch_pbr_assets.py
       - name: Model, export and render in Blender
