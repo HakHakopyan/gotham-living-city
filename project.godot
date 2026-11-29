@@ -12,6 +12,7 @@ window/size/viewport_height=1600
 window/size/window_width_override=360
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
+window/handheld/orientation=1
 
 [rendering]
 renderer/rendering_method="mobile"
