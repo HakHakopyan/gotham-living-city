@@ -43,6 +43,7 @@ for record in provenance.values():
     for name,digest in record["files"].items():
         assert Path(name).name==name
         assert hashlib.sha256((ASSETS/"pbr_downloaded"/name).read_bytes()).hexdigest()==digest
+assert hashlib.sha256((ASSETS/"materials/catalog.json").read_bytes()).hexdigest()==manifest["catalog_sha256"]
 studio_path=P/"material-studio.json"
 assert hashlib.sha256(studio_path.read_bytes()).hexdigest()==manifest["material_studio_sha256"]
 studio=json.loads(studio_path.read_text())
