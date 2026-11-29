@@ -19,7 +19,8 @@ void fragment() {
 	grid.x += 0.5 * mod(floor(grid.y), 2.0);
 	vec2 cell = fract(grid);
 	vec2 edge = min(cell, 1.0 - cell);
-	float mortar = 1.0 - smoothstep(0.025, 0.065, min(edge.x, edge.y));
+	float aa = clamp(max(fwidth(grid.x), fwidth(grid.y)), 0.01, 0.25);
+	float mortar = (1.0 - smoothstep(max(0.0, 0.045-aa), 0.045+aa, min(edge.x, edge.y))) * (1.0-smoothstep(0.25, 0.5, max(fwidth(grid.x), fwidth(grid.y))));
 	float variation = hash21(floor(grid));
 	float grain = hash21(floor(p * 18.0));
 	float streak = 0.92 + 0.08 * sin(p.x * 17.0 + sin(p.x * 4.0));
