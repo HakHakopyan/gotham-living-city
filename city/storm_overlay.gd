@@ -13,6 +13,7 @@ var stats: Label
 var elapsed: float = 0.0
 var benchmark_text: String = "30 FPS limit"
 var material_text: String = "Loading materials"
+var materials_available: bool = false
 
 func _ready() -> void:
 	layer = 5
@@ -62,6 +63,7 @@ func set_paused(paused: bool) -> void:
 	pause_button.text = "Resume" if paused else "Pause"
 
 func set_material_state(enabled: bool, available: bool) -> void:
+	materials_available = available
 	material_text = "PBR: CC0 maps" if enabled else "Procedural materials"
 	material_button.text = "Use procedural" if enabled else "Use PBR"
 	material_button.disabled = not available
@@ -74,11 +76,7 @@ func set_benchmark_status(active: bool, message: String) -> void:
 	benchmark_button.disabled = active
 	route_button.disabled = active
 	pause_button.disabled = active
-	var root := get_tree().current_scene
-	if root != null and not active:
-		material_button.disabled = not root.get_node("District").pbr_available
-	elif active:
-		material_button.disabled = true
+	material_button.disabled = active or not materials_available
 	benchmark_text = message
 	_refresh()
 
