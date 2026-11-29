@@ -15,7 +15,7 @@ Use one fixed reference street, not city-wide scope growth. First authored asset
 ## Artifacts (14 days)
 - gotham-blender-review: old_01.blend, old_01.glb, day.png, night.png, manifest.json, validation.json, provenance.json, source-commit.txt.
 - gotham-runtime-assets: exact generated and downloaded assets for the next job.
-- gotham-artpipeline-arm64: signed APK and validation/provenance reports. Package org.livingcity.artpipeline, independent of v0.1–0.4.
+- gotham-artpipeline-arm64: signed APK and validation/provenance reports. APK filename: `gotham-v<versionName>-build<run_number>-r<run_attempt>.apk`; SHA256SUMS.txt references the same filename. The ZIP artifact label stays stable for automation. Package org.livingcity.artpipeline, independent of v0.1–0.4.
 
 ## Initial gates (engineering budgets, not measured GPU targets)
 Per reference building: <=50,000 triangles, <=120,000 exported vertices, <=12 mesh primitives, <=9 embedded images, <=16 MiB GLB. Textures requested at 1K. No external GLB buffers or textures. No camera or animation in asset. Runtime checks require imported dynamic window nodes and verify canonical layout dimensions.
