@@ -16,3 +16,7 @@ gotham-lighting-studio includes original sweep PNGs, candidate JSON, fresh candi
 
 ## Current status
 Implementation and test definitions are committed. CI, actual fitted factors and improvement are not yet verified.
+
+## Atmospheric calibration v2
+
+Run 6 attempt 2 confirmed a neutral calibration candidate (48.3967 → 1.6700 fit RGB error); attempt 1 metrics differed. Do not treat the best result as reproducibility. The same renderer script and fit algorithm now accept explicit neutral/warm/night profile IDs. Lighting CI runs three independent matrix jobs with distinct artifact names, isolated runner workspaces and the same verified lab GLB. The profile controls colors, intensities and emission via lab_spec.json, not duplicated constants. Reference lock v2 additionally pins warm/night Blender PNGs from run 65. Candidate and sweep metadata schema 2 carry profile identity; the fitter checks profile settings, actual channel energies and evidence hashes. Emissive samples are excluded from fit but each must not worsen by more than 2 RGB levels; per-channel fraction of emissive plate pixels at 250–255 must not grow by more than 0.02. Original fit and holdout thresholds remain unchanged. Candidate state is diagnostic only. No factors are installed into runtime without actual review and a scene-specific experiment. Matrix artifact names: gotham-lighting-studio-neutral/warm/night, plus corresponding journal. CI and real new outputs pending.

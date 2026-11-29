@@ -20,10 +20,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   calibrate:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [neutral, warm, night]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       GODOT_VERSION: 4.5.1-stable
+      GOTHAM_LIGHTING_PROFILE: ${{ matrix.profile }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,13 +98,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gotham-pipeline-lighting-journal
+          name: gotham-pipeline-lighting-journal-${{ matrix.profile }}
           path: build/pipeline/old_01-lighting.json
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-lighting-studio
+          name: gotham-lighting-studio-${{ matrix.profile }}
           path: |
             build/lighting-sweep/
             build/lighting-fit/

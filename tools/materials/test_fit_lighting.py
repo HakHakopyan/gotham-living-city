@@ -1,8 +1,19 @@
 """Test calibration mathematics without Blender, Godot or network."""
 import unittest
-from fit_lighting import FACTORS, CHANNELS, FIT, HOLDOUT, linear, srgb, error, fit, predict
+from fit_lighting import FACTORS, CHANNELS, FIT, HOLDOUT, linear, srgb, error, fit, predict, check_profile, candidate_state
 
 class LightingTests(unittest.TestCase):
+    def test_profile_identity(self):
+        meta={"schema":2,"profile":"night","profile_settings":{"key_energy":.75},"spec":{"profiles":{"night":{"key_energy":.75}}}}
+        self.assertEqual(check_profile(meta,"night"),{"key_energy":.75})
+        with self.assertRaises(AssertionError): check_profile(meta,"warm")
+        meta["profile_settings"]={"key_energy":1.0}
+        with self.assertRaises(AssertionError): check_profile(meta,"night")
+    def test_emission_guards(self):
+        self.assertEqual(candidate_state(40,5,20,10,[(3,4),(2,3)],[.01]),"CANDIDATE")
+        self.assertEqual(candidate_state(40,5,20,10,[(3,6),(2,3)],[.01]),"REWORK")
+        self.assertEqual(candidate_state(40,5,20,10,[(3,4),(2,3)],[.03]),"REWORK")
+        self.assertEqual(candidate_state(40,5,20,23,[(3,4),(2,3)],[.01]),"REWORK")
     def test_srgb_roundtrip(self):
         for v in range(256):
             self.assertAlmostEqual(srgb(linear(v)),v,places=8)

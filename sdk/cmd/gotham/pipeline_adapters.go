@@ -42,7 +42,7 @@ func toolIdentities(mode string)([]string,error){
  }
  py:=exec.Command(tools[0],"-c","import sys,PIL; print(sys.version); print(PIL.__version__)")
  b,err:=py.Output();if err!=nil{return nil,fmt.Errorf("Python/Pillow identity: %w",err)};ids=append(ids,string(b))
- for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB","GOTHAM_MATERIAL_SOURCE_SEED"}{ids=append(ids,k+"="+os.Getenv(k))}
+ for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB","GOTHAM_MATERIAL_SOURCE_SEED","GOTHAM_LIGHTING_PROFILE"}{ids=append(ids,k+"="+os.Getenv(k))}
  return ids,nil
 }
 // The build directory contains offline evidence, not importable runtime assets.
@@ -120,18 +120,20 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
    return verifyReview(filepath.Join(root,"build/artwork"),filepath.Join(root,"build/godot-review"),filepath.Join(root,"build/visual-review/visual-metrics.json"))
   }},
  }
+ profile:=os.Getenv("GOTHAM_LIGHTING_PROFILE");if profile==""{profile="neutral"}
+ if mode=="lighting"&&profile!="neutral"&&profile!="warm"&&profile!="night"{return nil,fmt.Errorf("unknown lighting profile %q",profile)}
  sweep:=paths("build/lighting-sweep","metadata.json")
  for _,ch:=range []string{"ambient","key","fill","combined"}{for _,factor:=range []int{0,20,35,50,70,100}{sweep=append(sweep,fmt.Sprintf("build/lighting-sweep/%s_%03d.png",ch,factor))}}
- reference:=combine(generated,raw,catalog,paths("build/artwork/material-lab","metadata.json","neutral.png"),paths("build/material-lab-review","material-lab-metrics.json"))
+ reference:=combine(generated,raw,catalog,labFrames("build/artwork/material-lab"),paths("build/material-lab-review","material-lab-metrics.json"))
  fitFiles:=paths("build/lighting-fit","lighting-candidate.json","lighting-sweep.png")
  actual:=paths("build/lighting-actual","metadata.json","candidate_100.png")
  lighting:=[]pipelineTask{preflight,handoff,
   {ID:"lighting_reference",Deps:[]string{"preflight","handoff"},Inputs:reference,Action:func()error{return python("tools/materials/verify_lighting_reference.py")}},
   {ID:"lighting_import",Deps:[]string{"lighting_reference"},Inputs:generated,Action:importGodot},
-  {ID:"lighting_sweep",Deps:[]string{"lighting_import"},Inputs:reference,Outputs:sweep,Action:func()error{return render("res://tools/visual/capture_lighting_sweep.gd","GOTHAM_LIGHTING_CANDIDATE=")}},
-  {ID:"lighting_fit",Deps:[]string{"lighting_sweep"},Inputs:combine(reference,sweep),Outputs:fitFiles,Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-fit")}},
-  {ID:"lighting_actual",Deps:[]string{"lighting_fit"},Inputs:combine(reference,fitFiles),Outputs:actual,Action:func()error{return render("res://tools/visual/capture_lighting_sweep.gd","GOTHAM_LIGHTING_CANDIDATE="+filepath.Join(root,"build/lighting-fit/lighting-candidate.json"))}},
-  {ID:"lighting_compare",Deps:[]string{"lighting_actual"},Inputs:combine(reference,sweep,fitFiles,actual),Outputs:paths("build/lighting-review","lighting-validation.json","lighting-before-after.png"),Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-review","--actual","build/lighting-actual","--candidate","build/lighting-fit")}},
+  {ID:"lighting_sweep",Deps:[]string{"lighting_import"},Inputs:reference,Outputs:sweep,Action:func()error{return render("res://tools/visual/capture_lighting_sweep.gd","GOTHAM_LIGHTING_CANDIDATE=","GOTHAM_LIGHTING_PROFILE="+profile)}},
+  {ID:"lighting_fit",Deps:[]string{"lighting_sweep"},Inputs:combine(reference,sweep),Outputs:fitFiles,Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-fit","--profile",profile)}},
+  {ID:"lighting_actual",Deps:[]string{"lighting_fit"},Inputs:combine(reference,fitFiles),Outputs:actual,Action:func()error{return render("res://tools/visual/capture_lighting_sweep.gd","GOTHAM_LIGHTING_CANDIDATE="+filepath.Join(root,"build/lighting-fit/lighting-candidate.json"),"GOTHAM_LIGHTING_PROFILE="+profile)}},
+  {ID:"lighting_compare",Deps:[]string{"lighting_actual"},Inputs:combine(reference,sweep,fitFiles,actual),Outputs:paths("build/lighting-review","lighting-validation.json","lighting-before-after.png"),Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-review","--actual","build/lighting-actual","--candidate","build/lighting-fit","--profile",profile)}},
  }
  switch mode{
  case "fast":return []pipelineTask{preflight},nil

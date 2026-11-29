@@ -65,3 +65,7 @@
 ## 6. Что реально обеспечено сейчас
 
 CI уже проверяет уникальных владельцев файлов, версии, циклы, blob pins и полный central manifest; DAG проверяет файловые контракты и владельцев выходов. Полная статическая проверка межкомпонентных импортов, физически изолированные workspaces, собственные пакеты и автономные репозитории пока не реализованы. Этот регламент устанавливает обязательное правило ревью; нарушения не считать разрешёнными только потому, что CI не умеет их обнаружить. По мере развития добавлять автоматические проверки границ. Текущий режим local_snapshot — осознанное решение владельца, а не повод создавать новые монорепозиторные связи.
+
+## Дополнение ICD: Lighting Lab v2
+
+Render owns profile selection, sweep/candidate metadata and measurement algorithm; quality validates pinned Blender references; core passes explicit profile into the existing adapter and tracks all three reference PNGs. Profile is one of neutral/warm/night; colors, energies and emission scale come from lab_spec. Schema 2 metadata includes profile and profile_settings; candidate/actual must match exact profile and source hashes. Reports include fit and holdout errors (RGB levels 0–255), emissive per-material error and per-channel clipping fraction 0–1. Nonzero exit for mismatched evidence; REWORK for quality threshold miss. Previous schema 1 evidence remains historical only. No new dependency on runtime internals, no new component. CI matrix artifacts and journals are profile-suffixed. No automatic transfer to product lighting.
