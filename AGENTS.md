@@ -6,3 +6,6 @@ For every CI failure, read the failed job log and append the run URL, exact erro
 
 ## Art pipeline
 Use the single-street milestone; do not expand city districts before device art/performance approval. Keep canonical dimensions and IDs. Blender sources or generators, GLB, reference renders, provenance and geometry budgets must remain traceable. Consume the same validated runtime artifact in Godot/Android. Offline renders are not mobile screenshots; no claim of photorealism or battery performance without physical device validation. See docs/ART_PIPELINE.md.
+
+## APK naming and traceability
+Every CI-generated APK must have a unique, human-readable filename: `gotham-v<versionName>-build<GitHub run number>-r<run attempt>.apk`. Derive the version from the Android export preset, not a hardcoded duplicate. Include the exact published filename in SHA256SUMS.txt and user-facing download instructions. Do not reuse generic names such as gotham-preview.apk for published APKs. Preserve package ID unless intentionally creating a separate app; a filename change does not change Android versionCode or signing identity. Carry this rule into all future Android build workflows.
