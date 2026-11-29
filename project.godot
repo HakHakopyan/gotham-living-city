@@ -1,0 +1,13 @@
+; Initial Godot 4 scaffold
+config_version=5
+
+[application]
+config/name="Gotham Living City"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1600
