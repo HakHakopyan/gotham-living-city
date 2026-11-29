@@ -65,3 +65,18 @@ func _update_lighting() -> void:
 	sun.light_color = Color("#8caaff").lerp(Color("#fff2db"), day).lerp(Color("#ffb47d"), dusk * 0.6)
 	sun.rotation_degrees = Vector3(-lerpf(28.0, 58.0, day), hour * 15.0, 0)
 	district.window_material.emission_energy_multiplier = lerpf(1.3, 0.04, day)
+
+# Tap the preview to cycle time-of-day presets on a phone.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		if preview_hour < 0.0:
+			preview_hour = 6.0
+		elif preview_hour == 6.0:
+			preview_hour = 12.0
+		elif preview_hour == 12.0:
+			preview_hour = 18.0
+		elif preview_hour == 18.0:
+			preview_hour = 0.0
+		else:
+			preview_hour = -1.0
+		_update_lighting()
