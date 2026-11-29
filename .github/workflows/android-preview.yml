@@ -56,6 +56,15 @@ jobs:
           python3 -m unittest discover -s tools/materials -p 'test_*.py'
       - name: Fetch locked CC0 material maps and calibrate albedo
         run: python3 tools/fetch_pbr_assets.py
+      - name: Build and render Material Lab in Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/build_material_lab.py
+          python3 tools/materials/validate_lab.py
+          for mode in neutral warm night; do
+            test -s "build/artwork/material-lab/$mode.png"
+          done
       - name: Model, export and render in Blender
         shell: bash
         run: |
@@ -163,7 +172,9 @@ jobs:
           name: gotham-runtime-assets
           path: assets/
       - name: Validate exact Blender asset handoff
-        run: python3 tools/blender/validate_asset.py
+        run: |
+          python3 tools/blender/validate_asset.py
+          python3 tools/materials/validate_lab.py
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
@@ -213,6 +224,25 @@ jobs:
         with:
           name: gotham-blender-review
           path: build/artwork/
+      - name: Capture Material Lab in Godot Mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a godot --display-driver x11 --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --render-thread safe --path . --script res://tools/visual/capture_material_lab.gd 2>&1 | tee "$RUNNER_TEMP/lab-capture.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/lab-capture.log"; then exit 1; fi
+      - name: Compare and publish material samples
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 tools/materials/validate_lab.py --review build/artwork/material-lab build/material-lab-godot build/material-lab-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-material-lab
+          path: |
+            build/artwork/material-lab/
+            build/material-lab-godot/
+            build/material-lab-review/
+          if-no-files-found: error
+          retention-days: 14
       - name: Capture actual Godot Mobile frames
         shell: bash
         run: |

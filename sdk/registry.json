@@ -34,7 +34,12 @@
         "city/hero_materials.gd",
         "city/district_preview.gd",
         "assets/materials/catalog.json",
-        "tools/materials/validate_catalog.py"
+        "tools/materials/validate_catalog.py",
+        "tools/blender/material_adapter.py",
+        "tools/materials/lab_spec.json",
+        "tools/blender/build_material_lab.py",
+        "tools/visual/capture_material_lab.gd",
+        "tools/materials/validate_lab.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

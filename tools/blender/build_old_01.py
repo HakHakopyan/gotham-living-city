@@ -19,56 +19,12 @@ W, D, H = 23.0, 25.0, 29.0  # old_01 canonical dimensions; checked in Godot CI
 groups = {}
 model = []
 
-def srgb(hex_color):
-    hex_color=hex_color.lstrip("#")
-    rgb = [int(hex_color[i:i+2],16)/255 for i in (0,2,4)]
-    return tuple(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4 for v in rgb)
-
-def material(name, color, roughness, metallic=0, emission=0, maps=None, emission_color=None, normal_strength=0.6):
-    m = bpy.data.materials.new(name)
-    m.diffuse_color = (*color, 1)
-    m.use_nodes = True
-    nodes = m.node_tree.nodes
-    links = m.node_tree.links
-    bs = nodes.get("Principled BSDF")
-    bs.inputs["Base Color"].default_value = (*color, 1)
-    bs.inputs["Roughness"].default_value = roughness
-    bs.inputs["Metallic"].default_value = metallic
-    if emission:
-        bs.inputs["Emission Color"].default_value = (*(emission_color or color), 1)
-        bs.inputs["Emission Strength"].default_value = emission
-    if maps:
-        for role, inp in [("albedo", "Base Color"), ("roughness", "Roughness"), ("normal_gl", "Normal")]:
-            p = ROOT / "assets/pbr_downloaded" / f"{maps}_{role}.jpg"
-            if role == "albedo" and maps in ("brick","stone"):
-                p = ROOT / "build/material-studio" / f"{maps}_albedo.png"
-            image = bpy.data.images.load(str(p), check_existing=True)
-            image.colorspace_settings.name = "sRGB" if role == "albedo" else "Non-Color"
-            image.pack()
-            tex = nodes.new("ShaderNodeTexImage")
-            tex.image = image
-            if role == "normal_gl":
-                normal = nodes.new("ShaderNodeNormalMap")
-                normal.inputs["Strength"].default_value = normal_strength
-                links.new(tex.outputs["Color"], normal.inputs["Color"])
-                links.new(normal.outputs["Normal"], bs.inputs[inp])
-            else:
-                links.new(tex.outputs["Color"], bs.inputs[inp])
-    return m
-
-CATALOG_PATH = ROOT / "assets/materials/catalog.json"
-catalog = json.loads(CATALOG_PATH.read_text())
-def catalog_material(material_id):
-    spec=catalog["materials"][material_id]
-    return material(material_id, srgb(spec["base_color"]), spec["roughness"],
-        spec["metallic"], spec["emission_strength"], spec["maps"],
-        srgb(spec["emission_color"]), spec["normal_strength"])
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from material_adapter import CATALOG_PATH,catalog,catalog_material
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parent))
-from architecture import Architecture
 from old_01_geometry import build_geometry
 groups=build_geometry(W,D,H)
 
