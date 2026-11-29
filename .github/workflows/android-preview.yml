@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: art-pipeline-${{ github.workflow }}-${{ github.ref }}
@@ -56,8 +57,19 @@ jobs:
           cache: false
       - name: Install Material Studio dependencies
         run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Restore exact locked material source seed (run 65)
+        id: material_seed
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: gotham-runtime-assets
+          path: build/material-source-seed/
+          run-id: 46271297917
+          github-token: ${{ github.token }}
       - name: Pipeline Core — artwork
         shell: bash
+        env:
+          GOTHAM_MATERIAL_SOURCE_SEED: ${{ steps.material_seed.outcome == 'success' && '1' || '' }}
         run: |
           set -euo pipefail
           mkdir -p build

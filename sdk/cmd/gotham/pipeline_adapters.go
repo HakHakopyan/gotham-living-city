@@ -42,7 +42,7 @@ func toolIdentities(mode string)([]string,error){
  }
  py:=exec.Command(tools[0],"-c","import sys,PIL; print(sys.version); print(PIL.__version__)")
  b,err:=py.Output();if err!=nil{return nil,fmt.Errorf("Python/Pillow identity: %w",err)};ids=append(ids,string(b))
- for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB"}{ids=append(ids,k+"="+os.Getenv(k))}
+ for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB","GOTHAM_MATERIAL_SOURCE_SEED"}{ids=append(ids,k+"="+os.Getenv(k))}
  return ids,nil
 }
 func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
@@ -60,6 +60,8 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  catalog:=[]string{"assets/materials/catalog.json","tools/materials/recipe.json"}
  generated:=paths("assets/generated","old_01.glb","manifest.json","material-studio.json","material_lab/lab.glb","material_lab/manifest.json")
  raw:=sourceMaps()
+ materialInputs:=append([]string{},catalog...)
+ if os.Getenv("GOTHAM_MATERIAL_SOURCE_SEED")=="1"{for _,p:=range raw{materialInputs=append(materialInputs,strings.Replace(p,"assets/","build/material-source-seed/",1))}}
  calibrated:=paths("build/material-studio","brick_albedo.png","stone_albedo.png","material-swatches.png")
  materialOutputs:=combine(raw,calibrated,paths("assets/generated","material-studio.json"))
  labOutputs:=combine(paths("assets/generated/material_lab","lab.glb","manifest.json"),labFrames("build/artwork/material-lab"))
@@ -71,7 +73,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   return python("-m","unittest","discover","-s","tools/materials","-p","test_*.py")
  }}
  art:=[]pipelineTask{preflight,
-  {ID:"materials",Deps:[]string{"preflight"},Inputs:catalog,Outputs:materialOutputs,ResumeSafe:true,Action:func()error{return python("tools/fetch_pbr_assets.py")}},
+  {ID:"materials",Deps:[]string{"preflight"},Inputs:materialInputs,Outputs:materialOutputs,ResumeSafe:true,Action:func()error{return python("tools/fetch_pbr_assets.py")}},
   {ID:"lab_blender",Deps:[]string{"materials"},Inputs:combine(materialOutputs,catalog),Outputs:labOutputs,Action:func()error{return runBlender("tools/blender/build_material_lab.py")}},
   {ID:"hero_blender",Deps:[]string{"materials","lab_blender"},Inputs:combine(materialOutputs,catalog),Outputs:heroOutputs,Action:func()error{return runBlender(a.Builder)}},
   {ID:"art_validate",Deps:[]string{"hero_blender"},Inputs:combine(generated,raw,catalog),Outputs:paths("assets/generated","validation.json"),Action:func()error{
