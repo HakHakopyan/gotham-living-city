@@ -44,6 +44,8 @@ for record in provenance.values():
         assert Path(name).name==name
         assert hashlib.sha256((ASSETS/"pbr_downloaded"/name).read_bytes()).hexdigest()==digest
 assert hashlib.sha256((ASSETS/"materials/catalog.json").read_bytes()).hexdigest()==manifest["catalog_sha256"]
+catalog=json.loads((ASSETS/"materials/catalog.json").read_text())
+assert set(catalog["bindings"].values()) <= {m.get("name") for m in doc["materials"]}, "missing catalog material in GLB"
 studio_path=P/"material-studio.json"
 assert hashlib.sha256(studio_path.read_bytes()).hexdigest()==manifest["material_studio_sha256"]
 studio=json.loads(studio_path.read_text())
