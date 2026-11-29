@@ -21,3 +21,6 @@ Read docs/GOTHAM_SDK.md before art tooling changes. Prefer the CLI and existing 
 
 ## Material library
 Use assets/materials/catalog.json and docs/MATERIAL_LIBRARY.md. Assign stable material IDs instead of per-building color constants. Lock source maps, keep color and data map semantics distinct, validate physical UV dimensions and catalog hashes. Do not mark material approved based on a swatch or a green CI; review real neutral and atmospheric renders. Approved revisions must not be silently changed; record new variants separately.
+
+## Pipeline Core
+Use docs/PIPELINE_CORE.md and `gotham pipeline` as the single task runner. Declare each new adapter's dependencies, exact input files, owned output files and validators. Preserve technical versus art/device review boundaries; do not treat local checkpoint reuse as clean acceptance or a shared cache. Use fresh clean CI for repeat validation. No S02 before S01 acceptance.
