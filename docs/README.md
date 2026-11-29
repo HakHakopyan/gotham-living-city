@@ -20,6 +20,7 @@
 - Границы и ICD: [COMPONENT_BOUNDARIES](COMPONENT_BOUNDARIES.md), [components.lock.json](../components.lock.json).
 - Интеграция: [COMPONENT_INTEGRATION](COMPONENT_INTEGRATION.md), [toolchain.lock.json](../toolchain.lock.json).
 - SDK и DAG: [GOTHAM_SDK](GOTHAM_SDK.md), [PIPELINE_CORE](PIPELINE_CORE.md).
+- Художественное направление: [ART_DIRECTION](ART_DIRECTION.md) — Urban Gothic Noir, правила визуального языка и план N01–N07.
 - Арт: [ART_PIPELINE](ART_PIPELINE.md), [MATERIAL_LIBRARY](MATERIAL_LIBRARY.md), [LIGHTING_STUDIO](LIGHTING_STUDIO.md), [LIGHTING_STUDIO_ICD](LIGHTING_STUDIO_ICD.md).
 
 Исторические/справочные: [ROADMAP](../ROADMAP.md), [preview](preview.md), [CINEMATIC_DISTRICT](CINEMATIC_DISTRICT.md), [PBR_STREET](PBR_STREET.md), [GRAPHICS_BENCHMARK](GRAPHICS_BENCHMARK.md). Они не заменяют актуальные gates или измерения.
