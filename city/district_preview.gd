@@ -3,6 +3,7 @@ const Layout = preload("res://city/district_layout.gd")
 const Profiles = preload("res://city/architecture_profiles.gd")
 const Roofs = preload("res://city/landmark_roofs.gd")
 const PBR = preload("res://city/pbr_materials.gd")
+const BLENDER_ASSET: String = "res://assets/generated/old_01.glb"
 
 var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
@@ -60,6 +61,9 @@ func _ready() -> void:
 		add_child(building)
 		building.position = origin
 		_box(building, Vector3(0, 0.1, 0), Vector3(30, 0.3, 30), sidewalk)
+		if id == "old_01" and ResourceLoader.exists(BLENDER_ASSET):
+			_add_blender_building(building)
+			continue
 		var wall_mesh: MeshInstance3D = _box(building, Vector3(0, h * 0.5 + 0.3, 0), Vector3(w, h, d), stone)
 		if pbr_available:
 			var brick: bool = id.begins_with("old_") or id.begins_with("south_")
@@ -87,6 +91,24 @@ func _ready() -> void:
 	_add_windows(cool, cold_window, "CoolWindows")
 	_add_windows(unlit, dark_window, "UnlitWindows")
 	set_pbr_enabled(pbr_available)
+
+func _add_blender_building(parent: Node3D) -> void:
+	var packed: PackedScene = load(BLENDER_ASSET) as PackedScene
+	if packed == null:
+		push_error("Blender asset is not an imported PackedScene")
+		return
+	var asset := packed.instantiate() as Node3D
+	asset.name = "BlenderArchitecture"
+	parent.add_child(asset)
+	for label: String in ["WarmWindows", "CoolWindows", "UnlitWindows"]:
+		var mesh: MeshInstance3D = asset.find_child(label, true, false) as MeshInstance3D
+		if mesh == null:
+			push_error("Missing Blender dynamic window mesh: " + label)
+			continue
+		match label:
+			"WarmWindows": mesh.material_override = window_material
+			"CoolWindows": mesh.material_override = cold_window
+			_: mesh.material_override = dark_window
 
 func _register_pbr(target: MeshInstance3D, material: Material) -> void:
 	pbr_targets.append(target)
