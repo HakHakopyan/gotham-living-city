@@ -3,6 +3,7 @@ package main
 
 import (
  "context"
+ "bytes"
  "crypto/sha256"
  "encoding/hex"
  "encoding/json"
@@ -98,7 +99,7 @@ func order(m map[string]Asset,id string)([]Asset,error){
   for _,dep:=range a.Dependencies{if seen[dep]{return fmt.Errorf("duplicate dependency %s",dep)};seen[dep]=true;if err:=visit(dep);err!=nil{return err}}
   visiting[k]=false;done[k]=true;out=append(out,a);return nil
  }
- return out,visit(id)
+ if err:=visit(id);err!=nil{return nil,err};return out,nil
 }
 type Planned struct{ID string `json:"id"`; SourceKey string `json:"source_key"`; State string `json:"state"`; Tasks []string `json:"tasks"`}
 func plan(root string,r Registry,m map[string]Asset,id,mode string)([]Planned,error){
@@ -162,8 +163,12 @@ func apkName(root,run,attempt string)(string,error){
 }
 func execute(root string,argv ...string)error{
  ctx,cancel:=context.WithTimeout(context.Background(),30*time.Minute);defer cancel()
- cmd:=exec.CommandContext(ctx,argv[0],argv[1:]...);cmd.Dir=root;cmd.Stdout=os.Stdout;cmd.Stderr=os.Stderr
- if err:=cmd.Run();err!=nil{return fmt.Errorf("%s: %w",argv[0],err)};return nil
+ cmd:=exec.CommandContext(ctx,argv[0],argv[1:]...);cmd.Dir=root
+ var logs bytes.Buffer
+ writer:=io.MultiWriter(os.Stdout,&logs);cmd.Stdout=writer;cmd.Stderr=writer
+ if err:=cmd.Run();err!=nil{return fmt.Errorf("%s: %w",argv[0],err)}
+ for _,line:=range strings.Split(logs.String(),"\n"){line=strings.TrimSpace(line);if strings.HasPrefix(line,"ERROR:")||strings.Contains(line,"SCRIPT ERROR:"){return fmt.Errorf("%s reported %s",argv[0],line)}}
+ return nil
 }
 func executable(env, fallback string)string{if v:=os.Getenv(env);v!=""{return v};return fallback}
 func runAsset(root string,a Asset,mode string)error{
@@ -179,6 +184,8 @@ func runAsset(root string,a Asset,mode string)error{
  case "engine":
   if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err}
   if err:=execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import");err!=nil{return err}
+  if err:=execute(root,godot,"--headless","--path",".","--script","res://tests/preview_checks.gd");err!=nil{return err}
+  if err:=execute(root,godot,"--headless","--path",".","--quit-after","120");err!=nil{return err}
   // Capture requires an actual desktop display or an externally provided Xvfb.
   if err:=execute(root,godot,"--path",".","--rendering-method","mobile","--script","res://tools/visual/capture_hero.gd");err!=nil{return err}
   if err:=execute(root,python,"tools/visual/check_frames.py","build/artwork","build/godot-review","build/visual-review");err!=nil{return err}
