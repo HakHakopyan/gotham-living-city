@@ -55,3 +55,20 @@ func TestModes(t *testing.T){
  root,r,m:=fixture(t);if _,err:=plan(root,r,m,"b","bogus");err==nil{t.Fatal("accepted unknown mode")};p,err:=plan(root,r,m,"b","full");if err!=nil{t.Fatal(err)}
  if strings.Join(p[1].Tasks,",")!="registry,fetch-materials,blender-build,glb-validate,godot-import,godot-tests,godot-capture,frame-check,visual-review,repeat-validation,apk-export,device-acceptance"{t.Fatal("gate order changed")}
 }
+
+func TestCameraEvidence(t *testing.T){
+ b,g:=t.TempDir(),t.TempDir()
+ sha:=strings.Repeat("a",64)
+ views:="[{\"position\":[1,2,3],\"target\":[0,0,1]},{\"position\":[4,5,6],\"target\":[0,0,1]},{\"position\":[7,8,9],\"target\":[0,0,1]}]"
+ put(t,b,"manifest.json","{\"views\":"+views+",\"vertical_fov_degrees\":49,\"glb_sha256\":\""+sha+"\"}")
+ meta:="{\"views\":"+views+",\"vertical_fov_degrees\":49,\"asset_sha256\":\""+sha+"\",\"renderer\":\"mobile\",\"driver\":\"vulkan\"}"
+ put(t,g,"metadata.json",meta);if err:=cameraEvidence(b,g);err!=nil{t.Fatal(err)}
+ put(t,g,"metadata.json",strings.Replace(meta,"49","50",1));if err:=cameraEvidence(b,g);err==nil{t.Fatal("accepted different camera")}
+ put(t,g,"metadata.json",strings.Replace(meta,"vulkan","dummy",1));if err:=cameraEvidence(b,g);err==nil{t.Fatal("accepted dummy renderer")}
+}
+func TestBudget(t *testing.T){
+ root,_,m:=fixture(t);a:=m["a"];put(t,root,a.Artifact,"glb");sha,err:=digest(filepath.Join(root,a.Artifact));if err!=nil{t.Fatal(err)}
+ r:=geometryReport{50,100,1,3,1,sha};raw,_:=json.Marshal(r);put(t,root,"assets/generated/validation.json",string(raw))
+ if err=verifyBudget(root,a);err!=nil{t.Fatal(err)}
+ r.Triangles=101;raw,_=json.Marshal(r);put(t,root,"assets/generated/validation.json",string(raw));if err=verifyBudget(root,a);err==nil{t.Fatal("accepted budget regression")}
+}
