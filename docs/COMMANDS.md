@@ -1,0 +1,41 @@
+# Команды разработки
+
+Из корня репозитория. Go 1.23.12, Godot 4.5.1, Blender 4.2.9, Python с Pillow 11.3.0. JDK/Android SDK — по [CI](../.github/workflows/android-preview.yml). Linux vendor pins — [toolchain.lock.json](../toolchain.lock.json), на Mac использовать Apple Silicon бинарники.
+
+## SDK и проверки
+
+```sh
+mkdir -p build
+(cd sdk && go test -count=1 -race ./... && go vet ./...)
+(cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+python3 tools/integration/verify_components.py
+python3 -m unittest discover -s tools/integration -p 'test_*.py'
+build/gotham-sdk check
+build/gotham-sdk stage
+build/gotham-sdk pipeline run old_01 fast
+```
+
+## Граф и выполнение
+
+```sh
+build/gotham-sdk pipeline plan old_01 review
+build/gotham-sdk pipeline run old_01 review
+build/gotham-sdk pipeline status old_01 review
+build/gotham-sdk pipeline diagnose old_01 review
+build/gotham-sdk pipeline resume old_01 review
+```
+
+Профили: fast, art, engine, review, lighting. Engine требует проверенный handoff; lighting — locked reference/ресурсы и профиль. Не запускать задачи одного workspace одновременно. Resume не равен чистой приемке. GOTHAM_BLENDER, GOTHAM_GODOT, GOTHAM_PYTHON задают пути; GOTHAM_ROOT — корень. На macOS Godot.app обычно содержит Contents/MacOS/Godot.
+
+```sh
+build/gotham-sdk verify-budget old_01
+build/gotham-sdk apk-name 73 2
+```
+
+Первая команда требует построенный артефакт; вторая — пример имени, не скачивание APK.
+
+## CI
+
+[PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13), [Actions](https://github.com/HakHakopyan/gotham-living-city/actions). Проверять HEAD, checkout, run/attempt; при failure читать failed job log; при активном CI не переносить ветку. Полная Android сборка и clean repeat — по действующему workflow.
+
+Полные параметры: [GOTHAM_SDK](GOTHAM_SDK.md), [PIPELINE_CORE](PIPELINE_CORE.md), [LIGHTING_STUDIO_ICD](LIGHTING_STUDIO_ICD.md), [STAGE_VALIDATION](STAGE_VALIDATION.md).

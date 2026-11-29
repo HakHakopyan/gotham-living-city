@@ -1,6 +1,6 @@
 # Журнал проверки этапов Gotham
 
-Правила и критерии: [DEVELOPMENT_STAGES.md](DEVELOPMENT_STAGES.md). Записывать результаты после реализации и повторной проверки. Не отмечать DONE по одному успешному CI.
+Правила и критерии: [DEVELOPMENT_STAGES.md](DEVELOPMENT_STAGES.md). Краткая хронология и причины решений: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md); крупные решения: [ADR](adr/README.md). Записывать результаты после реализации и повторной проверки. Не отмечать DONE по одному успешному CI.
 
 ## S00 — исходная техническая база
 
@@ -131,6 +131,14 @@
 - Runtime 15324909338, Blender 15325836546, visual 15325896480, lab 15324974644 downloaded and CRC checked, all 13 evidence hashes match manifest; art 6/6 PASS, engine 7/7 PASS. GLB remains 43 616 tris / 79 392 verts / 7 429 780 bytes; SHA e9cdfb947ef7f27464c128e0b4d79e55d8a2b7b7ad56b8b6eb6927a78358b8be. Actual 6-pair contact sheet reviewed: darker flat night facade with glowing window panels, repetitive windows/roof, shallow daytime detail, S01 REWORK.
 - [Lighting #9](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46299578871) downloaded neutral 15324864347, warm 15325088387, night 15325511401. ZIP digests/CRC, candidate/baseline/actual hashes, profile metadata and all 24 sweep hashes per profile match. Actual before/after sheets viewed. Neutral 39.4831→30.1176 fit, 25.5452→24.6925 holdout, REWORK (slate/amber/cool regression); warm 36.7750→2.3915 fit, 25.7530→10.0766 holdout CANDIDATE; night 32.1487→1.2711 fit, 30.5058→10.1460 holdout CANDIDATE, preexisting red clipping amber 100%. Neutral and warm differ from #8 despite unchanged component sources; numerical reproducibility remains open. Do not copy lab factors to runtime. No S02, no installation request.
 - C01 baseline #74 full job duration sum 396 s (220 artwork + 176 apk) vs #73 453 s; 57 s observed gain across different environments, not causal proof. APK export incl validation 56 s, engine Core 50 s, Godot/templates 17 s. C02 first real CI and repeat still pending.
+
+## C02 — повторная чистая проверка #75, attempt 2
+
+- [CI #75 attempt 1 и 2](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46300673884) success; SDK #14 (Linux/macOS), Godot #124 и Lighting #10 success. HEAD `da9879ececaeb09b86a8f6fa3aaf4d55cb699479`, фактический checkout обеих jobs attempt 2 `be53a72370a0154ee57edcd08a17853806f7f134`, совпадает с source-commit.txt и integration manifest.
+- Фактически скачан [APK archive 15326462806](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46300673884/artifacts/15326462806), ZIP SHA-256 8d4046ea7bc2ea75d4ee6978c812ec2851e148b1e2aa7ca60c6c3519724871a5; APK gotham-v0.6.0-integration-build75-r2.apk, 93 472 881 bytes, SHA-256 a62fcb13c318c7736e462711bb1e047648376a3f2c9a937503ba41b3ef40f30b совпал с SHA256SUMS и manifest. CRC archive/APK OK, AndroidManifest.xml присутствует, arm64-v8a only, CI apksigner v2 true, badging package org.livingcity.artpipeline v0.6.0-integration/code6.
+- Runtime 15326437287, Blender 15326327811, visual 15326635984, lab 15326680871 реально скачаны; все пять ZIP digests/CRC и 13 manifest evidence hashes совпали; resolved-components byte-identical; art 6/6 PASS, engine 7/7 PASS. GLB 43 616 tris / 79 392 verts / 7 429 780 bytes, SHA e9cdfb947ef7f27464c128e0b4d79e55d8a2b7b7ad56b8b6eb6927a78358b8be. Все три toolchain archive hits проверены SHA-256 по lock; generated outputs заново собраны.
+- Реальные 6 пар hero и 3 lab comparison PNG просмотрены: Godot night остаётся темнее/площе Blender, окна светятся панелями, кровля и фасад повторяемы; материалы Godot светлее, бронза ярче. S01 REWORK, физическая приемка NOT_RUN. Это повтор полной интеграции, не повтор отдельной Lighting Studio #10; численная воспроизводимость lighting остаётся открытой.
+- Замеры C02: provisioning/cache overhead 70 → 47 с, сумма двух jobs 439 → 524 с; см. [CI_OPTIMIZATION.md](CI_OPTIMIZATION.md). Технический повтор подтверждён; сквозное ускорение не доказано. Не просить установки, не начинать S02.
 
 ## Шаблон записи следующего этапа
 

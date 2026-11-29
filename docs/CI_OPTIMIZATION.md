@@ -93,3 +93,21 @@ Status: implementation prepared; 13 offline regression tests PASS on Linux, firs
 ### Completed #74 observation (supersedes earlier pending entry)
 
 Full integration success; APK archive and 13 manifest evidence hashes physically checked, actual visual and lighting artifacts inspected (see STAGE_VALIDATION.md). SDK #13 macOS failure remains to be fixed in C02. Job durations: artwork 220 s + apk 176 s = 396 s (6:36), observed -57 s vs #73 (453 s, 7:33), without queue. Godot/templates 17 s; engine Core 50 s; APK export and validation 56 s. Differences include network/runner variations and increased art Core time; no causal claim or clean-repeat performance verdict. C02 must be measured against both runs and separately against cold/warm runs on its own exact SHA.
+
+## C02 — measured warm repeat #75 (29.11.2026)
+
+[Run #75](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46300673884), same HEAD `da9879ececaeb09b86a8f6fa3aaf4d55cb699479` / checkout `be53a72370a0154ee57edcd08a17853806f7f134`. Both attempts successful; SDK Linux/macOS, Godot, Lighting #10 successful. Actual repeat APK, all 13 evidence hashes and real contact sheets verified, see STAGE_VALIDATION.md. No acceptance gate relaxed.
+
+| Metric (seconds, without queue) | attempt 1 | attempt 2 |
+|---|---:|---:|
+| Blender cache restore + provisioning + save | 32 | 23 |
+| Godot/templates restore + provisioning + saves | 38 | 24 |
+| Combined toolchain overhead | 70 | 47 |
+| Core artwork | 132 | 220 |
+| Core engine | 63 | 81 |
+| Export + validation | 69 | 80 |
+| Artwork job | 196 | 274 |
+| APK job | 243 | 250 |
+| Sequential job sum | 439 | 524 |
+
+Repeat logs verify all three actual cache hits and pinned SHA-256; fetch+verify Blender 0.284 s, Godot 0.054 s, templates 0.957 s (extraction and restore separate). First attempt already included a Godot hit, so it is not a fully cold baseline. Observed toolchain gain 23 s, but whole pipeline slower by 85 s, mainly render/runner variability; not causal or median evidence. Decision: retain verified archive mechanism provisionally for resilience; need repeated controlled timing before declaring end-to-end speedup or removing a cache. C03 profiling prepared at 24c26389d4ace59b1d35609f1b9221743a681800; not applied, rebase on actual HEAD before use.

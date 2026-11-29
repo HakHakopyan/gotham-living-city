@@ -1,5 +1,7 @@
 # ADR: central integration repository and independently versioned components
 
+Decision index: [ADR-0002](adr/0002-component-boundaries.md). The historical extraction proposal below is not the current implementation plan; the binding [component boundaries](COMPONENT_BOUNDARIES.md) and owner-approved local_snapshot layout govern.
+
 Status: local-snapshot integration is the owner-approved current layout; external extraction is optional and deferred. Scope: S01 tooling only. The existing gotham-living-city repository remains the central integrator and product source of truth. No city expansion, no changes to prod or currently running CI.
 
 ## Decision
