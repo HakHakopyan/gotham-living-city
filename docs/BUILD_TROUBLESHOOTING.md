@@ -116,3 +116,13 @@ textures/vram_compression/import_etc2_astc=true
 - [Pipeline run 48](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255682020): system dependencies installed, then curl returned HTTP 403 downloading Blender 4.2.9 from download.blender.org (exit 22). No Blender render or APK produced.
 - Proposed fix: try published Blender mirrors as alternate distribution endpoints, still requiring the SHA-256 manifest and a successful strict checksum comparison before extracting. No checksum bypass. Actual network availability remains to be verified.
 - Official mirrors: https://projects.blender.org/infrastructure/mirror/wiki
+
+- Коммит зеркал: [4b4c563](https://github.com/HakHakopyan/gotham-living-city/commit/4b4c5635362314b712e2dc1538b6ebf0f0fd4db2). Проверка подтверждена в [запуске №49](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839): artwork success, оба архива опубликованы; повторная проверка хешей на Android job прошла.
+
+## 11. Godot 4.4.1: сбой создания превью при headless импорте GLB
+
+- 29.11.2026, [запуск №49, job apk](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839/job/141324422405), шаг Import and test. Точное сообщение: `ERROR: Parameter "t" is null.` at `texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)` во время Saving сцены old_01.glb. Строгий grep ERROR остановил job с exit code 1 до тестов и экспорта. Подпись и AndroidManifest в этом запуске ещё не проверены.
+- GLB прошёл обе проверки: 17 604 треугольника, 35 208 вершин, 7 примитивов, 6 встроенных изображений, 5 754 612 байт. Архивы [Blender review](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839/artifacts/15308330294) и [runtime](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839/artifacts/15307722438) существуют, но APK нет.
+- Диагноз: точное совпадение с известной регрессией Godot 4.4.1 [#108994](https://github.com/godotengine/godot/issues/108994), где dummy renderer при импорте 3D-сцены не может получить изображение viewport для миниатюры. Исправлена upstream в 4.5. Проблема не указывает на повреждение GLB; окончательное подтверждение после повторного CI.
+- Исправление [cd08791](https://github.com/HakHakopyan/gotham-living-city/commit/cd08791f7fe91bfa4bf6cc3bb1fbc4614a4c72a3): установить Xvfb/Mesa и выполнить импорт редактором с настоящим программным OpenGL renderer (X11, gl_compatibility, Dummy audio). Это флаг только для импорта в CI, не изменение мобильного рендерера проекта. Headless тесты, экспорт, строгие проверки ERROR, хешей, геометрии, подписи и манифеста сохранены без исключений. Версию Godot и шаблонов не меняли.
+- Статус исправления: отправлено; ожидается подтверждение повторным CI.
