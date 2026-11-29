@@ -116,21 +116,22 @@ func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)
   if journal.Schema!=1||journal.Asset!=asset||journal.Mode!=mode||journal.Source!=source||journal.Tasks==nil{return errors.New("resume inputs changed; start a fresh run")}
   journal.State="RUNNING";journal.Review="NOT_REVIEWED"
  }
+ prior:=journal.Tasks
+ journal.Tasks=map[string]taskRecord{}
  if err=atomicJSON(path,journal);err!=nil{return err}
  completed:=map[string]bool{}
  for _,t:=range ordered{
   for _,dep:=range t.Deps{if !completed[dep]{return fmt.Errorf("dependency not completed %s",dep)}}
   before,err:=fileHashes(root,t.Inputs)
-  prev:=journal.Tasks[t.ID]
+  prev:=prior[t.ID]
   if err==nil&&resume&&t.ResumeSafe&&len(t.Outputs)>0&&prev.Status=="PASS"&&sameHashes(before,prev.Inputs){
    existing,e:=fileHashes(root,t.Outputs)
-   if e==nil&&sameHashes(existing,prev.Outputs){fmt.Println("REUSE verified local checkpoint",t.ID);completed[t.ID]=true;continue}
+   if e==nil&&sameHashes(existing,prev.Outputs){fmt.Println("REUSE verified local checkpoint",t.ID);journal.Tasks[t.ID]=prev;completed[t.ID]=true;if e:=atomicJSON(path,journal);e!=nil{return e};continue}
   }
   rec:=taskRecord{Status:"RUNNING",Started:utc(),Inputs:before,Attempts:prev.Attempts+1}
   journal.Tasks[t.ID]=rec
-  // Invalidate all descendants before doing work; a failed action cannot retain
-  // an old downstream PASS in the current journal.
-  for _,later:=range ordered{if !completed[later.ID]&&later.ID!=t.ID{delete(journal.Tasks,later.ID)}}
+  // Only current verified tasks appear in the new journal; prior checkpoints
+  // are separately considered when their inputs and outputs still match.
   if e:=atomicJSON(path,journal);e!=nil{return e}
   fmt.Println("RUN",t.ID)
   if err==nil{err=clearOutputs(root,t.Outputs)}
