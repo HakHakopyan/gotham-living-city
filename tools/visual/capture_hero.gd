@@ -99,7 +99,7 @@ func _capture() -> void:
 	camera.current = true
 	var out: String = ProjectSettings.globalize_path("res://build/godot-review")
 	DirAccess.make_dir_recursive_absolute(out)
-	var info: Dictionary = {"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"engine":Engine.get_version_info(),"resolution":[720,960],"views":manifest["views"],"vertical_fov_degrees":camera.fov,"asset_sha256":manifest["glb_sha256"],"note":"Isolated hero scene; software Vulkan CI, not Android GPU. Lighting approximates offline rig; not equivalent GI.","tonemap":"filmic"}
+	var info: Dictionary = {"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"engine":Engine.get_version_info(),"resolution":[720,960],"views":manifest["views"],"vertical_fov_degrees":camera.fov,"asset_sha256":manifest["glb_sha256"],"note":"Isolated hero scene; software Vulkan CI, not Android GPU. Lighting approximates offline rig; not equivalent GI.","tonemap":"filmic","asset_revision":manifest.get("revision",""),"night_window_scale":manifest.get("night_window_scale",1.0)}
 	info["gpu_name"] = RenderingServer.get_video_adapter_name()
 	info["gpu_api"] = RenderingServer.get_video_adapter_api_version()
 	info["warmup_frames"] = WARMUP_FRAMES
@@ -108,16 +108,16 @@ func _capture() -> void:
 	var settings: Dictionary = {}
 	for mode: String in ["night","day"]:
 		var day: bool = mode == "day"
-		env.background_color = Color("#778b9c") if day else Color("#182538")
-		env.ambient_light_color = Color("#a5bacd") if day else Color("#637d9d")
-		env.ambient_light_energy = 0.65 if day else 0.36
+		env.background_color = Color("#778b9c") if day else Color("#0c1726")
+		env.ambient_light_color = Color("#a5bacd") if day else Color("#718cac")
+		env.ambient_light_energy = 0.48 if day else 0.40
 		moon.light_color = Color("#fff1da") if day else Color("#a6c5ff")
-		moon.light_energy = 1.1 if day else 0.52
-		fill.light_energy = 0.0 if day else 2.0
+		moon.light_energy = 1.25 if day else 0.90
+		fill.light_energy = 0.0 if day else 5.0
 		rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
-		rim.light_energy = 0.24 if day else 0.15
+		rim.light_energy = 0.28 if day else 0.42
 		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
-		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"rim_energy":rim.light_energy,"exposure":env.tonemap_exposure,"background":env.background_color.to_html()}
+		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"fill_color":fill.light_color.to_html(),"fill_position":[fill.position.x,fill.position.y,fill.position.z],"fill_range":fill.omni_range,"rim_energy":rim.light_energy,"rim_color":rim.light_color.to_html(),"exposure":env.tonemap_exposure,"background":env.background_color.to_html()}
 		var views: Array = manifest["views"]
 		for i: int in range(views.size()):
 			camera.position = _vec(views[i]["position"])

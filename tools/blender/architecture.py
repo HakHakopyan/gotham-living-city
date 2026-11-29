@@ -74,8 +74,8 @@ class Architecture:
         outer=self.arch_head(u,z,r+0.21,rise+0.24)
         self.arch_ring(side,head,outer)
         self.facade_box("Stone",side,u,bottom-0.13,width+0.55,0.24,0.8,-0.15)
-        self.facade_box("Metal",side,u,bottom+spring/2,0.055,spring,0.10,-0.53)
-        self.facade_box("Metal",side,u,bottom+spring*0.52,width-0.10,0.065,0.09,-0.53)
+        self.facade_box("Metal",side,u,bottom+spring/2,0.105,spring,0.18,-0.49)
+        self.facade_box("Metal",side,u,bottom+spring*0.52,width-0.10,0.115,0.16,-0.49)
         # Opaque masonry above the pointed opening, within its rectangular bay.
         top=z+rise+0.26
         self.profile_prism("Masonry",side,list(reversed(outer))+[(outer[0][0],top),(outer[-1][0],top)],-0.9,0.0)

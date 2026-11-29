@@ -10,7 +10,7 @@
     {
       "id": "old_01",
       "kind": "building",
-      "revision": "S01-r4",
+      "revision": "S01-r5",
       "state": "REWORK",
       "dimensions_m": [
         23,
@@ -39,7 +39,10 @@
         "tools/materials/lab_spec.json",
         "tools/blender/build_material_lab.py",
         "tools/visual/capture_material_lab.gd",
-        "tools/materials/validate_lab.py"
+        "tools/materials/validate_lab.py",
+        "city/preview.gd",
+        "engine/camera/camera_route.gd",
+        "city/storm_overlay.gd"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

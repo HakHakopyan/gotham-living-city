@@ -36,6 +36,8 @@ assert vertices <= 120000 and primitives <= 12, (vertices,primitives)
 assert len(raw) <= 16*1024*1024, len(raw)
 assert len(doc.get("images",[])) <= 9
 assert manifest["canonical_dimensions_m"] == [23,25,29]
+scale=manifest.get("night_window_scale",1.0)
+assert type(scale) in (float,int) and 0 <= scale <= 1, "invalid scene window scale"
 provenance=json.loads((ASSETS/"pbr_downloaded/provenance.json").read_text())
 assert len(provenance)==3
 for record in provenance.values():

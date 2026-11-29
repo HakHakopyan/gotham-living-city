@@ -27,10 +27,11 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
     taper("Roof",0,0,35.55,7.6,8.8,4.1,4.6,2.7)
     taper("Roof",0,0,38.25,4.1,4.6,.18,.18,2.7)
     for side in range(4):
+        # Strong vertical center bay, carved plinth and projecting entry canopy.
         # Ground floor: arched portal, flanking tall shopfronts.
         ground=[]
         for u in (-8.4,-5.6,-2.8,0,2.8,5.6,8.4):
-            width=2.1 if u==0 else 1.72
+            width=2.26 if u==0 else 1.72
             ground.append((u,.68,width,2.55,.97,"WarmWindows" if u!=0 else "UnlitWindows"))
         shell_row(side,.3,4.84,ground)
         for floor in range(6):
@@ -38,10 +39,10 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             openings=[]
             for col in range(-3,4):
                 u=col*2.8
-                key=(floor*19+col*7+side*5)%11
-                glass="UnlitWindows" if key<5 else ("CoolWindows" if key<7 else "WarmWindows")
-                width=1.48 if col in (-2,0,2) else 1.20
-                rise=.82 if floor in (0,5) else .52
+                key=(floor*19+col*7+side*5)%17
+                glass="UnlitWindows" if key<10 else ("CoolWindows" if key==16 else "WarmWindows")
+                width=1.54 if col==0 else (1.42 if col in (-2,2) else 1.18)
+                rise=.90 if floor in (0,5) and col==0 else (.74 if floor in (0,5) else .42)
                 openings.append((u,low+.35,width,1.55,rise,glass))
             shell_row(side,low,low+3.4,openings)
         # Attic openings and uninterrupted vertical ribs between windows.
@@ -54,6 +55,30 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             facade_box("Stone",side,u,4.60,1.82,.16,.28,.10)
         for u in (-9.8,-4.2,4.2,9.8):
             facade_box("Stone",side,u,2.56,.52,4.45,.42,.13)
+        # Large readable features before miniature ornament: paired center piers,
+        # two belt cornices, a recessed entrance and rhythmically placed balconies.
+        for u in (-1.40,1.40):
+            facade_box("Stone",side,u,16.9,.38,23.1,.60,.24)
+            facade_box("Stone",side,u,5.55,.65,.42,.80,.24)
+            facade_box("Stone",side,u,28.90,.74,.50,.92,.28)
+        for u in (-1.52,1.52):
+            facade_box("Stone",side,u,2.38,.50,3.8,.85,.30)
+            facade_box("Stone",side,u,4.30,.78,.35,1.10,.35)
+        facade_box("Stone",side,0,4.64,4.20,.32,1.65,.58)
+        facade_box("Roof",side,0,4.86,3.85,.16,1.44,.52)
+        # Repeated horizontal shadows at major storey divisions.
+        for z in (12.08,22.28):
+            facade_box("Stone",side,0,z, (W if side<2 else D)-1.0,.22,.52,.16)
+        # Two shallow central balconies per face with solid plinth and dark rails.
+        for z in (8.82,19.02):
+            facade_box("Stone",side,0,z,2.66,.25,1.08,.40)
+            facade_box("Metal",side,0,z+.70,2.50,.075,.09,.91)
+            for u in (-1.15,-.58,0,.58,1.15):
+                facade_box("Metal",side,u,z+.37,.065,.66,.08,.91)
+        # Sculptural roof parapet and central pediment; readable against the sky.
+        facade_box("Stone",side,0,29.52,8.0,.52,.63,.18)
+        arch.profile_prism("Stone",side,[(-2.8,29.72),(2.8,29.72),(0,32.0)],-.34,.24)
+        facade_box("Metal",side,0,30.23,.14,.95,.20,.30)
         # Rooftop dormers are deliberately shallow, inside the footprint.
         for u in (-5.6,5.6):
             if side<2:

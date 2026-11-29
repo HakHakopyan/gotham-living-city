@@ -79,3 +79,7 @@ Central integration owns `toolchain.lock.json`, `tools/integration/toolchain.py`
 ## Дополнение ICD: Android export profiling (C03a)
 
 Central integration owns `tools/integration/gradle_timing_wrapper.sh`, its regression tests and workflow. Instrumentation is installed only into fresh verified Android template directory. Input: original executable wrapper in the same directory and `GOTHAM_GRADLE_TIMINGS` path outside project outputs; delegate all original argv/streams and return code unchanged. Profile TSV schema v1: header elapsed_seconds / exit_code, nonnegative integer seconds, integer exit code per actual invocation; aggregate directory sizes in KiB are diagnostic only. Never log arguments/signing data. Missing original, missing/invalid successful timings or nonzero exit fails export; preserve APK verification independently. No runtime/component dependency changes or Gradle/Maven caching. Affected-task/isolation design: [ADR-0007](adr/0007-bounded-incremental-pipeline.md).
+
+## Дополнение ICD: hero scene radiance
+
+Render manifest for old_01 may include night_window_scale, a finite number in [0,1] (default 1 for earlier assets). It scales catalog emission only for the S01 hero scene, not global material definitions or Material Lab. Quality checks bounds; runtime binds the asset manifest with catalog materials. Render and runtime use the same scene parameter. A focused hero camera uses stable layout center; no new city geometry or dependency edge. The lab remains independently pinned. Any promotion requires actual art/device review.

@@ -25,6 +25,13 @@ func _initialize() -> void:
 	for i: int in range(960):
 		var p: Vector3 = Route.position_at(float(i) / 10.0)
 		_check(Vector2(p.x, p.z).length() > 99.0 and p.y > 0.0, "exterior camera clearance")
+	var hero: Vector3=Vector3(float(second[0]["x"]),0.0,float(second[0]["z"]))
+	_check(Route.hero_position_at(0.0,hero).is_equal_approx(Route.hero_position_at(Route.HERO_DURATION,hero)), "hero camera loop")
+	for i: int in range(320):
+		var pos: Vector3=Route.hero_position_at(float(i)/10.0,hero)
+		_check(pos.x < hero.x-20.0 and pos.z < hero.z-20.0 and pos.y>0.0,"hero exterior arc")
+		for b: Dictionary in second:
+			_check(absf(pos.x-float(b["x"]))>float(b["w"])/2.0+1.0 or absf(pos.z-float(b["z"]))>float(b["d"])/2.0+1.0,"hero camera clearance")
 	_check(Clock.daylight(12.0) > 0.99 and Clock.daylight(0.0) < 0.01, "day and night")
 	_check(is_equal_approx(Clock.daylight(2.0), Clock.daylight(26.0)), "clock wraps")
 	_check(Clock.twilight(6.0) > Clock.twilight(12.0), "dawn")
