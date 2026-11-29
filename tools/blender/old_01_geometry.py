@@ -1,92 +1,103 @@
-"""S01 building recipe. Pure Python; inspect geometry before starting Blender."""
+"""S01 N01: 1920s commercial masonry block, in meters; no Blender dependency."""
 from architecture import Architecture
+
+
+def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
+    """Cut actual rectangular openings in a 0.9 m shell; glass faces outward."""
+    half = (arch.w if side < 2 else arch.d) / 2
+    edge = -half + .44
+    end = half - .44
+    for u, bottom, width, height, glass in openings:
+        left, right = u - width / 2, u + width / 2
+        top = bottom + height
+        if width <= .30 or height <= .30 or left < edge - 1e-8 or right > end + 1e-8 or bottom < low or top > high:
+            raise ValueError("invalid or overlapping rectangular opening")
+        def fill(l, r, b, t):
+            if r-l > 1e-8 and t-b > 1e-8:
+                arch.facade_box(wall, side, (l+r)/2, (b+t)/2, r-l, t-b, .9, -.45)
+        fill(edge, left, low, high)
+        fill(left, right, low, bottom)
+        fill(left, right, top, high)
+        # Window is behind the outer facade by 0.56 m, with a metal frame.
+        points = [(left,bottom),(right,bottom),(right,top),(left,top)]
+        arch.poly(glass, [arch.face_point(side,x,-.56,z) for x,z in points], [(3,2,1,0)])
+        for x in (left+.045,right-.045):
+            arch.facade_box("Metal",side,x,(bottom+top)/2,.09,height,.12,-.50)
+        for z in (bottom+.045,top-.045):
+            arch.facade_box("Metal",side,u,z,width-.18,.09,.12,-.50)
+        arch.facade_box("Metal",side,u,(bottom+top)/2,.075,height-.18,.12,-.50)
+        if height > 2.8:
+            arch.facade_box("Metal",side,u,top-.55,width-.18,.09,.12,-.50)
+        if bottom > low+.14:
+            arch.facade_box("Stone",side,u,bottom-.065,width+.12,.13,.94,-.39)
+        edge = right
+    if end-edge > 1e-8:
+        arch.facade_box(wall,side,(edge+end)/2,(low+high)/2,end-edge,high-low,.9,-.45)
+
 
 def build_geometry(W=23.0,D=25.0,H=29.0):
     groups={}
     arch=Architecture(W,D,groups)
-    box,taper,facade_box,shell_row=arch.box,arch.taper,arch.facade_box,arch.shell_row
-
-    # S01: a recessed masonry shell, not a solid block with stickers.
-    # A 0.9 m setback core leaves room for actual window reveals.
-    box("Masonry",0,0,H/2+0.3,W-1.8,D-1.8,H)
-
-    # Corner buttresses define the silhouette; interior core and shell stay canonical.
+    box,fb=arch.box,arch.facade_box
+    # Opaque core behind the continuous recessed shell, no wall across the glass.
+    box("Masonry",0,0,(.30+28.70)/2,W-1.8,D-1.8,28.40)
     for sx in (-1,1):
         for sy in (-1,1):
-            x,y=sx*(W/2-0.45),sy*(D/2-0.45)
-            box("Stone",x,y,14.8,0.96,0.96,29.0)
-            box("Stone",x,y,29.7,1.3,1.3,1.1)
-            taper("Roof",x,y,30.25,1.25,1.25,0.08,0.08,3.8)
-    # Horizontal bands are concentrated at floor transitions, not across window panes.
-    for z,widen,height in [(0.48,.24,.35),(4.95,.36,.25),(5.19,.15,.16),(25.65,.24,.23),(29.12,.52,.32),(29.34,.25,.12)]:
-        box("Stone",0,0,z,W+widen,D+widen,height)
-    taper("Roof",0,0,29.34,W*.97,D*.97,W*.66,D*.66,4.35)
-    box("Stone",0,0,33.78,W*.67,D*.67,.22)
-    # Center pavilion and stepped copper/slate crown.
-    box("Masonry",0,0,34.65,7.2,8.4,1.8)
-    taper("Roof",0,0,35.55,7.6,8.8,4.1,4.6,2.7)
-    taper("Roof",0,0,38.25,4.1,4.6,.18,.18,2.7)
+            x,y=sx*(W/2-.45),sy*(D/2-.45)
+            box("Stone",x,y,2.52,.90,.90,4.44)
+            box("Masonry",x,y,16.75,.90,.90,24.0)
+    # The heavy base and upper cornice terminate whole facade zones.
+    for z,projection,height in [( .15,.10,.30),(4.85,.30,.34),(5.15,.12,.20),(25.42,.20,.24),(28.57,.14,.24)]:
+        box("Stone",0,0,z,W+projection,D+projection,height)
     for side in range(4):
-        # Strong vertical center bay, carved plinth and projecting entry canopy.
-        # Ground floor: arched portal, flanking tall shopfronts.
-        ground=[]
-        for u in (-8.4,-5.6,-2.8,0,2.8,5.6,8.4):
-            width=2.26 if u==0 else 1.72
-            ground.append((u,.68,width,2.55,.97,"WarmWindows" if u!=0 else "UnlitWindows"))
-        shell_row(side,.3,4.84,ground)
+        if side==0:
+            ground=[(-8,.70,2.85,3.35,"WarmWindows"),(-4,.70,2.85,3.35,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.70,2.85,3.35,"WarmWindows"),(8,.70,2.85,3.35,"UnlitWindows")]
+            cols=[i*2.8 for i in range(-3,4)]
+        elif side==3:
+            ground=[(u,.75,2.45,3.20,"WarmWindows" if i in (0,3) else "UnlitWindows") for i,u in enumerate((-9,-5.4,-1.8,1.8,5.4,9))]
+            cols=[i*3.1 for i in range(-3,4)]
+        else:
+            # Less public rear and west elevations: service opening, smaller windows.
+            ground=[(-8,.30,2.45,3.10,"UnlitWindows"),(-3.2,1.2,1.45,2.10,"UnlitWindows"),(0,1.2,1.45,2.10,"UnlitWindows"),(3.2,1.2,1.45,2.10,"WarmWindows"),(8,1.2,1.45,2.10,"UnlitWindows")]
+            cols=[-8,-4.8,-1.6,1.6,4.8,8]
+        rectangular_row(arch,side,.30,4.68,ground,"Stone")
+        # Mid-rise office floors: regular vertical rhythm with real spandrels.
         for floor in range(6):
-            low=5.28+floor*3.4
+            low=5.25+floor*3.34
             openings=[]
-            for col in range(-3,4):
-                u=col*2.8
-                key=(floor*19+col*7+side*5)%17
+            for i,u in enumerate(cols):
+                key=(floor*19+(i-3)*7+side*5)%17
                 glass="UnlitWindows" if key<10 else ("CoolWindows" if key==16 else "WarmWindows")
-                width=1.54 if col==0 else (1.42 if col in (-2,2) else 1.18)
-                rise=.90 if floor in (0,5) and col==0 else (.74 if floor in (0,5) else .42)
-                openings.append((u,low+.35,width,1.55,rise,glass))
-            shell_row(side,low,low+3.4,openings)
-        # Attic openings and uninterrupted vertical ribs between windows.
-        openings=[(col*2.8,26.05,1.15,1.35,.72,"UnlitWindows") for col in range(-3,4)]
-        shell_row(side,25.68,29.12,openings)
-        for u in (-9.8,-4.2,4.2,9.8):
-            facade_box("Stone",side,u,16.95,.28,23.05,.43,.09)
-            facade_box("Stone",side,u,28.1,.62,.65,.56,.14)
-        for u in (-8.4,-5.6,-2.8,2.8,5.6,8.4):
-            facade_box("Stone",side,u,4.60,1.82,.16,.28,.10)
-        for u in (-9.8,-4.2,4.2,9.8):
-            facade_box("Stone",side,u,2.56,.52,4.45,.42,.13)
-        # Large readable features before miniature ornament: paired center piers,
-        # two belt cornices, a recessed entrance and rhythmically placed balconies.
-        for u in (-1.40,1.40):
-            facade_box("Stone",side,u,16.9,.38,23.1,.60,.24)
-            facade_box("Stone",side,u,5.55,.65,.42,.80,.24)
-            facade_box("Stone",side,u,28.90,.74,.50,.92,.28)
-        for u in (-1.52,1.52):
-            facade_box("Stone",side,u,2.38,.50,3.8,.85,.30)
-            facade_box("Stone",side,u,4.30,.78,.35,1.10,.35)
-        facade_box("Stone",side,0,4.64,4.20,.32,1.65,.58)
-        facade_box("Roof",side,0,4.86,3.85,.16,1.44,.52)
-        # Repeated horizontal shadows at major storey divisions.
-        for z in (12.08,22.28):
-            facade_box("Stone",side,0,z, (W if side<2 else D)-1.0,.22,.52,.16)
-        # Two shallow central balconies per face with solid plinth and dark rails.
-        for z in (8.82,19.02):
-            facade_box("Stone",side,0,z,2.66,.25,1.08,.40)
-            facade_box("Metal",side,0,z+.70,2.50,.075,.09,.91)
-            for u in (-1.15,-.58,0,.58,1.15):
-                facade_box("Metal",side,u,z+.37,.065,.66,.08,.91)
-        # Sculptural roof parapet and central pediment; readable against the sky.
-        facade_box("Stone",side,0,29.52,8.0,.52,.63,.18)
-        arch.profile_prism("Stone",side,[(-2.8,29.72),(2.8,29.72),(0,32.0)],-.34,.24)
-        facade_box("Metal",side,0,30.23,.14,.95,.20,.30)
-        # Rooftop dormers are deliberately shallow, inside the footprint.
-        for u in (-5.6,5.6):
-            if side<2:
-                y=(-1 if side==0 else 1)*D*.37
-                box("Stone",u,y,31.0,1.6,1.2,2.5)
-                taper("Roof",u,y,32.25,2.0,1.6,.12,1.4,1.35)
-            else:
-                x=(-1 if side==2 else 1)*W*.37
-                box("Stone",x,u,31.0,1.2,1.6,2.5)
-                taper("Roof",x,u,32.25,1.6,2.0,1.4,.12,1.35)
+                width=1.65 if side in (0,3) else 1.45
+                openings.append((u,low+.55,width,2.24,glass))
+            rectangular_row(arch,side,low,low+3.34,openings)
+        # Narrower top-floor windows, vertical termination and shallow stone caps.
+        rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
+        for left,right in zip(cols,cols[1:]):
+            u=(left+right)/2
+            fb("Masonry",side,u,15.28,.42,20.06,.30,.09)
+            fb("Stone",side,u,25.24,.57,.45,.43,.13)
+        # Flat parapet with stepped public-side center, no spires or pitched roof.
+        length=(W if side<2 else D)-.90
+        fb("Stone",side,0,28.76,length,.48,.36,-.18)
+        if side in (0,3):
+            fb("Stone",side,0,29.06,8.4,.28,.42,-.19)
+            fb("Stone",side,0,29.28,5.0,.16,.46,-.20)
+    # Only the main street gets the oversized central portal and canopy.
+    for u in (-1.62,1.62):
+        fb("Stone",0,u,2.44,.46,4.30,.66,.23)
+    fb("Stone",0,0,4.37,3.90,.38,.76,.30)
+    fb("Metal",0,0,3.86,3.55,.14,1.55,.64)
+    # Small service-side vents above the ground-floor openings.
+    for side in (1,2):
+        for u in (-3.2,3.2):
+            fb("Metal",side,u,4.01,1.0,.36,.15,.07)
+            for z in (3.91,4.01,4.11):
+                fb("Stone",side,u,z,.87,.035,.08,.17)
+    # Flat roof and asymmetric lift/ventilation plant, contained in the footprint.
+    box("Roof",0,0,28.48,W-1.0,D-1.0,.20)
+    box("Masonry",-3.6,4.8,29.70,5.4,5.0,2.24)
+    box("Roof",-3.6,4.8,30.91,5.7,5.3,.18)
+    box("Metal",3.7,5.5,29.12,2.5,1.9,1.08)
+    box("Metal",3.7,5.5,29.72,2.8,2.2,.12)
     return groups
