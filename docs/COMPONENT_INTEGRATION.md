@@ -1,6 +1,6 @@
 # ADR: central integration repository and independently versioned components
 
-Status: transitional local-snapshot integration implemented; external repository migration blocked. Scope: S01 tooling only. The existing gotham-living-city repository remains the central integrator and product source of truth. No city expansion, no changes to prod or currently running CI.
+Status: local-snapshot integration is the owner-approved current layout; external extraction is optional and deferred. Scope: S01 tooling only. The existing gotham-living-city repository remains the central integrator and product source of truth. No city expansion, no changes to prod or currently running CI.
 
 ## Decision
 Component source repositories can evolve independently. The central repository pins exact compatible versions, resolves dependencies and runs integration, visual review, clean repeat validation and APK production. A single executable is optional; use the appropriate packaging for each component. No network microservices or new runtime infrastructure merely to separate repositories.
@@ -41,3 +41,6 @@ The central Android CI preserves existing Pipeline Core checks and adds a build 
 To update a local component: modify the owning files, explicitly bump the component version and update the lock to the exact new blob IDs/base commit; adjust exact dependent pins and run contract tests. No automatic lock rewriting during a build. Future external repositories use immutable release pins in an extended resolver; local layout currently cannot download external components. Physical separation needs repository creation and connector access. Prepare all components as groups now rather than waiting on materials; extract each in a separately tested PR without changing runtime behavior. Do not remove local sources until external handoff has been demonstrated.
 
 Acceptance: seven negative/positive lock tests on Linux/macOS, central full clean CI, actual archive and manifest verification, second clean run, visual and device review. No artistic improvement is claimed from repository restructuring.
+
+## Normative boundary policy
+The owner explicitly chose to keep source files in this repository for now. [COMPONENT_BOUNDARIES.md](COMPONENT_BOUNDARIES.md) is the binding ownership, ICD, dependency and extraction-readiness specification. The earlier extraction order is a future option, not an instruction to create repositories now. Do not mix responsibilities while sharing a repository.

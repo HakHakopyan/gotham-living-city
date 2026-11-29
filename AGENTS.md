@@ -27,3 +27,6 @@ Use docs/PIPELINE_CORE.md and `gotham pipeline` as the single task runner. Decla
 
 ## Central component integration
 Follow docs/COMPONENT_INTEGRATION.md. All current component source groups are pinned in components.lock.json; update component version, exact blob pins and dependent compatibility versions explicitly when changing owned files. Verify lock before integration. Do not claim external packages or separate repositories exist while layout is local_snapshot. Central integration manifest and actual APK verification are mandatory; stage/visual gates unchanged.
+
+## Mandatory component boundaries and extraction readiness
+Read [docs/COMPONENT_BOUNDARIES.md](docs/COMPONENT_BOUNDARIES.md) before any change. Treat it as the binding component ICD and ownership policy; the current local_snapshot layout is intentional. Identify the owner, declared dependencies, public contract and version impact before editing. Never mix domain responsibilities, introduce implicit dependencies, duplicate implementations, or let central orchestration absorb component logic. Update lock, tests and ICD together. Do not physically split repositories without the extraction checklist and clean integration evidence. Continue work automatically within the current permitted stage; stage and device/art gates remain mandatory.
