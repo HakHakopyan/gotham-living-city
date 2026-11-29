@@ -2,7 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
-from PIL import Image, ImageStat
+from PIL import Image, ImageStat, ImageOps, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 RECIPE = Path(__file__).with_name("recipe.json")
@@ -46,6 +46,25 @@ def build(source, output, report_path, recipe):
     report={"schema":1,"recipe_sha256":sha(RECIPE),"pillow":Image.__version__,"materials":records}
     report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(json.dumps(report,indent=2)+"\n")
+    # This is a texture swatch sheet, not a 3D render or art approval.
+    labels=list(recipe["materials"])
+    sheet=Image.new("RGB",(960,240*len(labels)),"#262b31")
+    draw=ImageDraw.Draw(sheet)
+    for row,label in enumerate(labels):
+        y=row*240
+        for col,(caption,path) in enumerate((
+            ("Source albedo",source/f"{label}_albedo.jpg"),
+            ("Calibrated albedo",output/f"{label}_albedo.png"),
+            ("Normal GL",source/f"{label}_normal_gl.jpg"),
+            ("Roughness",source/f"{label}_roughness.jpg"))):
+            if col==1 and not path.exists():
+                caption="Albedo unchanged"
+                path=source/f"{label}_albedo.jpg"
+            with Image.open(path) as im:
+                thumb=ImageOps.contain(im.convert("RGB"),(228,196))
+                sheet.paste(thumb,(col*240+(240-thumb.width)//2,y+36))
+            draw.text((col*240+8,y+8),label+" / "+caption,fill="white")
+    sheet.save(output/"material-swatches.png")
     print(json.dumps(report,indent=2))
 
 if __name__=="__main__":
