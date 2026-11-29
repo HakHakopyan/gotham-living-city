@@ -2,6 +2,7 @@ name: Lighting Studio
 on:
   pull_request:
     paths:
+      - 'sdk/**'
       - 'tools/materials/fit_lighting.py'
       - 'tools/materials/test_fit_lighting.py'
       - 'tools/materials/lighting_reference.lock.json'
@@ -41,14 +42,17 @@ jobs:
           path: build/
           run-id: ${{ steps.reference.outputs.run_id }}
           github-token: ${{ github.token }}
-      - name: Validate exact reference and test fit algorithm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Install diagnostic dependencies and build SDK
         shell: bash
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
-          python3 tools/blender/validate_asset.py
-          python3 tools/materials/verify_lighting_reference.py
-          python3 -m unittest discover -s tools/materials -p 'test_*.py'
+          mkdir -p build
+          (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
       - name: Install pinned Godot
         shell: bash
         run: |
@@ -75,31 +79,20 @@ jobs:
           grep -F 'VK_KHR_surface' "$RUNNER_TEMP/vulkan.log"
           grep -Ei 'llvmpipe|lavapipe' "$RUNNER_TEMP/vulkan.log"
           printf 'VK_DRIVER_FILES=%s\nXDG_RUNTIME_DIR=%s\n' "$icd" "$runtime" >> "$GITHUB_ENV"
-      - name: Import locked material scene
-        shell: bash
+      - name: Pipeline Core — lighting diagnostics
+        env:
+          GOTHAM_CAPTURE_XVFB: '1'
         run: |
           set -euo pipefail
-          godot --headless --render-thread safe --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
-          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
-      - name: Measure 24 isolated and combined lighting frames
-        shell: bash
-        run: |
-          set -euo pipefail
-          xvfb-run -a godot --display-driver x11 --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --render-thread safe --path . --script res://tools/visual/capture_lighting_sweep.gd 2>&1 | tee "$RUNNER_TEMP/sweep.log"
-          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/sweep.log"; then exit 1; fi
-      - name: Fit light response
-        run: python3 tools/materials/fit_lighting.py build/artwork/material-lab build/lighting-sweep build/lighting-fit
-      - name: Render actual candidate in fresh Godot process
-        shell: bash
-        run: |
-          set -euo pipefail
-          export GOTHAM_LIGHTING_CANDIDATE="$PWD/build/lighting-fit/lighting-candidate.json"
-          xvfb-run -a godot --display-driver x11 --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --render-thread safe --path . --script res://tools/visual/capture_lighting_sweep.gd 2>&1 | tee "$RUNNER_TEMP/candidate.log"
-          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/candidate.log"; then exit 1; fi
-      - name: Validate measured improvement and holdout materials
-        run: |
-          python3 tools/materials/fit_lighting.py build/artwork/material-lab build/lighting-sweep build/lighting-review --actual build/lighting-actual --candidate build/lighting-fit
+          build/gotham-sdk pipeline run old_01 lighting
           cat build/lighting-review/lighting-validation.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-pipeline-lighting-journal
+          path: build/pipeline/old_01-lighting.json
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-lighting-studio
