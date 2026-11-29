@@ -75,5 +75,53 @@ class ArchitectureTests(unittest.TestCase):
         # Roof consists only of flat slab and flat mechanical cap.
         self.assertEqual(len(roof_verts),16)
 
+    def test_n02_office_occupancy(self):
+        from old_01_geometry import OFFICE_OCCUPANCY, PANE_STATES, build_geometry
+        rows = [row for side in OFFICE_OCCUPANCY for row in side]
+        cells = "".join(rows)
+        self.assertEqual(len(cells),156)
+        self.assertTrue(set(cells)<=set(PANE_STATES))
+        lit = len(cells)-cells.count(".")
+        self.assertTrue(.20 <= lit/len(cells) <= .30)
+        self.assertLess(cells.count("c")/len(cells),.05)
+        self.assertTrue(any(set(row)=={"."} for row in rows))
+        self.assertTrue(any("wW" in row or "rW" in row for row in rows))
+        self.assertEqual(build_geometry(),build_geometry())
+
+    def test_n02_partition_glazing(self):
+        from old_01_geometry import glazing_faces, PANE_STATES
+        for side,expected in enumerate([(0,-1,0),(0,1,0),(-1,0,0),(1,0,0)]):
+            for code in ("w","r","W","c"):
+                groups={}
+                glazing_faces(Architecture(23,25,groups),side,-1,1,1,3,PANE_STATES[code])
+                rects=[]
+                lit_area=0.0
+                for label,(verts,faces) in groups.items():
+                    for face in faces:
+                        pts=[verts[i] for i in face]
+                        n=[0.,0.,0.]
+                        for p,q in zip(pts,pts[1:]+pts[:1]):
+                            n[0]+=(p[1]-q[1])*(p[2]+q[2])
+                            n[1]+=(p[2]-q[2])*(p[0]+q[0])
+                            n[2]+=(p[0]-q[0])*(p[1]+q[1])
+                        self.assertGreater(sum(x*y for x,y in zip(n,expected)),0)
+                        axis=0 if side<2 else 1
+                        l,r=min(p[axis] for p in pts),max(p[axis] for p in pts)
+                        b,t=min(p[2] for p in pts),max(p[2] for p in pts)
+                        rects.append((l,r,b,t))
+                        self.assertTrue(-1<=l<r<=1 and 1<=b<t<=3)
+                        if label!="UnlitWindows":
+                            lit_area+=(r-l)*(t-b)
+                self.assertEqual(len(rects),3)
+                self.assertAlmostEqual(sum((r-l)*(t-b) for l,r,b,t in rects),4.0)
+                self.assertGreater(lit_area,0)
+                self.assertLess(lit_area,3.0)
+                for i,(l,r,b,t) in enumerate(rects):
+                    for L,R,B,T in rects[i+1:]:
+                        if min(t,T)>max(b,B):
+                            self.assertLessEqual(min(r,R)-max(l,L),0)
+        with self.assertRaises(ValueError):
+            glazing_faces(Architecture(23,25,{}),0,-1,1,1,3,("WarmWindows","WarmWindows",1))
+
 if __name__=="__main__":
     unittest.main()

@@ -1,5 +1,43 @@
-"""S01 N01: 1920s commercial masonry block, in meters; no Blender dependency."""
+"""S01 N02: 1920s commercial masonry block, in meters; no Blender dependency."""
 from architecture import Architecture
+
+
+# Fixed late-night office occupancy, by facade and floor (bottom to top).
+# Each code describes one opening, not an independently randomized pane.
+OFFICE_OCCUPANCY = (
+    ("..wW...", "....rW.", ".wW....", ".......", "..rW...", ".....c."),
+    ("...rW.", "......", ".wW...", "....c.", "..wW..", "......"),
+    ("..wW..", "......", "....r.", ".wW...", "..W...", "..c..."),
+    ("....wW.", "..c....", ".......", ".wW....", "...rW..", ".....wr"),
+)
+
+# Opaque approximation: a dark upper band and individually lit panes.
+# No new materials, transparency, interior meshes or per-window runtime nodes.
+PANE_STATES = {
+    ".": "UnlitWindows",
+    "w": ("WarmWindows", "UnlitWindows", .22),
+    "r": ("UnlitWindows", "WarmWindows", .38),
+    "W": ("WarmWindows", "WarmWindows", .30),
+    "c": ("CoolWindows", "UnlitWindows", .25),
+}
+
+
+def glazing_faces(arch, side, left, right, bottom, top, state):
+    def pane(label, l, r, b, t):
+        points = [(l,b),(r,b),(r,t),(l,t)]
+        arch.poly(label, [arch.face_point(side,x,-.56,z) for x,z in points], [(3,2,1,0)])
+    if isinstance(state, str):
+        pane(state,left,right,bottom,top)
+        return
+    left_label, right_label, shade = state
+    if not 0 < shade < 1:
+        raise ValueError("invalid glazing shade fraction")
+    mid = (left+right)/2
+    split = top-(top-bottom)*shade
+    # Exactly partition the old glazing quad; no coplanar overlap or new depth.
+    pane(left_label,left,mid,bottom,split)
+    pane(right_label,mid,right,bottom,split)
+    pane("UnlitWindows",left,right,split,top)
 
 
 def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
@@ -19,8 +57,7 @@ def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
         fill(left, right, low, bottom)
         fill(left, right, top, high)
         # Window is behind the outer facade by 0.56 m, with a metal frame.
-        points = [(left,bottom),(right,bottom),(right,top),(left,top)]
-        arch.poly(glass, [arch.face_point(side,x,-.56,z) for x,z in points], [(3,2,1,0)])
+        glazing_faces(arch,side,left,right,bottom,top,glass)
         for x in (left+.045,right-.045):
             arch.facade_box("Metal",side,x,(bottom+top)/2,.09,height,.12,-.50)
         for z in (bottom+.045,top-.045):
@@ -51,23 +88,25 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         box("Stone",0,0,z,W+projection,D+projection,height)
     for side in range(4):
         if side==0:
-            ground=[(-8,.70,2.85,3.35,"WarmWindows"),(-4,.70,2.85,3.35,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.70,2.85,3.35,"WarmWindows"),(8,.70,2.85,3.35,"UnlitWindows")]
+            ground=[(-8,.70,2.85,3.35,PANE_STATES["w"]),(-4,.70,2.85,3.35,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.70,2.85,3.35,PANE_STATES["r"]),(8,.70,2.85,3.35,"UnlitWindows")]
             cols=[i*2.8 for i in range(-3,4)]
         elif side==3:
-            ground=[(u,.75,2.45,3.20,"WarmWindows" if i in (0,3) else "UnlitWindows") for i,u in enumerate((-9,-5.4,-1.8,1.8,5.4,9))]
+            ground=[(u,.75,2.45,3.20,PANE_STATES["w"] if i in (0,3) else "UnlitWindows") for i,u in enumerate((-9,-5.4,-1.8,1.8,5.4,9))]
             cols=[i*3.1 for i in range(-3,4)]
         else:
             # Less public rear and west elevations: service opening, smaller windows.
-            ground=[(-8,.30,2.45,3.10,"UnlitWindows"),(-3.2,1.2,1.45,2.10,"UnlitWindows"),(0,1.2,1.45,2.10,"UnlitWindows"),(3.2,1.2,1.45,2.10,"WarmWindows"),(8,1.2,1.45,2.10,"UnlitWindows")]
+            ground=[(-8,.30,2.45,3.10,"UnlitWindows"),(-3.2,1.2,1.45,2.10,"UnlitWindows"),(0,1.2,1.45,2.10,"UnlitWindows"),(3.2,1.2,1.45,2.10,PANE_STATES["r"]),(8,1.2,1.45,2.10,"UnlitWindows")]
             cols=[-8,-4.8,-1.6,1.6,4.8,8]
         rectangular_row(arch,side,.30,4.68,ground,"Stone")
         # Mid-rise office floors: regular vertical rhythm with real spandrels.
         for floor in range(6):
             low=5.25+floor*3.34
             openings=[]
+            row=OFFICE_OCCUPANCY[side][floor]
+            if len(row)!=len(cols):
+                raise ValueError("office occupancy does not match facade bays")
             for i,u in enumerate(cols):
-                key=(floor*19+(i-3)*7+side*5)%17
-                glass="UnlitWindows" if key<10 else ("CoolWindows" if key==16 else "WarmWindows")
+                glass=PANE_STATES[row[i]]
                 width=1.65 if side in (0,3) else 1.45
                 openings.append((u,low+.55,width,2.24,glass))
             rectangular_row(arch,side,low,low+3.34,openings)
