@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      GODOT_VERSION: 4.4.1-stable
+      GODOT_VERSION: 4.5.1-stable
       GOTHAM_REQUIRE_PBR: "1"
       GOTHAM_REQUIRE_BLENDER: "1"
     steps:
@@ -134,7 +134,7 @@ jobs:
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           rm -f "$HOME/.android/debug.keystore"
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -170,9 +170,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Use a real software Vulkan device: scene thumbnails need a renderer,
-          # and Godot's texture compressor can initialize Vulkan even in OpenGL mode.
-          xvfb-run -a godot --display-driver x11 --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          # Godot 4.5 fixes the headless scene-preview regression (GH-109116).
+          # Keep software Vulkan available for texture compression.
+          godot --headless --render-thread safe --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
           godot --headless --path . --script res://tests/preview_checks.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/tests.log"; then exit 1; fi
