@@ -5,3 +5,7 @@
 *.keystore
 .env
 local.properties
+assets/pbr_downloaded/
+android/build/
+android/.build_version
+build/

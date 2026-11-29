@@ -2,14 +2,20 @@ extends Node3D
 const Layout = preload("res://city/district_layout.gd")
 const Profiles = preload("res://city/architecture_profiles.gd")
 const Roofs = preload("res://city/landmark_roofs.gd")
+const PBR = preload("res://city/pbr_materials.gd")
 
 var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
 var dark_window: StandardMaterial3D
 var road_material: ShaderMaterial
 var rooftops: Roofs
+var pbr_available: bool = false
+var pbr_enabled: bool = false
+var pbr_targets: Array[MeshInstance3D] = []
+var pbr_overrides: Array[Material] = []
 
 func _ready() -> void:
+	pbr_available = PBR.available()
 	rooftops = Roofs.new()
 	add_child(rooftops)
 	var trim: StandardMaterial3D = _material(Color("#47505b"))
@@ -26,7 +32,9 @@ func _ready() -> void:
 	cold_window.emission = Color("#99c9e8")
 	dark_window = _material(Color("#151f2c"))
 	dark_window.roughness = 0.27
-	_box(self, Vector3(0, -0.55, 0), Vector3(170, 1, 170), road_material)
+	var road_mesh: MeshInstance3D = _box(self, Vector3(0, -0.55, 0), Vector3(170, 1, 170), road_material)
+	if pbr_available:
+		_register_pbr(road_mesh, PBR.make("road", Color("#777d86"), Vector3(3.0, 3.0, 3.0), true))
 	for road: float in Layout.ROAD_CENTERS:
 		for i: int in range(-8, 9):
 			_box(self, Vector3(road, 0.012, i * 9.0), Vector3(0.12, 0.025, 3.2), marking)
@@ -52,7 +60,13 @@ func _ready() -> void:
 		add_child(building)
 		building.position = origin
 		_box(building, Vector3(0, 0.1, 0), Vector3(30, 0.3, 30), sidewalk)
-		_box(building, Vector3(0, h * 0.5 + 0.3, 0), Vector3(w, h, d), stone)
+		var wall_mesh: MeshInstance3D = _box(building, Vector3(0, h * 0.5 + 0.3, 0), Vector3(w, h, d), stone)
+		if pbr_available:
+			var brick: bool = id.begins_with("old_") or id.begins_with("south_")
+			var label: String = "brick" if brick else "stone"
+			var tile := Vector3(2.0, 1.0, 2.0) if brick else Vector3(2.5, 2.5, 2.5)
+			var tint: Color = Color(String(profile.get("stone", "#66686b"))).lightened(0.47)
+			_register_pbr(wall_mesh, PBR.make(label, tint, tile))
 		for y: float in [0.8, h * 0.52, h - 1.0]:
 			_box(building, Vector3(0, y, 0), Vector3(w + 0.65, 0.4, d + 0.65), trim)
 		rooftops.decorate(building, id, w, d, h)
@@ -72,6 +86,16 @@ func _ready() -> void:
 	_add_windows(windows, window_material, "WarmWindows")
 	_add_windows(cool, cold_window, "CoolWindows")
 	_add_windows(unlit, dark_window, "UnlitWindows")
+	set_pbr_enabled(pbr_available)
+
+func _register_pbr(target: MeshInstance3D, material: Material) -> void:
+	pbr_targets.append(target)
+	pbr_overrides.append(material)
+
+func set_pbr_enabled(enabled: bool) -> void:
+	pbr_enabled = enabled and pbr_available
+	for i: int in range(pbr_targets.size()):
+		pbr_targets[i].material_override = pbr_overrides[i] if pbr_enabled else null
 
 func set_daylight(day: float, hour: float) -> void:
 	window_material.emission_energy_multiplier = lerpf(1.7, 0.035, day)
@@ -85,7 +109,7 @@ func _material(color: Color) -> StandardMaterial3D:
 	material.roughness = 0.9
 	return material
 
-func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> void:
+func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = material
@@ -93,6 +117,7 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> voi
 	instance.mesh = mesh
 	parent.add_child(instance)
 	instance.position = at
+	return instance
 
 func _add_windows(transforms: Array[Transform3D], material: Material, label: String) -> void:
 	var mesh := BoxMesh.new()

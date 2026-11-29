@@ -15,9 +15,13 @@ var storm_time: float = 0.0
 var base_sun_energy: float = 0.18
 var sky_material: ShaderMaterial
 var lightning_enabled: bool = false
+var benchmark_start_ms: int = -1
+var benchmark_frames: int = 0
+const BENCHMARK_MS: int = 15000
+const PREVIEW_FPS: int = 30
 
 func _ready() -> void:
-	Engine.max_fps = 30
+	Engine.max_fps = PREVIEW_FPS
 	sky_material = ShaderMaterial.new()
 	sky_material.shader = preload("res://shaders/storm_sky.gdshader")
 	var sky_resource := Sky.new()
@@ -25,6 +29,10 @@ func _ready() -> void:
 	environment.sky = sky_resource
 	environment.background_mode = Environment.BG_SKY
 	$StormOverlay.route_requested.connect(_toggle_route)
+	$StormOverlay.material_requested.connect(_toggle_material)
+	$StormOverlay.pause_requested.connect(_toggle_camera_pause)
+	$StormOverlay.benchmark_requested.connect(_start_benchmark)
+	$StormOverlay.set_material_state(district.pbr_enabled, district.pbr_available)
 	_update_camera()
 	_update_lighting()
 
@@ -32,6 +40,7 @@ func _process(delta: float) -> void:
 	if not camera_paused:
 		route_time += delta
 		_update_camera()
+	_tick_benchmark()
 	storm_time += delta
 	var phase: float = fposmod(storm_time, 37.0)
 	var flash: float = maxf(0.0, 1.0 - absf(phase - 30.0) / 0.14) if lightning_enabled else 0.0
@@ -44,15 +53,19 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	# Desktop preview only; WallpaperService visibility is a separate integration.
 	if what == NOTIFICATION_APPLICATION_PAUSED:
+		if benchmark_start_ms >= 0:
+			_finish_benchmark(true)
 		set_process(false)
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		set_process(true)
+		if is_node_ready():
+			_update_lighting()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey:
 		return
 	var key := event as InputEventKey
-	if not key.pressed or key.echo:
+	if not key.pressed or key.echo or benchmark_start_ms >= 0:
 		return
 	match key.keycode:
 		KEY_0: preview_hour = -1.0
@@ -60,13 +73,58 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_2: preview_hour = 12.0
 		KEY_3: preview_hour = 18.0
 		KEY_4: preview_hour = 0.0
-		KEY_SPACE: camera_paused = not camera_paused
+		KEY_SPACE: _toggle_camera_pause()
 		KEY_L: lightning_enabled = not lightning_enabled
 		KEY_C: _toggle_route()
+		KEY_M: _toggle_material()
+		KEY_B: _start_benchmark()
 		_: return
 	_update_lighting()
 
+func _toggle_material() -> void:
+	if benchmark_start_ms >= 0:
+		return
+	district.set_pbr_enabled(not district.pbr_enabled)
+	$StormOverlay.set_material_state(district.pbr_enabled, district.pbr_available)
+
+func _toggle_camera_pause() -> void:
+	if benchmark_start_ms >= 0:
+		return
+	camera_paused = not camera_paused
+	$StormOverlay.set_paused(camera_paused)
+
+func _start_benchmark() -> void:
+	if benchmark_start_ms >= 0:
+		return
+	benchmark_frames = 0
+	benchmark_start_ms = Time.get_ticks_msec()
+	Engine.max_fps = 0
+	$StormOverlay.set_benchmark_status(true, "Uncapped test (VSync retained)")
+
+func _tick_benchmark() -> void:
+	if benchmark_start_ms < 0:
+		return
+	benchmark_frames += 1
+	if Time.get_ticks_msec() - benchmark_start_ms >= BENCHMARK_MS:
+		_finish_benchmark(false)
+
+func _finish_benchmark(cancelled: bool) -> void:
+	var duration_ms: float = float(Time.get_ticks_msec() - benchmark_start_ms)
+	benchmark_start_ms = -1
+	Engine.max_fps = PREVIEW_FPS
+	if cancelled or duration_ms <= 0.0 or benchmark_frames <= 0:
+		$StormOverlay.set_benchmark_status(false, "Test cancelled; 30 FPS limit")
+		return
+	var fps: float = float(benchmark_frames) * 1000.0 / duration_ms
+	var interval: float = duration_ms / float(benchmark_frames)
+	$StormOverlay.set_benchmark_status(false, "Test: %.1f FPS | %.1f ms avg" % [fps, interval])
+
+func _exit_tree() -> void:
+	Engine.max_fps = PREVIEW_FPS
+
 func _toggle_route() -> void:
+	if benchmark_start_ms >= 0:
+		return
 	street_mode = not street_mode
 	route_time = 0.0
 	$StormOverlay.set_street_mode(street_mode)
@@ -100,6 +158,8 @@ func _update_lighting() -> void:
 
 # Tap the preview to cycle time-of-day presets on a phone.
 func _unhandled_input(event: InputEvent) -> void:
+	if benchmark_start_ms >= 0:
+		return
 	if event is InputEventScreenTouch and event.pressed:
 		if preview_hour < 0.0:
 			preview_hour = 6.0
