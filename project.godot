@@ -1,13 +1,21 @@
-; Initial Godot 4 scaffold
+; Godot 4.4+ desktop preview
 config_version=5
 
 [application]
 config/name="Gotham Living City"
-
-[rendering]
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
+config/icon="res://assets/app_icon.svg"
+run/main_scene="res://city/preview.tscn"
+config/features=PackedStringArray("4.4", "Mobile")
 
 [display]
 window/size/viewport_width=720
 window/size/viewport_height=1600
+window/size/window_width_override=360
+window/size/window_height_override=800
+window/stretch/mode="canvas_items"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true

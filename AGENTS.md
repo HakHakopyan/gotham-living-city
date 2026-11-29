@@ -1,2 +1,5 @@
 # Agent instructions
 Use Godot 4 and typed GDScript. Keep city geometry, road topology and stable IDs fixed. Separate simulation from rendering; inject clock and seeded RNG for tests. Version saves; use bounded offline catch-up. Never collect routine data without opt-in or commit personal data. Stop rendering when wallpaper is invisible; profile on Nothing Phone (3). Use original/licensed assets. Validate Android WallpaperService and Glyph SDK before promising support. Keep changes small, document tests and limitations. Develop on Apple Silicon MacBook M2. Do not claim tests passed unless executed.
+
+## Build troubleshooting
+For every CI failure, read the failed job log and append the run URL, exact error, diagnosis (distinguish hypotheses from confirmed causes), fix commit and verification status to docs/BUILD_TROUBLESHOOTING.md. Do not waive APK signature or manifest validation to obtain a green build. Verify downloadable artifacts before reporting success. Device installation and wallpaper lifecycle tests are separate from CI.
