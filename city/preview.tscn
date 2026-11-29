@@ -6,7 +6,7 @@
 [sub_resource type="Environment" id="Environment_preview"]
 background_mode = 1
 background_color = Color(0.063, 0.114, 0.208, 1)
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(0.325, 0.408, 0.529, 1)
 ambient_light_energy = 0.4
 fog_enabled = true
