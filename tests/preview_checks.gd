@@ -3,6 +3,7 @@ const Layout = preload("res://city/district_layout.gd")
 const Route = preload("res://engine/camera/camera_route.gd")
 const Street = preload("res://engine/camera/street_route.gd")
 const Profiles = preload("res://city/architecture_profiles.gd")
+const PBR = preload("res://city/pbr_materials.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
 var failures: int = 0
 
@@ -48,6 +49,12 @@ func _initialize() -> void:
 			var outside_x: bool = absf(p.x-float(b["x"])) > float(b["w"])/2.0+1.0
 			var outside_z: bool = absf(p.z-float(b["z"])) > float(b["d"])/2.0+1.0
 			_check(outside_x or outside_z, "street camera avoids buildings")
+	if OS.get_environment("GOTHAM_REQUIRE_PBR") == "1":
+		_check(PBR.available(), "all nine photographic PBR maps imported")
+		if PBR.available():
+			for label: String in PBR.SETS:
+				var m: StandardMaterial3D = PBR.make(label, Color.WHITE, Vector3.ONE)
+				_check(m.albedo_texture != null and m.normal_texture != null and m.roughness_texture != null, "PBR map load " + label)
 	print("Failures: ", failures)
 	quit(0 if failures == 0 else 1)
 
