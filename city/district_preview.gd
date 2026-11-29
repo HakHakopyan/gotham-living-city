@@ -65,7 +65,7 @@ func _ready() -> void:
 				for sign_value: float in [-1.0, 1.0]:
 					var front := origin + Vector3(offset, y, sign_value * (d * 0.5 + 0.04))
 					var side := origin + Vector3(sign_value * (w * 0.5 + 0.04), y, offset)
-					var key: int = posmod(floor_index * 19 + col * 11 + int(h) + int(sign_value) * 7, 11)
+					var key: int = posmod(floor_index * 19 + col * 7 + int(h) + int(sign_value) * 7, 11)
 					var group: Array[Transform3D] = unlit if key < 5 else (cool if key < 7 else windows)
 					group.append(Transform3D(Basis.IDENTITY, front))
 					group.append(Transform3D(Basis(Vector3.UP, PI * 0.5), side))
