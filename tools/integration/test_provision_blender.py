@@ -1,6 +1,7 @@
 """Offline regression tests for central Blender provisioning (no network or sudo)."""
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -18,12 +19,13 @@ cmd = pathlib.Path(sys.argv[0]).name
 # Mutual rendezvous proves both provisioning operations started independently.
 me, peer = ("apt", "curl") if cmd == "sudo" else ("curl", "apt")
 (root / me).touch()
-for _ in range(250):
-    if (root / peer).exists():
-        break
-    time.sleep(0.02)
-else:
-    sys.exit(90)
+if mode not in ("cache_hit", "cache_corrupt"):
+    for _ in range(250):
+        if (root / peer).exists():
+            break
+        time.sleep(0.02)
+    else:
+        sys.exit(90)
 if cmd == "sudo":
     sys.exit(17 if mode == "apt_fail" else 0)
 args = sys.argv[1:]
@@ -31,14 +33,11 @@ i = args.index("-o")
 url, dest = args[i-1], pathlib.Path(args[i+1])
 if "download.blender.org" in url:
     sys.exit(22)  # exercise the original mirror fallback
-if url.endswith(".sha256"):
-    dest.write_text((root / "checksum").read_text())
-else:
-    shutil.copyfile(root / "fixture.tar.xz", dest)
+shutil.copyfile(root / "fixture.tar.xz", dest)
 '''
 
 
-@unittest.skipUnless(all(shutil.which(x) for x in ("bash", "tar", "sha256sum")), "Linux provisioning tools required")
+@unittest.skipUnless(all(shutil.which(x) for x in ("bash", "tar", "python3")), "Provisioning tools required")
 class ProvisionBlenderTest(unittest.TestCase):
     def run_case(self, mode):
         with tempfile.TemporaryDirectory() as temp:
@@ -62,25 +61,48 @@ class ProvisionBlenderTest(unittest.TestCase):
             digest = hashlib.sha256(archive.read_bytes()).hexdigest()
             if mode == "bad_hash":
                 digest = "0" * 64
-            (root / "checksum").write_text(f"{digest}  {directory}.tar.xz\n")
+            # Private fixture lock: never change the real vendor pins.
+            scripts = root / "tools" / "integration"
+            scripts.mkdir(parents=True)
+            for name in ("provision_blender.sh", "toolchain.py"):
+                shutil.copyfile(SCRIPT.with_name(name), scripts / name)
+            item = {"version": version, "archive": f"{directory}.tar.xz",
+                    "sha256": digest, "bytes": archive.stat().st_size,
+                    "urls": ["https://download.blender.org/" + directory + ".tar.xz",
+                             "https://mirror.clarkson.edu/" + directory + ".tar.xz"]}
+            (root / "toolchain.lock.json").write_text(json.dumps({
+                "schema": 1, "platform": "linux-x86_64", "tools": {"blender": item}}))
+
             runner = root / "runner"
             runner.mkdir()
+            if mode in ("cache_hit", "cache_corrupt"):
+                cached = runner / "gotham-toolchain" / "blender" / item["archive"]
+                cached.parent.mkdir(parents=True)
+                data = archive.read_bytes()
+                if mode == "cache_corrupt":
+                    data = bytes([data[0] ^ 1]) + data[1:]
+                cached.write_bytes(data)
             github_path = root / "github_path"
             github_path.touch()
             env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
                        MOCK_ROOT=str(root), MOCK_MODE=mode, RUNNER_TEMP=str(runner),
                        BLENDER_VERSION=version, GITHUB_PATH=str(github_path))
-            result = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, timeout=30)
-            self.assertTrue((root / "apt").exists() and (root / "curl").exists(), result.stdout + result.stderr)
-            if mode == "success":
+            result = subprocess.run(["bash", str(scripts / "provision_blender.sh")], env=env, capture_output=True, text=True, timeout=30)
+            self.assertTrue((root / "apt").exists(), result.stdout + result.stderr)
+            self.assertEqual((root / "curl").exists(), mode not in ("cache_hit", "cache_corrupt"))
+            if mode in ("success", "cache_hit"):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(github_path.read_text(), str(runner / directory) + "\n")
                 self.assertEqual((runner / directory / "blender").read_bytes(), b"fixture")
-                self.assertIn("mirror.clarkson.edu", result.stdout)
+                if mode == "success":
+                    self.assertIn("mirror.clarkson.edu", result.stderr)
+                    self.assertIn("cache=miss", result.stderr)
+                else:
+                    self.assertIn("cache=hit", result.stderr)
             else:
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(github_path.read_text(), "", result.stdout + result.stderr)
-                if mode == "bad_hash":
+                if mode in ("bad_hash", "cache_corrupt"):
                     self.assertFalse((runner / directory).exists())
 
     def test_parallel_success_and_fallback(self):
@@ -94,3 +116,9 @@ class ProvisionBlenderTest(unittest.TestCase):
 
     def test_extract_failure(self):
         self.run_case("tar_fail")
+
+    def test_verified_cache_hit_without_download(self):
+        self.run_case("cache_hit")
+
+    def test_corrupt_cache_fails_closed(self):
+        self.run_case("cache_corrupt")

@@ -25,6 +25,11 @@ jobs:
         run: |
           python3 tools/integration/verify_components.py --output build/components-resolved.json
           python3 -m unittest discover -s tools/integration -p 'test_*.py'
+      - name: Restore blender vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/blender
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
       - name: Install pinned Blender and verify official checksum
         shell: bash
         run: bash tools/integration/provision_blender.sh
@@ -99,21 +104,19 @@ jobs:
         run: |
           set -euo pipefail
           sdkmanager "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+      - name: Restore godot vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
+      - name: Restore godot-templates vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot-templates
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-templates-${{ hashFiles('toolchain.lock.json') }}
       - name: Install Godot and Android export templates
         shell: bash
-        run: |
-          set -euo pipefail
-          archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
-          curl -fL --retry 3 "$base/$archive" -o "$RUNNER_TEMP/godot.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
-          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
-          curl -fL --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
-          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
-          mkdir -p "$HOME/.local/share/godot/export_templates"
-          mv "$RUNNER_TEMP/templates/templates" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+        run: bash tools/integration/provision_godot.sh --templates
       - name: Prepare version-matched Gradle project
         shell: bash
         run: |
@@ -252,6 +255,7 @@ jobs:
             build/pipeline/old_01-art.json
             build/pipeline/old_01-engine.json
             components.lock.json
+            toolchain.lock.json
             build/SHA256SUMS.txt
             build/manifest-tree.txt
             build/badging.txt

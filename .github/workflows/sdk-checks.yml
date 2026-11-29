@@ -4,6 +4,7 @@ on:
     paths:
       - 'sdk/**'
       - 'components.lock.json'
+      - 'toolchain.lock.json'
       - '.github/workflows/sdk-checks.yml'
       - 'tools/**'
       - 'city/**'

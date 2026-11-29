@@ -4,6 +4,7 @@ on:
     paths:
       - 'sdk/**'
       - 'components.lock.json'
+      - 'toolchain.lock.json'
       - 'tools/integration/**'
       - 'tools/materials/fit_lighting.py'
       - 'tools/materials/lighting_policy.json'
@@ -63,16 +64,14 @@ jobs:
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           mkdir -p build
           (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+      - name: Restore godot vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Install pinned Godot
         shell: bash
-        run: |
-          set -euo pipefail
-          archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          curl -fL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/$archive" -o "$RUNNER_TEMP/godot.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
-          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+        run: bash tools/integration/provision_godot.sh
       - name: Install and verify software Vulkan
         shell: bash
         run: |
