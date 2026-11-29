@@ -3,3 +3,6 @@ Use Godot 4 and typed GDScript. Keep city geometry, road topology and stable IDs
 
 ## Build troubleshooting
 For every CI failure, read the failed job log and append the run URL, exact error, diagnosis (distinguish hypotheses from confirmed causes), fix commit and verification status to docs/BUILD_TROUBLESHOOTING.md. Do not waive APK signature or manifest validation to obtain a green build. Verify downloadable artifacts before reporting success. Device installation and wallpaper lifecycle tests are separate from CI.
+
+## Art pipeline
+Use the single-street milestone; do not expand city districts before device art/performance approval. Keep canonical dimensions and IDs. Blender sources or generators, GLB, reference renders, provenance and geometry budgets must remain traceable. Consume the same validated runtime artifact in Godot/Android. Offline renders are not mobile screenshots; no claim of photorealism or battery performance without physical device validation. See docs/ART_PIPELINE.md.
