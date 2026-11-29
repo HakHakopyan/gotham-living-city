@@ -111,3 +111,18 @@ Full integration success; APK archive and 13 manifest evidence hashes physically
 | Sequential job sum | 439 | 524 |
 
 Repeat logs verify all three actual cache hits and pinned SHA-256; fetch+verify Blender 0.284 s, Godot 0.054 s, templates 0.957 s (extraction and restore separate). First attempt already included a Godot hit, so it is not a fully cold baseline. Observed toolchain gain 23 s, but whole pipeline slower by 85 s, mainly render/runner variability; not causal or median evidence. Decision: retain verified archive mechanism provisionally for resilience; need repeated controlled timing before declaring end-to-end speedup or removing a cache. C03 profiling prepared at 24c26389d4ace59b1d35609f1b9221743a681800; not applied, rebase on actual HEAD before use.
+
+## C03a — Android export / Gradle profiling (rebased)
+
+Owner: central integration. Scope: instrumentation only. Baseline HEAD `3a3a2b484362c509510f3894e460f0d57961abde`, PR #13. Rebase of prepared 24c26389; exact wrapper and test blobs retained.
+
+- #74 APK export + validation 56 s; export progress ~51.88 s, external apksigner ~1 s after export. Preset uses Gradle. [Godot 4.5.1 wrapper config](https://github.com/godotengine/godot/blob/4.5.1-stable/platform/android/java/gradle/wrapper/gradle-wrapper.properties) specifies Gradle 8.11.1; actual extracted wrapper version still needs confirmation before any Gradle pin/cache.
+- Fresh verified template's gradlew retained in same directory as gradlew.gotham-original; CI-only wrapper delegates exact argv, streams and exit code; records seconds and status only, never signing arguments. Missing original, invalid report or any failed invocation fails export. No project outputs or dependencies cached by this change.
+- Separate export and verification steps; preserve every existing error, signature, manifest, ABI, ZIP, checksum, naming and integration-manifest check. Publish gotham-android-profile TSV (duration/status, aggregate wrapper/dists and modules-2 size) even on failure when available.
+- Local Linux self-review: exact blobs 3982faee26acc09aae65a9a56c7c7303e0d98e5f / dba06019183953be50c8ea4f2324cc975024410a; git hash-object verified; bash -n PASS; five fixture tests PASS (argument forwarding without logging, failure status, two invocations, missing wrapper, unwritable log). No real Gradle run locally. Real CI and repeat pending.
+- C03b only if measured distribution/dependency cost warrants it: verify Gradle official archive digest and exact wrapper version; no unverified Maven cache, signing data or build state. For C04/C05/C07 follow [ADR-0007](adr/0007-bounded-incremental-pipeline.md). Retain C02 evidence above; no component source/lock or runtime changes.
+
+
+### #76 baseline before C03a
+
+Same domain sources as #75; docs-only HEAD `3a3a2b484362c509510f3894e460f0d57961abde`, checkout 69baca2d42618ac0783a67ad986d59173c649671. [Full #76](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46303062820) success, actual APK/13 hashes checked (STAGE_VALIDATION). Warm hits: Blender restore 5 + provisioning 29 = 34 s; Godot/templates restore 1+8 + provisioning 16 = 25 s; no save time. Total 59 s vs #75 repeat 47 s. Core artwork 131 s, engine 82 s, export+validation 81 s; jobs 199+258=457 s (vs 439 and 524 s for #75). Variability remains; no confirmed whole-pipeline speedup from cache. C03a must measure actual Gradle invocations rather than infer from aggregate export.

@@ -28,10 +28,12 @@
 | S01-06 | Не ухудшать отдельные материалы ради среднего fit | Три профиля, индивидуальный guard, actual rerender; межсборочная нестабильность открыта | [Lighting ICD](LIGHTING_STUDIO_ICD.md), [ADR-0004](adr/0004-material-lighting.md) |
 | S01-07 | Уменьшить CI time без изменения графики | C01: #73 453 с, #74 396 с (наблюдение). C02: архивный кеш; #75 attempts 1/2 success, repeat APK и evidence проверены; toolchain 70→47 с, весь pipeline 439→524 с, сквозной выигрыш не доказан | [CI #75](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46300673884), [замеры](CI_OPTIMIZATION.md), [ADR-0005](adr/0005-toolchain-cache.md) |
 | S01-08 | Сделать историю и решения обозримыми | Карта, журнал, ADR, обязательное ведение в AGENTS; новый SHA ещё не проверен CI | [Карта](README.md), [ADR-0006](adr/0006-documentation.md) |
+| S01-08a | Проверить документационный коммит | #76 all CI success; APK и evidence проверены, S01 REWORK | [Валидация](STAGE_VALIDATION.md) |
+| S01-09 | Измерить Android export без ослабления проверок | C03a: профилировщик Gradle перенесён на базу 3a3a2b48; пять локальных fixture tests PASS, фактический CI pending | [CI журнал](CI_OPTIMIZATION.md), [ADR-0007](adr/0007-bounded-incremental-pipeline.md) |
 
 ## Следующее разрешённое действие
 
-C02 технический повтор подтверждён; отдельно измерить C03 profiling (подготовленный коммит 24c26389, не применён; перенести на актуальный HEAD). После доказательств — ограниченный S01 A/B на здании по освещению/отражениям либо AO/normal/LOD. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
+C02 технический повтор подтверждён. Проверить C03a на реальном CI и clean repeat; C03b только при доказанной пользе. C04/C05 — ограниченная изоляция и affected-plan по ADR-0007, затем S01 A/B на здании по освещению/отражениям либо AO/normal/LOD. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
 
 ## Формат записи (обычно 5–8 строк)
 
