@@ -4,10 +4,12 @@ const Layout = preload("res://city/district_layout.gd")
 var window_material: StandardMaterial3D
 
 func _ready() -> void:
-	var stone: StandardMaterial3D = _material(Color("#303944"))
+	var stone := ShaderMaterial.new()
+	stone.shader = preload("res://shaders/masonry.gdshader")
 	var roof: StandardMaterial3D = _material(Color("#202731"))
 	var trim: StandardMaterial3D = _material(Color("#47505b"))
-	var asphalt: StandardMaterial3D = _material(Color("#222a33"))
+	var asphalt := ShaderMaterial.new()
+	asphalt.shader = preload("res://shaders/wet_asphalt.gdshader")
 	var sidewalk: StandardMaterial3D = _material(Color("#363c43"))
 	var marking: StandardMaterial3D = _material(Color("#77716a"))
 	window_material = _material(Color("#83613c"))

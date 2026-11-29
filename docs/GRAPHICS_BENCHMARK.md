@@ -1,0 +1,6 @@
+# Graphics benchmark v0.2
+
+Separate experimental Android package org.livingcity.graphics; can coexist with v0.1. Same canonical layout, road topology, building IDs and camera path. Original procedural masonry, wet-road roughness, sky/moon, rain overlay, batched facade ornaments, lamp posts and four shadowless local lights. The wet-road shader is not ray-traced or screen-space reflections. No photorealistic models yet. Lightning illumination is opt-in via L on desktop, disabled by default; no mobile toggle in this revision. Tap cycles time of day. Overlay reports actual rendered FPS and Godot static allocation, not total process/GPU memory. Cap remains 30 FPS.
+
+## Device acceptance
+Run old and new builds on Nothing Phone (3) at same screen brightness and same time preset (night). Observe complete 96s camera loop, rain, facade materials, no missing/black shader surfaces, no crashes. Record FPS at several angles, sustained temperature and battery drain in matched 15-minute sessions. Static allocation is only a partial memory metric. Headless checks do not prove shader rendering on Vulkan hardware. No Android WallpaperService in this branch; validate that independently before production. No personal data or third-party assets. Do not merge until physical-device checks.

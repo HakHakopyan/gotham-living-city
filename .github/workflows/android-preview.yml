@@ -2,7 +2,7 @@ name: Android preview APK
 on:
   pull_request:
   push:
-    branches: ['feature/city-preview']
+    branches: ['feature/graphics-benchmark']
   workflow_dispatch:
 
 permissions:
@@ -90,14 +90,14 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/aapt2" dump xmltree build/gotham-preview.apk --file AndroidManifest.xml | tee build/manifest-tree.txt
           "$tools/aapt2" dump badging build/gotham-preview.apk | tee build/badging.txt
-          grep -F "package: name='org.livingcity.preview'" build/badging.txt
+          grep -F "package: name='org.livingcity.graphics'" build/badging.txt
           grep -F "arm64-v8a" build/badging.txt
           "$tools/aapt" dump badging build/gotham-preview.apk
           unzip -tq build/gotham-preview.apk
           (cd build && sha256sum gotham-preview.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-preview-arm64
+          name: gotham-graphics-arm64
           path: |
             build/gotham-preview.apk
             build/SHA256SUMS.txt
