@@ -110,3 +110,9 @@ textures/vram_compression/import_etc2_astc=true
 - Package org.livingcity.preview, version 0.1.0-preview (1), min SDK 24, target SDK 34, native-code arm64-v8a, launchable activity com.godot.game.GodotApp.
 - [Артефакт gotham-preview-arm64](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46247412964/artifacts/15304611623), ZIP 28150818 bytes, срок хранения до 13.12.2026. Содержит APK, SHA256SUMS.txt и два отчёта манифеста. SHA-256 ZIP: f8a2427285ddd03aebc74e5a82f20286e6bc0f21346e6f532a487c716e9093e9.
 - Статус: исправление и публикация подтверждены CI; тестирование на реальном Nothing Phone (3) остаётся отдельной задачей. Prod не изменён.
+
+## 10. Blender binary download HTTP 403
+
+- [Pipeline run 48](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255682020): system dependencies installed, then curl returned HTTP 403 downloading Blender 4.2.9 from download.blender.org (exit 22). No Blender render or APK produced.
+- Proposed fix: try published Blender mirrors as alternate distribution endpoints, still requiring the SHA-256 manifest and a successful strict checksum comparison before extracting. No checksum bypass. Actual network availability remains to be verified.
+- Official mirrors: https://projects.blender.org/infrastructure/mirror/wiki
