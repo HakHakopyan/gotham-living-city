@@ -52,7 +52,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  python:=func(args ...string)error{return executeEnv(root,[]string{"PYTHONOPTIMIZE=0"},append([]string{py},args...)...)}
  render:=func(script string,env ...string)error{
   args:=[]string{godot,"--rendering-method","mobile","--rendering-driver","vulkan","--audio-driver","Dummy","--render-thread","safe","--path",".","--script",script}
-  if os.Getenv("GOTHAM_CAPTURE_XVFB")=="1"{args=append([]string{"xvfb-run","-a"},args...)}
+  if os.Getenv("GOTHAM_CAPTURE_XVFB")=="1"{args=append([]string{"xvfb-run","-a",godot,"--display-driver","x11"},args[1:]...)}
   return executeEnv(root,env,args...)
  }
  importGodot:=func()error{return execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import")}
