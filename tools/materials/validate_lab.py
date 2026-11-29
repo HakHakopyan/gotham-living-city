@@ -32,9 +32,12 @@ def validate_asset():
     assert not gltf.get("cameras") and not gltf.get("animations")
     assert all("uri" not in v for v in gltf["buffers"])
     assert all("bufferView" in v and "uri" not in v for v in gltf.get("images",[]))
+    assert len(gltf.get("images",[]))<=9
+    assert len(gltf["meshes"])==2*len(catalog["materials"])
     names={n["name"]:n for n in gltf["nodes"]}
     ids=list(catalog["materials"])
     assert [s["id"] for s in m["samples"]]==ids
+    assert len({s[k] for s in m["samples"] for k in ("plate","sphere")})==2*len(ids)
     for sample in m["samples"]:
         for kind in ("plate","sphere"):
             node=names[sample[kind]]
