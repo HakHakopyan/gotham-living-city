@@ -102,3 +102,11 @@ textures/vram_compression/import_etc2_astc=true
 - В AGENTS.md добавлено обязательное ведение журнала ошибок ([203cfb7](https://github.com/HakHakopyan/gotham-living-city/commit/203cfb79add0cf0706f92ec7be22dfe9583b0658)).
 - Справка: https://docs.godotengine.org/en/4.4/tutorials/export/android_gradle_build.html
 - Статус: изменения отправлены; успешная сборка Gradle и установка APK на телефон ещё не подтверждены.
+
+## 9. Успешная сборка Gradle — 29.11.2026
+
+- [Android preview APK №26](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46247412964), проверенный commit b05d9f73be3ab91b31133b62fe98362b958ca0bc.
+- Godot checks №30: success. Android import/test: Failures: 0. APK export, apksigner verify (v2, один подписант), aapt2 xmltree/badging и aapt badging, проверка ZIP и загрузка артефакта: success. Прежняя ошибка android:required больше не воспроизводится в Gradle pipeline. Точная первопричина бинарного экспорта не установлена.
+- Package org.livingcity.preview, version 0.1.0-preview (1), min SDK 24, target SDK 34, native-code arm64-v8a, launchable activity com.godot.game.GodotApp.
+- [Артефакт gotham-preview-arm64](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46247412964/artifacts/15304611623), ZIP 28150818 bytes, срок хранения до 13.12.2026. Содержит APK, SHA256SUMS.txt и два отчёта манифеста. SHA-256 ZIP: f8a2427285ddd03aebc74e5a82f20286e6bc0f21346e6f532a487c716e9093e9.
+- Статус: исправление и публикация подтверждены CI; тестирование на реальном Nothing Phone (3) остаётся отдельной задачей. Prod не изменён.
