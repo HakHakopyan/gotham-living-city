@@ -99,7 +99,51 @@ def analyze(blender,sweep,out):
     sheet.save(out/"lighting-sweep.png")
     print(json.dumps({k:v for k,v in report.items() if k!="frame_hashes"},indent=2))
 
+def verify_actual(blender,sweep,candidate_dir,actual,out):
+    reference=json.loads((blender/"metadata.json").read_text())
+    sweep_meta=json.loads((sweep/"metadata.json").read_text())
+    actual_meta=json.loads((actual/"metadata.json").read_text())
+    candidate=json.loads((candidate_dir/"lighting-candidate.json").read_text())
+    for k in ("glb_sha256","catalog_sha256","spec_sha256"):
+        assert reference[k]==sweep_meta[k]==actual_meta[k]==candidate[k],f"Different evidence {k}"
+    for k in ("spec","samples"):
+        assert reference[k]==sweep_meta[k]==actual_meta[k],f"Different lab inputs {k}"
+    for k in ("renderer","driver","gpu","gpu_api","engine"):
+        assert sweep_meta[k]==actual_meta[k],f"Different rendering environment {k}"
+    assert actual_meta["renderer"]=="mobile" and actual_meta["driver"]=="vulkan"
+    assert sha(blender/"neutral.png")==candidate["reference_sha256"]
+    assert sha(sweep/"combined_100.png")==candidate["frame_hashes"]["combined_100.png"]
+    assert len(actual_meta["frames"])==1
+    frame=actual_meta["frames"][0]
+    assert frame["name"]=="candidate_100.png"
+    for channel,energy in zip(CHANNELS[:3],(.42,1.6,.55)):
+        assert abs(frame[channel]-candidate["factors"][channel]*energy)<1e-5
+    target=measure(blender/"neutral.png",reference)
+    baseline=measure(sweep/"combined_100.png",reference)
+    rendered=measure(actual/frame["name"],reference)
+    fit_before,fit_after=error(target,baseline,FIT),error(target,rendered,FIT)
+    held_before,held_after=error(target,baseline,HOLDOUT),error(target,rendered,HOLDOUT)
+    # Technical candidate, not art approval. A worse holdout prevents transfer.
+    state="CANDIDATE" if fit_after<fit_before*.85 and held_after<=held_before+2 else "REWORK"
+    report={"schema":1,"state":state,"factors":candidate["factors"],"reference_sha256":candidate["reference_sha256"],"baseline_sha256":sha(sweep/"combined_100.png"),"actual_sha256":sha(actual/frame["name"]),"catalog_sha256":candidate["catalog_sha256"],"glb_sha256":candidate["glb_sha256"],"fit_before":fit_before,"fit_after":fit_after,"holdout_before":held_before,"holdout_after":held_after,"predicted_fit_error":candidate["predicted_fit_error"],"prediction_actual_gap":abs(candidate["predicted_fit_error"]-fit_after),"material_errors":{mid:{"before":error(target,baseline,[mid]),"after":error(target,rendered,[mid])} for mid in target},"note":"Neutral reflected-light experiment only. Does not approve art, warm/night lighting or an Android build."}
+    out.mkdir(parents=True,exist_ok=True)
+    (out/"lighting-validation.json").write_text(json.dumps(report,indent=2)+"\n")
+    sheet=Image.new("RGB",(1440,3*920),"#20242a")
+    draw=ImageDraw.Draw(sheet)
+    for i,(label,path) in enumerate((("Blender neutral reference",blender/"neutral.png"),("Godot baseline",sweep/"combined_100.png"),("Godot fitted lighting (actual render)",actual/frame["name"]))):
+        with Image.open(path) as im: sheet.paste(im.convert("RGB"),(0,i*920+40))
+        draw.text((10,i*920+10),label,fill="white")
+    sheet.save(out/"lighting-before-after.png")
+    print(json.dumps(report,indent=2))
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("blender",type=Path);p.add_argument("sweep",type=Path);p.add_argument("out",type=Path)
-    a=p.parse_args();analyze(a.blender,a.sweep,a.out)
+    p.add_argument("--actual",type=Path)
+    p.add_argument("--candidate",type=Path)
+    a=p.parse_args()
+    if a.actual:
+        if not a.candidate: p.error("--actual requires --candidate")
+        verify_actual(a.blender,a.sweep,a.candidate,a.actual,a.out)
+    else:
+        analyze(a.blender,a.sweep,a.out)
