@@ -25,14 +25,14 @@ func _ready() -> void:
 		var d: float = float(b["d"])
 		var h: float = float(b["h"])
 		for side: float in [-1.0, 1.0]:
-			for offset: float in [-11.2, -5.6, 0.0, 5.6, 11.2]:
+			for offset: float in [-9.8, -4.2, 1.4, 7.0, 9.8]:
 				ribs.append(_t(Vector3(x + offset, h * 0.5, z + side * (d * 0.5 + 0.08)), Vector3(0.32, h - 1.0, 0.32)))
 				ribs.append(_t(Vector3(x + side * (w * 0.5 + 0.08), h * 0.5, z + offset), Vector3(0.32, h - 1.0, 0.32)))
 			for floor_index: int in range(1, int(h / 3.7)):
 				var y: float = float(floor_index) * 3.7
 				for col: int in range(-3, 4):
 					var off: float = float(col) * 2.8
-					if (floor_index * 3 + col + int(h)) % 5 == 0:
+					if floor_index == 1 and col == 0:
 						continue
 					frames.append(_t(Vector3(x + off, y - 1.12, z + side * (d * 0.5 + 0.1)), Vector3(1.5, 0.24, 0.48)))
 					frames.append(_t(Vector3(x + side * (w * 0.5 + 0.1), y - 1.12, z + off), Vector3(0.48, 0.24, 1.5)))

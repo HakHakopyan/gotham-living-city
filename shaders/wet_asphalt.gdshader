@@ -1,5 +1,6 @@
 shader_type spatial;
 varying vec3 world_p;
+uniform float night : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 road_color : source_color = vec3(0.115, 0.135, 0.16);
 void vertex() {
 	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -12,4 +13,10 @@ void fragment() {
 	ALBEDO = road_color * (0.85 + grain * 0.25) * mix(1.0, 0.67, puddle);
 	ROUGHNESS = mix(0.62, 0.13, puddle);
 	SPECULAR = 0.55;
+	// Low-cost stylized wet-road highlights, not physically traced reflections.
+	vec2 local = mod(p, vec2(44.0)) - vec2(22.0);
+	float streak_x = exp(-abs(local.x) * 1.6 - abs(local.y) * 0.18);
+	float streak_z = exp(-abs(local.y) * 1.6 - abs(local.x) * 0.18);
+	float broken = 0.25 + 0.75 * grain;
+	EMISSION = vec3(0.34, 0.18, 0.065) * max(streak_x, streak_z) * puddle * broken * night;
 }
