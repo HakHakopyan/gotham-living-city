@@ -140,3 +140,9 @@ textures/vram_compression/import_etc2_astc=true
 - The missing Vulkan driver problem from section 12 no longer reproduced. Render-thread finalization is a different failure; exact cause not established.
 - Change: migrate experimental branch only to pinned Godot 4.5.1 and matching Android templates/editor settings; upstream GH-109116 fixes the original headless GLB preview regression. Return to headless import with safe render-thread mode; keep software Vulkan available for texture compression. No log filters relaxed. Commits d284a477, 582ca113, d215d3c, c2e0b565. This is a proposed remedy, not a confirmed fix for the finalize error.
 - Status: CI verification pending; no APK readiness claim.
+
+## 14. Successful Blender pipeline and APK naming convention
+
+- [Run 56](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46258978816) succeeded after migration to Godot 4.5.1; artwork and APK jobs passed, and the APK archive was published. The previous finalize error did not reproduce. Phone validation remains separate.
+- User requirement: every future published APK must include the Android version, GitHub workflow run number and rerun attempt in its filename. Example: `gotham-v0.5.0-art-pipeline-build57-r1.apk`. The checksum report must reference that exact filename. Existing artifacts are unchanged. This naming change is not an Android versionCode increment or a package-ID change.
+- Enforce in CI, document in AGENTS.md; verification of the new naming convention is pending the next run.
