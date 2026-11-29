@@ -30,10 +30,13 @@
 | S01-08 | Сделать историю и решения обозримыми | Карта, журнал, ADR, обязательное ведение в AGENTS; новый SHA ещё не проверен CI | [Карта](README.md), [ADR-0006](adr/0006-documentation.md) |
 | S01-08a | Проверить документационный коммит | #76 all CI success; APK и evidence проверены, S01 REWORK | [Валидация](STAGE_VALIDATION.md) |
 | S01-09 | Измерить Android export без ослабления проверок | C03a: профилировщик Gradle перенесён на базу 3a3a2b48; пять локальных fixture tests PASS, фактический CI pending | [CI журнал](CI_OPTIMIZATION.md), [ADR-0007](adr/0007-bounded-incremental-pipeline.md) |
+| S01-09a | Подтвердить профилирование | #77 attempts 1/2 success; repeat APK и 13 evidence hashes проверены, Gradle 65→56 с, проверки 2 с; сквозной эффект не доказан | [Валидация](STAGE_VALIDATION.md), [CI журнал](CI_OPTIMIZATION.md) |
+| S01-10 | Проверить границы исходников до инкрементальной сборки | C04a: isolated source probe Architecture/Materials, 9 локальных fixture tests PASS; реальный SDK CI pending | [CI журнал](CI_OPTIMIZATION.md), [ADR-0007](adr/0007-bounded-incremental-pipeline.md) |
+| S01-11 | Определять затронутые задачи до исполнения | C05a: read-only affected plan по точному Git diff и существующему DAG; Core 0.1.5, 7 fixture tests PASS; реальный SDK CI pending, частичное исполнение не разрешено | [CI журнал](CI_OPTIMIZATION.md), [ADR-0007](adr/0007-bounded-incremental-pipeline.md) |
 
 ## Следующее разрешённое действие
 
-C02 технический повтор подтверждён. Проверить C03a на реальном CI и clean repeat; C03b только при доказанной пользе. C04/C05 — ограниченная изоляция и affected-plan по ADR-0007, затем S01 A/B на здании по освещению/отражениям либо AO/normal/LOD. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
+C02 технический повтор подтверждён. Проверить C03a на реальном CI и clean repeat; C03b только при доказанной пользе. C04a/C05a подготовлены; проверить реальные source-workspace tests и affected plans на Linux/macOS, затем clean integration repeat. C05b (reuse/partial execution) только после полного task input/environment closure и доказанной изоляции; затем вернуться к S01 A/B на здании по освещению/отражениям либо AO/normal/LOD. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
 
 ## Формат записи (обычно 5–8 строк)
 

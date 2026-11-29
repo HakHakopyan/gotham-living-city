@@ -53,3 +53,11 @@ Validation: unit tests cover DAG ordering, missing edges, cycles, duplicate prod
 ## CI timing and optimization journal
 
 See [CI_OPTIMIZATION.md](CI_OPTIMIZATION.md) for measured baselines, central toolchain provisioning experiments, affected-task and isolation roadmap, and clean-repeat evidence requirements. Central integration owns installation/provisioning; Core continues to own execution and the task graph. A faster diagnostic is not a clean acceptance build.
+
+## Affected task planning (C05a, Core 0.1.5)
+
+```sh
+build/gotham-sdk pipeline affected old_01 review EXACT_BASE_COMMIT_SHA
+```
+
+Replace EXACT_BASE_COMMIT_SHA with the full 40-character ancestor SHA. Read-only diagnostic compares committed paths to HEAD and propagates known source/input/output changes through the existing graph; reports additional prerequisites and conservative fallbacks. It does not execute tasks or establish that unmapped tasks can be skipped. All profiles retain full_clean_required=true, execution_authorized=false until task-scoped input/environment closure and isolation are proven. SDK CI publishes affected plans; see [ADR-0007](adr/0007-bounded-incremental-pipeline.md) and [CI_OPTIMIZATION](CI_OPTIMIZATION.md).

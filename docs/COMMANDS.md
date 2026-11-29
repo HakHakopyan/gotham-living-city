@@ -39,3 +39,11 @@ build/gotham-sdk apk-name 73 2
 [PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13), [Actions](https://github.com/HakHakopyan/gotham-living-city/actions). Проверять HEAD, checkout, run/attempt; при failure читать failed job log; при активном CI не переносить ветку. Полная Android сборка и clean repeat — по действующему workflow.
 
 Полные параметры: [GOTHAM_SDK](GOTHAM_SDK.md), [PIPELINE_CORE](PIPELINE_CORE.md), [LIGHTING_STUDIO_ICD](LIGHTING_STUDIO_ICD.md), [STAGE_VALIDATION](STAGE_VALIDATION.md).
+
+## Диагностика затронутых задач (C05a)
+
+```sh
+build/gotham-sdk pipeline affected old_01 review EXACT_BASE_COMMIT_SHA
+```
+
+Подставить полный SHA предка текущего HEAD. Команда показывает известные изменения входов, зависимые задачи и причины полного плана. Это read-only диагностика: не запускает сборку, не пропускает проверки и не разрешает кеширование результатов.

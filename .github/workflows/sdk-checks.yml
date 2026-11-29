@@ -27,6 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
@@ -43,6 +44,9 @@ jobs:
           "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
+      - name: Verify isolated component source workspaces
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/integration/component_workspace.py --output ../build/component-source-probe.json
       - name: Test SDK
         run: go test -count=1 -race ./...
       - name: Static checks
@@ -55,8 +59,11 @@ jobs:
           ./gotham stage
           ./gotham plan old_01 full > plan.json
           ./gotham apk-name 61 2
+          base="$(git rev-parse --verify HEAD^1)"
           for mode in fast art engine review lighting; do
             ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
+            ./gotham pipeline affected old_01 "$mode" "$base" > "affected-$mode.json"
+            python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["schema"]==1 and p["scope"]=="diagnostic_only" and p["full_clean_required"] is True and p["execution_authorized"] is False and p["full_plan"]' "affected-$mode.json"
           done
           GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 fast
           ./gotham pipeline diagnose old_01 fast
@@ -66,6 +73,8 @@ jobs:
           path: |
             sdk/plan.json
             sdk/pipeline-*.json
+            sdk/affected-*.json
             build/pipeline/old_01-fast.json
+            build/component-source-probe.json
           if-no-files-found: error
           retention-days: 14

@@ -126,3 +126,37 @@ Owner: central integration. Scope: instrumentation only. Baseline HEAD `3a3a2b48
 ### #76 baseline before C03a
 
 Same domain sources as #75; docs-only HEAD `3a3a2b484362c509510f3894e460f0d57961abde`, checkout 69baca2d42618ac0783a67ad986d59173c649671. [Full #76](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46303062820) success, actual APK/13 hashes checked (STAGE_VALIDATION). Warm hits: Blender restore 5 + provisioning 29 = 34 s; Godot/templates restore 1+8 + provisioning 16 = 25 s; no save time. Total 59 s vs #75 repeat 47 s. Core artwork 131 s, engine 82 s, export+validation 81 s; jobs 199+258=457 s (vs 439 and 524 s for #75). Variability remains; no confirmed whole-pipeline speedup from cache. C03a must measure actual Gradle invocations rather than infer from aggregate export.
+
+## C04a — isolated source workspace probe (prepared; do not activate while C03a CI runs)
+
+Owner: central integration, source extraction-readiness verification only (Core remains the sole production executor). Base `c5e5ba494ec49e642e9034673bccc7f1669d643f`, PR #13. Follow ADR-0007.
+
+- Reuse the full existing component verifier; for each selected component take only its exact locked source files and declared transitive dependencies, recheck SHA-256 before copying, and verify exact files/hashes before and after the test. Each probe uses a fresh temporary source directory, stripped Python environment and `-I -B`; no project/generated assets copied or reused. Fixed offline source-test entrypoints for architecture and materials only. SDK Linux/macOS adds this probe without removing existing tests. The resulting component-source-probe.json is source-test evidence, not independent package, OS sandbox or production artifact.
+- Nine fixture tests PASS on Linux (exact source and test blobs 85880c6897e0a62fadb9f7b4e4e5884eb787ce87 / 1fc9f5d405e662f1ef9e764ca3fc1581464dbd3e). Local harness used the same read_file/require helpers and synthetic resolved report, not a checkout of domain sources. Tests include dependency closure, absent siblings, changed source, nonempty workspace, undeclared output, changed/missing input, symlink, real subprocess missing hidden import, successful isolated subprocess. Actual architecture/materials isolation and CI clean repeat pending.
+- No new source groups, version changes or component lock edits; this is a central validation harness, not a second task runner. No parallel production execution or task-result caching enabled. Measure overhead; if real source tests reveal a hidden dependency, fix the owning contract rather than copying the full repository. C05a remains read-only planning until per-task inputs (including source scripts and environment) are complete. Existing CI must complete and its artifacts be verified before applying this prepared commit.
+
+## C05a — read-only affected task planning (prepared together with C04a)
+
+Owner: core (planner); central integration (CI and evidence). Base c5e5ba494ec49e642e9034673bccc7f1669d643f, PR #13, ADR-0007. Core 0.1.5; exact Git blob pins updated, no new domain dependencies. No changes to the execution DAG, rendering, caches, Android export or existing validators.
+
+- New command: `gotham pipeline affected old_01 PROFILE BASE_SHA`. Compare exact committed ancestor and HEAD using NUL-separated Git path diff; includes adds/deletes and detects dirty checkout, unavailable/non-ancestor base or changed HEAD. No tasks execute.
+- Reuse existing DAG and its declared inputs/outputs; add explicit known source annotations (not a complete execution-input contract). Show directly affected files, dependent tasks in topological order, additional prerequisites, unmapped paths and global integration/toolchain changes. Lock/config/core changes force conservative full plan; do not infer unaffected status from missing annotations.
+- Schema 1 always emits full_clean_required=true and execution_authorized=false, including empty diff. There is no artifact reuse, cross-run cache or partial execution in C05a; environment-complete per-task identities and isolation still required by ADR-0007. SDK CI checks all five profiles using actual checkout parent (fetch-depth 2) and publishes affected-*.json with source-isolation evidence. Existing checks remain mandatory.
+- Local tests: exact Go source/test blobs 3f990fc6a4ba4938fe5cd9c27dd5d1697305e72b / ca574b6219aa72de3e83fa3f095c8595772082f0, Go 1.23.2 Linux fixture harness using the existing DAG validation algorithm: 7/7 PASS (direct/downstream, prerequisites, duplicate inputs, global/unmapped fallback, empty diff, unsafe paths, cycles, real temporary Git snapshots with deleted/added filenames and dirty/missing-base fallback). Not a full SDK checkout test. C04a existing 9/9 fixtures repeated locally on exact blobs. Real component source tests and real CLI/CI/clean repeat pending.
+- No performance claim: diagnostic planning overhead is small in fixture, but end-to-end benefit requires a separate measured execution experiment. Apply only after active #77 repeat has completed and evidence verified. Do not start C05b until C04a and task-scoped closure have passed verification.
+
+### C03a measured repeat before C04a/C05a
+
+Run #77, exact head `c5e5ba494ec49e642e9034673bccc7f1669d643f`, same merge checkout c6685dfe85409f35f4b6e61f4c92ab6bfd8428fb in both attempts. Actual repeat APK, all 13 evidence hashes and contact sheets verified (STAGE_VALIDATION); profile artifacts 15326858557 (attempt 1), 15328335753 (attempt 2). C03a KEEP as instrumentation; C03b remains deferred until a secure dependency-cache experiment is justified.
+
+| Seconds, no queue | attempt 1 | attempt 2 |
+|---|---:|---:|
+| Gradle main / copy | 65 / 1 | 56 / 1 |
+| Export | 70 | 60 |
+| APK validation | 2 | 2 |
+| Toolchain overhead incl cache restore/save | 49 | 55 |
+| Core artwork | 219 | 110 |
+| Core engine | 65 | 51 |
+| Total sequential jobs | 509 | 388 |
+
+Repeat saved Gradle directories: wrapper/dists 282300 KiB, caches/modules-2 152740 KiB (measured footprint, not download time). No cache of these directories introduced. Large variation in render times persists; no attribution of whole-build difference to profiling. C04a and C05a are a bounded combined diagnostic change per owner request, not production isolation or execution reuse. Full clean acceptance unchanged.
