@@ -150,11 +150,17 @@ jobs:
           path: assets/
       - name: Validate exact Blender asset handoff
         run: python3 tools/blender/validate_asset.py
+      - name: Install software OpenGL for scene preview import
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0
       - name: Import and test
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          # Godot 4.4.1 issue #108994: the dummy renderer cannot capture scene thumbnails.
+          # Override only the editor import renderer; the Android project stays Mobile.
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
           godot --headless --path . --script res://tests/preview_checks.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/tests.log"; then exit 1; fi
