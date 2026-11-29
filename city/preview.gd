@@ -12,7 +12,7 @@ var camera_paused: bool = false
 var storm_time: float = 0.0
 var base_sun_energy: float = 0.18
 var sky_material: ShaderMaterial
-var lightning_enabled: bool = true
+var lightning_enabled: bool = false
 
 func _ready() -> void:
 	Engine.max_fps = 30
@@ -58,6 +58,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_3: preview_hour = 18.0
 		KEY_4: preview_hour = 0.0
 		KEY_SPACE: camera_paused = not camera_paused
+		KEY_L: lightning_enabled = not lightning_enabled
 		_: return
 	_update_lighting()
 
