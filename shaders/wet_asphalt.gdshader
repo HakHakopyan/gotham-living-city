@@ -14,7 +14,7 @@ void fragment() {
 	ROUGHNESS = mix(0.62, 0.13, puddle);
 	SPECULAR = 0.55;
 	// Low-cost stylized wet-road highlights, not physically traced reflections.
-	vec2 local = mod(p + vec2(22.0), vec2(44.0)) - vec2(22.0);
+	vec2 local = mod(p, vec2(44.0)) - vec2(22.0);
 	float streak_x = exp(-abs(local.x) * 1.6 - abs(local.y) * 0.18);
 	float streak_z = exp(-abs(local.y) * 1.6 - abs(local.x) * 0.18);
 	float broken = 0.25 + 0.75 * grain;
