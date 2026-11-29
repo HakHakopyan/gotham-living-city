@@ -28,10 +28,22 @@ jobs:
           sudo apt-get install -y --no-install-recommends libgl1 libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxext6 libxxf86vm1 libgomp1
           cd "$RUNNER_TEMP"
           archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          base="https://download.blender.org/release/Blender4.2"
-          curl -fL --retry 3 "$base/$archive" -o "$archive"
-          curl -fL --retry 3 "$base/blender-${BLENDER_VERSION}.sha256" -o blender.sha256
-          grep -F "$archive" blender.sha256 | sha256sum --check --strict
+          verified=0
+          for base in \
+            https://download.blender.org/release/Blender4.2 \
+            https://mirror.clarkson.edu/blender/release/Blender4.2 \
+            https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2 \
+            https://mirror.dotsrc.org/blender/release/Blender4.2; do
+            echo "Trying published Blender mirror: $base"
+            rm -f "$archive" blender.sha256
+            if curl -fL --retry 2 --connect-timeout 20 --max-time 240 "$base/blender-${BLENDER_VERSION}.sha256" -o blender.sha256 && \
+               curl -fL --retry 2 --connect-timeout 20 --max-time 300 "$base/$archive" -o "$archive" && \
+               grep -F "$archive" blender.sha256 | sha256sum --check --strict; then
+              verified=1
+              break
+            fi
+          done
+          test "$verified" = 1
           tar -xf "$archive"
           echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
       - name: Fetch CC0 material maps
