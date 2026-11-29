@@ -78,10 +78,10 @@ def facade_box(group, side, u, z, width, height, depth, offset):
     # Four outward-facing planes; local horizontal coordinate u.
     if side < 2:
         sign = -1 if side == 0 else 1
-        box(group,u,sign*(D/2+offset),z,width,depth,height)
+        box(group,u*sign,sign*(D/2+offset),z,width,depth,height)
     else:
         sign = -1 if side == 2 else 1
-        box(group,sign*(W/2+offset),u,z,depth,width,height)
+        box(group,sign*(W/2+offset),-u*sign,z,depth,width,height)
 
 # S01: a recessed masonry shell, not a solid block with stickers.
 # A 0.9 m setback core leaves room for actual window reveals.
@@ -101,8 +101,19 @@ def profile_prism(group,side,points,back,front):
     faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
     poly(group,verts,faces)
 
-def arch_head(u,z,r,rise,steps=8):
+def arch_head(u,z,r,rise,steps=6):
     return [(u+r*(1-2*i/steps),z+rise*(1-abs(1-2*i/steps))**0.72) for i in range(steps+1)]
+
+def arch_ring(side,inner,outer):
+    n=len(inner)
+    verts=[face_point(side,u,depth,z) for depth in (-0.58,0.13) for u,z in inner+outer]
+    faces=[]
+    for i in range(n-1):
+        a,b,c,d=i,i+1,n+i,n+i+1
+        faces.extend([(b,a,c,d),(2*n+a,2*n+b,2*n+d,2*n+c),
+                      (a,b,2*n+b,2*n+a),(d,c,2*n+c,2*n+d)])
+    faces.extend([(0,2*n,3*n,n),(n-1,2*n-1,4*n-1,3*n-1)])
+    poly("Stone",verts,faces)
 
 def lancet(side,u,bottom,width,spring,rise,glass):
     r=width/2
@@ -113,16 +124,13 @@ def lancet(side,u,bottom,width,spring,rise,glass):
     for sign in (-1,1):
         facade_box("Stone",side,u+sign*(r+0.105),bottom+spring/2,0.21,spring,0.77,-0.255)
     outer=arch_head(u,z,r+0.21,rise+0.24)
-    for i in range(len(head)-1):
-        profile_prism("Stone",side,[head[i+1],head[i],outer[i],outer[i+1]],-0.58,0.13)
+    arch_ring(side,head,outer)
     facade_box("Stone",side,u,bottom-0.13,width+0.55,0.24,0.8,-0.15)
     facade_box("Metal",side,u,bottom+spring/2,0.055,spring,0.10,-0.53)
     facade_box("Metal",side,u,bottom+spring*0.52,width-0.10,0.065,0.09,-0.53)
     # Opaque masonry above the pointed opening, within its rectangular bay.
     top=z+rise+0.26
-    for i in range(len(head)-1):
-        a,b=outer[i],outer[i+1]
-        profile_prism("Masonry",side,[b,a,(a[0],top),(b[0],top)],-0.9,0.0)
+    profile_prism("Masonry",side,list(reversed(outer))+[(outer[0][0],top),(outer[-1][0],top)],-0.9,0.0)
 
 def shell_row(side,low,high,openings):
     half=(W if side<2 else D)/2
@@ -195,8 +203,11 @@ for side in range(4):
 def mesh_object(name, verts, faces, mat, tile=2.0):
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
-    mesh.validate(verbose=False)
+    if mesh.validate(verbose=False):
+        raise RuntimeError(f"Invalid source mesh: {name}")
     mesh.update()
+    if any(p.area < 1e-8 for p in mesh.polygons):
+        raise RuntimeError(f"Degenerate source polygon: {name}")
     uv=mesh.uv_layers.new(name="UVMap")
     for face in mesh.polygons:
         n=face.normal
