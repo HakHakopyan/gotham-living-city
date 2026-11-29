@@ -1,5 +1,6 @@
 """Build the first original architecture asset and its reference renders in Blender."""
 import bpy
+import bmesh
 import math
 import json
 import hashlib
@@ -98,7 +99,7 @@ def profile_prism(group,side,points,back,front):
     n=len(points)
     verts=[face_point(side,u,dep,z) for dep in (back,front) for u,z in points]
     faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
-    faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
+    faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
     poly(group,verts,faces)
 
 def arch_head(u,z,r,rise,steps=6):
@@ -110,9 +111,9 @@ def arch_ring(side,inner,outer):
     faces=[]
     for i in range(n-1):
         a,b,c,d=i,i+1,n+i,n+i+1
-        faces.extend([(b,a,c,d),(2*n+a,2*n+b,2*n+d,2*n+c),
-                      (a,b,2*n+b,2*n+a),(d,c,2*n+c,2*n+d)])
-    faces.extend([(0,2*n,3*n,n),(n-1,2*n-1,4*n-1,3*n-1)])
+        faces.extend([(a,b,d,c),(2*n+b,2*n+a,2*n+c,2*n+d),
+                      (b,a,2*n+a,2*n+b),(c,d,2*n+d,2*n+c)])
+    faces.extend([(0,n,3*n,2*n),(n-1,3*n-1,4*n-1,2*n-1)])
     poly("Stone",verts,faces)
 
 def lancet(side,u,bottom,width,spring,rise,glass):
@@ -159,7 +160,7 @@ for sx in (-1,1):
         box("Stone",x,y,29.7,1.3,1.3,1.1)
         taper("Roof",x,y,30.25,1.25,1.25,0.08,0.08,3.8)
 # Horizontal bands are concentrated at floor transitions, not across window panes.
-for z,widen,height in [(0.48,.24,.35),(4.95,.36,.25),(5.19,.15,.16),(22.45,.24,.23),(28.92,.52,.45),(29.25,.25,.18)]:
+for z,widen,height in [(0.48,.24,.35),(4.95,.36,.25),(5.19,.15,.16),(25.65,.24,.23),(29.12,.52,.32),(29.34,.25,.12)]:
     box("Stone",0,0,z,W+widen,D+widen,height)
 taper("Roof",0,0,29.34,W*.97,D*.97,W*.66,D*.66,4.35)
 box("Stone",0,0,33.78,W*.67,D*.67,.22)
@@ -205,6 +206,12 @@ def mesh_object(name, verts, faces, mat, tile=2.0):
     mesh.from_pydata(verts,[],faces)
     if mesh.validate(verbose=False):
         raise RuntimeError(f"Invalid source mesh: {name}")
+    mesh.update()
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.to_mesh(mesh)
+    bm.free()
     mesh.update()
     if any(p.area < 1e-8 for p in mesh.polygons):
         raise RuntimeError(f"Degenerate source polygon: {name}")
@@ -263,7 +270,7 @@ world.node_tree.nodes["Background"].inputs[1].default_value=0.25
 cam_data=bpy.data.cameras.new("Reference camera")
 cam=bpy.data.objects.new("Reference camera",cam_data)
 scene.collection.objects.link(cam)
-VIEWS=[((34,-45,15),(0,0,17)),((0,-32,5),(0,0,11)),((-35,32,28),(0,0,19))]
+VIEWS=[((46,-62,21),(0,0,21)),((0,-34,5),(0,-10,11)),((-48,53,35),(0,0,22))]
 cam.location=VIEWS[0][0]
 aim(cam,VIEWS[0][1])
 cam_data.sensor_fit="VERTICAL"
@@ -273,6 +280,7 @@ scene.camera=cam
 scene.render.engine="CYCLES"
 scene.cycles.device="CPU"
 scene.cycles.samples=24
+scene.cycles.seed=19
 scene.cycles.use_denoising=True
 scene.render.resolution_x=720
 scene.render.resolution_y=960
@@ -299,6 +307,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","revision":"S01-r1","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","revision":"S01-r2","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")
