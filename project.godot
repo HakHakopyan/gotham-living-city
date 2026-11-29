@@ -1,11 +1,11 @@
-; Godot 4.4+ desktop preview
+; Godot 4.5+ desktop preview
 config_version=5
 
 [application]
 config/name="Gotham Living City"
 config/icon="res://assets/app_icon.svg"
 run/main_scene="res://city/preview.tscn"
-config/features=PackedStringArray("4.4", "Mobile")
+config/features=PackedStringArray("4.5", "Mobile")
 
 [display]
 window/size/viewport_width=720
