@@ -7,7 +7,7 @@ var clock_mat: StandardMaterial3D
 var hand_mat: StandardMaterial3D
 var hands: Array[Node3D] = []
 
-func _ready() -> void:
+func _init() -> void:
 	roof_mat = _mat(Color("#343a42"), 0.7)
 	trim_mat = _mat(Color("#77716b"), 0.86)
 	clock_mat = _mat(Color("#d4bb88"), 0.8)
