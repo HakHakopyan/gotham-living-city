@@ -49,3 +49,7 @@ Python with Pillow 11.3.0, Git, the pinned Blender/Godot versions and suitable d
 Use this core for new tools instead of copy-pasted runner scripts. Each future adapter must specify input closure, owned output paths, validators and dependencies. Current v1 supports old_01 and fixed workspace layout only. Before adding many objects, implement per-asset workspaces and immutable material revision dependencies. Shared cache requires environment-complete keys, immutable artifacts and verified outputs; do not generalize local checkpoints prematurely. Add event summaries from the journal rather than a broker/database. Bake/LOD/reflection and performance tasks should be added only as needed for S01. Full CI remains separate from fast diagnostic runs. No city expansion.
 
 Validation: unit tests cover DAG ordering, missing edges, cycles, duplicate producers, injected failure, verified resume, changed/tampered files, stale outputs and workspace lock. Cross-platform SDK CI exercises the real fast profile and plans. Existing art and Lighting Studio workflows now invoke Core. End-to-end results and repeat validation must be recorded separately in STAGE_VALIDATION.md.
+
+## CI timing and optimization journal
+
+See [CI_OPTIMIZATION.md](CI_OPTIMIZATION.md) for measured baselines, central toolchain provisioning experiments, affected-task and isolation roadmap, and clean-repeat evidence requirements. Central integration owns installation/provisioning; Core continues to own execution and the task graph. A faster diagnostic is not a clean acceptance build.
