@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "color_space": "sRGB hex; texture data maps linear; material parameters are artistic starting values",
+  "color_space": "sRGB hex color; normal/roughness maps are linear data. Textured entries use white base color and roughness factor 1; wet variants require separate calibrated maps.",
   "bindings": {
     "Masonry": "brick_weathered_01",
     "Stone": "limestone_neutral_01",
@@ -17,7 +17,7 @@
       "name": "Weathered brick",
       "maps": "brick",
       "base_color": "#ffffff",
-      "roughness": 0.86,
+      "roughness": 1,
       "metallic": 0,
       "normal_strength": 0.6,
       "tile_m": [
@@ -33,7 +33,7 @@
       "name": "Carved limestone",
       "maps": "stone",
       "base_color": "#ffffff",
-      "roughness": 0.82,
+      "roughness": 1,
       "metallic": 0,
       "normal_strength": 0.45,
       "tile_m": [
@@ -123,13 +123,13 @@
       "emission_color": "#000000",
       "emission_strength": 0
     },
-    "asphalt_wet_01": {
+    "asphalt_reference_01": {
       "revision": 1,
       "state": "REWORK",
-      "name": "Wet pavement",
+      "name": "Asphalt reference",
       "maps": "road",
-      "base_color": "#b8bec7",
-      "roughness": 0.43,
+      "base_color": "#ffffff",
+      "roughness": 1,
       "metallic": 0,
       "normal_strength": 0.45,
       "tile_m": [
