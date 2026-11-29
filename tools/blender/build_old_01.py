@@ -19,7 +19,11 @@ W, D, H = 23.0, 25.0, 29.0  # old_01 canonical dimensions; checked in Godot CI
 groups = {}
 model = []
 
-def material(name, color, roughness, metallic=0, emission=0, maps=None):
+def srgb(hex_color):
+    rgb = [int(hex_color[i:i+2],16)/255 for i in (0,2,4)]
+    return tuple(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4 for v in rgb)
+
+def material(name, color, roughness, metallic=0, emission=0, maps=None, emission_color=None):
     m = bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1)
     m.use_nodes = True
@@ -30,7 +34,7 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None):
     bs.inputs["Roughness"].default_value = roughness
     bs.inputs["Metallic"].default_value = metallic
     if emission:
-        bs.inputs["Emission Color"].default_value = (*color, 1)
+        bs.inputs["Emission Color"].default_value = (*(emission_color or color), 1)
         bs.inputs["Emission Strength"].default_value = emission
     if maps:
         for role, inp in [("albedo", "Base Color"), ("roughness", "Roughness"), ("normal_gl", "Normal")]:
@@ -56,9 +60,9 @@ mats = {
     "Stone": material("Carved limestone", (0.40,0.38,0.34), 0.82, maps="stone"),
     "Roof": material("Slate roof", (0.045,0.06,0.075), 0.65),
     "Metal": material("Patinated bronze", (0.17,0.12,0.065), 0.48, 0.6),
-    "WarmWindows": material("Warm windows", (0.75,0.39,0.12), 0.32, emission=2.2),
-    "CoolWindows": material("Cool windows", (0.20,0.43,0.62), 0.32, emission=1.1),
-    "UnlitWindows": material("Dark glazing", (0.018,0.033,0.05), 0.24, 0.2),
+    "WarmWindows": material("Warm windows", srgb("393631"), 0.28, 0.12, emission=1.25, emission_color=srgb("ffd09a")),
+    "CoolWindows": material("Cool windows", srgb("303843"), 0.28, 0.12, emission=0.65, emission_color=srgb("a5c5df")),
+    "UnlitWindows": material("Dark glazing", srgb("202934"), 0.28, 0.12),
 }
 
 import sys
