@@ -27,7 +27,8 @@
         "tools/visual/capture_hero.gd",
         "tools/visual/check_frames.py",
         "project.godot",
-        "tools/blender/architecture.py"
+        "tools/blender/architecture.py",
+        "tools/blender/old_01_geometry.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",
