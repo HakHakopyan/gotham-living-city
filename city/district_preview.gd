@@ -7,7 +7,7 @@ var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
 var dark_window: StandardMaterial3D
 var road_material: ShaderMaterial
-var rooftops: Node3D
+var rooftops: Roofs
 
 func _ready() -> void:
 	rooftops = Roofs.new()
