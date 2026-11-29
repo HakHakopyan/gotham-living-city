@@ -29,6 +29,8 @@ jobs:
         with:
           go-version: '1.23.12'
           cache: false
+      - name: Test architecture modules without Blender
+        run: python3 -m unittest discover -s ../tools/blender -p 'test_*.py'
       - name: Test SDK
         run: go test -count=1 -race ./...
       - name: Static checks

@@ -59,147 +59,11 @@ mats = {
     "UnlitWindows": material("Dark glazing", (0.018,0.033,0.05), 0.24, 0.2),
 }
 
-def poly(group, verts, faces):
-    v, f = groups.setdefault(group, ([], []))
-    start = len(v)
-    v.extend(verts)
-    f.extend(tuple(start+i for i in face) for face in faces)
-
-FACES = [(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
-
-def taper(group, x, y, z, w, d, top_w, top_d, h):
-    a = [(x-w/2,y-d/2,z),(x+w/2,y-d/2,z),(x+w/2,y+d/2,z),(x-w/2,y+d/2,z)]
-    b = [(x-top_w/2,y-top_d/2,z+h),(x+top_w/2,y-top_d/2,z+h),(x+top_w/2,y+top_d/2,z+h),(x-top_w/2,y+top_d/2,z+h)]
-    poly(group,a+b,FACES)
-
-def box(group,x,y,z,w,d,h):
-    taper(group,x,y,z-h/2,w,d,w,d,h)
-
-def facade_box(group, side, u, z, width, height, depth, offset):
-    # Four outward-facing planes; local horizontal coordinate u.
-    if side < 2:
-        sign = -1 if side == 0 else 1
-        box(group,u*sign,sign*(D/2+offset),z,width,depth,height)
-    else:
-        sign = -1 if side == 2 else 1
-        box(group,sign*(W/2+offset),-u*sign,z,depth,width,height)
-
-# S01: a recessed masonry shell, not a solid block with stickers.
-# A 0.9 m setback core leaves room for actual window reveals.
-box("Masonry",0,0,H/2+0.3,W-1.8,D-1.8,H)
-
-def face_point(side,u,depth,z):
-    if side==0: return (-u,-D/2-depth,z)
-    if side==1: return (u,D/2+depth,z)
-    if side==2: return (-W/2-depth,u,z)
-    return (W/2+depth,-u,z)
-
-def profile_prism(group,side,points,back,front):
-    # CCW in (u,z); the local (u,depth,z) basis is right handed.
-    n=len(points)
-    verts=[face_point(side,u,dep,z) for dep in (back,front) for u,z in points]
-    faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
-    faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
-    poly(group,verts,faces)
-
-def arch_head(u,z,r,rise,steps=6):
-    return [(u+r*(1-2*i/steps),z+rise*(1-abs(1-2*i/steps))**0.72) for i in range(steps+1)]
-
-def arch_ring(side,inner,outer):
-    n=len(inner)
-    verts=[face_point(side,u,depth,z) for depth in (-0.58,0.13) for u,z in inner+outer]
-    faces=[]
-    for i in range(n-1):
-        a,b,c,d=i,i+1,n+i,n+i+1
-        faces.extend([(a,b,d,c),(2*n+b,2*n+a,2*n+c,2*n+d),
-                      (b,a,2*n+a,2*n+b),(c,d,2*n+d,2*n+c)])
-    faces.extend([(0,n,3*n,2*n),(n-1,3*n-1,4*n-1,2*n-1)])
-    poly("Stone",verts,faces)
-
-def lancet(side,u,bottom,width,spring,rise,glass):
-    r=width/2
-    z=bottom+spring
-    head=arch_head(u,z,r,rise)
-    outline=[(u-r,bottom),(u+r,bottom)]+head
-    profile_prism(glass,side,outline,-0.65,-0.59)
-    for sign in (-1,1):
-        facade_box("Stone",side,u+sign*(r+0.105),bottom+spring/2,0.21,spring,0.77,-0.255)
-    outer=arch_head(u,z,r+0.21,rise+0.24)
-    arch_ring(side,head,outer)
-    facade_box("Stone",side,u,bottom-0.13,width+0.55,0.24,0.8,-0.15)
-    facade_box("Metal",side,u,bottom+spring/2,0.055,spring,0.10,-0.53)
-    facade_box("Metal",side,u,bottom+spring*0.52,width-0.10,0.065,0.09,-0.53)
-    # Opaque masonry above the pointed opening, within its rectangular bay.
-    top=z+rise+0.26
-    profile_prism("Masonry",side,list(reversed(outer))+[(outer[0][0],top),(outer[-1][0],top)],-0.9,0.0)
-
-def shell_row(side,low,high,openings):
-    half=(W if side<2 else D)/2
-    edge=-half+0.44
-    for u,bottom,width,spring,rise,glass in openings:
-        r=width/2+0.21
-        left,right=u-r,u+r
-        if left>edge:
-            facade_box("Masonry",side,(edge+left)/2,(low+high)/2,left-edge,high-low,0.9,-0.45)
-        if bottom>low:
-            facade_box("Masonry",side,u,(low+bottom)/2,2*r,bottom-low,0.9,-0.45)
-        top=bottom+spring+rise+0.26
-        if high>top:
-            facade_box("Masonry",side,u,(top+high)/2,2*r,high-top,0.9,-0.45)
-        lancet(side,u,bottom,width,spring,rise,glass)
-        edge=right
-    right=half-0.44
-    if right>edge:
-        facade_box("Masonry",side,(edge+right)/2,(low+high)/2,right-edge,high-low,0.9,-0.45)
-
-# Corner buttresses define the silhouette; interior core and shell stay canonical.
-for sx in (-1,1):
-    for sy in (-1,1):
-        x,y=sx*(W/2-0.45),sy*(D/2-0.45)
-        box("Stone",x,y,14.8,0.96,0.96,29.0)
-        box("Stone",x,y,29.7,1.3,1.3,1.1)
-        taper("Roof",x,y,30.25,1.25,1.25,0.08,0.08,3.8)
-# Horizontal bands are concentrated at floor transitions, not across window panes.
-for z,widen,height in [(0.48,.24,.35),(4.95,.36,.25),(5.19,.15,.16),(25.65,.24,.23),(29.12,.52,.32),(29.34,.25,.12)]:
-    box("Stone",0,0,z,W+widen,D+widen,height)
-taper("Roof",0,0,29.34,W*.97,D*.97,W*.66,D*.66,4.35)
-box("Stone",0,0,33.78,W*.67,D*.67,.22)
-# Center pavilion and stepped copper/slate crown.
-box("Masonry",0,0,34.65,7.2,8.4,1.8)
-taper("Roof",0,0,35.55,7.6,8.8,4.1,4.6,2.7)
-taper("Roof",0,0,38.25,4.1,4.6,.18,.18,2.7)
-for side in range(4):
-    # Ground floor: arched portal, flanking tall shopfronts.
-    ground=[]
-    for u in (-8.4,-5.6,-2.8,0,2.8,5.6,8.4):
-        width=2.1 if u==0 else 1.65
-        ground.append((u,.68,width,2.55,.97,"WarmWindows" if u!=0 else "UnlitWindows"))
-    shell_row(side,.3,4.84,ground)
-    for floor in range(6):
-        low=5.28+floor*3.4
-        openings=[]
-        for col in range(-3,4):
-            u=col*2.8
-            key=(floor*19+col*7+side*5)%11
-            glass="UnlitWindows" if key<5 else ("CoolWindows" if key<7 else "WarmWindows")
-            openings.append((u,low+.35,1.34,1.55,.76,glass))
-        shell_row(side,low,low+3.4,openings)
-    # Attic openings and uninterrupted vertical ribs between windows.
-    openings=[(col*2.8,26.05,1.15,1.35,.72,"UnlitWindows") for col in range(-3,4)]
-    shell_row(side,25.68,29.12,openings)
-    for u in (-9.8,-4.2,4.2,9.8):
-        facade_box("Stone",side,u,16.95,.28,23.05,.43,.09)
-        facade_box("Stone",side,u,28.1,.62,.65,.56,.14)
-    # Rooftop dormers are deliberately shallow, inside the footprint.
-    for u in (-5.6,5.6):
-        if side<2:
-            y=(-1 if side==0 else 1)*D*.37
-            box("Stone",u,y,31.0,1.6,1.2,2.5)
-            taper("Roof",u,y,32.25,2.0,1.6,.12,1.4,1.35)
-        else:
-            x=(-1 if side==2 else 1)*W*.37
-            box("Stone",x,u,31.0,1.2,1.6,2.5)
-            taper("Roof",x,u,32.25,1.6,2.0,1.4,.12,1.35)
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from architecture import Architecture
+from old_01_geometry import build_geometry
+groups=build_geometry(W,D,H)
 
 def mesh_object(name, verts, faces, mat, tile=2.0):
     mesh=bpy.data.meshes.new(name)
@@ -209,7 +73,8 @@ def mesh_object(name, verts, faces, mat, tile=2.0):
     mesh.update()
     bm=bmesh.new()
     bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    if name not in ("WarmWindows","CoolWindows","UnlitWindows"):
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
@@ -307,6 +172,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","revision":"S01-r2","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","revision":"S01-r3","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

@@ -10,7 +10,7 @@
     {
       "id": "old_01",
       "kind": "building",
-      "revision": "S01-r2",
+      "revision": "S01-r3",
       "state": "REWORK",
       "dimensions_m": [
         23,
@@ -26,7 +26,9 @@
         "city/pbr_materials.gd",
         "tools/visual/capture_hero.gd",
         "tools/visual/check_frames.py",
-        "project.godot"
+        "project.godot",
+        "tools/blender/architecture.py",
+        "tools/blender/old_01_geometry.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

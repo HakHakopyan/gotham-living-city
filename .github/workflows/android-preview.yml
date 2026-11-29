@@ -46,6 +46,8 @@ jobs:
           test "$verified" = 1
           tar -xf "$archive"
           echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Fast geometry preflight
+        run: python3 -m unittest discover -s tools/blender -p 'test_*.py'
       - name: Fetch CC0 material maps
         run: python3 tools/fetch_pbr_assets.py
       - name: Model, export and render in Blender
