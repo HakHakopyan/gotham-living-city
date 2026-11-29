@@ -35,6 +35,8 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None):
     if maps:
         for role, inp in [("albedo", "Base Color"), ("roughness", "Roughness"), ("normal_gl", "Normal")]:
             p = ROOT / "assets/pbr_downloaded" / f"{maps}_{role}.jpg"
+            if role == "albedo" and maps in ("brick","stone"):
+                p = ROOT / "build/material-studio" / f"{maps}_albedo.png"
             image = bpy.data.images.load(str(p), check_existing=True)
             image.colorspace_settings.name = "sRGB" if role == "albedo" else "Non-Color"
             image.pack()
@@ -42,7 +44,7 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None):
             tex.image = image
             if role == "normal_gl":
                 normal = nodes.new("ShaderNodeNormalMap")
-                normal.inputs["Strength"].default_value = 0.65
+                normal.inputs["Strength"].default_value = 0.45 if maps == "stone" else 0.60
                 links.new(tex.outputs["Color"], normal.inputs["Color"])
                 links.new(normal.outputs["Normal"], bs.inputs[inp])
             else:
@@ -87,7 +89,7 @@ def mesh_object(name, verts, faces, mat, tile=2.0):
         for li in face.loop_indices:
             p=mesh.vertices[mesh.loops[li].vertex_index].co
             u,v=(p.y,p.z) if axis==0 else ((p.x,p.z) if axis==1 else (p.x,p.y))
-            uv.data[li].uv=(u/tile,v/tile)
+            uv.data[li].uv=(u/tile,v/(tile*0.5 if name in ("Masonry","Stone") else tile))
     obj=bpy.data.objects.new(name,mesh)
     scene.collection.objects.link(obj)
     mesh.materials.append(mat)
@@ -172,6 +174,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","revision":"S01-r3","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r4","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")
