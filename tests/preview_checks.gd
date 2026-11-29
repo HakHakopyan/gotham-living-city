@@ -1,6 +1,8 @@
 extends SceneTree
 const Layout = preload("res://city/district_layout.gd")
 const Route = preload("res://engine/camera/camera_route.gd")
+const Street = preload("res://engine/camera/street_route.gd")
+const Profiles = preload("res://city/architecture_profiles.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
 var failures: int = 0
 
@@ -25,6 +27,27 @@ func _initialize() -> void:
 	_check(Clock.daylight(12.0) > 0.99 and Clock.daylight(0.0) < 0.01, "day and night")
 	_check(is_equal_approx(Clock.daylight(2.0), Clock.daylight(26.0)), "clock wraps")
 	_check(Clock.twilight(6.0) > Clock.twilight(12.0), "dawn")
+	for b: Dictionary in second:
+		_check(not Profiles.profile(String(b["id"])).is_empty(), "stable architectural identity")
+	var skyline: Array[Dictionary] = Profiles.skyline()
+	_check(skyline == Profiles.skyline() and skyline.size() > 40, "fixed skyline")
+	var skyline_ids: Dictionary = {}
+	for b: Dictionary in skyline:
+		_check(not skyline_ids.has(b["id"]), "unique skyline id")
+		skyline_ids[b["id"]] = true
+		_check(Vector2(float(b["x"]),float(b["z"])).length() >= 154.0, "skyline outside core orbit")
+	var duration: float = Street.LENGTH / Street.SPEED
+	_check(Street.position_at(0.0).distance_to(Street.position_at(duration)) < 0.001, "street loop")
+	for i: int in range(1200):
+		var p: Vector3 = Street.position_at(duration * float(i) / 1200.0)
+		var road_distance: float = 1000.0
+		for road: float in Layout.ROAD_CENTERS:
+			road_distance = minf(road_distance, minf(absf(p.x-road),absf(p.z-road)))
+		_check(road_distance <= Layout.ROAD_WIDTH/2.0, "street route on roads")
+		for b: Dictionary in second:
+			var outside_x: bool = absf(p.x-float(b["x"])) > float(b["w"])/2.0+1.0
+			var outside_z: bool = absf(p.z-float(b["z"])) > float(b["d"])/2.0+1.0
+			_check(outside_x or outside_z, "street camera avoids buildings")
 	print("Failures: ", failures)
 	quit(0 if failures == 0 else 1)
 
