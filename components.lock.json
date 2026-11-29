@@ -19,21 +19,22 @@
     },
     {
       "id": "materials",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "276329a3dd9d90a26c813dbbcb280387d9398ff0"
+        "base_commit": "b9ad51cb236353632de3bb848a40fad6b72c6950"
       },
       "dependencies": {},
       "files": {
         "assets/materials/catalog.json": "215634a9e983d89300f121fd093adab40fed7c52",
         "tools/blender/material_adapter.py": "de0f493b44c5dc5c49c1723b5626e5e9382b3fbd",
-        "tools/fetch_pbr_assets.py": "60a9feb06a207ba77d33a363d434f40251af19ce",
+        "tools/fetch_pbr_assets.py": "097d4b218373a11743e91b1d968c685eff737ebb",
         "tools/materials/recipe.json": "3cf714c9e7ec7c5b159784bfbeb8a1bc891da270",
         "tools/materials/studio.py": "360512b79b4ea904c0ed8069910718a5c4a4f43e",
         "tools/materials/test_studio.py": "acc6ed14be6528ddc902a5705f69a39ea52f5375",
-        "tools/materials/validate_catalog.py": "b8fd8bba1fe4ac8626d3f32fdd9f7272cffbb1bf"
+        "tools/materials/validate_catalog.py": "b8fd8bba1fe4ac8626d3f32fdd9f7272cffbb1bf",
+        "tools/materials/test_source_seed.py": "1d6fbb702e976eec7633a685f901dbe4d5cc8c61"
       }
     },
     {
@@ -46,7 +47,7 @@
       },
       "dependencies": {
         "architecture": "0.1.0",
-        "materials": "0.1.0",
+        "materials": "0.1.1",
         "runtime": "0.1.1"
       },
       "files": {
@@ -70,7 +71,7 @@
         "base_commit": "276329a3dd9d90a26c813dbbcb280387d9398ff0"
       },
       "dependencies": {
-        "materials": "0.1.0",
+        "materials": "0.1.1",
         "render": "0.1.0",
         "runtime": "0.1.1"
       },
@@ -84,15 +85,15 @@
     },
     {
       "id": "core",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "276329a3dd9d90a26c813dbbcb280387d9398ff0"
+        "base_commit": "b9ad51cb236353632de3bb848a40fad6b72c6950"
       },
       "dependencies": {
         "architecture": "0.1.0",
-        "materials": "0.1.0",
+        "materials": "0.1.1",
         "render": "0.1.0",
         "quality": "0.1.0",
         "runtime": "0.1.1"
@@ -100,7 +101,7 @@
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
-        "sdk/cmd/gotham/pipeline_adapters.go": "3307ded214346d2ae70faee7d07ff9bd737f6996",
+        "sdk/cmd/gotham/pipeline_adapters.go": "b9cb29ecd764cdcfc9b4f9510994bf985a6a03c5",
         "sdk/cmd/gotham/pipeline_cli.go": "c4cc0b6d13c53e1d82d69e5624972a37059bc84b",
         "sdk/cmd/gotham/pipeline_core.go": "a780d3f9e03c571bd3f1d7bf5a7b7d6dd6ffad1b",
         "sdk/cmd/gotham/pipeline_core_test.go": "87d67e3e548020377b270af95712c5ad00405990",
@@ -117,7 +118,7 @@
         "base_commit": "fb4297b0567b2a88d575e977b20ec6e0eb6b151b"
       },
       "dependencies": {
-        "materials": "0.1.0",
+        "materials": "0.1.1",
         "architecture": "0.1.0"
       },
       "files": {
