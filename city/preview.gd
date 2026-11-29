@@ -1,6 +1,7 @@
 extends Node3D
 const Route = preload("res://engine/camera/camera_route.gd")
 const StreetRoute = preload("res://engine/camera/street_route.gd")
+const Layout = preload("res://city/district_layout.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
 @onready var camera: Camera3D = $Camera3D
 @onready var sun: DirectionalLight3D = $Sun
@@ -10,7 +11,8 @@ var route_time: float = 0.0
 var refresh_time: float = 0.0
 var preview_hour: float = -1.0
 var camera_paused: bool = false
-var street_mode: bool = false
+var camera_mode: int = 0 # orbit, street, hero
+var hero_center: Vector3 = Vector3.ZERO
 var storm_time: float = 0.0
 var base_sun_energy: float = 0.18
 var sky_material: ShaderMaterial
@@ -33,6 +35,13 @@ func _ready() -> void:
 	$StormOverlay.pause_requested.connect(_toggle_camera_pause)
 	$StormOverlay.benchmark_requested.connect(_start_benchmark)
 	$StormOverlay.set_material_state(district.pbr_enabled, district.pbr_available)
+	for b: Dictionary in Layout.buildings():
+		if b["id"]=="old_01":
+			hero_center=Vector3(float(b["x"]),0.0,float(b["z"]))
+			break
+	if ResourceLoader.exists("res://assets/generated/old_01.glb"):
+		camera_mode=2
+	$StormOverlay.set_camera_mode(camera_mode)
 	_update_camera()
 	_update_lighting()
 
@@ -125,15 +134,21 @@ func _exit_tree() -> void:
 func _toggle_route() -> void:
 	if benchmark_start_ms >= 0:
 		return
-	street_mode = not street_mode
+	camera_mode = (camera_mode+1)%3
 	route_time = 0.0
-	$StormOverlay.set_street_mode(street_mode)
+	$StormOverlay.set_camera_mode(camera_mode)
 	_update_camera()
 
 func _update_camera() -> void:
-	camera.position = StreetRoute.position_at(route_time) if street_mode else Route.position_at(route_time)
-	var target: Vector3 = StreetRoute.target_at(route_time) if street_mode else Route.target_at(route_time)
-	camera.look_at(target, Vector3.UP)
+	if camera_mode==2:
+		camera.fov=49.0
+		camera.position=Route.hero_position_at(route_time,hero_center)
+		camera.look_at(Route.hero_target(hero_center),Vector3.UP)
+		return
+	camera.fov=70.0
+	camera.position=StreetRoute.position_at(route_time) if camera_mode==1 else Route.position_at(route_time)
+	var target: Vector3=StreetRoute.target_at(route_time) if camera_mode==1 else Route.target_at(route_time)
+	camera.look_at(target,Vector3.UP)
 
 func _update_lighting() -> void:
 	var hour: float = preview_hour if preview_hour >= 0.0 else Clock.local_hour()

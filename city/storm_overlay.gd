@@ -56,8 +56,8 @@ func _button(parent: Control, title: String, callback: Callable) -> Button:
 	parent.add_child(b)
 	return b
 
-func set_street_mode(street: bool) -> void:
-	route_button.text = "Camera: street" if street else "Camera: orbit"
+func set_camera_mode(mode: int) -> void:
+	route_button.text = "Camera: "+["orbit","street","hero"][mode]
 
 func set_paused(paused: bool) -> void:
 	pause_button.text = "Resume" if paused else "Pause"

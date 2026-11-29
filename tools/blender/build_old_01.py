@@ -15,6 +15,7 @@ ART.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
+NIGHT_WINDOW_SCALE = 0.48  # scene-specific window radiance; catalog remains unchanged
 W, D, H = 23.0, 25.0, 29.0  # old_01 canonical dimensions; checked in Godot CI
 groups = {}
 model = []
@@ -92,9 +93,9 @@ def area(name,loc,watts,color,size,target):
     obj.location=loc
     aim(obj,target)
     return obj
-key=area("Moon key",(25,-30,45),28000,(0.50,0.65,1.0),22,(0,0,14))
-fill=area("Warm street",(-10,-19,8),3500,(1.0,0.56,0.30),5,(0,0,7))
-rim=area("Rim",(-28,15,28),16000,(0.42,0.62,1.0),12,(0,0,17))
+key=area("Moon key",(25,-30,45),42000,(0.52,0.68,1.0),16,(0,0,14))
+fill=area("Warm street",(-10,-19,8),7500,(1.0,0.59,0.34),7,(0,0,8))
+rim=area("Rim",(-28,15,28),24000,(0.40,0.61,1.0),10,(0,0,17))
 world=bpy.data.worlds.new("Overcast")
 scene.world=world
 world.use_nodes=True
@@ -121,6 +122,9 @@ scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"
 scene.render.filepath=str(ART/"night.png")
 scene.view_settings.view_transform="AgX"
+for name in ("WarmWindows","CoolWindows"):
+    socket=mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+    socket.default_value *= NIGHT_WINDOW_SCALE
 bpy.ops.wm.save_as_mainfile(filepath=str(ART/"old_01.blend"))
 for i,(position,look) in enumerate(VIEWS):
     cam.location=position
@@ -140,6 +144,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r4","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r5","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

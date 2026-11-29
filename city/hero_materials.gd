@@ -1,5 +1,6 @@
 extends RefCounted
 ## Canonical catalog; the GLB and runtime use the same material IDs.
+const HERO_MANIFEST = "res://assets/generated/manifest.json"
 const CATALOG = "res://assets/materials/catalog.json"
 const LABELS: Array[String] = ["WarmWindows","CoolWindows","UnlitWindows"]
 
@@ -15,6 +16,14 @@ static func bind(building: Node3D) -> Dictionary:
 	var catalog: Dictionary = read_catalog()
 	if catalog.is_empty():
 		return materials
+	# Scene radiance is specified by the asset manifest, not a catalog recolor.
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(HERO_MANIFEST))
+	var night_scale: float = 1.0
+	if manifest is Dictionary:
+		night_scale = float(manifest.get("night_window_scale",1.0))
+		if night_scale < 0.0 or night_scale > 1.0 or not is_finite(night_scale):
+			push_error("Invalid hero night window scale")
+			return materials
 	for label: String in LABELS:
 		var mesh := building.find_child(label,true,false) as MeshInstance3D
 		if mesh == null:
@@ -33,7 +42,7 @@ static func bind(building: Node3D) -> Dictionary:
 		m.emission = Color(String(spec["emission_color"]))
 		var strength: float = float(spec["emission_strength"])
 		m.emission_enabled = strength > 0.0
-		m.set_meta("gotham_emission_strength",strength)
+		m.set_meta("gotham_emission_strength",strength*night_scale)
 		m.set_meta("gotham_material_id",id)
 		mesh.material_override = m
 		materials[label] = m
