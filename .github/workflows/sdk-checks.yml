@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'sdk/**'
+      - 'components.lock.json'
       - '.github/workflows/sdk-checks.yml'
       - 'tools/**'
       - 'city/**'
@@ -29,6 +30,10 @@ jobs:
         with:
           go-version: '1.23.12'
           cache: false
+      - name: Verify component contract
+        run: |
+          python3 ../tools/integration/verify_components.py
+          python3 -m unittest discover -s ../tools/integration -p 'test_*.py'
       - name: Test architecture modules without Blender
         run: python3 -m unittest discover -s ../tools/blender -p 'test_*.py'
       - name: Test material catalog and calibration
