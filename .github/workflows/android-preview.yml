@@ -154,6 +154,19 @@ jobs:
           path: assets/
       - name: Validate exact Blender asset handoff
         run: python3 tools/blender/validate_asset.py
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Build SDK and verify registry geometry budget
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+          build/gotham-sdk check
+          build/gotham-sdk verify-budget old_01
+          build/gotham-sdk plan old_01 full > build/sdk-plan.json
       - name: Install and verify software Vulkan for Godot import
         shell: bash
         run: |
@@ -202,6 +215,7 @@ jobs:
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 tools/visual/check_frames.py build/artwork build/godot-review build/visual-review
+          build/gotham-sdk review-verify build/artwork build/godot-review build/visual-review/visual-metrics.json
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-godot-review
