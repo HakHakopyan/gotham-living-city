@@ -17,6 +17,7 @@ import (
  "os/exec"
  "path/filepath"
  "regexp"
+ "reflect"
  "strconv"
  "strings"
  "time"
@@ -113,7 +114,7 @@ func plan(root string,r Registry,m map[string]Asset,id,mode string)([]Planned,er
  assets,err:=order(m,id);if err!=nil{return nil,err}
  keys:=map[string]string{};out:=[]Planned{}
  for _,a:=range assets{
-  h:=sha256.New();data,_:=json.Marshal(struct{Schema int; Tools map[string]string; Asset Asset}{r.Schema,r.Toolchain,a});h.Write(data)
+  h:=sha256.New();source:=a;source.State="";data,_:=json.Marshal(struct{Schema int; Tools map[string]string; Asset Asset}{r.Schema,r.Toolchain,source});h.Write(data)
   for _,p:=range a.Inputs{f,err:=inside(root,p);if err!=nil{return nil,err};hash,err:=digest(f);if err!=nil{return nil,err};fmt.Fprintf(h,"\x00%s\x00%s",p,hash)}
   for _,dep:=range a.Dependencies{fmt.Fprintf(h,"\x00%s\x00%s",dep,keys[dep])}
   key:=hex.EncodeToString(h.Sum(nil));keys[a.ID]=key
@@ -142,7 +143,38 @@ func checkVariation(im image.Image)error{
  for _,c:=range hist{if float64(c)>=.99*float64(n){return errors.New("nearly monochrome frame")}}
  return nil
 }
+type cameraManifest struct{
+ Views []struct{Position []float64 `json:"position"`;Target []float64 `json:"target"`} `json:"views"`
+ FOV float64 `json:"vertical_fov_degrees"`
+ GLBSHA string `json:"glb_sha256"`
+ AssetSHA string `json:"asset_sha256"`
+ Renderer string `json:"renderer"`
+ Driver string `json:"driver"`
+}
+func cameraEvidence(blender,godot string)error{
+ var b,g cameraManifest
+ for _,e:=range []struct{path string;out *cameraManifest}{{filepath.Join(blender,"manifest.json"),&b},{filepath.Join(godot,"metadata.json"),&g}}{
+  raw,err:=os.ReadFile(e.path);if err!=nil{return err};if len(raw)>1<<20{return errors.New("oversize camera metadata")}
+  if err=json.Unmarshal(raw,e.out);err!=nil{return err}
+ }
+ if len(b.Views)!=3||!reflect.DeepEqual(b.Views,g.Views)||b.FOV<=0||math.Abs(b.FOV-g.FOV)>.01{return errors.New("camera evidence does not match")}
+ if len(b.GLBSHA)!=64||b.GLBSHA!=g.AssetSHA||g.Renderer!="mobile"||g.Driver!="vulkan"{return errors.New("asset or renderer evidence does not match")}
+ return nil
+}
+type geometryReport struct{
+ Triangles int `json:"triangles"`;Vertices int `json:"vertices"`;Primitives int `json:"primitives"`;Bytes int `json:"glb_bytes"`;Images int `json:"embedded_images"`;SHA string `json:"sha256"`
+}
+func verifyBudget(root string,a Asset)error{
+ var r geometryReport
+ if err:=readJSON(filepath.Join(root,"assets/generated/validation.json"),&r);err!=nil{return err}
+ b:=a.Budget
+ if r.Triangles<=0||r.Triangles>b.Triangles||r.Vertices<=0||r.Vertices>b.Vertices||r.Primitives<=0||r.Primitives>b.Primitives||r.Bytes<=0||r.Bytes>b.Bytes||r.Images<0||r.Images>b.Images{return errors.New("geometry report exceeds registry budget")}
+ file,err:=inside(root,a.Artifact);if err!=nil{return err};st,err:=os.Stat(file);if err!=nil{return err};sha,err:=digest(file);if err!=nil{return err}
+ if int64(r.Bytes)!=st.Size()||sha!=r.SHA{return errors.New("geometry report does not match GLB")}
+ return nil
+}
 func verifyReview(blender,godot,metrics string)error{
+ if err:=cameraEvidence(blender,godot);err!=nil{return err}
  var report map[string]frameMetric;if err:=readJSON(metrics,&report);err!=nil{return err}
  if len(report)!=12{return fmt.Errorf("expected 12 metrics, found %d",len(report))}
  for _,mode:=range []string{"day","night"}{for i:=1;i<=3;i++{
@@ -180,9 +212,10 @@ func runAsset(root string,a Asset,mode string)error{
  case "art":
   if err:=execute(root,python,"tools/fetch_pbr_assets.py");err!=nil{return err}
   if err:=execute(root,blender,"--background","--factory-startup","--python-exit-code","1","--python",a.Builder);err!=nil{return err}
-  return execute(root,python,"tools/blender/validate_asset.py")
+  if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err};return verifyBudget(root,a)
  case "engine":
   if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err}
+  if err:=verifyBudget(root,a);err!=nil{return err}
   if err:=execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import");err!=nil{return err}
   if err:=execute(root,godot,"--headless","--path",".","--script","res://tests/preview_checks.gd");err!=nil{return err}
   if err:=execute(root,godot,"--headless","--path",".","--quit-after","120");err!=nil{return err}
@@ -199,7 +232,7 @@ func rootDir()(string,error){
  for {if _,err:=os.Stat(filepath.Join(wd,"sdk/registry.json"));err==nil{return wd,nil};p:=filepath.Dir(wd);if p==wd{return "",errors.New("repository root not found")};wd=p}
 }
 func cli(args []string)error{
- if len(args)==0{return errors.New("usage: gotham check | stage | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
+ if len(args)==0{return errors.New("usage: gotham check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
  root,err:=rootDir();if err!=nil{return err}
  if args[0]=="review-verify"&&len(args)==4{if err:=verifyReview(args[1],args[2],args[3]);err!=nil{return err};fmt.Println("12 frame hashes, PNGs and basic variation verified; art approval still required");return nil}
  if args[0]=="apk-name"&&len(args)==3{n,err:=apkName(root,args[1],args[2]);if err==nil{fmt.Println(n)};return err}
@@ -208,6 +241,8 @@ func cli(args []string)error{
  case "check","stage":
   if len(args)!=1{return errors.New("unexpected arguments")}
   if args[0]=="check"{fmt.Printf("registry valid: %d assets; current stage %s\n",len(m),r.Stage)}else{for _,a:=range r.Assets{fmt.Printf("%s %s %s (registry declaration, not acceptance)\n",r.Stage,a.ID,a.State)}}
+ case "verify-budget":
+  if len(args)!=2{return errors.New("expected asset ID")};a,ok:=m[args[1]];if !ok{return errors.New("unknown asset")};return verifyBudget(root,a)
  case "plan","run":
   if len(args)!=3{return errors.New("expected ID MODE")}
   p,err:=plan(root,r,m,args[1],args[2]);if err!=nil{return err}
