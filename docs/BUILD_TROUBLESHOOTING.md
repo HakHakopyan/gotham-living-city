@@ -93,3 +93,12 @@ textures/vram_compression/import_etc2_astc=true
 - Причина: валидатор не может прочитать тип атрибута android:required. Пока не установлено, является ли это дефектом бинарного манифеста или несовместимостью инструмента. Нельзя считать APK готовым к установке лишь на основании подписи.
 - Следующий шаг: исследовать бинарный манифест через aapt2 dump xmltree и сравнить с исходным шаблоном, затем при необходимости перейти на Gradle export (https://docs.godotengine.org/en/stable/tutorials/export/android_gradle_build.html), чтобы манифест компилировался стандартным Android toolchain. Сохранить строгую проверку манифеста, подписи и архитектуры. Gradle также пригодится для WallpaperService и нативных интеграций.
 - Статус: открыто, исправление ещё не реализовано и не проверено. APK не опубликован.
+
+## 8. Переход на Gradle для проверки манифеста
+
+- Выбран стандартный Gradle export Godot 4.4.1 вместо модификации готового бинарного APK. Это изменение архитектуры сборки, а не подтверждённое устранение причины ошибки из раздела 7.
+- В export_presets.cfg включён gradle_build/use_gradle_build=true ([89d0df7](https://github.com/HakHakopyan/gotham-living-city/commit/89d0df7ad74b2005d8d9835a7a8ad4e51b1e0d36)).
+- CI распаковывает android_source.zip из шаблона соответствующей версии, создаёт android/.build_version и android/build/.gdignore, устанавливает SDK 34 и 35. Проверки подписи и aapt сохранены; добавлены aapt2 dump xmltree, aapt2 dump badging, проверка имени пакета и ARM64, проверка ZIP, публикация отчётов о манифесте вместе с APK. [51ed4a0](https://github.com/HakHakopyan/gotham-living-city/commit/51ed4a0864397e568c7a9e9e46d02ae782d54eaf).
+- В AGENTS.md добавлено обязательное ведение журнала ошибок ([203cfb7](https://github.com/HakHakopyan/gotham-living-city/commit/203cfb79add0cf0706f92ec7be22dfe9583b0658)).
+- Справка: https://docs.godotengine.org/en/4.4/tutorials/export/android_gradle_build.html
+- Статус: изменения отправлены; успешная сборка Gradle и установка APK на телефон ещё не подтверждены.
