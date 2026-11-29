@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "stage": "S01",
+  "toolchain": {
+    "blender": "4.2.9",
+    "godot": "4.5.1",
+    "go": "1.23"
+  },
+  "assets": [
+    {
+      "id": "old_01",
+      "kind": "building",
+      "revision": "S01-r2",
+      "state": "REWORK",
+      "dimensions_m": [
+        23,
+        25,
+        29
+      ],
+      "dependencies": [],
+      "inputs": [
+        "tools/blender/build_old_01.py",
+        "tools/blender/validate_asset.py",
+        "tools/fetch_pbr_assets.py",
+        "city/district_layout.gd",
+        "city/pbr_materials.gd",
+        "tools/visual/capture_hero.gd",
+        "tools/visual/check_frames.py",
+        "project.godot"
+      ],
+      "builder": "tools/blender/build_old_01.py",
+      "artifact": "assets/generated/old_01.glb",
+      "budget": {
+        "triangles": 50000,
+        "vertices": 120000,
+        "primitives": 12,
+        "bytes": 16777216,
+        "images": 9
+      }
+    }
+  ]
+}
