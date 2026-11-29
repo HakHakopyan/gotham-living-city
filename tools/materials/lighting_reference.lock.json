@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "run_id": 46271297917,
+  "source_sha": "80070d83d52a362214ac245e45a9acba39c8a1bd",
+  "runtime_artifact_id": 15314148192,
+  "lab_artifact_id": 15314412227,
+  "lab_glb_sha256": "12dc066afc642215ea72dc35a15640b5b65c1861ca7aba9ca146423a138b5c87",
+  "catalog_sha256": "75ae6f3fe6cb9ab0b8c40ddc74df8d81d0981031c2acf8361783800dffca22d4",
+  "spec_sha256": "a6b968f58ea157f8471de3e61b95239b81cae679c7ed88015df12de7d58983fa",
+  "reference_metadata_sha256": "e0494c75a4d3a0559d9ebe8268716b2c048dfa9ef92b0dd35d513ad65405c59d",
+  "neutral_png_sha256": "ddc47a708ff74f5fa026c8ece2731827d6045eacd7f4151f7a7adf19aa61208e",
+  "material_metrics_sha256": "165241156f5cac84d8e172e7bd0d08d06092c75fab7dcab9ee62e7af293e19a0",
+  "note": "Run 65 artwork and material lab passed; APK cancelled. This is diagnostic evidence, not release approval. Artifacts expire; refresh this lock from reviewed evidence when necessary."
+}
