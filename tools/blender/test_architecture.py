@@ -36,5 +36,14 @@ class ArchitectureTests(unittest.TestCase):
                 self.assertGreaterEqual(len(face),3)
                 self.assertEqual(len(set(face)),len(face))
                 self.assertTrue(all(0<=i<len(verts) for i in face))
+    def test_complete_recipe_budget(self):
+        from old_01_geometry import build_geometry
+        groups=build_geometry()
+        triangles=sum(len(face)-2 for _,faces in groups.values() for face in faces)
+        print(f"Source triangle estimate: {triangles}")
+        self.assertLess(triangles,48736)
+        self.assertEqual(len(groups),7)
+        for verts,faces in groups.values():
+            self.assertTrue(all(0<=idx<len(verts) for face in faces for idx in face))
 if __name__=="__main__":
     unittest.main()
