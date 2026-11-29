@@ -15,3 +15,6 @@ Before any project work read docs/DEVELOPMENT_STAGES.md and docs/STAGE_VALIDATIO
 
 ## Visual quality gate
 Follow P01–P10 in docs/ART_PIPELINE.md. Download and actually inspect the real Blender/Godot PNG artifacts before offering a device test candidate. Record explicit REWORK, BLOCKED or CANDIDATE with evidence in docs/STAGE_VALIDATION.md; never claim an unseen image was reviewed. Do not send routine intermediate APKs to the owner. Missing screenshots or failed image/technical checks block candidate delivery, and final physical-device acceptance remains mandatory.
+
+## Gotham SDK
+Read docs/GOTHAM_SDK.md before art tooling changes. Prefer the CLI and existing Blender/Godot adapters over per-asset CI rewrites. Keep registry IDs immutable, dependency graph explicit and geometry budgets enforced. Source fingerprint is not a trusted artifact cache key. No stage or art acceptance inferred from technical SDK success. Use a separate SDK test pass and real artifact verification; do not expand beyond S01.

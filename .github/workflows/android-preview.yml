@@ -154,6 +154,19 @@ jobs:
           path: assets/
       - name: Validate exact Blender asset handoff
         run: python3 tools/blender/validate_asset.py
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Build SDK and verify registry geometry budget
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+          build/gotham-sdk check
+          build/gotham-sdk verify-budget old_01
+          build/gotham-sdk plan old_01 full > build/sdk-plan.json
       - name: Install and verify software Vulkan for Godot import
         shell: bash
         run: |
@@ -202,6 +215,7 @@ jobs:
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 tools/visual/check_frames.py build/artwork build/godot-review build/visual-review
+          build/gotham-sdk review-verify build/artwork build/godot-review build/visual-review/visual-metrics.json
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-godot-review
@@ -230,12 +244,16 @@ jobs:
           grep -F "arm64-v8a" build/badging.txt
           "$tools/aapt" dump badging build/gotham-preview.apk
           unzip -tq build/gotham-preview.apk
-          (cd build && sha256sum gotham-preview.apk > SHA256SUMS.txt)
+          apk="$(build/gotham-sdk apk-name "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")"
+          mv build/gotham-preview.apk "build/$apk"
+          (cd build && sha256sum "$apk" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          printf 'APK: %s\n' "$apk" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-artpipeline-arm64
           path: |
-            build/gotham-preview.apk
+            build/gotham-v*.apk
+            build/sdk-plan.json
             build/SHA256SUMS.txt
             build/manifest-tree.txt
             build/badging.txt

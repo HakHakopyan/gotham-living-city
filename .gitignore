@@ -10,3 +10,5 @@ android/build/
 android/.build_version
 build/
 assets/generated/
+/sdk/gotham
+/sdk/plan.json
