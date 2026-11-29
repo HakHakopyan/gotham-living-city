@@ -1,20 +1,93 @@
-name: Android preview APK
+name: Blender to Android pipeline
 on:
   pull_request:
-  push:
-    branches: ['feature/pbr-street']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: art-pipeline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  apk:
+  artwork:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      GODOT_VERSION: 4.4.1-stable
+      BLENDER_VERSION: 4.2.9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Blender and verify official checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxext6 libxxf86vm1 libgomp1
+          cd "$RUNNER_TEMP"
+          archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          verified=0
+          for base in \
+            https://download.blender.org/release/Blender4.2 \
+            https://mirror.clarkson.edu/blender/release/Blender4.2 \
+            https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2 \
+            https://mirror.dotsrc.org/blender/release/Blender4.2; do
+            echo "Trying published Blender mirror: $base"
+            rm -f "$archive" blender.sha256
+            if curl -fL --retry 2 --connect-timeout 20 --max-time 240 "$base/blender-${BLENDER_VERSION}.sha256" -o blender.sha256 && \
+               curl -fL --retry 2 --connect-timeout 20 --max-time 300 "$base/$archive" -o "$archive" && \
+               grep -F "$archive" blender.sha256 | sha256sum --check --strict; then
+              verified=1
+              break
+            fi
+          done
+          test "$verified" = 1
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Fetch CC0 material maps
+        run: python3 tools/fetch_pbr_assets.py
+      - name: Model, export and render in Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --version
+          blender --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/build_old_01.py
+          test -s build/artwork/old_01.blend
+          test -s build/artwork/day.png
+          test -s build/artwork/night.png
+      - name: Validate geometry and asset integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/blender/validate_asset.py
+          cp assets/generated/manifest.json assets/generated/validation.json assets/pbr_downloaded/provenance.json build/artwork/
+          cp assets/generated/old_01.glb build/artwork/
+          printf '%s\n' "$GITHUB_SHA" > build/artwork/source-commit.txt
+          cat assets/generated/validation.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-blender-review
+          path: build/artwork/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-runtime-assets
+          path: |
+            assets/pbr_downloaded/
+            assets/generated/
+          if-no-files-found: error
+          retention-days: 14
+  apk:
+    needs: artwork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.5.1-stable
       GOTHAM_REQUIRE_PBR: "1"
+      GOTHAM_REQUIRE_BLENDER: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -61,7 +134,7 @@ jobs:
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           rm -f "$HOME/.android/debug.keystore"
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -71,16 +144,44 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-      - name: Fetch CC0 material maps
-        run: python3 tools/fetch_pbr_assets.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: gotham-runtime-assets
+          path: assets/
+      - name: Validate exact Blender asset handoff
+        run: python3 tools/blender/validate_asset.py
+      - name: Install and verify software Vulkan for Godot import
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          runtime="$RUNNER_TEMP/xdg-runtime"
+          mkdir -p "$runtime"
+          chmod 700 "$runtime"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$runtime"
+          xvfb-run -a vulkaninfo --summary | tee "$RUNNER_TEMP/vulkan.log"
+          grep -F 'VK_KHR_surface' "$RUNNER_TEMP/vulkan.log"
+          grep -Ei 'llvmpipe|lavapipe' "$RUNNER_TEMP/vulkan.log"
+          printf 'VK_DRIVER_FILES=%s\nXDG_RUNTIME_DIR=%s\n' "$icd" "$runtime" >> "$GITHUB_ENV"
       - name: Import and test
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          # Godot 4.5 fixes the headless scene-preview regression (GH-109116).
+          # Keep software Vulkan available for texture compression.
+          godot --headless --render-thread safe --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
           godot --headless --path . --script res://tests/preview_checks.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/tests.log"; then exit 1; fi
+      - name: Smoke test integrated city
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --quit-after 120 2>&1 | tee "$RUNNER_TEMP/city.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/city.log"; then exit 1; fi
       - name: Export signed debug APK
         shell: bash
         run: |
@@ -93,19 +194,21 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/aapt2" dump xmltree build/gotham-preview.apk --file AndroidManifest.xml | tee build/manifest-tree.txt
           "$tools/aapt2" dump badging build/gotham-preview.apk | tee build/badging.txt
-          grep -F "package: name='org.livingcity.pbrstreet'" build/badging.txt
+          grep -F "package: name='org.livingcity.artpipeline'" build/badging.txt
           grep -F "arm64-v8a" build/badging.txt
           "$tools/aapt" dump badging build/gotham-preview.apk
           unzip -tq build/gotham-preview.apk
           (cd build && sha256sum gotham-preview.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-pbrstreet-arm64
+          name: gotham-artpipeline-arm64
           path: |
             build/gotham-preview.apk
             build/SHA256SUMS.txt
             build/manifest-tree.txt
             build/badging.txt
             assets/pbr_downloaded/provenance.json
+            assets/generated/manifest.json
+            assets/generated/validation.json
           if-no-files-found: error
           retention-days: 14

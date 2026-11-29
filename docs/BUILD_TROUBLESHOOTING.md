@@ -110,3 +110,39 @@ textures/vram_compression/import_etc2_astc=true
 - Package org.livingcity.preview, version 0.1.0-preview (1), min SDK 24, target SDK 34, native-code arm64-v8a, launchable activity com.godot.game.GodotApp.
 - [Артефакт gotham-preview-arm64](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46247412964/artifacts/15304611623), ZIP 28150818 bytes, срок хранения до 13.12.2026. Содержит APK, SHA256SUMS.txt и два отчёта манифеста. SHA-256 ZIP: f8a2427285ddd03aebc74e5a82f20286e6bc0f21346e6f532a487c716e9093e9.
 - Статус: исправление и публикация подтверждены CI; тестирование на реальном Nothing Phone (3) остаётся отдельной задачей. Prod не изменён.
+
+## 10. Blender binary download HTTP 403
+
+- [Pipeline run 48](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255682020): system dependencies installed, then curl returned HTTP 403 downloading Blender 4.2.9 from download.blender.org (exit 22). No Blender render or APK produced.
+- Proposed fix: try published Blender mirrors as alternate distribution endpoints, still requiring the SHA-256 manifest and a successful strict checksum comparison before extracting. No checksum bypass. Actual network availability remains to be verified.
+- Official mirrors: https://projects.blender.org/infrastructure/mirror/wiki
+
+- Коммит зеркал: [4b4c563](https://github.com/HakHakopyan/gotham-living-city/commit/4b4c5635362314b712e2dc1538b6ebf0f0fd4db2). Проверка подтверждена в [запуске №49](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839): artwork success, оба архива опубликованы; повторная проверка хешей на Android job прошла.
+
+## 11. Godot 4.4.1: сбой создания превью при headless импорте GLB
+
+- 29.11.2026, [запуск №49, job apk](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839/job/141324422405), шаг Import and test. Точное сообщение: `ERROR: Parameter "t" is null.` at `texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)` во время Saving сцены old_01.glb. Строгий grep ERROR остановил job с exit code 1 до тестов и экспорта. Подпись и AndroidManifest в этом запуске ещё не проверены.
+- GLB прошёл обе проверки: 17 604 треугольника, 35 208 вершин, 7 примитивов, 6 встроенных изображений, 5 754 612 байт. Архивы [Blender review](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839/artifacts/15308330294) и [runtime](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46255818839/artifacts/15307722438) существуют, но APK нет.
+- Диагноз: точное совпадение с известной регрессией Godot 4.4.1 [#108994](https://github.com/godotengine/godot/issues/108994), где dummy renderer при импорте 3D-сцены не может получить изображение viewport для миниатюры. Исправлена upstream в 4.5. Проблема не указывает на повреждение GLB; окончательное подтверждение после повторного CI.
+- Исправление [cd08791](https://github.com/HakHakopyan/gotham-living-city/commit/cd08791f7fe91bfa4bf6cc3bb1fbc4614a4c72a3): установить Xvfb/Mesa и выполнить импорт редактором с настоящим программным OpenGL renderer (X11, gl_compatibility, Dummy audio). Это флаг только для импорта в CI, не изменение мобильного рендерера проекта. Headless тесты, экспорт, строгие проверки ERROR, хешей, геометрии, подписи и манифеста сохранены без исключений. Версию Godot и шаблонов не меняли.
+- Статус исправления: отправлено; ожидается подтверждение повторным CI.
+
+## 12. Software renderer: missing VK_KHR_surface during GLB import
+
+- [Run 51](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46256996192/job/141331074078): Blender artwork and exact asset handoff succeeded (17,604 triangles, 35,208 vertices, 7 primitives, 6 embedded images, GLB 5,754,612 bytes). Godot import using Xvfb and OpenGL failed with `ERROR: Required extension VK_KHR_surface not found.` and `Condition "err != OK" is true. Returning: err`. Import log shows texture compression setup before repeated Vulkan initialization errors. APK export was skipped.
+- Diagnosis: a functional software OpenGL context does not guarantee Vulkan availability; Godot may initialize Vulkan for texture compression. Missing Vulkan extension is confirmed; exact driver configuration cause remains a hypothesis.
+- Fix [6a0b7e0](https://github.com/HakHakopyan/gotham-living-city/commit/6a0b7e0682b6d0122ec61f6592c8d30627e5337a): install Mesa Vulkan drivers and loader, select lavapipe ICD explicitly, validate VK_KHR_surface and software device with vulkaninfo under Xvfb, use Mobile/Vulkan for editor import. Preserve strict error checks, Godot 4.4.1 and Android rendering settings. No APK readiness or device performance claim until verified.
+- Status: fix committed; CI verification pending.
+
+## 13. Godot 4.4.1 render-thread shutdown error after GLB import
+
+- [Run 53, apk job](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46258571804/job/141333277678): artwork, resource hashes and Vulkan validation passed. Editor recognized Vulkan 1.4.318 Mobile on llvmpipe. GLB texture imports ran, then `ERROR: This function (finalize) can only be called from the render thread.` at `rendering_device.cpp:7094`, followed by leaked ObjectDB warning. Strict log check failed, no APK.
+- The missing Vulkan driver problem from section 12 no longer reproduced. Render-thread finalization is a different failure; exact cause not established.
+- Change: migrate experimental branch only to pinned Godot 4.5.1 and matching Android templates/editor settings; upstream GH-109116 fixes the original headless GLB preview regression. Return to headless import with safe render-thread mode; keep software Vulkan available for texture compression. No log filters relaxed. Commits d284a477, 582ca113, d215d3c, c2e0b565. This is a proposed remedy, not a confirmed fix for the finalize error.
+- Status: CI verification pending; no APK readiness claim.
+
+## 14. Successful Blender pipeline and APK naming convention
+
+- [Run 56](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46258978816) succeeded after migration to Godot 4.5.1; artwork and APK jobs passed, and the APK archive was published. The previous finalize error did not reproduce. Phone validation remains separate.
+- User requirement: every future published APK must include the Android version, GitHub workflow run number and rerun attempt in its filename. Example: `gotham-v0.5.0-art-pipeline-build57-r1.apk`. The checksum report must reference that exact filename. Existing artifacts are unchanged. This naming change is not an Android versionCode increment or a package-ID change.
+- Enforce in CI, document in AGENTS.md; verification of the new naming convention is pending the next run.

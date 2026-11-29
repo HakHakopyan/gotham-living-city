@@ -55,6 +55,19 @@ func _initialize() -> void:
 			for label: String in PBR.SETS:
 				var m: StandardMaterial3D = PBR.make(label, Color.WHITE, Vector3.ONE)
 				_check(m.albedo_texture != null and m.normal_texture != null and m.roughness_texture != null, "PBR map load " + label)
+	if OS.get_environment("GOTHAM_REQUIRE_BLENDER") == "1":
+		var path: String = "res://assets/generated/old_01.glb"
+		_check(ResourceLoader.exists(path), "Blender GLB imported")
+		if ResourceLoader.exists(path):
+			var packed: PackedScene = load(path) as PackedScene
+			_check(packed != null, "Blender scene load")
+			if packed != null:
+				var asset: Node = packed.instantiate()
+				for label: String in ["WarmWindows", "CoolWindows", "UnlitWindows"]:
+					_check(asset.find_child(label, true, false) is MeshInstance3D, "dynamic window " + label)
+				asset.free()
+		var old: Dictionary = second[0]
+		_check(old["id"] == "old_01" and float(old["w"]) == 23.0 and float(old["d"]) == 25.0 and float(old["h"]) == 29.0, "authored geometry matches canonical dimensions")
 	print("Failures: ", failures)
 	quit(0 if failures == 0 else 1)
 

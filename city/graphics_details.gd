@@ -24,6 +24,12 @@ func _ready() -> void:
 		var w: float = float(b["w"])
 		var d: float = float(b["d"])
 		var h: float = float(b["h"])
+		if String(b["id"]) == "old_01" and ResourceLoader.exists("res://assets/generated/old_01.glb"):
+			for side: float in [-1.0, 1.0]:
+				var lamp_p := Vector3(x + side * 13.8, 0.0, z + 13.8)
+				poles.append(_t(lamp_p + Vector3(0, 2.9, 0), Vector3(0.16, 5.4, 0.16)))
+				lamps.append(_t(lamp_p + Vector3(0, 5.7, 0), Vector3(0.55, 0.35, 0.55)))
+			continue
 		for side: float in [-1.0, 1.0]:
 			for offset: float in [-9.8, -4.2, 1.4, 7.0, 9.8]:
 				ribs.append(_t(Vector3(x + offset, h * 0.5, z + side * (d * 0.5 + 0.08)), Vector3(0.32, h - 1.0, 0.32)))

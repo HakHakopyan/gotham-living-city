@@ -87,4 +87,4 @@ func _process(delta: float) -> void:
 		_refresh()
 
 func _refresh() -> void:
-	stats.text = "PBR STREET  |  %d FPS\n%.0f MiB static memory\n%s\n%s\nTap scene: time of day" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, material_text, benchmark_text]
+	stats.text = "ART PIPELINE  |  %d FPS\n%.0f MiB static memory\n%s\n%s\nTap scene: time of day" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, material_text, benchmark_text]
