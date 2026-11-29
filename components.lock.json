@@ -39,11 +39,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "276329a3dd9d90a26c813dbbcb280387d9398ff0"
+        "base_commit": "f84a744d203886267697d35e6b77357a4df90805"
       },
       "dependencies": {
         "architecture": "0.1.0",
@@ -58,7 +58,7 @@
         "tools/materials/lighting_reference.lock.json": "badb39178cd5342bdbcc560734c637c74c55accd",
         "tools/materials/test_fit_lighting.py": "246037b78513df97a94cf1a21788af322e2f68d2",
         "tools/visual/capture_hero.gd": "65407d4c68b4106a92a94e0c3fddb4aa5818ac69",
-        "tools/visual/capture_lighting_sweep.gd": "147937b1be52d6e5a7c03d049a000e851c396ba9",
+        "tools/visual/capture_lighting_sweep.gd": "376c9ba86ad3cbbc38efe63373555aae344a81a0",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036"
       }
     },
@@ -72,7 +72,7 @@
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.0",
+        "render": "0.1.1",
         "runtime": "0.1.1"
       },
       "files": {
@@ -94,7 +94,7 @@
       "dependencies": {
         "architecture": "0.1.0",
         "materials": "0.1.1",
-        "render": "0.1.0",
+        "render": "0.1.1",
         "quality": "0.1.0",
         "runtime": "0.1.1"
       },
