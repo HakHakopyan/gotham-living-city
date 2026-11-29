@@ -13,3 +13,7 @@
 **Проверка/откат:** race/negative fixtures, SDK Linux/macOS, реальные GLB/PNG/APK, clean repeat, сравнение времени, геометрии, кадров и ошибок. Workflow dispatch art_workers=1 — isolated serial; unset locally — legacy. При регрессии остановить эксперимент, не ослаблять проверку.
 
 Ссылки: [ADR-0007](0007-bounded-incremental-pipeline.md), [ICD](../COMPONENT_BOUNDARIES.md), [CI journal](../CI_OPTIMIZATION.md), [PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13).
+
+## Decision addendum — 30.11.2026, #81 verified
+
+Two corrected parallel runs passed real isolation and full technical gates, identical GLB. Pair spans 141.465 and 231.626 s versus baseline 123.225 and 110.060 s; no measured benefit, Godot brightness varies despite unchanged domain inputs. Reject parallel as CI default. Keep isolated serial by default (4 requested threads); parallel 2 explicit diagnostic opt-in. Core 0.1.7 and domain pins unchanged; central workflow only plus documentation. Real serial run and clean repeat pending. C05b deferred, no new cache. After serial validation return to bounded S01 visual A/B with repeated captures; no S02 or device approval. [Evidence](../STAGE_VALIDATION.md), [measurements](../CI_OPTIMIZATION.md).

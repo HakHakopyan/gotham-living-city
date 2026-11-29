@@ -55,4 +55,4 @@ From a provisioned clean workspace:
 GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline run old_01 art
 GOTHAM_ART_WORKERS=2 build/gotham-sdk pipeline run old_01 art
 ```
-Use a separate clean checkout per acceptance run. 1 = isolated serial, 2 = isolated pair; unset = legacy. The same validators and fresh generated resources apply. CI PR defaults to 2; manual dispatch can choose 1. Affected plan remains diagnostic only.
+Use a separate clean checkout per acceptance run. 1 = isolated serial, 2 = isolated pair; unset = legacy. The same validators and fresh generated resources apply. CI PR and manual dispatch default to 1; manual dispatch can choose 2 for diagnostics. Affected plan remains diagnostic only.

@@ -184,3 +184,21 @@ Local Linux Go 1.23.2 fixture with the exact modified pipeline_core.go and new w
 ### C04b first real attempt #80: BLOCKED, no timing claim
 
 [Run #80](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46308668088), same checkout as failed journal in BUILD_TROUBLESHOOTING §19. Verified journal: lab 96.215 s, hero 227.085 s, pair span 227.093 s; task intervals overlapped but both failed and rendered to the parent checkout. These are **invalid** isolation performance samples, not valid speedup evidence or an APK. Baseline #79 pair sum 110–123 s. Core 0.1.7 corrective change: absolute staged script and explicit PWD, actual adapter subprocess fixtures for workers 1/2. Full SDK, corrected real CI and repeat pending. No new reuse, no production approval. If corrected pair is slower than isolated serial or baseline, remove default parallelism and record the reason instead of pursuing unbounded tuning.
+
+### C04b #81: isolation verified, parallel default rejected (30.11.2026)
+
+[Run #81](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46315091652) attempts 1/2 success on HEAD cb812b2105077426c003ed33e0b3fd22cb92dc86, checkout 2a63a227dd66da17d07a2943fff7f280c5dba99b. Actual journals and repeat APK/PNG verified (STAGE_VALIDATION).
+
+| Seconds, excluding queues | #81 r1 parallel | #81 r2 parallel |
+|---|---:|---:|
+| lab_blender | 56.439 | 95.123 |
+| hero_blender | 141.458 | 231.618 |
+| Pair wall span | 141.465 | 231.626 |
+| Core artwork step | 146 | 238 |
+| Core engine step | 52 | 85 |
+| Export + validation | 64 | 84 |
+| Artwork + APK job sum | 430 | 554 |
+
+Baseline #79 sequential non-isolated pair 123.225 / 110.060 s, jobs 486 / 410 s. No measured parallel benefit; runner variance large, CPU utilization/peak memory not measured, no causal attribution. Same SHA parallel repeats: identical GLB, six Blender mean luma deltas below 0.001 (0–255), Godot six views +8.121 to +30.827, actual sheets reviewed. Cause unknown; not proof of parallelism causing brightness variation.
+
+Decision: keep Core 0.1.7 checked staging; CI PR and workflow_dispatch default to isolated serial (1), parallel (2) diagnostic opt-in. Connector has no workflow_dispatch action; compare new PR run with unchanged component/toolchain pins, only workflow and docs differ, not identical checkout SHA. Full serial CI/repeat pending; no claim of faster serial until measured. C05b DEFERRED: project file staging does not prove complete environment/tool identity or Godot reproducibility. No new reuse, C03b deferred. After serial validation move to one S01 visual A/B with repeated baseline/candidate captures, no lab factor promotion.

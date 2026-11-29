@@ -38,9 +38,11 @@
 
 | S01-12a | Устранить выход Blender за staged workspace в #80 | BLOCKED: оба процесса записали результаты в checkout; Core 0.1.7 — абсолютный staged script + PWD, subprocess fixture 1/2; база 830c615a, PR #13; CI PENDING | [Ошибки](BUILD_TROUBLESHOOTING.md), [замеры](CI_OPTIMIZATION.md) |
 
+| S01-12b | Завершить эксперимент параллелизма и сохранить изоляцию | #81 attempts 1/2 verified, pair 141/232 s vs #79 123/110 s; no demonstrated gain. Central CI serial default 1, parallel opt-in, Core 0.1.7 pins unchanged. New serial CI/repeat PENDING; C05b deferred | [Валидация](STAGE_VALIDATION.md), [ADR-0008](adr/0008-isolated-blender-pair.md), [замеры](CI_OPTIMIZATION.md) |
+
 ## Следующее разрешённое действие
 
-C02, C03a и C04a/C05a технически подтверждены; C03b deferred. Проверить C04b реальный Blender CI, повтор, артефакты и фактическую экономию; C05b (reuse/partial execution) только после полного task input/environment closure и доказанной изоляции; затем вернуться к S01 A/B на здании по освещению/отражениям либо AO/normal/LOD. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
+C02, C03a и C04a/C05a технически подтверждены; C03b deferred. C04b parallel validated but no benefit: check serial default full CI and clean repeat, retain isolated workspaces. C05b deferred (environment closure and reproducibility incomplete); затем один S01 A/B на здании по освещению/отражениям либо AO/normal/LOD с повторными baseline/candidate captures. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
 
 ## Формат записи (обычно 5–8 строк)
 

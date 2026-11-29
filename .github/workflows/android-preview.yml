@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       art_workers:
-        description: "Isolated Blender workers (1 = serial A/B, 2 = parallel)"
+        description: "Isolated Blender workers (1 = serial default, 2 = experimental parallel)"
         type: choice
         options: ["1", "2"]
-        default: "2"
+        default: "1"
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 30
     env:
       BLENDER_VERSION: 4.2.9
-      GOTHAM_ART_WORKERS: ${{ inputs.art_workers || '2' }}
+      GOTHAM_ART_WORKERS: ${{ inputs.art_workers || '1' }}
     steps:
       - uses: actions/checkout@v4
         with:
