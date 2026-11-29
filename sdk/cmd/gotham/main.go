@@ -193,9 +193,11 @@ func apkName(root,run,attempt string)(string,error){
  if len(v)!=1||!versionPattern.MatchString(v[0][1]){return "",errors.New("expected exactly one safe Android version/name")}
  return fmt.Sprintf("gotham-v%s-build%s-r%s.apk",v[0][1],run,attempt),nil
 }
-func execute(root string,argv ...string)error{
+func execute(root string,argv ...string)error{return executeEnv(root,nil,argv...)}
+func executeEnv(root string,env []string,argv ...string)error{
  ctx,cancel:=context.WithTimeout(context.Background(),30*time.Minute);defer cancel()
  cmd:=exec.CommandContext(ctx,argv[0],argv[1:]...);cmd.Dir=root
+ cmd.Env=append(os.Environ(),env...)
  var logs bytes.Buffer
  writer:=io.MultiWriter(os.Stdout,&logs);cmd.Stdout=writer;cmd.Stderr=writer
  if err:=cmd.Run();err!=nil{return fmt.Errorf("%s: %w",argv[0],err)}
@@ -203,28 +205,10 @@ func execute(root string,argv ...string)error{
  return nil
 }
 func executable(env, fallback string)string{if v:=os.Getenv(env);v!=""{return v};return fallback}
+// Compatibility entry point: use the single orchestrator, not a second runner.
 func runAsset(root string,a Asset,mode string)error{
- // Current Python and GDScript adapters still target the isolated old_01 scene.
- if a.ID!="old_01"||len(a.Dependencies)!=0{return errors.New("this runtime adapter supports old_01 only")}
- python:=executable("GOTHAM_PYTHON","python3");blender:=executable("GOTHAM_BLENDER","blender");godot:=executable("GOTHAM_GODOT","godot")
- switch mode {
- case "fast":return nil
- case "art":
-  if err:=execute(root,python,"tools/fetch_pbr_assets.py");err!=nil{return err}
-  if err:=execute(root,blender,"--background","--factory-startup","--python-exit-code","1","--python",a.Builder);err!=nil{return err}
-  if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err};return verifyBudget(root,a)
- case "engine":
-  if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err}
-  if err:=verifyBudget(root,a);err!=nil{return err}
-  if err:=execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import");err!=nil{return err}
-  if err:=execute(root,godot,"--headless","--path",".","--script","res://tests/preview_checks.gd");err!=nil{return err}
-  if err:=execute(root,godot,"--headless","--path",".","--quit-after","120");err!=nil{return err}
-  // Capture requires an actual desktop display or an externally provided Xvfb.
-  if err:=execute(root,godot,"--path",".","--rendering-method","mobile","--script","res://tools/visual/capture_hero.gd");err!=nil{return err}
-  if err:=execute(root,python,"tools/visual/check_frames.py","build/artwork","build/godot-review","build/visual-review");err!=nil{return err}
-  return verifyReview(filepath.Join(root,"build/artwork"),filepath.Join(root,"build/godot-review"),filepath.Join(root,"build/visual-review/visual-metrics.json"))
- default:return errors.New("full is a plan only; use validated GitHub CI for APK and repeat review")
- }
+ if mode=="full"{return errors.New("full deployment requires CI and human gates; use pipeline run old_01 review for technical evidence")}
+ return pipelineCLI(root,[]string{"run",a.ID,mode})
 }
 func rootDir()(string,error){
  if r:=os.Getenv("GOTHAM_ROOT");r!=""{return filepath.Abs(r)}
@@ -232,8 +216,9 @@ func rootDir()(string,error){
  for {if _,err:=os.Stat(filepath.Join(wd,"sdk/registry.json"));err==nil{return wd,nil};p:=filepath.Dir(wd);if p==wd{return "",errors.New("repository root not found")};wd=p}
 }
 func cli(args []string)error{
- if len(args)==0{return errors.New("usage: gotham check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
+ if len(args)==0{return errors.New("usage: gotham pipeline | check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
  root,err:=rootDir();if err!=nil{return err}
+ if args[0]=="pipeline"{return pipelineCLI(root,args[1:])}
  if args[0]=="review-verify"&&len(args)==4{if err:=verifyReview(args[1],args[2],args[3]);err!=nil{return err};fmt.Println("12 frame hashes, PNGs and basic variation verified; art approval still required");return nil}
  if args[0]=="apk-name"&&len(args)==3{n,err:=apkName(root,args[1],args[2]);if err==nil{fmt.Println(n)};return err}
  r,m,err:=loadRegistry(root);if err!=nil{return err}

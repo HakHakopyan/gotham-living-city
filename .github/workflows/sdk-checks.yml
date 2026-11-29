@@ -49,9 +49,17 @@ jobs:
           ./gotham stage
           ./gotham plan old_01 full > plan.json
           ./gotham apk-name 61 2
+          for mode in fast art engine review lighting; do
+            ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
+          done
+          GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 fast
+          ./gotham pipeline diagnose old_01 fast
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-sdk-plan-${{ matrix.os }}
-          path: sdk/plan.json
+          path: |
+            sdk/plan.json
+            sdk/pipeline-*.json
+            build/pipeline/old_01-fast.json
           if-no-files-found: error
           retention-days: 14
