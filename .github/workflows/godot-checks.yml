@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      GODOT_VERSION: 4.4.1-stable
+      GODOT_VERSION: 4.5.1-stable
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Godot
