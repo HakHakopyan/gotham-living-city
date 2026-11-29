@@ -16,6 +16,7 @@ func _ready() -> void:
 	facade = ShaderMaterial.new()
 	facade.shader = preload("res://shaders/distant_facade.gdshader")
 	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE
 	cube.material = facade
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
