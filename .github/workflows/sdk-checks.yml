@@ -43,6 +43,9 @@ jobs:
           "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
+      - name: Test layered visual evidence
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_*.py'
       - name: Test SDK
         run: go test -count=1 -race ./...
       - name: Static checks

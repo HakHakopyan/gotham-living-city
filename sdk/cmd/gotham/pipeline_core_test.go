@@ -72,3 +72,11 @@ func TestGodotImportWorkspace(t *testing.T){
  if err:=os.Symlink(filepath.Join(other,"marker"),filepath.Join(root,"build/.gdignore"));err!=nil{t.Fatal(err)}
  if err:=prepareGodotImport(root);err==nil{t.Fatal("symlink marker accepted")}
 }
+
+func TestLayerEvidenceDeclared(t *testing.T){
+ tasks,err:=pipelineTasks(t.TempDir(),"engine",Asset{ID:"old_01"});if err!=nil{t.Fatal(err)}
+ found:=map[string]pipelineTask{};for _,task:=range tasks{found[task.ID]=task}
+ contains:=func(items []string,want string)bool{for _,item:=range items{if item==want{return true}};return false}
+ for _,p:=range layerFrames("build/godot-review"){if !contains(found["hero_godot"].Outputs,p)||!contains(found["hero_compare"].Inputs,p){t.Fatalf("missing layer edge %s",p)}}
+ for _,p:=range []string{"build/visual-review/layer-contact-sheet.png","build/visual-review/layer-metrics.json"}{if !contains(found["hero_compare"].Outputs,p){t.Fatalf("missing layer evidence %s",p)}}
+}

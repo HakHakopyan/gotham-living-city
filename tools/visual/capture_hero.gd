@@ -32,7 +32,7 @@ func _frame_difference(a: Image, b: Image) -> float:
 	return total/float(x.size())
 
 func _capture() -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "mobile" or RenderingServer.get_current_rendering_driver_name() != "vulkan":
 		_fail("Capture requires a real rendering device")
 		return
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://assets/generated/manifest.json"))
@@ -106,8 +106,29 @@ func _capture() -> void:
 	info["stability_limit_rgb_255"] = STABILITY_LIMIT
 	var stability: Dictionary = {}
 	var settings: Dictionary = {}
-	for mode: String in ["night","day"]:
-		var day: bool = mode == "day"
+	var frame_hashes: Dictionary = {}
+	var clay := StandardMaterial3D.new()
+	clay.albedo_color = Color("#a0a0a0")
+	clay.roughness = 1.0
+	var overrides: Dictionary = {}
+	for child: Node in building.find_children("*","MeshInstance3D",true,false):
+		var mesh := child as MeshInstance3D
+		overrides[mesh] = mesh.material_override
+	if overrides.is_empty():
+		_fail("Missing hero mesh instances")
+		return
+	var ground_original: Material = ground.material_override
+	info["source_sha"] = FileAccess.get_file_as_string("res://build/artwork/source-commit.txt").strip_edges()
+	info["manifest_sha256"] = FileAccess.get_sha256("res://assets/generated/manifest.json")
+	info["actual_glb_sha256"] = FileAccess.get_sha256("res://assets/generated/old_01.glb")
+	if info["actual_glb_sha256"] != info["asset_sha256"]:
+		_fail("Hero GLB hash mismatch")
+		return
+	info["layer_contract"] = {"schema":1,"A":"clay","B":"pbr_neutral","C":"day_night","D":"NOT_IMPLEMENTED","E":"NOT_IMPLEMENTED"}
+	info["clay_color"] = clay.albedo_color.to_html()
+	for mode: String in ["a_geometry","b_materials","night","day"]:
+		var diagnostic: bool = mode == "a_geometry" or mode == "b_materials"
+		var day: bool = mode == "day" or diagnostic
 		env.background_color = Color("#778b9c") if day else Color("#0c1726")
 		env.ambient_light_color = Color("#a5bacd") if day else Color("#718cac")
 		env.ambient_light_energy = 0.48 if day else 0.40
@@ -116,8 +137,21 @@ func _capture() -> void:
 		fill.light_energy = 0.0 if day else 5.0
 		rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
 		rim.light_energy = 0.28 if day else 0.42
+		for node: Variant in overrides:
+			var mesh := node as MeshInstance3D
+			mesh.material_override = clay if mode == "a_geometry" else overrides[node]
+		ground.material_override = clay if mode == "a_geometry" else ground_original
+		if diagnostic:
+			env.background_color = Color("#59616b")
+			env.ambient_light_color = Color.WHITE
+			env.ambient_light_energy = 0.48
+			moon.light_color = Color.WHITE
+			moon.light_energy = 1.0
+			fill.light_energy = 0.0
+			rim.light_color = Color.WHITE
+			rim.light_energy = 0.0
 		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
-		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"fill_color":fill.light_color.to_html(),"fill_position":[fill.position.x,fill.position.y,fill.position.z],"fill_range":fill.omni_range,"rim_energy":rim.light_energy,"rim_color":rim.light_color.to_html(),"exposure":env.tonemap_exposure,"background":env.background_color.to_html()}
+		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"fill_color":fill.light_color.to_html(),"fill_position":[fill.position.x,fill.position.y,fill.position.z],"fill_range":fill.omni_range,"rim_energy":rim.light_energy,"rim_color":rim.light_color.to_html(),"exposure":env.tonemap_exposure,"background":env.background_color.to_html(),"emission_daylight":1.0 if day else 0.0,"key_rotation":[moon.rotation_degrees.x,moon.rotation_degrees.y,moon.rotation_degrees.z],"rim_rotation":[rim.rotation_degrees.x,rim.rotation_degrees.y,rim.rotation_degrees.z]}
 		var views: Array = manifest["views"]
 		for i: int in range(views.size()):
 			camera.position = _vec(views[i]["position"])
@@ -145,6 +179,8 @@ func _capture() -> void:
 			if second.save_png(out+"/"+mode+suffix+".png") != OK:
 				_fail("Failed writing screenshot")
 				return
+			frame_hashes[mode+suffix+".png"] = FileAccess.get_sha256(out+"/"+mode+suffix+".png")
+	info["frame_hashes"] = frame_hashes
 	info["lighting"] = settings
 	info["within_run_stability"] = stability
 	var meta := FileAccess.open(out+"/metadata.json",FileAccess.WRITE)

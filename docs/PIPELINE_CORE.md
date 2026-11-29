@@ -53,3 +53,6 @@ Validation: unit tests cover DAG ordering, missing edges, cycles, duplicate prod
 ## CI timing and optimization journal
 
 See [CI_OPTIMIZATION.md](CI_OPTIMIZATION.md) for measured baselines, central toolchain provisioning experiments, affected-task and isolation roadmap, and clean-repeat evidence requirements. Central integration owns installation/provisioning; Core continues to own execution and the task graph. A faster diagnostic is not a clean acceptance build.
+
+## Layered evidence A–E
+В engine/review расширены existing tasks: hero_godot outputs — 12 PNG (A geometry, B materials, C day/night × три камеры) и metadata; hero_compare inputs — эти файлы и exact Blender source evidence, outputs — прежний contact-sheet/metrics плюс layer-contact-sheet.png и layer-metrics.json. Существующий verifyReview 12 Blender/Godot frames сохранён. Новая валидация test_check_layers.py исполняется в preflight и SDK CI. Новый CLI или DAG не нужен. D/E NOT_IMPLEMENTED до реализации; no new runtime effects. Техническая проверка pending, art/device gates прежние. [ADR-0008](adr/0008-layered-visual-evidence.md).

@@ -297,6 +297,8 @@ jobs:
             build/sdk-plan.json
             build/components-resolved.json
             build/integration-manifest.json
+            build/visual-review/layer-metrics.json
+            build/visual-review/layer-contact-sheet.png
             build/pipeline/old_01-art.json
             build/pipeline/old_01-engine.json
             components.lock.json

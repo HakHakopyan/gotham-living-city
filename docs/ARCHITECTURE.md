@@ -34,3 +34,18 @@ flowchart TD
 Подробности: [PIPELINE_CORE](PIPELINE_CORE.md), [COMPONENT_INTEGRATION](COMPONENT_INTEGRATION.md), [LIGHTING_STUDIO_ICD](LIGHTING_STUDIO_ICD.md).
 
 Scope — old_01, S01. Нет утверждённого внешнего resolver, автономных репозиториев, полной изоляции workspaces или общего кеша результатов. Не заявлять приемку обоев, графики или батареи. Следующие этапы — по [DEVELOPMENT_STAGES](DEVELOPMENT_STAGES.md), решения — [ADR](adr/README.md).
+
+## Послойный визуальный контроль A–E
+```mermaid
+flowchart LR
+    GLB[Validated GLB] --> A[A: clay geometry]
+    A --> B[B: PBR same neutral lighting]
+    B --> C[C: day/night lighting]
+    C -. planned .-> D[D: reflections and atmosphere]
+    D -. planned .-> E[E: camera and grading]
+    A --> Q[Quality evidence]
+    B --> Q
+    C --> Q
+    Q --> CI[Existing CI artifacts and manifest]
+```
+Render управляет параметрами в одной импортированной сцене; Core декларирует файлы и порядок; Quality проверяет идентичность GLB/камер/нейтрального света, PNG, хеши, стабильность и формирует лист; Central CI публикует доказательства. A–C — первая реализация; D/E ещё не реализованы. Отдельные сервисы, режимы CLI и компоненты не нужны. Существующий runtime и продуктовые gates не меняются. [ADR-0008](adr/0008-layered-visual-evidence.md).

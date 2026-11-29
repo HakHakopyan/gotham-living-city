@@ -42,7 +42,8 @@
         "tools/materials/validate_lab.py",
         "city/preview.gd",
         "engine/camera/camera_route.gd",
-        "city/storm_overlay.gd"
+        "city/storm_overlay.gd",
+        "tools/visual/check_layers.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

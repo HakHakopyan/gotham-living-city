@@ -1,0 +1,60 @@
+"""Fixture tests: no Blender/Godot or artistic claims."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from PIL import Image, ImageDraw
+from check_layers import validate, sha, MODES, CONTRACT
+
+class LayerTests(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root=Path(temp.name)
+        self.b,self.g,self.o=(root/n for n in ("blender","godot","out"))
+        self.b.mkdir();self.g.mkdir()
+        (self.b/"old_01.glb").write_bytes(b"fixture")
+        glb=sha(self.b/"old_01.glb")
+        views=[{"position":[i,1,2],"target":[0,0,0]} for i in range(3)]
+        source="a"*40
+        manifest={"glb_sha256":glb,"revision":"fixture","views":views,"vertical_fov_degrees":49}
+        (self.b/"manifest.json").write_text(json.dumps(manifest))
+        (self.b/"source-commit.txt").write_text(source+"\n")
+        self.meta={"layer_contract":CONTRACT.copy(),"renderer":"mobile","driver":"vulkan","tonemap":"filmic","resolution":[720,960],"views":views,"vertical_fov_degrees":49,"asset_sha256":glb,"actual_glb_sha256":glb,"manifest_sha256":sha(self.b/"manifest.json"),"asset_revision":"fixture","source_sha":source,"lighting":{m:{"key_energy":1,"emission_daylight":0.0 if m=="night" else 1.0} for m in MODES},"frame_hashes":{},"within_run_stability":{},"stability_limit_rgb_255":0.5}
+        im=Image.new("RGB",(720,960),"#303030")
+        ImageDraw.Draw(im).rectangle((100,100,500,700),fill="#bbbbbb")
+        for mode in MODES:
+            for i in range(1,4):
+                name=mode+("" if i==1 else f"_{i}")+".png"
+                im.save(self.g/name)
+                self.meta["frame_hashes"][name]=sha(self.g/name)
+                self.meta["within_run_stability"][name[:-4]]=0.0
+        self.save()
+    def save(self):
+        (self.g/"metadata.json").write_text(json.dumps(self.meta))
+    def test_complete(self):
+        report=validate(self.b,self.g,self.o)
+        self.assertEqual(len(report["frames"]),12)
+        self.assertEqual(report["layers"]["D"],"NOT_IMPLEMENTED")
+        self.assertEqual(report["contact_sheet_sha256"],sha(self.o/"layer-contact-sheet.png"))
+    def test_changed_lighting(self):
+        self.meta["lighting"]["b_materials"]["key_energy"]=2
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"A/B lighting"): validate(self.b,self.g,self.o)
+    def test_tampered_frame(self):
+        with (self.g/"a_geometry.png").open("ab") as f: f.write(b"x")
+        with self.assertRaisesRegex(AssertionError,"Frame hash"): validate(self.b,self.g,self.o)
+    def test_missing_frame(self):
+        (self.g/"b_materials_2.png").unlink()
+        with self.assertRaises(FileNotFoundError): validate(self.b,self.g,self.o)
+    def test_fake_future_layer(self):
+        self.meta["layer_contract"]["D"]="DONE"
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"layer contract"): validate(self.b,self.g,self.o)
+    def test_wrong_asset(self):
+        self.meta["actual_glb_sha256"]="0"*64
+        self.save()
+        with self.assertRaises(AssertionError): validate(self.b,self.g,self.o)
+
+if __name__=="__main__":
+    unittest.main()
