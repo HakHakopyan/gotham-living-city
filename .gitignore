@@ -12,3 +12,4 @@ build/
 assets/generated/
 /sdk/gotham
 /sdk/plan.json
+/sdk/pipeline-*.json
