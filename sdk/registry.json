@@ -33,7 +33,8 @@
         "tools/materials/studio.py",
         "city/hero_materials.gd",
         "city/district_preview.gd",
-        "assets/materials/catalog.json"
+        "assets/materials/catalog.json",
+        "tools/materials/validate_catalog.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",
