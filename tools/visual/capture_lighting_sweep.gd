@@ -96,9 +96,14 @@ func _run() -> void:
 	var folder := ProjectSettings.globalize_path("res://build/lighting-sweep" if candidate.is_empty() else "res://build/lighting-actual")
 	DirAccess.make_dir_recursive_absolute(folder)
 	var files: Array[Dictionary] = []
-	var modes: Array[String] = ["ambient","key","fill","combined"] if candidate.is_empty() else ["candidate"]
+	var modes: Array[String] = ["ambient","key","fill","combined"]
+	if not candidate.is_empty():
+		modes.assign(["candidate"])
 	for channel: String in modes:
-		var sweep_factors: Array[float] = FACTORS if candidate.is_empty() else [1.0]
+		var sweep_factors: Array[float] = []
+		sweep_factors.assign(FACTORS)
+		if not candidate.is_empty():
+			sweep_factors.assign([1.0])
 		for factor: float in sweep_factors:
 			env.ambient_light_energy = 0.42*factor if channel=="ambient" or channel=="combined" else 0.0
 			key.light_energy = 1.6*factor if channel=="key" or channel=="combined" else 0.0
