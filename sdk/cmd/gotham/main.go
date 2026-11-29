@@ -205,28 +205,10 @@ func executeEnv(root string,env []string,argv ...string)error{
  return nil
 }
 func executable(env, fallback string)string{if v:=os.Getenv(env);v!=""{return v};return fallback}
+// Compatibility entry point: use the single orchestrator, not a second runner.
 func runAsset(root string,a Asset,mode string)error{
- // Current Python and GDScript adapters still target the isolated old_01 scene.
- if a.ID!="old_01"||len(a.Dependencies)!=0{return errors.New("this runtime adapter supports old_01 only")}
- python:=executable("GOTHAM_PYTHON","python3");blender:=executable("GOTHAM_BLENDER","blender");godot:=executable("GOTHAM_GODOT","godot")
- switch mode {
- case "fast":return nil
- case "art":
-  if err:=execute(root,python,"tools/fetch_pbr_assets.py");err!=nil{return err}
-  if err:=execute(root,blender,"--background","--factory-startup","--python-exit-code","1","--python",a.Builder);err!=nil{return err}
-  if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err};return verifyBudget(root,a)
- case "engine":
-  if err:=execute(root,python,"tools/blender/validate_asset.py");err!=nil{return err}
-  if err:=verifyBudget(root,a);err!=nil{return err}
-  if err:=execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import");err!=nil{return err}
-  if err:=execute(root,godot,"--headless","--path",".","--script","res://tests/preview_checks.gd");err!=nil{return err}
-  if err:=execute(root,godot,"--headless","--path",".","--quit-after","120");err!=nil{return err}
-  // Capture requires an actual desktop display or an externally provided Xvfb.
-  if err:=execute(root,godot,"--path",".","--rendering-method","mobile","--script","res://tools/visual/capture_hero.gd");err!=nil{return err}
-  if err:=execute(root,python,"tools/visual/check_frames.py","build/artwork","build/godot-review","build/visual-review");err!=nil{return err}
-  return verifyReview(filepath.Join(root,"build/artwork"),filepath.Join(root,"build/godot-review"),filepath.Join(root,"build/visual-review/visual-metrics.json"))
- default:return errors.New("full is a plan only; use validated GitHub CI for APK and repeat review")
- }
+ if mode=="full"{return errors.New("full deployment requires CI and human gates; use pipeline run old_01 review for technical evidence")}
+ return pipelineCLI(root,[]string{"run",a.ID,mode})
 }
 func rootDir()(string,error){
  if r:=os.Getenv("GOTHAM_ROOT");r!=""{return filepath.Abs(r)}
