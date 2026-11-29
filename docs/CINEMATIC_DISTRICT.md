@@ -1,0 +1,8 @@
+# Cinematic District v0.3
+
+This standalone visual experiment builds on Graphics Lab v0.2. The nine canonical buildings retain their IDs, positions, footprints and main heights; roofs are architectural refinements. A deterministic distant skyline extends the visible environment without altering the central roads. All assets are original procedural geometry/materials; no external model packs. Five roof profiles plus flat roof, working clock faces, arched entrances, varied stone and window lighting, puddle highlight approximation. The original 96s aerial orbit remains; switch Camera: orbit/street to a second closed road-following route. Tap the scene to change time of day. Keyboard C switches cameras; L toggles lightning (off by default).
+
+Package org.livingcity.cinematic, version 0.3.0-cinematic. Separate app for comparison with v0.1 and v0.2. Same 30 FPS cap. Far skyline is instanced, portals and windows are batched. The screen-space rain and road emission are stylized effects, not true reflections or volumetric weather. Geometry and lighting are not yet photorealistic. Headless checks do not prove mobile GPU shader rendering. WallpaperService not implemented.
+
+## Acceptance on Nothing Phone (3)
+Compare v0.2 and v0.3 at matching brightness and night lighting. Verify both camera loops, road clearance, clocks and facade variation; record FPS, thermal behavior, and battery drain in matched 15-minute sessions. Check no missing roofs or shader surfaces. Static allocation does not include full GPU/process memory. CI verifies deterministic profiles, horizon IDs and street path clearance, then exports/signs/validates APK. Do not treat successful headless tests as device validation.
