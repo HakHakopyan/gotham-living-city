@@ -91,8 +91,13 @@
 
 ## Lighting Studio — устранение сбоя типизации
 
-- Run 70: восстановление девяти исходных CC0-карт прошло; artwork success, 43 616 треугольников, 79 392 вершины, GLB 7 429 780 байт. SDK Linux/macOS, Godot checks success. APK в работе.
+- Run 70: восстановление девяти исходных CC0-карт прошло; artwork success, 43 616 треугольников, 79 392 вершины, GLB 7 429 780 байт. SDK Linux/macOS, Godot checks success. APK job cancelled на engine_import, экспорт не выполнялся.
 - Lighting Studio run 5 cancelled: подтверждён SCRIPT ERROR Array → Array[String] в capture_lighting_sweep.gd:99. Исправлены оба присваивания массивов, в том числе ветка actual candidate. Состояние REWORK, никаких новых параметров освещения до реального рендера. См. BUILD_TROUBLESHOOTING.md.
+
+## Central integration — run 70, частичная техническая база
+
+- [Art #70](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46282660720) success; [Blender review](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46282660720/artifacts/15318318547), [art journal](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46282660720/artifacts/15318189347). Фактический checkout SHA 8697d53c4ea4a3fd7e8025c38c34f2ddf913af0e; HEAD 7d004ca5ffc6f70e1cf86e48c10e2722c6301756. Реальные Blender PNG просмотрены: повторяемый фасад, плоские окна и простая крыша; REWORK.
+- [Engine journal](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46282660720/artifacts/15320012946) подтверждает handoff PASS, engine_import RUNNING до отмены job. Сканирование Godot включило офлайн .blend, дублирующий GLB и PNG из build/. Причина зависания пока гипотеза; исключено сканирование build/ через .gdignore перед импортом, runtime GLB/PBR и все проверки сохранены. Core 0.1.2; Render 0.1.1 исправляет типизацию Lighting Studio. Проверка нового HEAD ожидается. APK и повторная чистая валидация не подтверждены. S01 REWORK, S02 запрещён.
 
 ## Шаблон записи следующего этапа
 

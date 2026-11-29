@@ -45,6 +45,18 @@ func toolIdentities(mode string)([]string,error){
  for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB","GOTHAM_MATERIAL_SOURCE_SEED"}{ids=append(ids,k+"="+os.Getenv(k))}
  return ids,nil
 }
+// The build directory contains offline evidence, not importable runtime assets.
+// Godot scans res:// independently of .gitignore. Do not feed review .blend
+// files, duplicate GLBs or PNGs to its editor importer.
+func prepareGodotImport(root string)error{
+ p,err:=outputPath(root,"build/.gdignore");if err!=nil{return err}
+ if err=os.MkdirAll(filepath.Dir(p),0755);err!=nil{return err}
+ st,err:=os.Lstat(p)
+ if err==nil{if !st.Mode().IsRegular(){return fmt.Errorf("invalid Godot import exclusion marker: %s",p)};return nil}
+ if !os.IsNotExist(err){return err}
+ f,err:=os.OpenFile(p,os.O_CREATE|os.O_EXCL|os.O_WRONLY,0644);if err!=nil{return err}
+ return f.Close()
+}
 func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  py:=executable("GOTHAM_PYTHON","python3")
  blender:=executable("GOTHAM_BLENDER","blender")
@@ -55,7 +67,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   if os.Getenv("GOTHAM_CAPTURE_XVFB")=="1"{args=append([]string{"xvfb-run","-a",godot,"--display-driver","x11"},args[1:]...)}
   return executeEnv(root,env,args...)
  }
- importGodot:=func()error{return execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import")}
+ importGodot:=func()error{if err:=prepareGodotImport(root);err!=nil{return err};return execute(root,godot,"--headless","--render-thread","safe","--path",".","--editor","--import")}
  runBlender:=func(script string)error{return execute(root,blender,"--background","--factory-startup","--threads","4","--python-exit-code","1","--python",script)}
  catalog:=[]string{"assets/materials/catalog.json","tools/materials/recipe.json"}
  generated:=paths("assets/generated","old_01.glb","manifest.json","material-studio.json","material_lab/lab.glb","material_lab/manifest.json")

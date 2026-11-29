@@ -57,3 +57,18 @@ func TestRealPipelineModes(t *testing.T){
   if _,err:=sortTasks(tasks);err!=nil{t.Fatalf("%s: %v",mode,err)}
  }
 }
+
+func TestGodotImportWorkspace(t *testing.T){
+ root:=t.TempDir()
+ put(t,root,"build/artwork/old_01.blend","offline evidence")
+ put(t,root,"assets/generated/old_01.glb","runtime asset")
+ for i:=0;i<2;i++{if err:=prepareGodotImport(root);err!=nil{t.Fatal(err)}}
+ if st,err:=os.Stat(filepath.Join(root,"build/.gdignore"));err!=nil||!st.Mode().IsRegular(){t.Fatalf("missing import exclusion: %v",err)}
+ for _,p:=range []string{"build/artwork/old_01.blend","assets/generated/old_01.glb"}{if _,err:=os.Stat(filepath.Join(root,p));err!=nil{t.Fatal(err)}}
+ if _,err:=os.Stat(filepath.Join(root,"assets/generated/.gdignore"));!os.IsNotExist(err){t.Fatal("runtime assets excluded")}
+ other:=t.TempDir()
+ if err:=os.Symlink(other,filepath.Join(other,"marker"));err!=nil{t.Fatal(err)}
+ if err:=os.Remove(filepath.Join(root,"build/.gdignore"));err!=nil{t.Fatal(err)}
+ if err:=os.Symlink(filepath.Join(other,"marker"),filepath.Join(root,"build/.gdignore"));err!=nil{t.Fatal(err)}
+ if err:=prepareGodotImport(root);err==nil{t.Fatal("symlink marker accepted")}
+}
