@@ -1,0 +1,86 @@
+# Журнал проблем сборки Android APK
+
+Дата: 2026-11-29. Ветка: `feature/city-preview`, [PR #1](https://github.com/HakHakopyan/gotham-living-city/pull/1).
+Цель: воспроизводимая сборка подписанного ARM64 debug APK для Nothing Phone (3).
+Это журнал инженерных решений, а не утверждение о готовности приложения.
+
+## 1. sdkmanager: command not found
+
+- [Сборка №6](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46240405361).
+- Ошибка: `sdkmanager: command not found`, exit code 127.
+- Причина: на образе ubuntu-latest (Ubuntu 26.04 в журнале) утилита не была доступна в PATH.
+- Решение: закрепили runner на ubuntu-24.04, добавили android-actions/setup-android@v3, оставили явную установку SDK platform-tools, android-35 и build-tools 35.0.0.
+- Коммит: [2e184ef](https://github.com/HakHakopyan/gotham-living-city/commit/2e184ef36556474809c0f2a7b108bde3f4807219).
+- Проверка: sdkmanager стал доступен на следующем запуске. Полностью этап SDK прошёл в сборке №10 после исправления №2.
+
+## 2. Устаревший пакет Android SDK tools
+
+- [Сборка №8](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46240543896).
+- Ошибка: `Warning: Failed to find package 'tools'`; setup-android завершился с кодом 1.
+- Причина: action пытался установить устаревший пакет tools через sdkmanager.
+- Решение: явно задали packages вместо набора по умолчанию:
+
+```yaml
+- uses: android-actions/setup-android@v3
+  with:
+    packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+```
+
+- Коммит: [ab439f0](https://github.com/HakHakopyan/gotham-living-city/commit/ab439f01d7ec67567e875cecc449094b996e030c).
+- Проверка: **подтверждено** — в сборке №10 setup-android, установка SDK, шаблоны, подпись (подготовка ключа) и тесты прошли.
+
+## 3. Godot не экспортирует Android preset
+
+- [Сборка №10](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46240652573).
+- Ошибка: `Cannot export project with preset "Android" due to configuration errors`; подробного объяснения в журнале нет.
+- Рабочая гипотеза: отсутствует включение импорта мобильных сжатых текстур ETC2/ASTC.
+- Решение: добавили в project.godot:
+
+```ini
+[rendering]
+textures/vram_compression/import_etc2_astc=true
+```
+
+- Коммит: [f5d69d1](https://github.com/HakHakopyan/gotham-living-city/commit/f5d69d12fbcb31c81e2e48ce42789381deccf6f1).
+- Проверка: **экспорт после изменения подтверждён** — в сборке №12 Godot создал, выровнял и подписал APK. Точный первопричинный диагноз остаётся гипотезой, поскольку исходный лог не уточнял ошибку конфигурации.
+
+## 4. Отсутствует иконка приложения
+
+- [Сборка №12](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46241653880).
+- Ошибка: `No project icon specified. Please specify one in the Project Settings under Application -> Config -> Icon`.
+- Godot фактически создал и подписал APK, но строгая проверка журнала на ERROR остановила pipeline до публикации артефакта. Внешняя проверка apksigner из workflow не успела выполниться.
+- Решение: добавили оригинальную SVG-иконку assets/app_icon.svg и свойство `config/icon="res://assets/app_icon.svg"` в секции [application] файла project.godot.
+- Коммиты: [ff14638](https://github.com/HakHakopyan/gotham-living-city/commit/ff1463812f7d4ad604563a1feb1bea5eb09ac7f5), [1645149](https://github.com/HakHakopyan/gotham-living-city/commit/164514991f105a0a5a26bf10e8aa92b2f716a62f).
+- Проверка: Godot checks №19 успешно завершён; [Android preview APK №15](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46246811156) на момент записи выполнялся, артефакта ещё не было. Окончательная проверка исправления ожидается.
+
+## 5. Дополнительные меры воспроизводимости
+
+Это профилактические изменения, не отдельные подтверждённые сбои.
+
+- Godot 4.4.1-stable и Java 17; шаблоны экспорта той же версии. Имя каталога Godot: 4.4.1.stable (точка вместо дефиса).
+- Временный debug keystore создаётся заново; существующий файл удаляется на CI runner. Никаких ключей в публичном репозитории.
+- ARM64-only debug APK, обычное приложение, не системные живые обои.
+- Не отключать проверку ERROR ради зелёной сборки; устранять причины.
+- После экспорта обязательны test -s, apksigner verify, aapt dump badging, SHA-256 и upload-artifact. Артефакт gotham-preview-arm64 содержит APK и SHA256SUMS.txt; срок хранения 14 дней.
+- [250a377](https://github.com/HakHakopyan/gotham-living-city/commit/250a377c645ed27b91ca9d9ee07740783111a12c) — корректировка каталога шаблонов и подготовки debug key.
+- В логах встречались предупреждения об устаревших Actions на Node 20 и отказ подключения к локальному adb daemon. Они не установлены как причина провала сборки №12; наблюдать при последующих запусках.
+- Новый debug key в каждом запуске означает, что APK из другой сборки обычно нельзя установить поверх предыдущего. Для тестовых версий потребуется удаление старого приложения (с потерей локальных данных) либо позднее стабильный ключ в GitHub Secrets. Не публиковать закрытый ключ.
+
+## 6. Проверка после каждого исправления
+
+1. Получить статус GitHub Actions для нового commit SHA.
+2. Если failure — открыть failed job и найти первую значимую ошибку; записать ссылку, точное сообщение и причину отдельно от гипотезы.
+3. Исправить только необходимое; сохранить commit SHA и проверить следующий запуск.
+4. При success проверить наличие неистёкшего артефакта, подпись и архитектуру; затем установить на Nothing Phone (3).
+5. На телефоне проверить запуск, отображение сцены, движение камеры, переключение освещения и нагрев. Успешный CI не доказывает работоспособность на устройстве или экономичность живых обоев.
+
+## Текущие файлы
+
+- [.github/workflows/android-preview.yml](../.github/workflows/android-preview.yml)
+- [.github/workflows/godot-checks.yml](../.github/workflows/godot-checks.yml)
+- [project.godot](../project.godot)
+- [export_presets.cfg](../export_presets.cfg)
+- [assets/app_icon.svg](../assets/app_icon.svg)
+- [Инструкция по preview](preview.md)
+
+При новых сбоях дополнять этот файл, не удаляя историю и отмечая, какие решения проверены.
