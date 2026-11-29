@@ -160,3 +160,23 @@ Run #77, exact head `c5e5ba494ec49e642e9034673bccc7f1669d643f`, same merge check
 | Total sequential jobs | 509 | 388 |
 
 Repeat saved Gradle directories: wrapper/dists 282300 KiB, caches/modules-2 152740 KiB (measured footprint, not download time). No cache of these directories introduced. Large variation in render times persists; no attribution of whole-build difference to profiling. C04a and C05a are a bounded combined diagnostic change per owner request, not production isolation or execution reuse. Full clean acceptance unchanged.
+
+## #79 verified baseline and C04b — isolated Blender pair
+
+Both [#79](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46306677463) attempts succeeded; actual APK, 13 evidence hashes, source isolation reports on Linux/macOS, ten affected plans and real visual evidence checked (STAGE_VALIDATION). SDK #18, Godot #128 and Lighting #14 success. C04a/C05a verified at source/diagnostic level; no execution reuse.
+
+| Seconds, no queue | #79 r1 | #79 r2 |
+|---|---:|---:|
+| Core artwork | 129 | 116 |
+| lab_blender | 30.297 | 25.313 |
+| hero_blender | 92.928 | 84.747 |
+| Core engine | 85 | 82 |
+| Gradle main / copy | 81 / 1 | 76 / 1 |
+| Export + validation | 88 | 83 |
+| Artwork + APK job sum | 486 | 410 |
+
+C04b experiment on base `1d2d492d207350328ad785dc8b99e53154423fed` / PR #13: Core 0.1.6, exact blob pins, no changed domain sources/dependency edges. [ADR-0008](adr/0008-isolated-blender-pair.md). New pipeline_workspace.go owns strict nonempty file copies and checks, stage/scratch temp dirs and publication; runArtPair permits only the known lab/hero group and checks read/write, write/write, ancestor collisions and completed deps. New adapter inputs include each builder and actual shared source/material files. Journal is written by the caller, independent worker errors block packaging, no new resume-safe tasks. Existing geometry, PNG, material, manifest, APK validators unchanged.
+
+Workflow runs GOTHAM_ART_WORKERS=2 on PR; manual workflow_dispatch art_workers=1 for serial isolated comparison. Two processes each request 2 threads, one process requests 4, local unset = legacy. The flag is in source fingerprint. No cross-run task cache; generated outputs always fresh. Temp tree check is not OS sandbox and does not prove complete environment closure. The old .blend render target may reference an ephemeral path (packed textures); verify portable reopen before making any claim.
+
+Local Linux Go 1.23.2 fixture with the exact modified pipeline_core.go and new workspace/test blobs: 7 test functions plus subtests passed under go test -count=1 -race (including actual runPipeline dispatch, simultaneous actions and fail-closed downstream gate). Fixtures used helper shims for unavailable full checkout; not actual SDK compile or Blender run. Additional actual pipelineTasks profile tests added to CI, pending. Compare overlap using journal Started/Finished, two-task wall span, job sum, actual GLB and real PNG; benchmark serial/parallel on same SHA before KEEP. No claimed speedup yet. C05b deferred until C04b evidence and environment-complete task input keys; existing materials-only local resume unchanged.

@@ -47,3 +47,12 @@ build/gotham-sdk pipeline affected old_01 review EXACT_BASE_COMMIT_SHA
 ```
 
 Подставить полный SHA предка текущего HEAD. Команда показывает известные изменения входов, зависимые задачи и причины полного плана. Это read-only диагностика: не запускает сборку, не пропускает проверки и не разрешает кеширование результатов.
+
+## C04b — A/B isolated Blender tasks
+
+From a provisioned clean workspace:
+```sh
+GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline run old_01 art
+GOTHAM_ART_WORKERS=2 build/gotham-sdk pipeline run old_01 art
+```
+Use a separate clean checkout per acceptance run. 1 = isolated serial, 2 = isolated pair; unset = legacy. The same validators and fresh generated resources apply. CI PR defaults to 2; manual dispatch can choose 1. Affected plan remains diagnostic only.

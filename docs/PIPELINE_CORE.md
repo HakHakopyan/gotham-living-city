@@ -61,3 +61,7 @@ build/gotham-sdk pipeline affected old_01 review EXACT_BASE_COMMIT_SHA
 ```
 
 Replace EXACT_BASE_COMMIT_SHA with the full 40-character ancestor SHA. Read-only diagnostic compares committed paths to HEAD and propagates known source/input/output changes through the existing graph; reports additional prerequisites and conservative fallbacks. It does not execute tasks or establish that unmapped tasks can be skipped. All profiles retain full_clean_required=true, execution_authorized=false until task-scoped input/environment closure and isolation are proven. SDK CI publishes affected plans; see [ADR-0007](adr/0007-bounded-incremental-pipeline.md) and [CI_OPTIMIZATION](CI_OPTIMIZATION.md).
+
+## Isolated Blender execution (C04b, Core 0.1.6)
+
+For the art/review profiles, optional GOTHAM_ART_WORKERS=1 runs isolated lab/hero serially (4 threads), =2 enables the audited pair after materials (2 threads each). The default local unset retains legacy execution. Core copies only declared inputs to separate disposable source workspaces, checks exact file hashes before/after and publishes only declared outputs; scratch is separate. Art validation depends on both completed tasks. Main goroutine alone persists journal; any worker failure blocks downstream. No broad DAG parallelism, no OS security sandbox, no cache of generated outputs. CI PR uses 2; workflow_dispatch input art_workers=1 provides A/B serial mode. Real Blender CI, clean repeat, quality and measured gain required; see ADR-0008.

@@ -42,7 +42,7 @@ func toolIdentities(mode string)([]string,error){
  }
  py:=exec.Command(tools[0],"-c","import sys,PIL; print(sys.version); print(PIL.__version__)")
  b,err:=py.Output();if err!=nil{return nil,fmt.Errorf("Python/Pillow identity: %w",err)};ids=append(ids,string(b))
- for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB","GOTHAM_MATERIAL_SOURCE_SEED","GOTHAM_LIGHTING_PROFILE"}{ids=append(ids,k+"="+os.Getenv(k))}
+ for _,k:=range []string{"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","VK_DRIVER_FILES","GOTHAM_CAPTURE_XVFB","GOTHAM_MATERIAL_SOURCE_SEED","GOTHAM_LIGHTING_PROFILE","GOTHAM_ART_WORKERS"}{ids=append(ids,k+"="+os.Getenv(k))}
  return ids,nil
 }
 // The build directory contains offline evidence, not importable runtime assets.
@@ -58,6 +58,8 @@ func prepareGodotImport(root string)error{
  return f.Close()
 }
 func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
+ workers:=""
+ if mode=="art"||mode=="review"{workers=os.Getenv("GOTHAM_ART_WORKERS");if workers!=""&&workers!="1"&&workers!="2"{return nil,fmt.Errorf("GOTHAM_ART_WORKERS must be empty, 1 or 2")}}
  py:=executable("GOTHAM_PYTHON","python3")
  blender:=executable("GOTHAM_BLENDER","blender")
  godot:=executable("GOTHAM_GODOT","godot")
@@ -99,6 +101,27 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
    if sha==""{cmd:=exec.Command("git","rev-parse","HEAD");cmd.Dir=root;b,err:=cmd.Output();if err!=nil{return err};sha=strings.TrimSpace(string(b))}
    p,err:=outputPath(root,"build/artwork/source-commit.txt");if err!=nil{return err};return os.WriteFile(p,[]byte(sha+"\n"),0644)
   }},
+ }
+ // C04b: only lab and hero are allowed to overlap, using separate
+ // fresh source workspaces and a combined budget of four Blender threads.
+ if workers!=""{
+  labSource:="tools/blender/build_material_lab.py"
+  labInputs:=combine(materialOutputs,catalog,[]string{labSource,"tools/blender/material_adapter.py","tools/materials/lab_spec.json"})
+  heroInputs:=combine(materialOutputs,catalog,[]string{a.Builder,"tools/blender/material_adapter.py","tools/blender/architecture.py","tools/blender/old_01_geometry.py"})
+  isolated:=func(script string,inputs,outputs []string)func()error{return func()error{
+   tool,err:=exec.LookPath(blender);if err!=nil{return err};tool,err=filepath.Abs(tool);if err!=nil{return err}
+   threads:="4";if workers=="2"{threads="2"}
+   return runIsolatedWorkspace(root,inputs,outputs,func(stage,scratch string)error{
+    env:=[]string{"BLENDER_USER_CONFIG="+filepath.Join(scratch,"config"),"BLENDER_USER_SCRIPTS="+filepath.Join(scratch,"scripts"),"BLENDER_USER_DATAFILES="+filepath.Join(scratch,"datafiles"),"TMPDIR="+scratch,"TEMP="+scratch,"TMP="+scratch}
+    fmt.Printf("Isolated Blender: %s, threads=%s\n",script,threads)
+    return executeEnv(stage,env,tool,"--background","--factory-startup","--threads",threads,"--python-exit-code","1","--python-expr","import sys; sys.dont_write_bytecode=True","--python",script)
+   })
+  }}
+  for i:=range art{switch art[i].ID{
+   case "lab_blender":art[i].Inputs=labInputs;art[i].Action=isolated(labSource,labInputs,labOutputs);if workers=="2"{art[i].ParallelGroup="blender_art"}
+   case "hero_blender":art[i].Inputs=heroInputs;art[i].Deps=[]string{"materials"};art[i].Action=isolated(a.Builder,heroInputs,heroOutputs);if workers=="2"{art[i].ParallelGroup="blender_art"}
+   case "art_validate":art[i].Deps=[]string{"lab_blender","hero_blender"}
+  }}
  }
  handoff:=pipelineTask{ID:"handoff",Inputs:combine(generated,raw,catalog),Outputs:paths("assets/generated","validation.json"),Action:func()error{
   if err:=python("tools/blender/validate_asset.py");err!=nil{return err};if err:=python("tools/materials/validate_lab.py");err!=nil{return err};return verifyBudget(root,a)

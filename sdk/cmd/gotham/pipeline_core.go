@@ -23,6 +23,7 @@ type pipelineTask struct {
  Action func() error `json:"-"`
  // Resume only pure file-producing stages. Import, tests and captures rerun.
  ResumeSafe bool `json:"resume_safe"`
+ ParallelGroup string `json:"parallel_group,omitempty"`
 }
 type taskRecord struct {
  Status string `json:"status"`
@@ -120,7 +121,14 @@ func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)
  journal.Tasks=map[string]taskRecord{}
  if err=atomicJSON(path,journal);err!=nil{return err}
  completed:=map[string]bool{}
- for _,t:=range ordered{
+ for i:=0;i<len(ordered);i++{
+  t:=ordered[i]
+  if t.ParallelGroup!=""{
+   var batchErr error
+   if i+1>=len(ordered){batchErr=fmt.Errorf("missing parallel partner for %s",t.ID)}else{batchErr=runArtPair(root,path,&journal,prior,completed,t,ordered[i+1])}
+   if batchErr!=nil{journal.State="BLOCKED";if _,ok:=journal.Tasks[t.ID];!ok{journal.Tasks[t.ID]=taskRecord{Status:"FAIL",Finished:utc(),Error:batchErr.Error(),Attempts:prior[t.ID].Attempts+1}};return errors.Join(batchErr,atomicJSON(path,journal))}
+   i++;continue
+  }
   for _,dep:=range t.Deps{if !completed[dep]{return fmt.Errorf("dependency not completed %s",dep)}}
   before,err:=fileHashes(root,t.Inputs)
   prev:=prior[t.ID]

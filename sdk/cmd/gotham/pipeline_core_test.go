@@ -72,3 +72,25 @@ func TestGodotImportWorkspace(t *testing.T){
  if err:=os.Symlink(filepath.Join(other,"marker"),filepath.Join(root,"build/.gdignore"));err!=nil{t.Fatal(err)}
  if err:=prepareGodotImport(root);err==nil{t.Fatal("symlink marker accepted")}
 }
+
+func TestBlenderIsolationPlans(t *testing.T){
+ a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ for _,workers:=range []string{"","1","2"}{t.Run("workers_"+workers,func(t *testing.T){
+  t.Setenv("GOTHAM_ART_WORKERS",workers)
+  for _,mode:=range []string{"art","review","engine","fast","lighting"}{
+   tasks,err:=pipelineTasks(t.TempDir(),mode,a);if err!=nil{t.Fatal(mode,err)}
+   ordered,err:=sortTasks(tasks);if err!=nil{t.Fatal(mode,err)}
+   byID:=map[string]pipelineTask{};for _,p:=range ordered{byID[p.ID]=p}
+   if mode!="art"&&mode!="review"{for _,p:=range ordered{if p.ParallelGroup!=""{t.Fatal("unexpected parallel group",mode)}};continue}
+   lab,hero:=byID["lab_blender"],byID["hero_blender"]
+   if workers=="2"{if err:=validateArtPair(lab,hero,map[string]bool{"materials":true});err!=nil{t.Fatal(err)}}else if lab.ParallelGroup!=""||hero.ParallelGroup!=""{t.Fatal("parallel group enabled outside workers=2")}
+   if workers!=""{
+    for _,pair:=range []struct{task pipelineTask;input string}{{lab,"tools/materials/lab_spec.json"},{hero,"tools/blender/architecture.py"}}{
+     found:=false;for _,p:=range pair.task.Inputs{if p==pair.input{found=true}};if !found{t.Fatal("missing source input",pair.input)}
+    }
+    deps:=byID["art_validate"].Deps;if len(deps)!=2||deps[0]!="lab_blender"||deps[1]!="hero_blender"{t.Fatal("validation must wait for both")}
+   }
+  }
+ })}
+ t.Setenv("GOTHAM_ART_WORKERS","3");if _,err:=pipelineTasks(t.TempDir(),"art",a);err==nil{t.Fatal("invalid worker count accepted")}
+}
