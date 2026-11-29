@@ -94,3 +94,51 @@ func TestBlenderIsolationPlans(t *testing.T){
  })}
  t.Setenv("GOTHAM_ART_WORKERS","3");if _,err:=pipelineTasks(t.TempDir(),"art",a);err==nil{t.Fatal("invalid worker count accepted")}
 }
+
+// Exercise the actual Blender adapter's subprocess boundary, not just its
+// plan or workspace callback. The fake tool rejects a relative/checkout
+// script even when the working directory is correct (run #80 regression).
+func TestBlenderIsolatedAdapterExec(t *testing.T){
+ a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ for _,workers:=range []string{"1","2"}{t.Run("workers_"+workers,func(t *testing.T){
+  root:=t.TempDir()
+  tool:=filepath.Join(t.TempDir(),"fake-blender")
+  program:="#!/bin/sh\nset -eu\n"+
+   "test \"$4\" = \"$GOTHAM_TEST_THREADS\"\n"+
+   "for last do :; done\n"+
+   "case \"$last\" in /*) ;; *) echo 'relative script' >&2; exit 31;; esac\n"+
+   "test -f \"$last\"\n"+
+   "stage=$(dirname \"$(dirname \"$(dirname \"$last\")\")\")\n"+
+   "test ! \"$stage\" -ef \"$GOTHAM_TEST_REPO\"\n"+
+   "test . -ef \"$stage\"\n"+
+   "test \"$PWD\" -ef \"$stage\"\n"+
+   "exec /bin/sh \"$last\"\n"
+  if err:=os.WriteFile(tool,[]byte(program),0700);err!=nil{t.Fatal(err)}
+  t.Setenv("PWD",root)
+  t.Setenv("GOTHAM_TEST_REPO",root)
+  t.Setenv("GOTHAM_BLENDER",tool)
+  t.Setenv("GOTHAM_ART_WORKERS",workers)
+  threads:="4";if workers=="2"{threads="2"}
+  t.Setenv("GOTHAM_TEST_THREADS",threads)
+  tasks,err:=pipelineTasks(root,"art",a);if err!=nil{t.Fatal(err)}
+  for _,task:=range tasks{
+   builder:=""
+   switch task.ID{
+   case "lab_blender":builder="tools/blender/build_material_lab.py"
+   case "hero_blender":builder=a.Builder
+   default:continue
+   }
+   for _,p:=range task.Inputs{put(t,root,p,"locked fixture input")}
+   script:="set -eu\n"
+   for _,p:=range task.Outputs{
+    script+="mkdir -p \"$(dirname '"+p+"')\"\nprintf '%s' 'fixture output' > '"+p+"'\n"
+   }
+   put(t,root,builder,script)
+   if err:=task.Action();err!=nil{t.Fatal(task.ID,err)}
+   for _,p:=range task.Outputs{
+    got,e:=os.ReadFile(filepath.Join(root,p))
+    if e!=nil||string(got)!="fixture output"{t.Fatal(task.ID,p,e)}
+   }
+  }
+ })}
+}

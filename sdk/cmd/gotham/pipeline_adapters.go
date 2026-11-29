@@ -112,9 +112,13 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
    tool,err:=exec.LookPath(blender);if err!=nil{return err};tool,err=filepath.Abs(tool);if err!=nil{return err}
    threads:="4";if workers=="2"{threads="2"}
    return runIsolatedWorkspace(root,inputs,outputs,func(stage,scratch string)error{
-    env:=[]string{"BLENDER_USER_CONFIG="+filepath.Join(scratch,"config"),"BLENDER_USER_SCRIPTS="+filepath.Join(scratch,"scripts"),"BLENDER_USER_DATAFILES="+filepath.Join(scratch,"datafiles"),"TMPDIR="+scratch,"TEMP="+scratch,"TMP="+scratch}
-    fmt.Printf("Isolated Blender: %s, threads=%s\n",script,threads)
-    return executeEnv(stage,env,tool,"--background","--factory-startup","--threads",threads,"--python-exit-code","1","--python-expr","import sys; sys.dont_write_bytecode=True","--python",script)
+    // Always invoke the verified staged script, not the checkout's copy.
+    // Relative --python may be resolved against the inherited PWD.
+    stage,err=filepath.Abs(stage);if err!=nil{return err}
+    stagedScript,err:=workspaceFile(stage,script);if err!=nil{return err}
+    env:=[]string{"PWD="+stage,"BLENDER_USER_CONFIG="+filepath.Join(scratch,"config"),"BLENDER_USER_SCRIPTS="+filepath.Join(scratch,"scripts"),"BLENDER_USER_DATAFILES="+filepath.Join(scratch,"datafiles"),"TMPDIR="+scratch,"TEMP="+scratch,"TMP="+scratch}
+    fmt.Printf("Isolated Blender: %s, threads=%s\n",stagedScript,threads)
+    return executeEnv(stage,env,tool,"--background","--factory-startup","--threads",threads,"--python-exit-code","1","--python-expr","import sys; sys.dont_write_bytecode=True","--python",stagedScript)
    })
   }}
   for i:=range art{switch art[i].ID{

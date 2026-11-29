@@ -166,6 +166,11 @@
 - Real first/repeat hero sheets and repeat lab comparison sheets reviewed: Godot night too flat/dark, glowing window panels, repetitive roof/facade, bronze and materials differ. S01 REWORK, no device approval. #79 is a technical baseline only.
 - Next bounded C04b: Core 0.1.6, separate disposable workspaces for the two real Blender actions, declared source/material inputs and output verification; isolated serial (1) or pair (2) experiment, unchanged validation and packaging. Local fixture/race tests of actual modified Core and new workspace code passed; real adapter/Blender CI and repeat pending. C05b no result reuse until isolation and full environment closure proven. No S02, no installation.
 
+## C04b — #80 blocked, corrective Core 0.1.7
+
+- [#80](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46308668088) failure, head `830c615a5aa96649d40f9011bcd63d5f57f376e4`, checkout `62362e90e71d26876c80f3c6bdfa11b6241d54b7`; SDK #19, Godot #129, Lighting #15 success. Actual failed art journal downloaded, SHA and CRC verified; lab/hero FAIL and no art_validate/art_package, APK skipped. Exact errors and fix in [BUILD_TROUBLESHOOTING §19](BUILD_TROUBLESHOOTING.md). No valid isolated outputs or visual/device acceptance; S01 REWORK.
+- Core 0.1.7 fixes the subprocess entry path and PWD, adds adapter-level command fixture for both worker modes. Real SDK/Blender CI and clean repeat of the corrective SHA pending. C05b remains deferred; no S02 or install.
+
 ## Шаблон записи следующего этапа
 
 - ID / дата / статус:
