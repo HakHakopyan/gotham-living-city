@@ -193,9 +193,11 @@ func apkName(root,run,attempt string)(string,error){
  if len(v)!=1||!versionPattern.MatchString(v[0][1]){return "",errors.New("expected exactly one safe Android version/name")}
  return fmt.Sprintf("gotham-v%s-build%s-r%s.apk",v[0][1],run,attempt),nil
 }
-func execute(root string,argv ...string)error{
+func execute(root string,argv ...string)error{return executeEnv(root,nil,argv...)}
+func executeEnv(root string,env []string,argv ...string)error{
  ctx,cancel:=context.WithTimeout(context.Background(),30*time.Minute);defer cancel()
  cmd:=exec.CommandContext(ctx,argv[0],argv[1:]...);cmd.Dir=root
+ cmd.Env=append(os.Environ(),env...)
  var logs bytes.Buffer
  writer:=io.MultiWriter(os.Stdout,&logs);cmd.Stdout=writer;cmd.Stderr=writer
  if err:=cmd.Run();err!=nil{return fmt.Errorf("%s: %w",argv[0],err)}
@@ -232,8 +234,9 @@ func rootDir()(string,error){
  for {if _,err:=os.Stat(filepath.Join(wd,"sdk/registry.json"));err==nil{return wd,nil};p:=filepath.Dir(wd);if p==wd{return "",errors.New("repository root not found")};wd=p}
 }
 func cli(args []string)error{
- if len(args)==0{return errors.New("usage: gotham check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
+ if len(args)==0{return errors.New("usage: gotham pipeline | check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
  root,err:=rootDir();if err!=nil{return err}
+ if args[0]=="pipeline"{return pipelineCLI(root,args[1:])}
  if args[0]=="review-verify"&&len(args)==4{if err:=verifyReview(args[1],args[2],args[3]);err!=nil{return err};fmt.Println("12 frame hashes, PNGs and basic variation verified; art approval still required");return nil}
  if args[0]=="apk-name"&&len(args)==3{n,err:=apkName(root,args[1],args[2]);if err==nil{fmt.Println(n)};return err}
  r,m,err:=loadRegistry(root);if err!=nil{return err}
