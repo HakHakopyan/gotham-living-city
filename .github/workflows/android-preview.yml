@@ -188,6 +188,10 @@ jobs:
         with:
           name: gotham-blender-review
           path: build/artwork/
+      - uses: actions/download-artifact@v4
+        with:
+          name: gotham-pipeline-art-journal
+          path: build/pipeline/
       - name: Verify artwork and engine component agreement
         run: cmp build/artwork/components-resolved.json build/components-resolved.json
       - name: Install visual review dependencies
@@ -256,6 +260,8 @@ jobs:
             build/sdk-plan.json
             build/components-resolved.json
             build/integration-manifest.json
+            build/pipeline/old_01-art.json
+            build/pipeline/old_01-engine.json
             components.lock.json
             build/SHA256SUMS.txt
             build/manifest-tree.txt
