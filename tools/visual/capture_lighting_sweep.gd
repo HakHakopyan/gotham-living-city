@@ -77,14 +77,36 @@ func _run() -> void:
 			var mat := mesh.get_active_material(0).duplicate() as StandardMaterial3D
 			mat.emission_enabled = false
 			mesh.material_override = mat
-	var folder := ProjectSettings.globalize_path("res://build/lighting-sweep")
+	var candidate_path: String = OS.get_environment("GOTHAM_LIGHTING_CANDIDATE")
+	var candidate: Dictionary = {}
+	if not candidate_path.is_empty():
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(candidate_path))
+		if not raw is Dictionary:
+			_fail("Invalid lighting candidate")
+			return
+		candidate = raw
+		for field: String in ["glb_sha256","catalog_sha256","spec_sha256"]:
+			if candidate.get(field,"")!=manifest[field]:
+				_fail("Candidate evidence mismatch "+field)
+				return
+		for ch: String in CHANNELS:
+			if not FACTORS.has(float(candidate["factors"].get(ch,-1.0))):
+				_fail("Invalid candidate factor")
+				return
+	var folder := ProjectSettings.globalize_path("res://build/lighting-sweep" if candidate.is_empty() else "res://build/lighting-actual")
 	DirAccess.make_dir_recursive_absolute(folder)
 	var files: Array[Dictionary] = []
-	for channel: String in ["ambient","key","fill","combined"]:
-		for factor: float in FACTORS:
+	var modes: Array[String] = ["ambient","key","fill","combined"] if candidate.is_empty() else ["candidate"]
+	for channel: String in modes:
+		var sweep_factors: Array[float] = FACTORS if candidate.is_empty() else [1.0]
+		for factor: float in sweep_factors:
 			env.ambient_light_energy = 0.42*factor if channel=="ambient" or channel=="combined" else 0.0
 			key.light_energy = 1.6*factor if channel=="key" or channel=="combined" else 0.0
 			fill.light_energy = 0.55*factor if channel=="fill" or channel=="combined" else 0.0
+			if channel=="candidate":
+				env.ambient_light_energy = 0.42*float(candidate["factors"]["ambient"])
+				key.light_energy = 1.6*float(candidate["factors"]["key"])
+				fill.light_energy = 0.55*float(candidate["factors"]["fill"])
 			for i: int in range(FRAMES):
 				await process_frame
 				await RenderingServer.frame_post_draw
