@@ -115,3 +115,6 @@ Render keeps one actual C/night/view1 candidate, then captures practical_before.
 
 ## R2R03 — reference finish candidates
 Render's existing offline reference adapter accepts explicit (mesh batch, family) pairs and applies curated base/aged/soiled tint/roughness multipliers using the existing linked PBR maps after GLB export. Connected source mesh elements receive coherent deterministic choices; long spans retain base. The existing additive reference_render metadata records seed, span limit, candidate profiles, element and face counts. These are experimental render derivatives, not new catalog IDs or runtime surface profiles. No new ownership, dependency, public contract version, geometry, runtime or stage gate. Coordinate any approved transfer with PR #15–17; do not merge or duplicate them from PR #14.
+
+## R2R04 — interior radiance reference
+Render's existing offline backing adapter assigns ReferenceBackingUV per vertical pane (local normalized horizontal and Z), then multiplies original emission noise by bounded vertical radiance profile. Only already-emissive backing materials get the extra nodes; day emission remains zero, no new geometry or runtime mechanism. Additive reference_render.backing_light metadata; unchanged contract and dependency graph. Existing recipe blind partitions remain authoritative. No new registered component or stage change.

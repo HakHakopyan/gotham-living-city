@@ -74,6 +74,28 @@ def inset_face(vertices, normal, depth_m, clearance_m):
     return [tuple(v[i]-normal[i]*depth_m for i in range(3)) for v in vertices]
 
 
+
+# R2R04: vertical interior radiance gradient on the existing diffuser.
+# No extra blind geometry: the architecture recipe already partitions openings.
+BACKING_LIGHT = {"bottom": 0.22, "middle": 0.60, "top": 1.0, "middle_v": 0.55}
+
+def backing_uv(points, normal):
+    """Pane-local UVs (Z-up), independent of world position and facade axis."""
+    if len(points) < 3 or len(normal) != 3 or not all(isfinite(x) for x in normal):
+        raise ValueError("invalid backing UV input")
+    if abs(normal[2]) > 1e-5 or abs(sqrt(sum(x*x for x in normal))-1) > 1e-5:
+        raise ValueError("backing must be a vertical pane")
+    if any(len(p) != 3 or not all(isfinite(x) for x in p) for p in points):
+        raise ValueError("invalid backing vertices")
+    tangent = (-normal[1], normal[0], 0)
+    us = [sum(p[i]*tangent[i] for i in range(3)) for p in points]
+    vs = [p[2] for p in points]
+    u0, v0 = min(us), min(vs)
+    du, dv = max(us)-u0, max(vs)-v0
+    if min(du, dv) <= 1e-6:
+        raise ValueError("degenerate backing UV extent")
+    return [((u-u0)/du, (v-v0)/dv) for u, v in zip(us, vs)]
+
 def vary_backing(material):
     """Use the original occupancy material as an interior diffuser, not glowing glass."""
     nodes, links = material.node_tree.nodes, material.node_tree.links
@@ -99,7 +121,22 @@ def vary_backing(material):
     links.new(geometry.outputs["Position"], noise.inputs["Vector"])
     links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], multiply.inputs[2])
-    links.new(multiply.outputs[0], bs.inputs["Emission Color"])
+    # A ceiling-lit room is brighter towards the top than the sill.
+    uv = nodes.new("ShaderNodeUVMap")
+    uv.uv_map = "ReferenceBackingUV"
+    separate = nodes.new("ShaderNodeSeparateXYZ")
+    vertical = nodes.new("ShaderNodeValToRGB")
+    vertical.color_ramp.elements[0].color = (BACKING_LIGHT["bottom"],)*3+(1.0,)
+    vertical.color_ramp.elements[1].color = (BACKING_LIGHT["top"],)*3+(1.0,)
+    vertical.color_ramp.elements.new(BACKING_LIGHT["middle_v"]).color = (BACKING_LIGHT["middle"],)*3+(1.0,)
+    interior = nodes.new("ShaderNodeMixRGB")
+    interior.blend_type = "MULTIPLY"
+    interior.inputs[0].default_value = 1.0
+    links.new(uv.outputs["UV"], separate.inputs["Vector"])
+    links.new(separate.outputs["Y"], vertical.inputs["Fac"])
+    links.new(multiply.outputs[0], interior.inputs[1])
+    links.new(vertical.outputs["Color"], interior.inputs[2])
+    links.new(interior.outputs[0], bs.inputs["Emission Color"])
 
 
 def build_glazing_layers(objects, collection, clearance_m):
@@ -129,12 +166,13 @@ def build_glazing_layers(objects, collection, clearance_m):
         if material.name not in seen_materials:
             vary_backing(material)
             seen_materials.add(material.name)
-        verts, faces = [], []
+        verts, faces, uv_values = [], [], []
         for face in mesh.polygons:
             points = [tuple(mesh.vertices[i].co) for i in face.vertices]
             moved = inset_face(points, tuple(face.normal), GLASS["backing_depth_m"], clearance_m)
             faces.append(tuple(range(len(verts), len(verts)+len(moved))))
             verts.extend(moved)
+            uv_values.extend(backing_uv(moved, tuple(face.normal)))
         backing_mesh = bpy.data.meshes.new(obj.name + "_reference_backing")
         backing_mesh.from_pydata(verts, [], faces)
         if backing_mesh.validate(verbose=False):
@@ -142,6 +180,9 @@ def build_glazing_layers(objects, collection, clearance_m):
         backing_mesh.update()
         if len(backing_mesh.polygons) != len(mesh.polygons):
             raise RuntimeError("reference pane coverage changed")
+        uv_layer = backing_mesh.uv_layers.new(name="ReferenceBackingUV")
+        for loop in backing_mesh.loops:
+            uv_layer.data[loop.index].uv = uv_values[loop.vertex_index]
         backing_mesh.materials.append(material)
         backing = bpy.data.objects.new(obj.name + "_reference_backing", backing_mesh)
         collection.objects.link(backing)

@@ -23,7 +23,7 @@ model = []
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
-from reference_studio import apply_world, build_glazing_layers, apply_quality, profile, GLASS, QUALITY
+from reference_studio import apply_world, build_glazing_layers, apply_quality, profile, GLASS, QUALITY, BACKING_LIGHT
 from reference_studio import apply_reference_finishes
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
@@ -150,6 +150,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"finishes":finish_report,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"finishes":finish_report,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

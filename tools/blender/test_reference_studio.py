@@ -98,3 +98,27 @@ class ReferenceFinishTests(unittest.TestCase):
             finish_assignments(vertices, faces, "unknown")
         with self.assertRaises(ValueError):
             finish_assignments(vertices, faces, "brick", span_limit_m=float("nan"))
+
+
+class ReferenceBackingLightTests(unittest.TestCase):
+    def test_pane_local_vertical_uv(self):
+        from reference_studio import backing_uv, BACKING_LIGHT
+        for n in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0)):
+            tangent=(-n[1],n[0],0)
+            for origin,width,height in (((5,7,9),2,3),((-12,4,0.2),.7,1.1)):
+                points=[tuple(origin[i]+u*tangent[i]+(z if i==2 else 0)
+                              for i in range(3))
+                        for u,z in ((0,0),(width,0),(width,height),(0,height))]
+                uv=backing_uv(points,n)
+                self.assertEqual(uv,[(0,0),(1,0),(1,1),(0,1)])
+                self.assertEqual(backing_uv(points[::-1],n),uv[::-1])
+        self.assertTrue(0 < BACKING_LIGHT["bottom"] < BACKING_LIGHT["middle"] < BACKING_LIGHT["top"] == 1)
+        self.assertTrue(0 < BACKING_LIGHT["middle_v"] < 1)
+
+    def test_bad_backing_uv(self):
+        from reference_studio import backing_uv
+        for points,normal in (([(0,0,0),(0,0,1),(0,0,2)],(1,0,0)),
+                              ([(0,0,0),(1,0,0),(1,1,0)],(0,0,1)),
+                              ([(0,0,0),(0,1,0),(0,1,float("nan"))],(1,0,0))):
+            with self.assertRaises(ValueError):
+                backing_uv(points,normal)
