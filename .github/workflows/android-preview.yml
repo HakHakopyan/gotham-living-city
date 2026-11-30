@@ -123,7 +123,7 @@ jobs:
     env:
       REQUESTED_PROFILE: ${{ github.event_name == 'pull_request' && 'auto' || inputs.profile || 'full' }}
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      APK_REQUESTED: ${{ inputs.package_apk || inputs.profile == 'apk-release' }}
+      APK_REQUESTED: ${{ inputs.package_apk || inputs.profile == 'apk-release' || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration') }}
       COMPILED_REQUESTED: ${{ inputs.compiled_assets || inputs.profile == 'engine-integration' }}
       PRODUCER_REQUESTED: ${{ inputs.compiled_publish || inputs.asset_task_publish }}
       OTHER_DIAGNOSTIC: ${{ inputs.asset_layers || inputs.asset_reuse || inputs.grac_reference }}
@@ -569,16 +569,16 @@ jobs:
       - name: Verify exact component versions on engine runner
         run: python3 tools/integration/verify_components.py --output build/components-resolved.json
       - uses: actions/setup-java@v4
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         with:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         with:
           packages: "platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0"
       - name: Install Android SDK packages
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         shell: bash
         run: |
           set -euo pipefail
@@ -589,7 +589,7 @@ jobs:
           path: ${{ runner.temp }}/gotham-toolchain/godot
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Restore godot-templates vendor archive cache
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-toolchain/godot-templates
@@ -601,7 +601,7 @@ jobs:
           path: ${{ runner.temp }}/gotham-extracted/godot
           key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Restore godot-templates extracted cache (experimental)
-        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && inputs.extracted_cache && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-extracted/godot-templates
@@ -609,13 +609,13 @@ jobs:
       - name: Install Godot and Android export templates
         shell: bash
         run: |
-          if [[ "${{ github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release') }}" == "true" ]]; then
+          if [[ "${{ (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration') }}" == "true" ]]; then
             bash tools/integration/provision_godot.sh --templates
           else
             bash tools/integration/provision_godot.sh
           fi
       - name: Prepare version-matched Gradle project
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         shell: bash
         run: |
           set -euo pipefail
@@ -631,7 +631,7 @@ jobs:
           mv android/build/gradlew android/build/gradlew.gotham-original
           install -m 755 tools/integration/gradle_timing_wrapper.sh android/build/gradlew
       - name: Configure SDK and temporary debug signing
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         shell: bash
         run: |
           set -euo pipefail
@@ -825,7 +825,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Export signed debug APK
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         shell: bash
         env:
           GOTHAM_GRADLE_TIMINGS: ${{ runner.temp }}/gotham-gradle-timings.tsv
@@ -838,7 +838,7 @@ jobs:
           test -s build/gotham-preview.apk
           awk -F '\t' 'NR > 1 { if (NF != 2 || $1 !~ /^[0-9]+$/ || $2 != "0") bad=1; calls++ } END { exit !(calls > 0 && !bad) }' "$GOTHAM_GRADLE_TIMINGS"
       - name: Verify signed APK and integration manifest
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         shell: bash
         run: |
           set -euo pipefail
@@ -847,17 +847,23 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/aapt2" dump xmltree build/gotham-preview.apk --file AndroidManifest.xml | tee build/manifest-tree.txt
           "$tools/aapt2" dump badging build/gotham-preview.apk | tee build/badging.txt
-          grep -F "package: name='org.livingcity.artpipeline'" build/badging.txt
+          grep -F "package: name='org.livingcity.worldlab'" build/badging.txt
           grep -F "arm64-v8a" build/badging.txt
           "$tools/aapt" dump badging build/gotham-preview.apk
           unzip -tq build/gotham-preview.apk
+          grep -Fx 'run/main_scene="res://city/world_lab.tscn"' project.godot
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("build/gotham-preview.apk") as z:
+              assert any(n.endswith("world-definition/world-lab.json") for n in z.namelist()), "World Lab fixture missing in APK"
+          PY
           apk="$(build/gotham-sdk apk-name "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")"
           mv build/gotham-preview.apk "build/$apk"
           (cd build && sha256sum "$apk" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           python3 tools/integration/build_manifest.py "build/$apk"
           printf 'APK: %s\n' "$apk" >> "$GITHUB_STEP_SUMMARY"
       - name: Record Android export profile
-        if: always() && github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration'))
         shell: bash
         run: |
           set -euo pipefail
@@ -879,7 +885,7 @@ jobs:
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: always() && (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-android-profile
           path: |
@@ -888,9 +894,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
+        if: (github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')) || (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnostic/world-lab-apk-20261201' && github.event.pull_request.base.ref == 'feature/component-integration')
         with:
-          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-artpipeline-arm64
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-world-lab-arm64
           path: |
             build/gotham-v*.apk
             build/sdk-plan.json

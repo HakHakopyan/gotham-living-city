@@ -2,9 +2,9 @@
 config_version=5
 
 [application]
-config/name="Gotham Living City"
+config/name="Gotham World Lab"
 config/icon="res://assets/app_icon.svg"
-run/main_scene="res://city/preview.tscn"
+run/main_scene="res://city/world_lab.tscn"
 config/features=PackedStringArray("4.5", "Mobile")
 
 [display]

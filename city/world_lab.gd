@@ -24,6 +24,10 @@ var person_origin: Vector3
 var entities: Dictionary = {}
 var lamp_glass: StandardMaterial3D
 var interactive: bool = true
+var phone_motion: Vector3 = Vector3.ZERO
+var phone_fps: Label
+var phone_elapsed: float = 0.0
+var phone_limit: bool = true
 # Independent visual switches; no camera-dependent illumination.
 var cin_light: bool = true
 var cin_reflections: bool = true
@@ -41,6 +45,86 @@ func _ready() -> void:
 	if not ready_ok and not setup(true):
 		push_error("World Lab: missing prepared building or invalid definition")
 		set_process(false)
+		return
+	if interactive and OS.has_feature("mobile"):
+		_make_phone_hud()
+
+func _phone_button(row: HBoxContainer, title: String, action: Callable) -> Button:
+	var btn := Button.new()
+	btn.text = title
+	btn.custom_minimum_size = Vector2(0,68)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.add_theme_font_size_override("font_size",22)
+	btn.pressed.connect(action)
+	row.add_child(btn)
+	return btn
+
+func _phone_effect(which: int, enabled: bool) -> void:
+	var states: Array[bool] = [cin_light,cin_reflections,cin_atmosphere,cin_optics]
+	states[which] = enabled
+	set_effects(states[0],states[1],states[2],states[3])
+
+func _make_phone_hud() -> void:
+	Engine.max_fps = 30
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := VBoxContainer.new()
+	layer.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	panel.offset_left = 12
+	panel.offset_right = -12
+	panel.offset_top = -326
+	panel.offset_bottom = -18
+	panel.add_theme_constant_override("separation",6)
+	phone_fps = Label.new()
+	phone_fps.text = "World Lab • 30 FPS cap"
+	phone_fps.add_theme_font_size_override("font_size",24)
+	panel.add_child(phone_fps)
+	var modes := HBoxContainer.new()
+	panel.add_child(modes)
+	_phone_button(modes,"DAY",func(): set_conditions(12.0,0.0))
+	_phone_button(modes,"DUSK",func(): set_conditions(18.5,0.0))
+	_phone_button(modes,"NIGHT",func(): set_conditions(0.0,0.0))
+	_phone_button(modes,"WET",func(): set_conditions(0.0,1.0))
+	var effects := HBoxContainer.new()
+	panel.add_child(effects)
+	var labels: Array[String] = ["LIGHT","REFL","FOG","TONE"]
+	for i: int in range(labels.size()):
+		var btn := CheckButton.new()
+		btn.text = labels[i]
+		btn.button_pressed = true
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size",18)
+		btn.toggled.connect(func(on: bool): _phone_effect(i,on))
+		effects.add_child(btn)
+	var move := HBoxContainer.new()
+	panel.add_child(move)
+	var names: Array[String] = ["LEFT","FWD","BACK","RIGHT","UP","DOWN"]
+	var directions: Array[Vector3] = [Vector3.LEFT,Vector3.FORWARD,Vector3.BACK,Vector3.RIGHT,Vector3.UP,Vector3.DOWN]
+	for i: int in range(names.size()):
+		var btn := Button.new()
+		btn.text = names[i]
+		btn.custom_minimum_size = Vector2(0,68)
+		btn.add_theme_font_size_override("font_size",17)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.button_down.connect(func(): phone_motion = directions[i])
+		btn.button_up.connect(func(): phone_motion = Vector3.ZERO)
+		move.add_child(btn)
+	var last := HBoxContainer.new()
+	panel.add_child(last)
+	_phone_button(last,"RESET VIEW",func():
+		camera.position = Vector3(-27,4.2,-12)
+		camera.look_at(Vector3(-44,8,-39),Vector3.UP))
+	_phone_button(last,"30 / MAX FPS",func():
+		phone_limit = not phone_limit
+		Engine.max_fps = 30 if phone_limit else 0)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		phone_motion = Vector3.ZERO
+		set_process(false)
+	elif what == NOTIFICATION_APPLICATION_RESUMED and ready_ok and interactive:
+		set_process(true)
 
 func _mat(c: String, rough: float = .85, metal: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -350,7 +434,12 @@ func _process(delta: float) -> void:
 	if not ready_ok or not interactive:
 		return
 	set_time(elapsed+delta)
-	var motion := Vector3.ZERO
+	if is_instance_valid(phone_fps):
+		phone_elapsed += delta
+		if phone_elapsed >= .5:
+			phone_elapsed = 0.0
+			phone_fps.text = "World Lab | %d FPS | %s" % [Engine.get_frames_per_second(),"30 cap" if phone_limit else "uncapped"]
+	var motion := phone_motion
 	if Input.is_physical_key_pressed(KEY_W): motion.z -= 1
 	if Input.is_physical_key_pressed(KEY_S): motion.z += 1
 	if Input.is_physical_key_pressed(KEY_A): motion.x -= 1
@@ -366,6 +455,9 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not ready_ok or not interactive:
 		return
+	if event is InputEventScreenDrag:
+		camera.rotation.y -= event.relative.x*.003
+		camera.rotation.x = clampf(camera.rotation.x-event.relative.y*.003,-1.45,1.45)
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		camera.rotation.y -= event.relative.x*.003
 		camera.rotation.x = clampf(camera.rotation.x-event.relative.y*.003,-1.45,1.45)
