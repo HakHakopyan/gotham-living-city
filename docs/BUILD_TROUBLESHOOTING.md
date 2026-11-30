@@ -207,3 +207,7 @@ textures/vram_compression/import_etc2_astc=true
 
 
 #62 follow-up: attempt 2 completed successfully at same SHA; no source or workflow modification needed. Cancellation cause remains unknown; do not infer a code regression. #125 attempt 2 both jobs success, evidence and APK repeat recorded in STAGE_VALIDATION.
+
+
+### 01.12.2026 — SDK #105 macOS cancellation
+[Run #105](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46503262029), SHA db7f0d5b408a0551f39270c81c9dee2adb257c10, [job 142146641761](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46503262029/job/142146641761) cancelled; no failed step. Actual job log fetch returned HTTP 404 BlobNotFound, so no exact compiler/test error or source regression established. Linux job and #173 pipeline passed. Requested rerun of cancelled job and separate artwork/downstream repeat at exact SHA, pending. No source/CI workaround or weakened gate.

@@ -43,6 +43,19 @@ class LayerTests(unittest.TestCase):
         surface_samples["restoration_drift"]=0.0
         self.meta["surface_response"]={"schema":1,"groups":["Stone","Metal"],"wetness":0.65}
         self.meta["surface_ab"]={"schema":1,"view":1,"mode":"night","wet_sha256":self.meta["frame_hashes"]["night.png"],"samples":surface_samples}
+        import math
+        mask=Image.new("RGB",(64,64))
+        for y in range(64):
+            for x in range(64):
+                u=math.tau*x/64;v=math.tau*y/64
+                c=round(255*(.64+.20*math.cos(v)+.10*math.cos(u+v)+.06*math.cos(2*u-v)))
+                mask.putpixel((x,y),(c,c,c))
+        mask.save(self.g/"glazing_mask.png")
+        candidate=im.copy()
+        ImageDraw.Draw(candidate).rectangle((220,230,260,300),fill="#8c8c8c")
+        candidate.save(self.g/"glazing_candidate.png")
+        im.save(self.g/"glazing_recheck.png")
+        self.meta["glazing_ab"]={"schema":1,"view":2,"mode":"night","baseline_sha256":self.meta["frame_hashes"]["night_2.png"],"mask_sha256":sha(self.g/"glazing_mask.png"),"mask_size":[64,64],"groups":["WarmWindows","CoolWindows"],"uv":"existing_metric_tiled","samples":{"glazing_candidate":{"sha256":sha(self.g/"glazing_candidate.png"),"mask_enabled":True,"stability":0.0},"glazing_recheck":{"sha256":sha(self.g/"glazing_recheck.png"),"mask_enabled":False,"stability":0.0},"restoration_drift":0.0}}
         self.save()
     def save(self):
         (self.g/"metadata.json").write_text(json.dumps(self.meta))
@@ -51,6 +64,23 @@ class LayerTests(unittest.TestCase):
         self.assertEqual(len(report["frames"]),12)
         self.assertEqual(report["layers"]["D"],"NOT_IMPLEMENTED")
         self.assertEqual(report["contact_sheet_sha256"],sha(self.o/"layer-contact-sheet.png"))
+    def test_glazing_mask_hash(self):
+        with (self.g/"glazing_mask.png").open("ab") as f: f.write(b"x")
+        with self.assertRaisesRegex(AssertionError,"Glazing mask hash"): validate(self.b,self.g,self.o)
+    def test_glazing_identical_candidate(self):
+        name="glazing_candidate.png"
+        (self.g/name).write_bytes((self.g/"night_2.png").read_bytes())
+        self.meta["glazing_ab"]["samples"]["glazing_candidate"]["sha256"]=sha(self.g/name)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"identical frame"): validate(self.b,self.g,self.o)
+    def test_glazing_restore_rejected(self):
+        name="glazing_recheck.png"
+        changed=Image.new("RGB",(720,960),"#dddddd")
+        ImageDraw.Draw(changed).rectangle((100,100,500,700),fill="#333333")
+        changed.save(self.g/name)
+        self.meta["glazing_ab"]["samples"]["glazing_recheck"]["sha256"]=sha(self.g/name)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Glazing full-resolution restoration drift"): validate(self.b,self.g,self.o)
     def test_surface_hash(self):
         with (self.g/"surface_dry.png").open("ab") as f: f.write(b"x")
         with self.assertRaisesRegex(AssertionError,"Surface frame hash"): validate(self.b,self.g,self.o)

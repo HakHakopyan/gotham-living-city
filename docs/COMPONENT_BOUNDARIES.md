@@ -125,3 +125,7 @@ Render's existing offline backing adapter assigns ReferenceBackingUV per vertica
 - Render: offline построение/экспорт LOD и согласованные манифесты ресурсов. Core: единственный оркестратор, точные входы/выходы и зависимости; раздельные ключи geometry/material/placement, никакого доменного алгоритма внутри Core.
 - Quality: независимо проверяет геометрию, соответствие LOD, хеши, бюджеты и реальную визуальную пользу. Runtime: ограниченный активный набор, выбор LOD, совместное использование ресурсов и симуляция отдельно от рендера; никаких offline генераторов в телефоне. Weather: общий контракт возможностей, не цикл на каждый элемент.
 - Central integration: версии, ownership и совместимость, упаковка и проверка манифестов. Новые поля/ребра/компоненты требуют ADR и согласованной регистрации, а не этого описания. Численные ориентиры ART_DIRECTION §11 не являются gates. Никакой реализации стриминга или расширения S02 в PR #14.
+
+
+## R2R11 — diagnostic glazing radiance
+Render owns the lab-only 64×64 neutral periodic emission mask generated in the existing capture, applied to existing lit glazing materials only for a matched C/night/view2 sample and restored. Quality owns hash/mask seam/range/stability/restoration checks and comparison sheet. Core declares the 3 diagnostic PNGs and sheet, no domain algorithm. Existing metric tiled UVs, no runtime/catalog/GLB change or new dependency. Diagnostic evidence additive to schema 1; D/E unchanged, no transfer until art review.

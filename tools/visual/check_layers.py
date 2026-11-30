@@ -91,6 +91,56 @@ def surface_comparison(godot,meta,output):
     return {"schema":1,"samples":samples,"dry_wet_rgb_mae":mae(images["surface_dry"],wet),
             "restored_full_rgb_mae":restored,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
 
+def glazing_comparison(godot,meta,output):
+    """Fixed close-up: baseline, shared radiance mask, restored baseline."""
+    ab=meta["glazing_ab"]
+    assert ab["schema"]==1 and ab["view"]==2 and ab["mode"]=="night"
+    assert ab["baseline_sha256"]==meta["frame_hashes"]["night_2.png"]
+    assert ab["mask_size"]==[64,64] and ab["groups"]==["WarmWindows","CoolWindows"]
+    assert ab["uv"]=="existing_metric_tiled"
+    mask=godot/"glazing_mask.png"
+    assert sha(mask)==ab["mask_sha256"], "Glazing mask hash mismatch"
+    with Image.open(mask) as im:
+        im.load()
+        assert im.format=="PNG" and im.size==(64,64)
+        rgb=im.convert("RGB")
+        extrema=rgb.getextrema()
+        assert extrema[0]==extrema[1]==extrema[2] and 60<=extrema[0][0]<160<extrema[0][1]<=255, "Glazing mask range"
+        assert all(r==g==b for r,g,b in rgb.getdata()), "Non-neutral radiance mask"
+        # Edge samples are adjacent on a periodic texture; reject discontinuities.
+        assert max(abs(rgb.getpixel((0,i))[0]-rgb.getpixel((63,i))[0]) for i in range(64))<=12
+        assert max(abs(rgb.getpixel((i,0))[0]-rgb.getpixel((i,63))[0]) for i in range(64))<=12
+    samples=ab["samples"]
+    assert set(samples)=={"glazing_candidate","glazing_recheck","restoration_drift"}
+    def bounded(v): return type(v) in (float,int) and math.isfinite(v) and 0<=v<=.5
+    assert bounded(samples["restoration_drift"])
+    images={}
+    for name,enabled in (("glazing_candidate",True),("glazing_recheck",False)):
+        entry=samples[name]; path=godot/(name+".png")
+        assert entry["mask_enabled"] is enabled and bounded(entry["stability"]), "Glazing sample state"
+        assert sha(path)==entry["sha256"], "Glazing frame hash mismatch"
+        with Image.open(path) as im:
+            im.load()
+            assert im.format=="PNG" and im.size==(720,960)
+            images[name]=im.convert("RGB")
+            assert ImageStat.Stat(images[name].convert("L")).stddev[0]>3
+    with Image.open(godot/"night_2.png") as im:
+        baseline=im.convert("RGB")
+    def mae(a,b): return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+    restored=mae(baseline,images["glazing_recheck"])
+    assert restored<=1.0, "Glazing full-resolution restoration drift"
+    difference=mae(baseline,images["glazing_candidate"])
+    assert difference>0, "Glazing mask produced identical frame"
+    sheet=Image.new("RGB",(1440,994),"#20242a")
+    draw=ImageDraw.Draw(sheet)
+    draw.text((10,10),"Baseline: uniform radiance",fill="white")
+    draw.text((730,10),"Candidate: shared radiance texture",fill="white")
+    sheet.paste(baseline,(0,34));sheet.paste(images["glazing_candidate"],(720,34))
+    target=output/"glazing-ab.png";sheet.save(target)
+    return {"schema":1,"view":2,"mask_sha256":ab["mask_sha256"],"samples":samples,
+            "baseline_candidate_rgb_mae":difference,"restored_full_rgb_mae":restored,
+            "sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
+
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())
     meta_path=godot/"metadata.json"
@@ -139,6 +189,7 @@ def validate(blender,godot,output):
     report={"schema":1,"source_sha":meta["source_sha"],"asset_sha256":meta["asset_sha256"],"manifest_sha256":meta["manifest_sha256"],"metadata_sha256":sha(meta_path),"contact_sheet_sha256":sha(sheet_path),"layers":CONTRACT,"frames":frames,"status":"TECHNICAL_EVIDENCE_ONLY","note":"D/E not implemented; no artistic or device approval."}
     report["practical_ab"]=practical_comparison(godot,meta,output)
     report["surface_ab"]=surface_comparison(godot,meta,output)
+    report["glazing_ab"]=glazing_comparison(godot,meta,output)
     (output/"layer-metrics.json").write_text(json.dumps(report,indent=2)+"\n")
     return report
 

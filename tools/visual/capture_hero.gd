@@ -32,6 +32,18 @@ func _frame_difference(a: Image, b: Image) -> float:
 		total += absf(float(x[i])-float(y[i]))
 	return total/float(x.size())
 
+# Lab-only, shared periodic emission texture. The GLB uses tiled metric UVs,
+# not normalized UVs per pane. Smooth periodic components avoid hard tile seams.
+func _radiance_mask() -> Image:
+	var mask := Image.create_empty(64,64,false,Image.FORMAT_RGB8)
+	for y: int in range(64):
+		for x: int in range(64):
+			var u: float = TAU * float(x) / 64.0
+			var v: float = TAU * float(y) / 64.0
+			var value: float = 0.64 + 0.20*cos(v) + 0.10*cos(u+v) + 0.06*cos(2.0*u-v)
+			mask.set_pixel(x,y,Color(value,value,value,1.0))
+	return mask
+
 func _capture() -> void:
 	if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "mobile" or RenderingServer.get_current_rendering_driver_name() != "vulkan":
 		_fail("Capture requires a real rendering device")
@@ -266,6 +278,58 @@ func _capture() -> void:
 							return
 						surface_evidence["restoration_drift"] = restoration
 				info["surface_ab"] = {"schema":1,"view":1,"mode":"night","wet_sha256":frame_hashes["night.png"],"samples":surface_evidence}
+
+			# Close-up C/night view 2, same process and fixed exposure. Keep canonical
+			# C frames intact; no transfer to runtime, no change to daylight or occupancy.
+			if mode == "night" and i == 1:
+				var mask := _radiance_mask()
+				var mask_path: String = out+"/glazing_mask.png"
+				if mask.save_png(mask_path) != OK:
+					_fail("Cannot save glazing mask")
+					return
+				var texture := ImageTexture.create_from_image(mask)
+				var original: Dictionary = {}
+				for label: String in ["WarmWindows","CoolWindows"]:
+					var mat: StandardMaterial3D = glazing[label]
+					original[label] = [mat.emission_texture,mat.emission_operator]
+				var samples: Dictionary = {}
+				for sample_name: String in ["glazing_candidate","glazing_recheck"]:
+					var active: bool = sample_name == "glazing_candidate"
+					for label: String in original:
+						var mat: StandardMaterial3D = glazing[label]
+						if active:
+							mat.emission_texture = texture
+							mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+						else:
+							mat.emission_texture = original[label][0]
+							mat.emission_operator = int(original[label][1])
+					for frame: int in range(WARMUP_FRAMES):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var first := viewport.get_texture().get_image()
+					for frame: int in range(4):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var last := viewport.get_texture().get_image()
+					if first.is_empty() or last.is_empty():
+						_fail("Empty glazing comparison")
+						return
+					var drift: float = _frame_difference(first,last)
+					if drift > STABILITY_LIMIT:
+						_fail("Unstable glazing sample "+sample_name)
+						return
+					var sample_path: String = out+"/"+sample_name+".png"
+					if last.save_png(sample_path) != OK:
+						_fail("Cannot save glazing comparison")
+						return
+					samples[sample_name] = {"sha256":FileAccess.get_sha256(sample_path),"mask_enabled":active,"stability":drift}
+					if not active:
+						var restored: float = _frame_difference(second,last)
+						if restored > STABILITY_LIMIT:
+							_fail("Glazing baseline failed restoration: "+str(restored))
+							return
+						samples["restoration_drift"] = restored
+				info["glazing_ab"] = {"schema":1,"view":2,"mode":"night","baseline_sha256":frame_hashes["night_2.png"],"mask_sha256":FileAccess.get_sha256(mask_path),"mask_size":[64,64],"groups":["WarmWindows","CoolWindows"],"uv":"existing_metric_tiled","samples":samples}
 
 	info["frame_hashes"] = frame_hashes
 	info["lighting"] = settings
