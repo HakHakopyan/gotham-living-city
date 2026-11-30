@@ -43,7 +43,7 @@ jobs:
           evidence="$RUNNER_TEMP/weather-evidence"
           for pass in first repeat; do
             mkdir "$evidence/$pass"
-            timeout 180 xvfb-run -a -s '-screen 0 1280x1200x24' Godot_v4.5.1-stable_linux.x86_64 --path weather-studio --script res://lab/capture.gd -- "$evidence/$pass" 2>&1 | tee "$evidence/$pass.log"
+            timeout 180 xvfb-run -a -s '-screen 0 1280x1200x24' Godot_v4.5.1-stable_linux.x86_64 --audio-driver Dummy --path weather-studio --script res://lab/capture.gd -- "$evidence/$pass" 2>&1 | tee "$evidence/$pass.log"
             if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/$pass.log"; then exit 1; fi
           done
           /usr/bin/python3 weather-studio/tests/validate_capture.py "$evidence"
