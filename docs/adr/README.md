@@ -21,6 +21,8 @@
 
 | [ADR-0016](0016-ghcr-component-packages.md) | GHCR component package transport | Accepted direction; pilot pending |
 
+| [ADR-0017](0017-optional-apk-and-extracted-cache.md) | APK on demand and extracted cache experiment | Accepted; CI pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

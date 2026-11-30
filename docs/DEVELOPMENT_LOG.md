@@ -86,3 +86,6 @@ Base 6113b22d5842fc252c3a1e32d975fc73afe7485d. Add trusted branch workflow publi
 
 ### C19 — Linux SDK CI only
 Owner approved removal of macOS runner from current SDK matrix. Base 6113b22d5842fc252c3a1e32d975fc73afe7485d; previous SDK cancellation recovered with job-only rerun, all four workflows now success. Combine with prepared GHCR pilot, same Linux test coverage, no source changes or component pin changes. Actual new CI pending.
+
+### C20/C10b — CI-only increment
+Owner approved APK on demand and extracted cache. Base f9a26d8b26f1ecab044bf960a9054d5cc5e3ed1f, ADR-0017. Existing integration workflow kept, manual flags package_apk/extracted_cache. No change to component sources, pins, artwork or acceptance gates. Actual CI pending; compare cache cold/warm and manual APK before promotion.

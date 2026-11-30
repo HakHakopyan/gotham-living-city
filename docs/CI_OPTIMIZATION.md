@@ -236,3 +236,6 @@ Use existing GHCR instead of custom service. First Core package tests, publish a
 
 ### C19 — Linux-only regular SDK checks (30.11.2026)
 Owner explicitly approved removing macOS from current CI. Previous 46436009327 Linux success, macOS cancelled without accessible log (404), targeted repeat ultimately workflow success. Retain every existing Go race/vet, Python, contract and plan validation on ubuntu-24.04; macOS/Windows compatibility unverified and not currently scheduled. No Android gate changes. GHCR transport pilot in same increment; actual publication and CI pending.
+
+### C10b/C10c/C20/C21 — optional packaging and extracted cache experiment
+Base f9a26d8b26f1ecab044bf960a9054d5cc5e3ed1f; previous five workflows success, GHCR Core publish/pull digest verified in job log. Ordinary PR retains artwork and engine evidence, omits Android setup/export/signature/artifacts; manual package_apk=true retains previous full checks. Extracted cache opt-in for manual run, verified against original pinned archive, invalid hit rebuilt. Added inventory/tamper/path fixtures. Timing and actual CI pending, no speedup claimed. C15–C18 remote GLB/PBR reuse still pending.

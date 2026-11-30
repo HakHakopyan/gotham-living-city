@@ -3,6 +3,14 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      package_apk:
+        description: 'Build signed Android APK (manual request)'
+        type: boolean
+        default: true
+      extracted_cache:
+        description: 'Benchmark verified extracted tool cache'
+        type: boolean
+        default: false
       art_workers:
         description: "Isolated Blender workers (1 = serial default, 2 = experimental parallel)"
         type: choice
@@ -23,6 +31,7 @@ jobs:
     timeout-minutes: 30
     env:
       BLENDER_VERSION: 4.2.9
+      GOTHAM_EXTRACTED_CACHE: ${{ inputs.extracted_cache && '1' || '0' }}
       GOTHAM_ART_WORKERS: ${{ inputs.art_workers || '1' }}
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +46,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/gotham-toolchain/blender
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
+      - name: Restore blender extracted cache (experimental)
+        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-extracted/blender
+          key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Install pinned Blender and verify official checksum
         shell: bash
         run: bash tools/integration/provision_blender.sh
@@ -93,6 +108,7 @@ jobs:
     timeout-minutes: 30
     env:
       GODOT_VERSION: 4.5.1-stable
+      GOTHAM_EXTRACTED_CACHE: ${{ inputs.extracted_cache && '1' || '0' }}
       GOTHAM_REQUIRE_PBR: "1"
       GOTHAM_REQUIRE_BLENDER: "1"
     steps:
@@ -100,13 +116,16 @@ jobs:
       - name: Verify exact component versions on engine runner
         run: python3 tools/integration/verify_components.py --output build/components-resolved.json
       - uses: actions/setup-java@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         with:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         with:
           packages: "platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0"
       - name: Install Android SDK packages
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -117,14 +136,33 @@ jobs:
           path: ${{ runner.temp }}/gotham-toolchain/godot
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Restore godot-templates vendor archive cache
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-toolchain/godot-templates
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-templates-${{ hashFiles('toolchain.lock.json') }}
+      - name: Restore godot extracted cache (experimental)
+        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-extracted/godot
+          key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
+      - name: Restore godot-templates extracted cache (experimental)
+        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache && inputs.package_apk
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-extracted/godot-templates
+          key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-godot-templates-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Install Godot and Android export templates
         shell: bash
-        run: bash tools/integration/provision_godot.sh --templates
+        run: |
+          if [[ "${{ github.event_name == 'workflow_dispatch' && inputs.package_apk }}" == "true" ]]; then
+            bash tools/integration/provision_godot.sh --templates
+          else
+            bash tools/integration/provision_godot.sh
+          fi
       - name: Prepare version-matched Gradle project
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -140,6 +178,7 @@ jobs:
           mv android/build/gradlew android/build/gradlew.gotham-original
           install -m 755 tools/integration/gradle_timing_wrapper.sh android/build/gradlew
       - name: Configure SDK and temporary debug signing
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -236,6 +275,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Export signed debug APK
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         shell: bash
         env:
           GOTHAM_GRADLE_TIMINGS: ${{ runner.temp }}/gotham-gradle-timings.tsv
@@ -248,6 +288,7 @@ jobs:
           test -s build/gotham-preview.apk
           awk -F '\t' 'NR > 1 { if (NF != 2 || $1 !~ /^[0-9]+$/ || $2 != "0") bad=1; calls++ } END { exit !(calls > 0 && !bad) }' "$GOTHAM_GRADLE_TIMINGS"
       - name: Verify signed APK and integration manifest
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -266,7 +307,7 @@ jobs:
           python3 tools/integration/build_manifest.py "build/$apk"
           printf 'APK: %s\n' "$apk" >> "$GITHUB_STEP_SUMMARY"
       - name: Record Android export profile
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.package_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -288,7 +329,7 @@ jobs:
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.package_apk
         with:
           name: gotham-android-profile
           path: |
@@ -297,6 +338,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         with:
           name: gotham-artpipeline-arm64
           path: |

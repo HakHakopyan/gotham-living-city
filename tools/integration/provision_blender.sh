@@ -15,8 +15,13 @@ fetch_blender() (
   set -euo pipefail
   started=$SECONDS
   local_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  archive="$(python3 "$local_script_dir/toolchain.py" blender "$BLENDER_VERSION" "$RUNNER_TEMP/gotham-toolchain/blender")"
-  tar -xf "$archive" -C "$RUNNER_TEMP"
+  if [[ "${GOTHAM_EXTRACTED_CACHE:-0}" == 1 ]]; then
+    extracted="$(python3 "$local_script_dir/extracted_toolchain.py" blender "$BLENDER_VERSION" "$RUNNER_TEMP")"
+    cp -a "$extracted/blender-${BLENDER_VERSION}-linux-x64" "$RUNNER_TEMP/"
+  else
+    archive="$(python3 "$local_script_dir/toolchain.py" blender "$BLENDER_VERSION" "$RUNNER_TEMP/gotham-toolchain/blender")"
+    tar -xf "$archive" -C "$RUNNER_TEMP"
+  fi
   test -f "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64/blender"
   printf 'Verified Blender archive and extraction: %ss\n' "$((SECONDS - started))"
 )
