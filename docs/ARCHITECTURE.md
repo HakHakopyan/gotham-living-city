@@ -1,36 +1,38 @@
 # Архитектура Gotham
 
-Модульный монолит, один репозиторий local_snapshot. Нормативные контракты: [COMPONENT_BOUNDARIES](COMPONENT_BOUNDARIES.md); точное владение и версии: [components.lock.json](../components.lock.json).
+Модульный монолит local_snapshot, Go Core — единственный оркестратор; Godot — runtime; Blender — отдельный offline producer. Нормативные контракты: [COMPONENT_BOUNDARIES](COMPONENT_BOUNDARIES.md), [GRAC ICD](RECURSIVE_ASSET_COMPILER.md), [ADR-0028](adr/0028-blender-free-assembly.md), [ADR-0029](adr/0029-ci-profiles.md). Проверенная реализация и ограничения: [CURRENT_STATE](CURRENT_STATE.md).
 
 | Владелец | Исходники (ориентир) | Ответственность |
 |---|---|---|
-| architecture | tools/blender/architecture.py, old_01_geometry.py | Геометрия, фасады, UV |
-| materials | assets/materials/, tools/materials/, material_adapter.py | Каталог, лицензии, PBR |
-| render | Blender build scripts, tools/visual/, fit_lighting.py | GLB, камеры, кадры, Lighting Studio |
-| quality | валидаторы, tests/ | Независимые проверки и метрики |
-| core | sdk/ | Go CLI, DAG, выполнение, journals |
-| runtime | city/, engine/, shaders/, project.godot, export_presets.cfg | Godot, поведение, Android |
-| central integration | tools/integration/, CI, lock-файлы, глобальная документация | Provisioning, совместимость и доставка APK |
+| architecture | tools/blender/old_01.baseline.json, test_architecture.py | Канонический регрессионный эталон геометрии, доменные инварианты |
+| world_definition | world-definition/, sdk/worlddefinition/ | Типы, пресеты, наследование, декларативная география и рецепты |
+| core / core.grac | sdk/cmd/gotham/, grac/ | Go DAG, отдельный пакет компилятора, рекурсивный CAS, сборка мешей и prepared GLB, профили |
+| materials | assets/materials/, tools/materials/, material_adapter.py | Каталог, лицензии, исходные и обработанные карты, PBR |
+| render | tools/blender/grac_bridge.py, build_old_01.py, build_material_lab.py; tools/visual/ | Offline material/UV/export, reference evidence, лаборатория и capture adapters |
+| quality | валидаторы, tests/ | Независимые проверки, бюджеты, метрики |
+| runtime | city/, engine/, shaders/, project.godot | Godot: импорт, визуализация, поведение, Android |
+| central integration | tools/integration/, CI, lock-файлы | Точные версии, проверяемый GHCR transport, provisioning, доставка |
 
-Каталоги могут содержать файлы нескольких владельцев. Точное владение задаёт lock/ICD, не таблица.
+Точные владельцы, зависимости и версии определяют [components.lock.json](../components.lock.json) и [submodules.lock.json](examples/submodules.lock.json); каталоги не означают единое владение. Алгоритмы геометрии изолированы в core.grac, не в оркестраторе. Weather Studio — отдельный research, не production dependency.
 
-## Поток сборки
+## Целевой поток и границы
 
 ```mermaid
 flowchart TD
-    I[Central integration: lock + toolchain] --> C[Core: DAG]
-    C --> A[Architecture]
-    C --> M[Materials]
-    A --> R[Render: Blender / GLB]
-    M --> R
-    R --> V[Runtime: Godot import and frames]
-    R --> Q[Quality: evidence checks]
-    V --> Q
-    Q --> P[Central integration: signed APK + manifest]
+    D[World Definition] --> C[Go GRAC: plan / resolve / assemble]
+    A[Explicit Art Production: Blender and materials] --> G[GHCR: verified immutable prepared resources]
+    G --> C
+    C --> M[Prepared GLB and placement]
+    G --> M
+    M --> E[Godot: import / runtime / frames]
+    G --> Q[Reference evidence]
+    E --> Q
+    Q --> P[Explicit APK Release]
 ```
 
-Это поток данных/исполнения, не граф разрешённых импортов. Art: проверенные карты → свежие GLB и Blender PNG → handoff. Engine: те же ресурсы → Godot import/тесты/кадры → APK, manifest, SHA-256. Lighting: neutral/warm/night, locked reference, 24 sweep frames и независимый actual на профиль; не меняет runtime автоматически. Toolchain: переиспользуются проверенные архивы, не результаты проекта.
+Go выбирает профиль до установки инструментов. Asset Build не требует Blender/Godot. Engine Integration восстанавливает проверенные подготовленные ресурсы и запускает свежие проверки Godot. Missing/incompatible offline resource → BLOCKED_ASSET, а не неявный запуск Blender. Материалы, модели и эталонные кадры имеют отдельные ключи; проверять связь эталона с точными GLB и material hashes. Единицы Definition/Mesh IR — сантиметры, экспорт и runtime — метры.
 
-Подробности: [PIPELINE_CORE](PIPELINE_CORE.md), [COMPONENT_INTEGRATION](COMPONENT_INTEGRATION.md), [LIGHTING_STUDIO_ICD](LIGHTING_STUDIO_ICD.md).
+## Реальный переходный режим
+EC11 заменил Python-рецепт геометрии на GRAC; старый код удалён. EC16 подтвердил независимый подготовленный S01 consumer без Blender. Статический Go GLB exporter есть, но raw → prepared binding S01 и универсальное размещение сложных моделей не завершены. FULL и APK Release пока сохраняют свежий offline producer. CP02 автоматически сужает только проверенный cache-only scope с неизменной геометрией; неизвестные/смешанные изменения → FULL. Подробности и фактический статус в [CURRENT_STATE](CURRENT_STATE.md).
 
-Scope — old_01, S01. Нет утверждённого внешнего resolver, автономных репозиториев, полной изоляции workspaces или общего кеша результатов. Не заявлять приемку обоев, графики или батареи. Следующие этапы — по [DEVELOPMENT_STAGES](DEVELOPMENT_STAGES.md), решения — [ADR](adr/README.md).
+Сохранять канонические размеры/ID, S01 REWORK и этапные критерии. Техническая проверка не заменяет визуальную и физическую приемку.

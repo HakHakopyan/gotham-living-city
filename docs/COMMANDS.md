@@ -1,6 +1,6 @@
 # Команды разработки
 
-Из корня репозитория. Go 1.23.12, Godot 4.5.1, Blender 4.2.9, Python с Pillow 11.3.0. JDK/Android SDK — по [CI](../.github/workflows/android-preview.yml). Linux vendor pins — [toolchain.lock.json](../toolchain.lock.json), на Mac использовать Apple Silicon бинарники.
+Из корня репозитория. Go 1.23.12 обязателен для SDK; Godot 4.5.1 только для engine/lighting; Blender 4.2.9 только для явного art producer или переходного FULL/APK. Python с Pillow 11.3.0 для соответствующих валидаторов. Выбирать профиль до установки инструментов. JDK/Android SDK — по [CI](../.github/workflows/android-preview.yml). Linux vendor pins — [toolchain.lock.json](../toolchain.lock.json), на Mac использовать Apple Silicon бинарники.
 
 ## SDK и проверки
 
@@ -12,6 +12,9 @@ python3 tools/integration/verify_components.py
 python3 -m unittest discover -s tools/integration -p 'test_*.py'
 build/gotham-sdk check
 build/gotham-sdk stage
+build/gotham-sdk ci profiles
+build/gotham-sdk ci verify-asset
+# fast: Python/Pillow validators, no graphics tools
 build/gotham-sdk pipeline run old_01 fast
 ```
 
@@ -19,13 +22,13 @@ build/gotham-sdk pipeline run old_01 fast
 
 ```sh
 build/gotham-sdk pipeline plan old_01 review
-build/gotham-sdk pipeline run old_01 review
+build/gotham-sdk pipeline run old_01 review # explicit fresh art + engine
 build/gotham-sdk pipeline status old_01 review
 build/gotham-sdk pipeline diagnose old_01 review
 build/gotham-sdk pipeline resume old_01 review
 ```
 
-Профили: fast, art, engine, review, lighting. Engine требует проверенный handoff; lighting — locked reference/ресурсы и профиль. Не запускать задачи одного workspace одновременно. Resume не равен чистой приемке. GOTHAM_BLENDER, GOTHAM_GODOT, GOTHAM_PYTHON задают пути; GOTHAM_ROOT — корень. На macOS Godot.app обычно содержит Contents/MacOS/Godot.
+Локальные DAG-режимы: fast, definition, art, engine, review, lighting. Не путать с CI profiles из ADR-0029. Engine требует проверенный handoff; lighting — locked reference/ресурсы и профиль. Не запускать задачи одного workspace одновременно. Resume не равен чистой приемке. GOTHAM_BLENDER, GOTHAM_GODOT, GOTHAM_PYTHON задают пути; GOTHAM_ROOT — корень. На macOS Godot.app обычно содержит Contents/MacOS/Godot.
 
 ```sh
 build/gotham-sdk verify-budget old_01
@@ -55,7 +58,7 @@ From a provisioned clean workspace:
 GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline run old_01 art
 GOTHAM_ART_WORKERS=2 build/gotham-sdk pipeline run old_01 art
 ```
-Use a separate clean checkout per acceptance run. 1 = isolated serial, 2 = isolated pair; unset = legacy. The same validators and fresh generated resources apply. CI PR and manual dispatch default to 1; manual dispatch can choose 2 for diagnostics. Affected plan remains diagnostic only.
+Use a separate clean checkout per acceptance run. 1 (default, including unset) = isolated serial, 2 = isolated pair. Legacy non-isolated default was retired by EC11. The same validators and fresh generated resources apply. CI PR and manual dispatch default to 1; manual dispatch can choose 2 for diagnostics. Affected plan remains diagnostic only.
 
 ### GRAC diagnostic commands
 From the repository root, using the existing built SDK:
@@ -65,9 +68,9 @@ build/gotham-sdk grac ab world-definition/old_01.assets.json /tmp/grac-cas /tmp/
 build/gotham-sdk grac pack world-definition/old_01.assets.json /tmp/grac-cas /tmp/grac-package
 build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-import /tmp/grac-package
 ```
-`grac pull` accepts a verified immutable GHCR digest; only trusted CI publication. Diagnostic only; no release authorization.
+`grac pull` accepts a verified immutable GHCR digest; only trusted CI publication. GRAC geometry is active in the art producer since EC11; these commands are local/diagnostic, not release authorization. Prepared static GLB export: `build/gotham-sdk grac export-compiled INPUT_JSON OUTPUT_GLB` (new output path; explicit prepared triangles/normal/UV/PBR, not raw Mesh IR).
 
 ### CI profiles
 `gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
 
-Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup.
+Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup. Only the approved cache-only scope can skip graphics after exact baseline proof. Prepared consumer blocks on missing/invalid package; ordinary mixed PR and APK still use fresh art. See [CURRENT_STATE](CURRENT_STATE.md).

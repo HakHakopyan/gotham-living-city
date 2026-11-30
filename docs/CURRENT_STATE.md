@@ -1,0 +1,28 @@
+# Gotham — актуальное состояние
+Срез подтверждённых результатов: 30.11.2026. Ветка feature/component-integration, [PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13). Это навигационный срез, а не новый gate. Точные исходники и версии — components.lock.json и submodules.lock.json; последние run/attempt проверять в Actions.
+
+## Продукт
+S01, old_01 — REWORK. S02 и дальнейшее расширение заблокированы до художественной/физической приемки. Технический Android APK ранее получен; WallpaperService, Glyph Matrix и батарея не подтверждены. Не запрашивать рутинный APK и не обещать приемку.
+
+## Что уже подтверждено
+| Контур | Доказательство | Граница результата |
+|---|---|---|
+| EC09-R | [46478503474](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46478503474) / [артефакт 15406739214](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46478503474/artifacts/15406739214) | 20 128 исходных полигонов; ноль missing/extra; 7 групп GLB совпадают по сравниваемым атрибутам, материалам и текстурам; 6 кадров не побитово одинаковы |
+| EC11 | [46482065278](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46482065278) | Go — единственный активный генератор old_01; удалён Python-рецепт, экспорт/эталоны ещё производит Blender |
+| EC10 | [46477413152](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46477413152) | 84 уникальных рецепта; проверено восстановление индексированного пакета GHCR, без новых компиляций |
+| EC12–EC16 | [46484324131](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46484324131), точный checkout f1411ea90cf1b69e320ef58620ead104b08f1dc0 | Свежее производство, публикация, независимое восстановление подготовленного S01-пакета, отсутствие установки/вызова Blender, fresh Godot handoff/import/tests/кадры — PASS |
+| CP01–CP02 | [SDK и профили на текущем срезе](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46486333220) | Go router, контракты, Go-only asset proof проверены SDK; широкое автоматическое исключение графических инструментов ещё не принято |
+
+EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c28a06f3597d`. Artwork 167 → 33 s; engine 188 → 199 s; сумма двух jobs 355 → 232 s, без очереди/публикации, одна пара, не медиана. APK не экспортировался. Художественная оценка новых PNG не выполнялась в рамках этого документационного аудита.
+
+## Что работает, но не стало универсальным
+- Prepared GLB Go exporter — статические треугольники с явными normal/UV/PBR; для S01 штатная сырая геометрия пока проходит Blender producer. Риги, анимация и универсальное преобразование raw → prepared не заявлены.
+- Prepared package — одна OCI ссылка на три фасета материалов/моделей/эталонов; не произвольное независимое разрешение каждого элемента по сети.
+- Consumer — явный Engine Integration / compiled_assets; при отсутствии совместимого пакета блокируется. Обычный смешанный PR пока FULL. Автоматический Asset Build — только узкие cache-only изменения с проверкой lock и идентичности выходов. Изменение Go компилятора не означает автоматически право пропустить Godot.
+- FULL / APK Release остаются свежими; выпуск требует повторной чистой проверки, искусства и устройства. Никаких изменений prod.
+
+## Следующий разрешённый инженерный шаг
+Проверить реальную маршрутизацию CP02 на узком cache-only изменении, стоимость селектора и clean repeat EC16; после этого отдельно согласовать продвижение Blender-free потребителя в штатный режим. Дальше — raw → prepared, независимые ресурсные зависимости и масштабирование, без изменения художественного scope.
+
+## Источники
+[Обязательные правила](../AGENTS.md) · [Архитектура](ARCHITECTURE.md) · [Команды](COMMANDS.md) · [GRAC ICD](RECURSIVE_ASSET_COMPILER.md) · [CI](COMPONENT_CI.md) · [ADR](adr/README.md) · [Доказательства](STAGE_VALIDATION.md) · [Замеры](CI_OPTIMIZATION.md).

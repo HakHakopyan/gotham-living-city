@@ -1,4 +1,4 @@
-# ADR: central integration repository and independently versioned components
+# Central integration and independently versioned components
 
 Decision index: [ADR-0002](adr/0002-component-boundaries.md). The historical extraction proposal below is not the current implementation plan; the binding [component boundaries](COMPONENT_BOUNDARIES.md) and owner-approved local_snapshot layout govern.
 
@@ -17,7 +17,7 @@ Component source repositories can evolve independently. The central repository p
 Names other than the existing central repository are proposed, not created. Do not split all components at once. The existing monorepo remains buildable while extracting each module.
 
 ## Dependency and artifact contract
-Go code: versioned Go modules with go.mod/go.sum; local go.work for development only, not a release dependency. Python/Blender/Godot adapters: versioned source bundle or package with an explicit entry point, runtime compatibility, declared input/output paths and schema versions. Materials/GLB/PNGs: immutable artifact manifest with content SHA-256, license and provenance; do not rely on an expiring Actions artifact as a durable source for a release. Blender and Godot remain external toolchain dependencies.
+Go code: versioned Go modules with go.mod/go.sum; local go.work for development only, not a release dependency. Python/Blender/Godot adapters: versioned source bundle or package with an explicit entry point, runtime compatibility, declared input/output paths and schema versions. Materials/GLB/PNGs: immutable artifact manifest with content SHA-256, license and provenance; do not rely on an expiring Actions artifact as a durable source for a release. Blender is an external offline producer tool, Godot is the engine/runtime tool; neither is needed for Asset Build. Explicit prepared Engine Integration requires Godot, not Blender.
 
 Target external lock (future extension of components.lock.json): component ID, repository URI, semantic version, exact commit SHA or immutable package digest, contract/schema version, compatibility constraints, dependencies and expected artifact hashes. No branch heads or latest in integration builds. Record exact resolved graph, toolchain, central source SHA and artifact hashes in release/build manifest. Do not use runtime reflection or network RPC where a simple process adapter or package suffices.
 
@@ -36,13 +36,17 @@ Current limitation: available GitHub connector can manage branches/files/PRs in 
 
 ## Transitional central integration v0.6.0
 
-All six current component groups are now pinned in components.lock.json: architecture, materials, render (including lighting), quality, core and runtime. Local snapshot versions are internal labels, not released external packages. Each records its Git blob IDs, base commit, contract version and exact component dependency versions. tools/integration/verify_components.py verifies actual source bytes, complete source ownership, absence of cycles, exact version compatibility and emits a SHA-256 manifest. The same lock is checked in artwork, engine, SDK and lighting workflows. The artwork and engine resolved manifests must match byte-for-byte before rendering/export.
+Current seven production component groups are pinned in components.lock.json: architecture, materials, render (including lighting), quality, core (including GRAC), runtime and world_definition. This section originated at the six-component milestone; current lock is authoritative. Local snapshot versions are internal labels, not released external packages. Each records its Git blob IDs, base commit, contract version and exact component dependency versions. tools/integration/verify_components.py verifies actual source bytes, complete source ownership, absence of cycles, exact version compatibility and emits a SHA-256 manifest. The same lock is checked in artwork, engine, SDK and lighting workflows. The artwork and engine resolved manifests must match byte-for-byte before rendering/export.
 
 The central Android CI preserves existing Pipeline Core checks and adds a build manifest with the central SHA, resolved components, both successful technical journals, geometry and visual-evidence hashes and versioned APK SHA-256. Product version 0.6.0-integration / Android versionCode 6; existing package ID remains unchanged. This is a technical integration candidate, not S01 artistic/device acceptance or actual live wallpaper. Previous APK signing identity is not stable (temporary CI debug key).
 
 To update a local component: modify the owning files, explicitly bump the component version and update the lock to the exact new blob IDs/base commit; adjust exact dependent pins and run contract tests. No automatic lock rewriting during a build. Future external repositories use immutable release pins in an extended resolver; local layout currently cannot download external components. Physical separation needs repository creation and connector access. Prepare all components as groups now rather than waiting on materials; extract each in a separately tested PR without changing runtime behavior. Do not remove local sources until external handoff has been demonstrated.
 
-Acceptance: seven negative/positive lock tests on Linux/macOS, central full clean CI, actual archive and manifest verification, second clean run, visual and device review. No artistic improvement is claimed from repository restructuring.
+Acceptance: current Linux SDK/contract tests, full clean CI, actual archive and manifest verification, second clean run, visual and device review. Earlier macOS tests were historical. No artistic improvement is claimed from repository restructuring.
 
 ## Normative boundary policy
 The owner explicitly chose to keep source files in this repository for now. [COMPONENT_BOUNDARIES.md](COMPONENT_BOUNDARIES.md) is the binding ownership, ICD, dependency and extraction-readiness specification. The earlier extraction order is a future option, not an instruction to create repositories now. Do not mix responsibilities while sharing a repository.
+
+
+## Current integration route (EC16/CP02)
+The trusted GHCR prepared S01 bundle has completed the independent no-Blender consumer experiment, with fresh Godot handoff/tests/frames. Local snapshot source ownership remains unchanged. Select tool profiles before provisioning, restore by verified immutable digest, block on missing prepared dependency; do not invoke Blender implicitly. Existing FULL/APK fresh producer gates remain transitional and mandatory until separate acceptance. See [CURRENT_STATE](CURRENT_STATE.md), [COMPONENT_CI](COMPONENT_CI.md), [GRAC ICD](RECURSIVE_ASSET_COMPILER.md).

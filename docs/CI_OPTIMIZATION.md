@@ -285,3 +285,14 @@ EC09-R verified: run 46478503474, artwork 142060540788, artifact 15406739214. Bo
 EC11 integrated new Go geometry: run 46482065278 completed art and engine successfully. EC12–EC16 next controlled benchmark uses same-SHA fresh offline producer and no-Blender consumer with current validator/engine captures, measures actual wall/runner time including registry. No claim of default CI promotion until results.
 
 CP02 profile routing: measure route job overhead and avoided Blender/Godot/Vulkan jobs on a bounded cache-only change. Actual output proof and Go tests mandatory; current large integration PR likely routes FULL due to mixed diff. No timing claim until observed. Manual asset-build and art-production remain distinct diagnostic profiles; full/release acceptance unchanged.
+
+### EC16 — actual independent prepared consumer timing (30.11.2026)
+EC16 [46484324131](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46484324131), exact checkout `f1411ea90cf1b69e320ef58620ead104b08f1dc0`: fresh artwork 142079698726 and engine 142081492945, trusted publication 142083574608, independent consumer artwork 142084543626 and engine 142084926691 all PASS. Prepared digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c28a06f3597d`; consumer Blender install/art task SKIPPED, receipt zero Blender invocations, verified handoff and 12 real hero comparison frames. No APK export. Current document-audit baseline HEAD `b997dee20cec391d29caec4b66b115621e00e943`: SDK 46486333220, Godot 46486333174, Lighting 46486333175, full integration 46486333278 all SUCCESS. No artistic inspection or device approval from these results.
+
+| Job | Fresh producer path, s | Prepared consumer path, s |
+|---|---:|---:|
+| Artwork | 167 | 33 |
+| Engine (historical job ID apk, export disabled) | 188 | 199 |
+| Sum of job durations | 355 | 232 |
+
+Source: GitHub Actions Jobs API started_at/completed_at, same controlled run. Artwork 5.06x faster; combined job time -123 s (-34.6%). Excludes queue, publication, other jobs and profile planning; one pair, not median or release benchmark. Current full PR path remains fresh. No claim of default production speedup. CP02 routing still needs isolated controlled scope and measured overhead.

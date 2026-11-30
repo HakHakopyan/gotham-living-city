@@ -1,8 +1,8 @@
-# Журнал проблем сборки Android APK
+# Журнал проблем сборки и CI
 
-Дата: 2026-11-29. Ветка: `feature/city-preview`, [PR #1](https://github.com/HakHakopyan/gotham-living-city/pull/1).
+Исходная запись: 2026-11-29. Историческая ветка: `feature/city-preview`, [PR #1](https://github.com/HakHakopyan/gotham-living-city/pull/1).
 Цель: воспроизводимая сборка подписанного ARM64 debug APK для Nothing Phone (3).
-Это журнал инженерных решений, а не утверждение о готовности приложения.
+Это хронологический журнал инженерных решений, а не утверждение о готовности приложения. Актуальный статус и следующие проверки: [CURRENT_STATE](CURRENT_STATE.md). Старые ошибки и исправления сохраняются как история.
 
 ## 1. sdkmanager: command not found
 
