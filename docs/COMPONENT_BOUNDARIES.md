@@ -137,3 +137,6 @@ Every production build unit in the canonical submodule lock must have a matching
 
 ### Automatic static import boundary check (ADR-0031)
 `validate_import_boundaries.py` uses Go AST, Python AST and literal Godot resource references. Canonical component and unit locks determine allowed edges: direct for code, declared transitive for tracked data. Unknown/ambiguous imports and undeclared links block SDK CI. Generated files remain separately verified handoff contracts, not source imports. Report `build/import-boundary-validation.json` names source/line/target and owner units. This is not a full dynamic load/type/IO analysis; central orchestration and Weather Studio retain separate scopes. No broad exceptions or changes to gates.
+
+### Versioned public contract compatibility (ADR-0033)
+`validate_compatibility.py` checks bounded static Go declarations, JSON wire fields/schemas and real S01 task IO from both current and exact baseline Go plans. `docs/examples/compatibility-policy.json` pins the verified baseline and exact reviewed migration records; versions and dependencies remain in canonical locks. Changes that cannot be established additive require explicit migration, version bumps and consumer updates. Report `build/compatibility-validation.json`; no semantic or device acceptance claim.

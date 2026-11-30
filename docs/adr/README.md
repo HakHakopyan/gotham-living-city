@@ -34,6 +34,7 @@
 | [ADR-0031](0031-static-dependency-boundaries.md) | Static dependency boundaries | Accepted; CI verification pending |
 
 | [ADR-0032](0032-adaptive-asset-granularity.md) | Adaptive asset granularity | Accepted; authoring policy |
+| [ADR-0033](0033-versioned-compatibility.md) | Versioned compatibility gate | Accepted; CI verification pending |
 
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 

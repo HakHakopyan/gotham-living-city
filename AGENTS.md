@@ -104,3 +104,6 @@ SDK CI checks production Go/Python imports and literal Godot resource references
 
 ### Adaptive asset granularity (mandatory, ADR-0032)
 Follow [ADR-0032](docs/adr/0032-adaptive-asset-granularity.md) and the [GRAC ICD](docs/RECURSIVE_ASSET_COMPILER.md). Prefer complete reusable parameterized modules; justify deeper decomposition by independent reuse, variation, behavior or measured cost. Preserve whole-node cache hits, immutable versions, separate placement/state, and distinguish definition from runtime and packaging. Do not atomize every physical detail or reintroduce per-building generators. No gate changes.
+
+### Versioned compatibility gate (mandatory, ADR-0033)
+SDK CI compares the declared public Go shapes, serialized pipeline records, JSON schemas and actual task input/output/dependency contracts with the pinned verified baseline and previous integration commit. Unknown structural changes are conservative migrations, not automatic compatibility. Exact before/after hashes, migration ADR, owned regression tests, breaking unit/component version bump (major, or minor while 0.x), and updated dependent versions/pins are required. Owner approval remains mandatory; no silent repin or exception, no claim of semantic compatibility. Actual tests and release gates are unchanged.

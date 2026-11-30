@@ -10,6 +10,7 @@ on:
       - 'docs/examples/ci-module-inventory.json'
       - 'docs/examples/submodules.lock.json'
       - 'docs/examples/unit-verification.json'
+      - 'docs/examples/compatibility-policy.json'
       - 'components.lock.json'
       - 'docs/examples/component-ci-contract.json'
       - 'toolchain.lock.json'
@@ -119,6 +120,21 @@ jobs:
         with:
           name: gotham-unit-contract-validation
           path: build/unit-contract-validation.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Verify versioned public contract compatibility
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          previous="$(git rev-parse --verify "${PR_HEAD:-HEAD}^1")"
+          python3 ../tools/integration/validate_compatibility.py --previous "$previous" --plans . --output ../build/compatibility-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-compatibility-validation
+          path: build/compatibility-validation.json
           if-no-files-found: warn
           retention-days: 14
       - name: GRAC cold/warm geometry and local package equivalence
