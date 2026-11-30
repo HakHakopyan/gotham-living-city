@@ -139,3 +139,6 @@ Base 9635168901890f19feaf1d16bd4943bde8cab002; PR #13. Typed local mm Mesh IR, v
 
 ### EC07 — declarative old_01 pilot and A/B harness
 Base fd73364eae86355eac70e5fbece5722f08b39d4a; PR #13. Full diagnostic catalog generated as explicit declarations, 87 nodes, 24 distinct facade row recipes, 7 window dimensions. Sub-mm placement offset required by legacy half-mm wall centers. Go CLI plan/build/ab, independent raw face/slot/winding comparison against unchanged Python legacy recipe. Core 0.1.17, World Definition 0.1.2. No live model replacement; real equivalence and CI pending.
+
+### EC08 — indexed package transport
+Base ee63fa3cbf82c73c429b07c2dda4edc198426076; PR #13. Immutable indexed pack, shared payload deduplication by digest, full bounded inventory/closure/bytes validation, import compatible members across changed graph roots; local roundtrip and explicit GHCR OCI digest pull via ORAS with producer restrictions. Core 0.1.18/core.grac 0.1.3. Trusted workflow publication and actual registry measurement pending EC10; no automatic production reuse.
