@@ -54,6 +54,43 @@ def practical_comparison(godot,meta,output):
             "restored_full_rgb_mae":restored,"before_after_rgb_mae":mae(baseline,candidate),
             "sheet_sha256":sha(path),"status":"DIAGNOSTIC_ONLY"}
 
+def surface_comparison(godot,meta,output):
+    """Same-process optical diagnostic, not rain simulation or art approval."""
+    ab=meta["surface_ab"]
+    assert ab["schema"]==1 and ab["view"]==1 and ab["mode"]=="night"
+    assert ab["wet_sha256"]==meta["frame_hashes"]["night.png"], "Wet baseline hash"
+    state=meta["surface_response"]
+    assert state["schema"]==1 and state["groups"]==["Stone","Metal"] and math.isclose(state["wetness"],0.65)
+    samples=ab["samples"]
+    assert set(samples)=={"surface_dry","surface_recheck","restoration_drift"}
+    def bounded(v):
+        return type(v) in (float,int) and math.isfinite(v) and 0<=v<=0.5
+    assert bounded(samples["restoration_drift"]), "Surface restoration drift"
+    images={}
+    for name,wetness in (("surface_dry",0.0),("surface_recheck",0.65)):
+        entry=samples[name]; path=godot/(name+".png")
+        assert math.isclose(entry["wetness"],wetness,abs_tol=1e-6) and bounded(entry["stability"]), "Surface sample state"
+        assert sha(path)==entry["sha256"], "Surface frame hash mismatch"
+        with Image.open(path) as im:
+            im.load()
+            assert im.format=="PNG" and im.size==(720,960), "Invalid surface frame"
+            images[name]=im.convert("RGB")
+            assert ImageStat.Stat(images[name].convert("L")).stddev[0]>3, "Flat surface sample"
+    with Image.open(godot/"night.png") as im:
+        wet=im.convert("RGB")
+    def mae(a,b):
+        return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+    restored=mae(wet,images["surface_recheck"])
+    assert restored<=1.0, "Surface full-resolution restoration drift"
+    sheet=Image.new("RGB",(1440,994),"#20242a")
+    draw=ImageDraw.Draw(sheet)
+    draw.text((10,10),"Dry: 0.0 wetness",fill="white")
+    draw.text((730,10),"Rain test: 0.65 wetness",fill="white")
+    sheet.paste(images["surface_dry"],(0,34));sheet.paste(wet,(720,34))
+    target=output/"surface-ab.png";sheet.save(target)
+    return {"schema":1,"samples":samples,"dry_wet_rgb_mae":mae(images["surface_dry"],wet),
+            "restored_full_rgb_mae":restored,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
+
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())
     meta_path=godot/"metadata.json"
@@ -101,6 +138,7 @@ def validate(blender,godot,output):
     sheet.save(sheet_path)
     report={"schema":1,"source_sha":meta["source_sha"],"asset_sha256":meta["asset_sha256"],"manifest_sha256":meta["manifest_sha256"],"metadata_sha256":sha(meta_path),"contact_sheet_sha256":sha(sheet_path),"layers":CONTRACT,"frames":frames,"status":"TECHNICAL_EVIDENCE_ONLY","note":"D/E not implemented; no artistic or device approval."}
     report["practical_ab"]=practical_comparison(godot,meta,output)
+    report["surface_ab"]=surface_comparison(godot,meta,output)
     (output/"layer-metrics.json").write_text(json.dumps(report,indent=2)+"\n")
     return report
 
