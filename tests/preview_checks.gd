@@ -6,6 +6,7 @@ const Profiles = preload("res://city/architecture_profiles.gd")
 const PBR = preload("res://city/pbr_materials.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
 const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
+const HeroMaterials = preload("res://city/hero_materials.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -57,6 +58,35 @@ func _initialize() -> void:
 	_check(not entry.visible and is_zero_approx(entry.light_energy), "daylight clamp")
 	HeroPractical.set_daylight(null,0.0)
 	holder.free()
+	# Tiny meshes exercise the material response without downloading a GLB.
+	var surface_root := Node3D.new()
+	for label: String in HeroMaterials.SURFACES:
+		var node := MeshInstance3D.new()
+		node.name = label
+		var box := BoxMesh.new()
+		var baseline := StandardMaterial3D.new()
+		baseline.roughness = 1.0 if label == "Stone" else 0.48
+		baseline.metallic = 0.0 if label == "Stone" else 0.6
+		box.material = baseline
+		node.mesh = box
+		surface_root.add_child(node)
+	var surfaces: Dictionary = HeroMaterials.bind_surfaces(surface_root)
+	_check(surfaces.size() == 2, "stone and metal retain separate material IDs")
+	if surfaces.size() == 2:
+		var stone: StandardMaterial3D = surfaces["Stone"]
+		var metal: StandardMaterial3D = surfaces["Metal"]
+		var dry_stone: float = stone.roughness
+		var dry_metal: float = metal.roughness
+		HeroMaterials.set_surface_wetness(surfaces, HeroMaterials.REFERENCE_WETNESS)
+		_check(stone.roughness < dry_stone and metal.roughness < dry_metal, "rain changes roughness separately")
+		_check(stone.metallic == 0.0 and metal.metallic == 0.6, "rain does not invent metallic stone")
+		_check(stone.albedo_color.r < 1.0 and metal.albedo_color.r < 1.0, "wet surfaces darken without a tint")
+		HeroMaterials.set_surface_wetness(surfaces, 0.0)
+		_check(is_equal_approx(stone.roughness, dry_stone) and is_equal_approx(metal.roughness, dry_metal), "dry material restoration")
+		_check(stone.albedo_color.is_equal_approx(Color.WHITE) and metal.albedo_color.is_equal_approx(Color.WHITE), "dry albedo restoration")
+		HeroMaterials.set_surface_wetness(surfaces, 2.0)
+		_check(stone.roughness >= 0.55 and metal.roughness >= 0.27, "bounded wetness")
+	surface_root.free()
 	for b: Dictionary in second:
 		_check(not Profiles.profile(String(b["id"])).is_empty(), "stable architectural identity")
 	var skyline: Array[Dictionary] = Profiles.skyline()
