@@ -137,3 +137,6 @@
 
 ### S01-25 — Architectural Realism and city-scale design
 30.11.2026 / PR #14 / base 51031f26470a8c672ed70530af44d81570d9c144. Owner explicitly rejects toy-like decorative overload and approves long-term city scale of hundreds of thousands of buildings. Extend ART_DIRECTION §11, AGENTS and ADR-0012; prefer restrained architecture, shared resources, offline LOD and bounded active zones. No changes to geometry, component pins, CI, existing budgets or gates. #118 artwork/engine evidence available; APK blocked by Maven HTTP 429 (see BUILD_TROUBLESHOOTING). Next S01 art iteration: compare matched day/night facade, simplify repetitive decorative accents where warranted; no S02 or streaming implementation. New doc SHA CI pending.
+
+### S01-26 — propagate city-scale design to architecture and ownership
+30.11.2026 / PR #14 / base e323796cec83e63fc7443beaff7dd74fb9060a71. Owner requests architecture rules in addition to art direction. Add target flow and component boundaries to ARCHITECTURE/COMPONENT_BOUNDARIES; distinguish target from active ICD, preserve lock, geometry, runtime, gates and other branches. #120 active; prepare detached only until CI completes. Next: restrained facade candidate with matched A/B/C and measured geometry delta. No implementation or tests claimed.

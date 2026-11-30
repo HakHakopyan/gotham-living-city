@@ -118,3 +118,10 @@ Render's existing offline reference adapter accepts explicit (mesh batch, family
 
 ## R2R04 — interior radiance reference
 Render's existing offline backing adapter assigns ReferenceBackingUV per vertical pane (local normalized horizontal and Z), then multiplies original emission noise by bounded vertical radiance profile. Only already-emissive backing materials get the extra nodes; day emission remains zero, no new geometry or runtime mechanism. Additive reference_render.backing_light metadata; unchanged contract and dependency graph. Existing recipe blind partitions remain authoritative. No new registered component or stage change.
+
+## Целевые границы World Definition и масштабирования (не активированный ICD)
+- World Definition / ADR-0013: авторские данные, наследование, композиция, стабильные IDs, resolved specs; не меши, симуляция или исполнение сборки. Регистрация и машинный ICD — отдельная согласованная интеграция PR #13.
+- Architecture: геометрические рецепты, семантика поверхностей, сокеты, правила допустимого упрощения; LOD сохраняют габариты, силуэт и привязку. Materials: общие физические профили, текстуры, атласы; не индивидуальные копии без причины.
+- Render: offline построение/экспорт LOD и согласованные манифесты ресурсов. Core: единственный оркестратор, точные входы/выходы и зависимости; раздельные ключи geometry/material/placement, никакого доменного алгоритма внутри Core.
+- Quality: независимо проверяет геометрию, соответствие LOD, хеши, бюджеты и реальную визуальную пользу. Runtime: ограниченный активный набор, выбор LOD, совместное использование ресурсов и симуляция отдельно от рендера; никаких offline генераторов в телефоне. Weather: общий контракт возможностей, не цикл на каждый элемент.
+- Central integration: версии, ownership и совместимость, упаковка и проверка манифестов. Новые поля/ребра/компоненты требуют ADR и согласованной регистрации, а не этого описания. Численные ориентиры ART_DIRECTION §11 не являются gates. Никакой реализации стриминга или расширения S02 в PR #14.
