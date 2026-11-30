@@ -3,6 +3,14 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      compiled_assets:
+        description: 'Consume verified prepared resources; never install Blender; no APK'
+        type: boolean
+        default: false
+      compiled_publish:
+        description: 'Explicit fresh offline producer and publish prepared resources'
+        type: boolean
+        default: false
       grac_reference:
         description: 'Opt-in GRAC diagnostic export and separate reference render (no APK)'
         type: boolean
@@ -50,6 +58,12 @@ on:
       benchmark_phase:
         type: string
         required: true
+      compiled_assets:
+        type: boolean
+        default: false
+      compiled_publish:
+        type: boolean
+        default: false
       asset_layers:
         type: boolean
         default: false
@@ -97,6 +111,7 @@ jobs:
       asset_reused: ${{ steps.asset_restore.outputs.hit }}
       task_mode: ${{ steps.art_run.outputs.task_mode }}
       task_packages: ${{ steps.art_run.outputs.task_packages }}
+      compiled_mode: ${{ steps.compiled_restore.outputs.hit }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -131,10 +146,13 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Validate Asset Compiler diagnostic inputs
-        if: inputs.asset_layers || inputs.asset_task_publish || inputs.benchmark_phase
+        if: inputs.asset_layers || inputs.asset_task_publish || inputs.benchmark_phase || inputs.compiled_assets || inputs.compiled_publish
         env:
           LAYER_MODE: ${{ inputs.asset_layers }}
           PUBLISH_TASKS: ${{ inputs.asset_task_publish }}
+          COMPILED: ${{ inputs.compiled_assets }}
+          COMPILED_PUBLISH: ${{ inputs.compiled_publish }}
+          GRAC_REFERENCE: ${{ inputs.grac_reference }}
           APK: ${{ inputs.package_apk }}
           WORKERS: ${{ inputs.art_workers }}
           EXTRACTED: ${{ inputs.extracted_cache }}
@@ -148,6 +166,7 @@ jobs:
             case "$GOTHAM_ASSET_BENCHMARK" in
               fresh) test "$PUBLISH_TASKS" = true; test "$LAYER_MODE" = false ;;
               reuse) test "$PUBLISH_TASKS" = false; test "$LAYER_MODE" = true ;;
+              compiled) test "$PUBLISH_TASKS" = false; test "$LAYER_MODE" = false; test "$COMPILED" = true ;;
               *) exit 1 ;;
             esac
           else
@@ -161,6 +180,13 @@ jobs:
           test "$EXACT_REUSE" = false
           test -z "$REQUESTED_ART"
           if [[ "$LAYER_MODE" == true ]]; then test "$PUBLISH_TASKS" = false; fi
+          if [[ "$COMPILED" == true ]]; then
+            test "$COMPILED_PUBLISH" = false
+            test "$LAYER_MODE" = false
+            test "$PUBLISH_TASKS" = false
+            test "$GRAC_REFERENCE" != true
+          fi
+          if [[ "$COMPILED_PUBLISH" == true ]]; then test "$COMPILED" = false; test "$LAYER_MODE" = false; fi
       - name: Verify central component lock
         run: |
           python3 tools/integration/verify_components.py --output build/components-resolved.json
@@ -238,25 +264,53 @@ jobs:
             echo "hit=false" >> "$GITHUB_OUTPUT"
             echo "Asset Compiler miss; fresh Blender fallback" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Install ORAS for prepared asset consumption
+        if: inputs.compiled_assets
+        uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Resolve prepared asset package before tool provisioning
+        id: compiled_restore
+        if: inputs.compiled_assets
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          started=$SECONDS
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/compiled-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-compiled-s01"
+          key="$(python3 tools/integration/compiled_assets.py key)"
+          digest="$(oras resolve "$package:key-$key" 2>/dev/null || true)"
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::BLOCKED_ASSET old_01 prepared package key=$key; explicit offline producer required"
+            exit 1
+          fi
+          oras pull "$package@$digest" -o "$RUNNER_TEMP/compiled-pull"
+          python3 tools/integration/compiled_assets.py consume "$RUNNER_TEMP/compiled-pull" "$digest" build/compiled-receipt.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "hit=true" >> "$GITHUB_OUTPUT"
+          echo "Verified prepared assets; restore elapsed=$((SECONDS-started))s; Blender invocations=0" >> "$GITHUB_STEP_SUMMARY"
       - name: Restore blender vendor archive cache
-        if: steps.asset_restore.outputs.hit != 'true'
+        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-toolchain/blender
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
       - name: Restore blender extracted cache (experimental)
-        if: steps.asset_restore.outputs.hit != 'true' && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
+        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-extracted/blender
           key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Install pinned Blender and verify official checksum
-        if: steps.asset_restore.outputs.hit != 'true'
+        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
         shell: bash
         run: bash tools/integration/provision_blender.sh
       - name: Restore exact locked material source seed (run 65)
         id: material_seed
-        if: steps.asset_restore.outputs.hit != 'true'
+        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -266,7 +320,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Pipeline Core — artwork
         id: art_run
-        if: steps.asset_restore.outputs.hit != 'true'
+        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
         shell: bash
         env:
           GOTHAM_MATERIAL_SOURCE_SEED: ${{ steps.material_seed.outcome == 'success' && '1' || '' }}
@@ -341,7 +395,7 @@ jobs:
             build/grac-blender/
           if-no-files-found: error
       - name: Fresh preflight on restored resources (no Blender)
-        if: steps.asset_restore.outputs.hit == 'true'
+        if: steps.asset_restore.outputs.hit == 'true' || steps.compiled_restore.outputs.hit == 'true'
         run: |
           set -euo pipefail
           build/gotham-sdk pipeline run old_01 fast
@@ -357,7 +411,7 @@ jobs:
             cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true'
+        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true' && !inputs.compiled_assets
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/old_01-art.json
@@ -387,6 +441,12 @@ jobs:
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-task-packages
           path: build/asset-task-packages/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: steps.compiled_restore.outputs.hit == 'true'
+        with:
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-compiled-receipt
+          path: build/compiled-receipt.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: steps.asset_restore.outputs.hit == 'true'
@@ -548,7 +608,7 @@ jobs:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-blender-review
           path: build/artwork/
       - uses: actions/download-artifact@v4
-        if: needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
+        if: needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true' && needs.artwork.outputs.compiled_mode != 'true'
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/
@@ -574,6 +634,14 @@ jobs:
           set -euo pipefail
           GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline plan old_01 art > build/current-asset-plan.json
           python3 tools/integration/asset_tasks.py handoff build/current-asset-plan.json build/asset-task-diagnostic/pipeline/old_01-art-assets.json build/asset-task-diagnostic/asset-task-receipts | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/download-artifact@v4
+        if: needs.artwork.outputs.compiled_mode == 'true'
+        with:
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-compiled-receipt
+          path: build/compiled-receipt/
+      - name: Verify prepared asset handoff (no Blender)
+        if: needs.artwork.outputs.compiled_mode == 'true'
+        run: python3 tools/integration/compiled_assets.py handoff build/compiled-receipt/compiled-receipt.json
       - name: Verify artwork and engine component agreement
         run: cmp build/artwork/components-resolved.json build/components-resolved.json
       - name: Install visual review dependencies
@@ -717,7 +785,7 @@ jobs:
     concurrency:
       group: gotham-trusted-art-publication
       cancel-in-progress: false
-    if: (github.event_name == 'workflow_dispatch' || inputs.benchmark_phase == 'fresh') && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
+    if: (github.event_name == 'workflow_dispatch' || inputs.benchmark_phase == 'fresh') && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true' && !inputs.compiled_assets
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -803,6 +871,37 @@ jobs:
             python3 tools/integration/artwork_layers.py verify "$layer" "$RUNNER_TEMP/pull-$layer"
             printf '%s@%s\n' "$package" "$digest" | tee -a "$RUNNER_TEMP/layer-references.txt" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Publish scoped prepared resources after fresh integration
+        if: inputs.compiled_publish
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/compiled_assets.py create "$RUNNER_TEMP/compiled-package" build/asset-compiler-plan.json
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/compiled-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-compiled-s01"
+          key="$(python3 tools/integration/compiled_assets.py key)"
+          tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          (cd "$RUNNER_TEMP/compiled-package" && oras push "$package:$tag" --artifact-type application/vnd.gotham.compiled.s01.v1 --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" manifest.json:application/json materials.zip:application/zip models.zip:application/zip references.zip:application/zip)
+          digest="$(oras resolve "$package:$tag")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          oras pull "$package@$digest" -o "$RUNNER_TEMP/compiled-roundtrip"
+          python3 tools/integration/compiled_assets.py verify "$RUNNER_TEMP/compiled-roundtrip"
+          existing="$(oras resolve "$package:key-$key" 2>/dev/null || true)"
+          if [[ -n "$existing" ]]; then
+            [[ "$existing" =~ ^sha256:[0-9a-f]{64}$ ]]
+            oras pull "$package@$existing" -o "$RUNNER_TEMP/compiled-existing"
+            python3 tools/integration/compiled_assets.py verify "$RUNNER_TEMP/compiled-existing"
+            python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a["facets"]==b["facets"], "same key, different content; no alias replacement"' "$RUNNER_TEMP/compiled-package/manifest.json" "$RUNNER_TEMP/compiled-existing/manifest.json"
+            digest="$existing"
+          else
+            oras tag "$package@$digest" "key-$key"
+            test "$(oras resolve "$package:key-$key")" = "$digest"
+          fi
+          printf '%s@%s\n' "$package" "$digest" | tee "$RUNNER_TEMP/compiled-reference.txt" >> "$GITHUB_STEP_SUMMARY"
       - name: Publish independently keyed Asset Compiler task packages
         if: needs.artwork.outputs.task_packages == 'true'
         env:
@@ -824,4 +923,6 @@ jobs:
             ${{ runner.temp }}/art-layers/index.json
             ${{ runner.temp }}/art-layers/*/manifest.json
             ${{ runner.temp }}/asset-task-references.json
+            ${{ runner.temp }}/compiled-reference.txt
+            ${{ runner.temp }}/compiled-package/manifest.json
           if-no-files-found: error

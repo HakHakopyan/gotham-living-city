@@ -163,3 +163,6 @@ Owner approved Blender-free ordinary pipeline. ADR-0028 and CI-13 define separat
 
 ### EC14 — compiled resource registry contract
 Scoped producer source key, immutable archive facets materials/models/references with verified dependency keys, exact inventory, source closure, producer provenance and hash checks; explicit consumer receipt, independent handoff checks. No Blender fallback. First S01 package transport groups three facets into one OCI digest; independent transport and arbitrary asset catalog still follow. CI/real registry verification pending.
+
+### EC15–EC16 — explicit offline producer and Blender-free consumer pilot
+Existing Android integration reusable workflow: explicit compiled_publish publishes prepared facets after fresh art and engine checks; compiled_assets resolves verified package before Blender provisioning, fails on absent package, skips all Blender install/art tasks, runs fresh preflight, transfers separate compiled receipt, verifies handoff and runs unchanged Godot/visual checks. Existing component-packages marker triggers same-SHA producer then independent consumer, no APK. Ordinary PR remains fresh until controlled pilot passes; EC13 prepared surface exporter remains diagnostic until S01 binding and equivalence. No release promotion.

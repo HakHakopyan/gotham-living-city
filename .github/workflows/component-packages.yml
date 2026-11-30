@@ -343,3 +343,33 @@ jobs:
           name: grac-restore-evidence
           path: build/grac-restore/
           if-no-files-found: error
+
+  ec16-produce:
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run EC16 Blender-free consumer benchmark'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/android-preview.yml
+    with:
+      benchmark_phase: fresh
+      asset_task_publish: true
+      compiled_publish: true
+      package_apk: false
+      art_workers: '1'
+
+  ec16-consume:
+    needs: ec16-produce
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run EC16 Blender-free consumer benchmark'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/android-preview.yml
+    with:
+      benchmark_phase: compiled
+      compiled_assets: true
+      package_apk: false
+      art_workers: '1'
