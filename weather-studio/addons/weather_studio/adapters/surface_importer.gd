@@ -51,12 +51,15 @@ func attach(root: Node3D, instance_id: String, data: Dictionary, glb_path: Strin
 			var n: Variant = row.get(field)
 			if not (n is float or n is int) or not is_finite(float(n)) or n < 0 or n > 1:
 				return false
-		prepared.append({"target":target,"id":StringName(instance_id + "/" + sid),"bounds":AABB(low,size)})
+		prepared.append({"target":target,"id":StringName(instance_id + "/" + sid),"bounds":AABB(low,size),"retention":row["snow_retention"],"absorption":row["water_absorption"],"drainage":row["drainage_per_second"]})
 	var added: Array[WeatherSurfaceProxy] = []
 	for row in prepared:
 		var surface := WeatherSurfaceProxy.new()
 		surface.surface_id = row["id"]
 		surface.bounds = row["bounds"]
+		surface.snow_retention = row["retention"]
+		surface.water_absorption = row["absorption"]
+		surface.drainage_per_second = row["drainage"]
 		row["target"].add_child(surface)
 		if not _registry.register_surface(surface):
 			surface.free()
