@@ -14,7 +14,10 @@ func TestRegistryPartialReuse(t *testing.T){
  if e=PublishRegistry(s,p,remote);e!=nil{t.Fatal(e)};if len(remote.published)!=2||remote.published[0]!=lk{t.Fatal("not dependency first")}
  other,e:=OpenCAS(filepath.Join(t.TempDir(),"b"));if e!=nil{t.Fatal(e)}
  b:=NewBuilder(p,NewRegistryStore(other,p,remote),nil,1);out,e:=b.Resolve(context.Background(),pk);if e!=nil||out.Record.Digest!=a.Record.Digest||b.Stats().Built!=0{t.Fatal("remote restore",e)}
+ // Copy the edge slice: the original recipe must remain bound to its original key.
+ parent.Edges=append([]Edge(nil),parent.Edges...)
  parent.Edges[0].Transform=worlddefinition.Transform{TranslationCM:[3]float64{200,0,0}};newKey,_:=RecipeKey(parent)
+ if original,e:=RecipeKey(p.Nodes[pk]);e!=nil||original!=pk{t.Fatal("original plan mutated",e)}
  p2:=Plan{Nodes:map[Key]Recipe{lk:leaf,newKey:parent},Roots:[]Key{newKey}}
  third,e:=OpenCAS(filepath.Join(t.TempDir(),"c"));if e!=nil{t.Fatal(e)}
  b=NewBuilder(p2,NewRegistryStore(third,p2,remote),c,1);out,e=b.Resolve(context.Background(),newKey)

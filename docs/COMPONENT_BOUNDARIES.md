@@ -140,3 +140,5 @@ Every production build unit in the canonical submodule lock must have a matching
 
 ### Versioned public contract compatibility (ADR-0033)
 `validate_compatibility.py` checks bounded static Go declarations, JSON wire fields/schemas and real S01 task IO from both current and exact baseline Go plans. `docs/examples/compatibility-policy.json` pins the verified baseline and exact reviewed migration records; versions and dependencies remain in canonical locks. Changes that cannot be established additive require explicit migration, version bumps and consumer updates. Report `build/compatibility-validation.json`; no semantic or device acceptance claim.
+
+C09–C13/O1 evidence: full/compact repeat 46456342246 verified independently, 2003/4 files, exact source 4ed893f84e34b9b68add0e72a226bb52e1d09e53. No interface change, no gate relaxation; C13 remains deferred. Details in CI_OPTIMIZATION.

@@ -7,7 +7,19 @@ import tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def run(*args, cwd=ROOT, env=None):
-    return subprocess.check_output(args,cwd=cwd,env=env,text=True)
+    try:
+        return subprocess.check_output(args,cwd=cwd,env=env,text=True,stderr=subprocess.STDOUT)
+    except subprocess.CalledProcessError as exc:
+        # Keep the actual failing validator/test output before the temp clone is removed.
+        print(exc.output or "", flush=True)
+        if env and "RUNNER_TEMP" in env:
+            report=Path(os.environ["RUNNER_TEMP"])/"cp04-report"
+            report.mkdir(exist_ok=True)
+            (report/"failed-command.log").write_text(exc.output or "")
+            route=Path(env["RUNNER_TEMP"])/"gotham-profile/route.json"
+            if route.is_file():
+                (report/"failed-route.json").write_bytes(route.read_bytes())
+        raise
 def bump(s):
     a,b,c=map(int,s.split("."));return f"{a}.{b}.{c+1}"
 def update(path, obj):

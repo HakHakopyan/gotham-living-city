@@ -393,6 +393,7 @@ jobs:
       - name: Verify actual committed narrow and mixed diffs
         run: python3 tools/integration/probe_ci_route.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: cp04-route-evidence
           path: ${{ runner.temp }}/cp04-report/
