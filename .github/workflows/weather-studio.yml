@@ -1,14 +1,14 @@
 name: Weather Studio
 on:
   push:
-    branches: [feature/weather-studio]
+    branches: [feature/weather-studio, feature/component-integration]
     paths: ['weather-studio/**', '.github/workflows/weather-studio.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   weather:
-    if: github.ref == 'refs/heads/feature/weather-studio'
+    if: github.ref == 'refs/heads/feature/weather-studio' || github.ref == 'refs/heads/feature/component-integration'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:

@@ -14,6 +14,8 @@
 | [ADR-0008](0008-isolated-blender-pair.md) | Ограниченный параллелизм Blender | Accepted; эксперимент pending |
 | [ADR-0009](0009-hero-key-light-ab.md) | Контролируемый A/B направленного ночного света на hero | Accepted; verification pending |
 
+| [ADR-0014](0014-weather-studio-staged-integration.md) | Изолированная интеграция Weather Studio | Accepted; verification pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила
