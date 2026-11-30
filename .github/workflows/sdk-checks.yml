@@ -16,6 +16,11 @@ on:
       - '.github/workflows/sdk-checks.yml'
       - 'tools/**'
       - 'city/**'
+      - 'engine/**'
+      - 'shaders/**'
+      - 'tests/**'
+      - 'assets/materials/**'
+      - '.github/workflows/**'
       - 'project.godot'
       - 'export_presets.cfg'
   workflow_dispatch:
@@ -44,6 +49,18 @@ jobs:
         run: |
           python3 ../tools/integration/verify_components.py
           python3 -m unittest discover -s ../tools/integration -p 'test_*.py'
+      - name: Validate static architecture import boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ../tools/integration/validate_import_boundaries.py --output ../build/import-boundary-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-import-boundary-validation
+          path: build/import-boundary-validation.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Test architecture modules without Blender
         run: python3 -m unittest discover -s ../tools/blender -p 'test_*.py'
       - name: Test material catalog and calibration

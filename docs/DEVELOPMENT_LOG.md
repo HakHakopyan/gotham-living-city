@@ -181,3 +181,6 @@ Owner approved following DOC-01. Added offline standard-library validator for tr
 
 ### DOC-03 — explicit architecture unit verification (30.11.2026)
 DOC-02 confirmed: SDK 46489816597, artifact 15409799399, 76 Markdown files, 255 local links, 34 ADRs, 5 CI profiles, PASS; all four PR checks green. Owner approved unit contract completeness. Added ADR-0030, verification-only mapping for 11 production build units, actual Go plan/lock reconciliation and real CI step/test references, unit regression tests, SDK validation/report. Existing ownership, version and dependency checks reused; no runtime or lock modifications. Reference check is not execution evidence. CI pending on new checkout.
+
+### DOC-04 — automatic static import boundary enforcement (30.11.2026)
+Owner approved. Added ADR-0031, Go parser helper, Python AST and literal Godot resource checks against canonical component/unit locks, negative/positive tests, automatic SDK CI step and report; widened SDK path triggers for engine/shaders/tests/materials/workflows. Code edges direct, data transitive, generated handoff separate; no dynamic closure claim. Base 35ecfad8ceb010459031d43fd98e594d1ef11fcc; no component source/lock or runtime changes. Actual new CI pending.
