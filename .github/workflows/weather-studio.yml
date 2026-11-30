@@ -19,7 +19,10 @@ jobs:
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth libgl1-mesa-dri ffmpeg python3-pil
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri ffmpeg python3-pil python3-jsonschema
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/blender.tar.xz" https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
@@ -38,6 +41,16 @@ jobs:
           grep -q 'SDK contract tests PASS' "$RUNNER_TEMP/weather-evidence/test_component_sdk.log"
           grep -q 'Weather surface tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather_surface.log"
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$RUNNER_TEMP/weather-evidence/"*.log; then exit 1; fi
+      - name: Blender GLB surface roundtrip
+        run: |
+          set -euxo pipefail
+          evidence="$RUNNER_TEMP/weather-evidence"
+          mkdir "$evidence/roundtrip"
+          blender --background --factory-startup --python-exit-code 1 --python weather-studio/tools/export_surface.py -- "$evidence/roundtrip" 2>&1 | tee "$evidence/export.log"
+          /usr/bin/python3 weather-studio/tools/validate_surface.py "$evidence/roundtrip"
+          timeout 90 Godot_v4.5.1-stable_linux.x86_64 --headless --path weather-studio --script res://tests/test_surface_roundtrip.gd -- "$evidence/roundtrip" 2>&1 | tee "$evidence/roundtrip.log"
+          grep -q 'Blender GLB surface roundtrip PASS' "$evidence/roundtrip.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/roundtrip.log"; then exit 1; fi
       - name: Capture actual Godot frames twice
         run: |
           set -euxo pipefail
