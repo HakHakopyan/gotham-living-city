@@ -206,3 +206,6 @@ Owner explicitly authorized implementation, no EC20/load tests. DOC-05a SDK 4650
 
 ### WL-CIN evidence — capture integration
 01.12.2026 / PR #13 / base 293ea035d52711eb88b929221bc1c2a66ff1b67c. Add explicit diagnostic capture/upload to existing engine workflow, exact one-time PR marker, independent receipt and PNG/hash verification. Declare actual render->world_definition dependency and unit edge; downstream versions updated without changing component source blobs. SDK #107 failure recorded in BUILD_TROUBLESHOOTING. No new workflow or gate relaxation. Actual frames pending; protect active CI before publication.
+
+### WL-APK01 — owner-requested Android diagnostic
+01.12.2026 / isolated branch diagnostic/world-lab-apk-20261201 / base 8867b96233cf2e707e411c5629d4ebb8713302b7. Direct World Lab launch, touch controls and FPS, separate Android package, versioned APK, existing workflow with explicit bounded PR provisioning and export. Fixture included and checked; no central or prod change. Exact pins updated; CI and physical acceptance pending.

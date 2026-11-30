@@ -38,16 +38,16 @@
     },
     {
       "id": "render",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "293ea035d52711eb88b929221bc1c2a66ff1b67c"
+        "base_commit": "8867b96233cf2e707e411c5629d4ebb8713302b7"
       },
       "dependencies": {
         "architecture": "0.1.1",
         "materials": "0.1.1",
-        "runtime": "0.1.3",
+        "runtime": "0.1.4",
         "world_definition": "0.1.4"
       },
       "files": {
@@ -67,16 +67,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "293ea035d52711eb88b929221bc1c2a66ff1b67c"
+        "base_commit": "8867b96233cf2e707e411c5629d4ebb8713302b7"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.8",
-        "runtime": "0.1.3"
+        "render": "0.1.9",
+        "runtime": "0.1.4"
       },
       "files": {
         "tests/preview_checks.gd": "b79d8f4d270a83b5f38aa877e32ef59156d15b6b",
@@ -90,18 +90,18 @@
     },
     {
       "id": "core",
-      "version": "0.1.27",
+      "version": "0.1.28",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "293ea035d52711eb88b929221bc1c2a66ff1b67c"
+        "base_commit": "8867b96233cf2e707e411c5629d4ebb8713302b7"
       },
       "dependencies": {
         "architecture": "0.1.1",
         "materials": "0.1.1",
-        "render": "0.1.8",
-        "quality": "0.1.6",
-        "runtime": "0.1.3",
+        "render": "0.1.9",
+        "quality": "0.1.7",
+        "runtime": "0.1.4",
         "world_definition": "0.1.4"
       },
       "files": {
@@ -147,11 +147,11 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c586113a232a19188e273b7e1ea9cf5f4472ffa1"
+        "base_commit": "8867b96233cf2e707e411c5629d4ebb8713302b7"
       },
       "dependencies": {
         "materials": "0.1.1",
@@ -175,14 +175,14 @@
         "engine/camera/camera_route.gd": "33ecdc6964f2f84ecda8e366fb23b8aca243c928",
         "engine/camera/street_route.gd": "28e44803ddbe16a2e9f9d536ace1b174ee079b1a",
         "engine/lighting/day_cycle.gd": "38b50db1bc6f33a1f4a874b701a817f05a47fb1b",
-        "export_presets.cfg": "7ff7ce3b33ff503000bc03b8decdbc87876e9ddd",
-        "project.godot": "113d51762713afaa20c96f7d56cfc104a4e53802",
+        "export_presets.cfg": "2a3d3f964a8f532b9954b71ec7dcc482b9a731d8",
+        "project.godot": "4e4dddaf7fab441168b7c33e3b28a6e3ca041b10",
         "shaders/distant_facade.gdshader": "e6dc2ea355457744620934e2ed9b0d5948a8c28b",
         "shaders/masonry.gdshader": "f3055d7274cf16721c3f52cdbdba2a44a3edb06a",
         "shaders/storm_rain.gdshader": "b749e3c7a566cb69d6d2c0f1960d7e7a4855246b",
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e",
-        "city/world_lab.gd": "44ff3e3dea6b1bfc4a680e90fc1c688489865af3",
+        "city/world_lab.gd": "6fdd19150127df9e160a9e034935a304f4561ab4",
         "city/world_lab.tscn": "ef05469fb273f25f3cb960b7d2e87bcb3803ab30"
       }
     },
