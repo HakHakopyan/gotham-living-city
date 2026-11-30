@@ -91,6 +91,24 @@ jobs:
           cp ../build/world-definition/resolved.json "$RUNNER_TEMP/definition-first.json"
           GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 definition
           cmp "$RUNNER_TEMP/definition-first.json" ../build/world-definition/resolved.json
+      - name: GRAC cold/warm geometry and local package equivalence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../build/grac-evidence
+          catalog=world-definition/old_01.assets.json
+          ./gotham grac plan "$catalog" > ../build/grac-evidence/plan.json
+          ./gotham grac ab "$catalog" "$RUNNER_TEMP/grac-cold" "$RUNNER_TEMP/grac-mesh" | tee ../build/grac-evidence/local-ab.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/grac-mesh/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          python3 ../tools/integration/compare_grac_geometry.py "${meshes[0]}" | tee ../build/grac-evidence/geometry.json
+          ./gotham grac pack "$catalog" "$RUNNER_TEMP/grac-cold" "$RUNNER_TEMP/grac-pack"
+          ./gotham grac unpack "$catalog" "$RUNNER_TEMP/grac-import" "$RUNNER_TEMP/grac-pack" | tee ../build/grac-evidence/import.json
+          ./gotham grac build "$catalog" "$RUNNER_TEMP/grac-import" "$RUNNER_TEMP/grac-restored" | tee ../build/grac-evidence/restored.json
+          python3 -c 'import json,pathlib; p=pathlib.Path("../build/grac-evidence"); a=json.loads((p/"local-ab.json").read_text()); b=json.loads((p/"restored.json").read_text()); assert a["first"]["built"]>0 and a["warm"]["built"]==0 and b["first"]["built"]==0 and a["roots"]==b["roots"]'
+          cp "${meshes[0]}" ../build/grac-evidence/old_01.mesh.json
+          cat ../build/grac-evidence/local-ab.json ../build/grac-evidence/geometry.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-sdk-plan-${{ matrix.os }}
@@ -105,5 +123,6 @@ jobs:
             build/build-environment.json
             build/world-definition/resolved.json
             build/pipeline/old_01-definition.json
+            build/grac-evidence/
           if-no-files-found: error
           retention-days: 14

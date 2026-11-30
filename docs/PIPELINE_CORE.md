@@ -89,3 +89,5 @@ Use the existing gotham pipeline plan old_01 art and pipeline run old_01 art, no
 
 ### Scoped candidate packages (ADR-0025, Core 0.1.13)
 `GOTHAM_ART_WORKERS=1 GOTHAM_ASSET_TASKS=1 gotham pipeline assets old_01 art` uses the existing run loop, no second executor. Only materials, lab_blender, hero_blender can consult the authenticated registry adapter. Exit 3 = verified clean miss, normal Action runs; any other failure blocks. REUSED_VERIFIED status is distinct from PASS. Fresh art validation and art_package always execute. Journal old_01-art-assets.json is DIAGNOSTIC_PASS, not TECHNICAL_PASS. Full build paths and task graph unchanged. The central CI captures candidate environment and exact task keys; GHCR transport and fresh producer/consumer equivalence still need real manual runs.
+
+GRAC diagnostic CLI is part of the existing Go SDK; see RECURSIVE_ASSET_COMPILER.md. `gotham grac plan|ab|build|pack|unpack|pull` on `world-definition/old_01.assets.json` uses typed recipe graph, local CAS and immutable packs, centimetre Mesh IR v2. The existing CI invokes it as a bounded diagnostic; no default art execution skip yet.

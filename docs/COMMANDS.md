@@ -56,3 +56,13 @@ GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline run old_01 art
 GOTHAM_ART_WORKERS=2 build/gotham-sdk pipeline run old_01 art
 ```
 Use a separate clean checkout per acceptance run. 1 = isolated serial, 2 = isolated pair; unset = legacy. The same validators and fresh generated resources apply. CI PR and manual dispatch default to 1; manual dispatch can choose 2 for diagnostics. Affected plan remains diagnostic only.
+
+### GRAC diagnostic commands
+From the repository root, using the existing built SDK:
+```sh
+build/gotham-sdk grac plan world-definition/old_01.assets.json
+build/gotham-sdk grac ab world-definition/old_01.assets.json /tmp/grac-cas /tmp/grac-out
+build/gotham-sdk grac pack world-definition/old_01.assets.json /tmp/grac-cas /tmp/grac-package
+build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-import /tmp/grac-package
+```
+`grac pull` accepts a verified immutable GHCR digest; only trusted CI publication. Diagnostic only; no release authorization.

@@ -3,6 +3,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      grac_reference:
+        description: 'Opt-in GRAC diagnostic export and separate reference render (no APK)'
+        type: boolean
+        default: false
       core_auto:
         description: 'Opt-in verified cross-run Core package lookup (diagnostic until repeat validated)'
         type: boolean
@@ -287,6 +291,31 @@ jobs:
             python3 tools/integration/compare_artwork_restore.py "$RUNNER_TEMP/art-restored" > build/art-restore-comparison.json
             cat build/art-restore-comparison.json >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: GRAC diagnostic export and independent reference render
+        if: github.event_name == 'workflow_dispatch' && inputs.grac_reference && !inputs.package_apk && !inputs.asset_reuse && !inputs.asset_layers
+        shell: bash
+        run: |
+          set -euo pipefail
+          catalog=world-definition/old_01.assets.json
+          mkdir -p build/grac-evidence
+          build/gotham-sdk grac ab "$catalog" "$RUNNER_TEMP/grac-cas" "$RUNNER_TEMP/grac-mesh" | tee build/grac-evidence/ab.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/grac-mesh/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          python3 tools/integration/compare_grac_geometry.py "${meshes[0]}" | tee build/grac-evidence/geometry.json
+          GOTHAM_GRAC_PHASE=export GOTHAM_GRAC_MESH="${meshes[0]}" blender --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/grac_bridge.py
+          GOTHAM_GRAC_PHASE=render blender --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/grac_bridge.py
+          test -s build/grac-blender/old_01.glb
+          test -s build/grac-blender/reference/day.png
+          test -s build/grac-blender/reference/night.png
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.grac_reference && !inputs.package_apk && !inputs.asset_reuse && !inputs.asset_layers
+        with:
+          name: gotham-grac-reference-diagnostic
+          path: |
+            build/grac-evidence/
+            build/grac-blender/
+          if-no-files-found: error
       - name: Fresh preflight on restored resources (no Blender)
         if: steps.asset_restore.outputs.hit == 'true'
         run: |

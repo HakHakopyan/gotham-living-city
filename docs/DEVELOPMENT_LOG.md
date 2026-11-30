@@ -148,3 +148,6 @@ Base c848727a570240854de28be3b43bc156e169e722; owner chose centimetres for city 
 
 ### EC09 — separated Blender export and rendering
 Base 347ebcaeb5d2e936008cccadcc4e2acfa4e3bf99; PR #13. Shared legacy Blender adapter refactored into preparation, export, reference rendering and manifest functions, preserving its default production entry point and settings. New diagnostic bridge consumes GRAC Mesh IR centimetres, converts to metres at binding/export, saves separate model.blend and runs reference render independently. Render 0.1.5, quality 0.1.3, Core 0.1.20. No production GRAC promotion; actual legacy and new adapter equivalence pending.
+
+### EC10 — GRAC controlled CI integration
+Base e3b101bfd137e2b73055d4d98ffbae9718819442; PR #13. Existing SDK CI executes actual old_01 cold/warm geometry and immutable pack roundtrip with exact raw-face oracle. Existing Component packages workflow adds one-time trusted marker/manual publish and independent read-only GHCR restore, same SHA, compare actual mesh and zero builds on restore. Existing Android workflow manual grac_reference opt-in uses diagnostic export/reference separate from legacy outputs, no APK. No new workflow or default runtime promotion. EC01–EC10 staged implementation committed; actual CI, compatibility and net-benefit gates pending.
