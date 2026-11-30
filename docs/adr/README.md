@@ -17,6 +17,8 @@
 | [ADR-0013](0013-world-definition.md) | World Definition и контекстный фрагмент улицы | Accepted design; integration pending |
 | [ADR-0014](0014-weather-studio-staged-integration.md) | Изолированная интеграция Weather Studio | Accepted; verification pending |
 
+| [ADR-0015](0015-component-ci-contract.md) | Component CI contracts and diagnostic profiles | Accepted direction; implementation pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "scope": "diagnostic_only",
+  "execution_authorized": false,
+  "full_clean_required": true,
+  "ownership_source": "components.lock.json",
+  "unknown_change": "full",
+  "profiles": {
+    "fast": {
+      "pipeline": "fast",
+      "acceptance": false
+    },
+    "component": {
+      "acceptance": false
+    },
+    "visual": {
+      "acceptance": false
+    },
+    "full": {
+      "acceptance": true,
+      "clean_repeat": true
+    }
+  },
+  "components": [
+    {
+      "id": "architecture",
+      "source": "lock",
+      "profiles": [
+        "fast",
+        "component",
+        "full"
+      ],
+      "checks": [
+        "sdk-checks.yml"
+      ],
+      "outputs": [
+        "component-source-probe.json"
+      ]
+    },
+    {
+      "id": "materials",
+      "source": "lock",
+      "profiles": [
+        "fast",
+        "component",
+        "full"
+      ],
+      "checks": [
+        "sdk-checks.yml",
+        "android-preview.yml"
+      ],
+      "outputs": [
+        "gotham-runtime-assets"
+      ]
+    },
+    {
+      "id": "render",
+      "source": "lock",
+      "profiles": [
+        "visual",
+        "full"
+      ],
+      "checks": [
+        "android-preview.yml",
+        "lighting-studio.yml"
+      ],
+      "outputs": [
+        "gotham-blender-review",
+        "gotham-lighting-studio-*"
+      ]
+    },
+    {
+      "id": "quality",
+      "source": "lock",
+      "profiles": [
+        "fast",
+        "full"
+      ],
+      "checks": [
+        "sdk-checks.yml",
+        "android-preview.yml"
+      ],
+      "outputs": [
+        "gotham-pipeline-art-journal",
+        "gotham-pipeline-engine-journal"
+      ]
+    },
+    {
+      "id": "runtime",
+      "source": "lock",
+      "profiles": [
+        "component",
+        "full"
+      ],
+      "checks": [
+        "godot-checks.yml",
+        "android-preview.yml"
+      ],
+      "outputs": [
+        "signed APK",
+        "integration-manifest.json"
+      ]
+    },
+    {
+      "id": "core",
+      "source": "lock",
+      "profiles": [
+        "fast",
+        "full"
+      ],
+      "checks": [
+        "sdk-checks.yml",
+        "android-preview.yml"
+      ],
+      "outputs": [
+        "gotham-sdk-plan-*"
+      ]
+    },
+    {
+      "id": "weather",
+      "source": "research_only",
+      "inputs": [
+        "weather-studio/**",
+        ".github/workflows/weather-studio.yml",
+        "toolchain.lock.json",
+        "tools/integration/toolchain.py"
+      ],
+      "dependencies": [
+        "shared_toolchain"
+      ],
+      "profiles": [
+        "component",
+        "visual",
+        "full"
+      ],
+      "checks": [
+        "weather-studio.yml"
+      ],
+      "outputs": [
+        "weather-lab-*",
+        "SHA256SUMS.txt",
+        "weather-cycle.mp4",
+        "cinematic-snow.mp4"
+      ]
+    }
+  ],
+  "notes": "Draft inventory, not complete input closure; wildcard outputs are descriptive, not executable paths. Existing workflow validators and Core DAG remain authoritative."
+}

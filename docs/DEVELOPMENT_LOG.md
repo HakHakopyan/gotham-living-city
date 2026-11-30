@@ -71,3 +71,6 @@ Owner explicitly authorized selective transfer from PR #14 into PR #13. Base ec3
 
 ### W03a — cinematic weather research (30.11.2026)
 Owner authorized transfer of 91d8f5767c7c7cedb813a28115cf23643c7eb38e onto 666af50373e7a52d250f9b6c34d08d36035e09df; preserve W-INT02. Weather 0.1.4-dev, isolated research only; see weather-studio/docs/ARCHITECTURE.md and ADR 0007. Actual candidate CI, repeat, video and mobile evidence pending. No root runtime, component pins, facade or S02 changes.
+
+### C09a / C10a / O1 — CI-only optimization (30.11.2026)
+Owner explicitly prioritizes CI only. Base 83c896d0301bd61fa03408d53b954578fb44c147, PR #13; contract draft and ADR-0015, shared exact verified archive cache for Weather and separate review artifact. Full evidence and all gates retained, no component source/lock or weather appearance change. CI PENDING; next validate cache hits/size/time, implement diagnostic Go impact and capture profiles; do not claim acceleration without measured evidence.

@@ -2,7 +2,7 @@ name: Weather Studio
 on:
   push:
     branches: [feature/weather-studio, feature/component-integration]
-    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml']
+    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,16 @@ jobs:
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Restore Blender vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/blender
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
+      - name: Restore Godot vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Install pinned Blender and Godot with display dependencies
         run: |
           set -euxo pipefail
@@ -23,10 +33,10 @@ jobs:
           cp toolchain.lock.json "$RUNNER_TEMP/weather-evidence/toolchain.lock.json"
           sudo apt-get update
           sudo apt-get install -y xvfb xauth libgl1-mesa-dri ffmpeg python3-pil python3-jsonschema
-          blender_archive="$(python3 tools/integration/toolchain.py blender 4.2.9 "$RUNNER_TEMP/weather-toolchain/blender")"
+          blender_archive="$(python3 tools/integration/toolchain.py blender 4.2.9 "$RUNNER_TEMP/gotham-toolchain/blender")"
           tar -xf "$blender_archive" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
-          godot_archive="$(python3 tools/integration/toolchain.py godot 4.5.1-stable "$RUNNER_TEMP/weather-toolchain/godot")"
+          godot_archive="$(python3 tools/integration/toolchain.py godot 4.5.1-stable "$RUNNER_TEMP/gotham-toolchain/godot")"
           unzip -q "$godot_archive" -d "$RUNNER_TEMP/godot"
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
       - name: Import and run contract tests
@@ -85,3 +95,15 @@ jobs:
           name: weather-lab-${{ github.run_id }}-r${{ github.run_attempt }}
           path: ${{ runner.temp }}/weather-evidence
           if-no-files-found: error
+      - name: Publish compact review videos
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weather-review-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/weather-evidence/snow.mp4
+            ${{ runner.temp }}/weather-evidence/weather-cycle.mp4
+            ${{ runner.temp }}/weather-evidence/cinematic-snow.mp4
+            ${{ runner.temp }}/weather-evidence/source-commit.txt
+          if-no-files-found: error
+          compression-level: 0
