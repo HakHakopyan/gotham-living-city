@@ -31,6 +31,18 @@ func _frame_difference(a: Image, b: Image) -> float:
 		total += absf(float(x[i])-float(y[i]))
 	return total/float(x.size())
 
+func _apply_lighting(day: bool, env: Environment, moon: DirectionalLight3D, fill: OmniLight3D, rim: DirectionalLight3D, glazing: Dictionary) -> Dictionary:
+	env.background_color = Color("#778b9c") if day else Color("#182538")
+	env.ambient_light_color = Color("#a5bacd") if day else Color("#637d9d")
+	env.ambient_light_energy = 0.65 if day else 0.36
+	moon.light_color = Color("#fff1da") if day else Color("#a6c5ff")
+	moon.light_energy = 1.1 if day else 0.52
+	fill.light_energy = 0.0 if day else 2.0
+	rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
+	rim.light_energy = 0.24 if day else 0.15
+	HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
+	return {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"rim_energy":rim.light_energy,"exposure":env.tonemap_exposure,"background":env.background_color.to_html()}
+
 func _capture() -> void:
 	if DisplayServer.get_name() == "headless":
 		_fail("Capture requires a real rendering device")
@@ -108,16 +120,7 @@ func _capture() -> void:
 	var settings: Dictionary = {}
 	for mode: String in ["night","day"]:
 		var day: bool = mode == "day"
-		env.background_color = Color("#778b9c") if day else Color("#182538")
-		env.ambient_light_color = Color("#a5bacd") if day else Color("#637d9d")
-		env.ambient_light_energy = 0.65 if day else 0.36
-		moon.light_color = Color("#fff1da") if day else Color("#a6c5ff")
-		moon.light_energy = 1.1 if day else 0.52
-		fill.light_energy = 0.0 if day else 2.0
-		rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
-		rim.light_energy = 0.24 if day else 0.15
-		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
-		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"rim_energy":rim.light_energy,"exposure":env.tonemap_exposure,"background":env.background_color.to_html()}
+		settings[mode] = _apply_lighting(day, env, moon, fill, rim, glazing)
 		var views: Array = manifest["views"]
 		for i: int in range(views.size()):
 			camera.position = _vec(views[i]["position"])
@@ -145,6 +148,44 @@ func _capture() -> void:
 			if second.save_png(out+"/"+mode+suffix+".png") != OK:
 				_fail("Failed writing screenshot")
 				return
+	# Diagnostic only, after all six unchanged official captures. ABBA
+	# repeats at each camera distinguish light response from warmup/order noise.
+	# Nothing is promoted to runtime or the existing baseline.
+	_apply_lighting(false, env, moon, fill, rim, glazing)
+	var ab_base: float = moon.light_energy
+	var ab_candidate: float = ab_base * 1.5
+	var ab_order: Array[String] = ["a1", "b1", "b2", "a2"]
+	var ab_stability: Dictionary = {}
+	var ab_views: Array = manifest["views"]
+	for i: int in range(ab_views.size()):
+		camera.position = _vec(ab_views[i]["position"])
+		camera.look_at(_vec(ab_views[i]["target"]), Vector3.UP)
+		for sample: String in ab_order:
+			moon.light_energy = ab_candidate if sample.begins_with("b") else ab_base
+			for frame: int in range(WARMUP_FRAMES):
+				await process_frame
+				await RenderingServer.frame_post_draw
+			var ab_first := viewport.get_texture().get_image()
+			if ab_first.is_empty():
+				_fail("Empty A/B render")
+				return
+			for frame: int in range(4):
+				await process_frame
+				await RenderingServer.frame_post_draw
+			var ab_second := viewport.get_texture().get_image()
+			if ab_second.is_empty():
+				_fail("Empty repeat A/B render")
+				return
+			var ab_name: String = "ab_night_%d_%s" % [i+1, sample]
+			var ab_diff: float = _frame_difference(ab_first, ab_second)
+			ab_stability[ab_name] = ab_diff
+			if ab_diff > STABILITY_LIMIT:
+				_fail("Unstable A/B capture "+ab_name+": "+str(ab_diff))
+				return
+			if ab_second.save_png(out+"/"+ab_name+".png") != OK:
+				_fail("Failed writing A/B capture "+ab_name)
+				return
+	info["hero_lighting_ab"] = {"schema":1,"variable":"night.key_energy","order":ab_order,"baseline_key_energy":ab_base,"candidate_key_energy":ab_candidate,"within_capture_stability":ab_stability}
 	info["lighting"] = settings
 	info["within_run_stability"] = stability
 	var meta := FileAccess.open(out+"/metadata.json",FileAccess.WRITE)

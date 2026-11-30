@@ -26,6 +26,7 @@
         "city/pbr_materials.gd",
         "tools/visual/capture_hero.gd",
         "tools/visual/check_frames.py",
+        "tools/visual/check_hero_lighting_ab.py",
         "project.godot",
         "tools/blender/architecture.py",
         "tools/blender/old_01_geometry.py",

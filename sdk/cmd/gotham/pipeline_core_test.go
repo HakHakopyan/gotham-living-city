@@ -142,3 +142,18 @@ func TestBlenderIsolatedAdapterExec(t *testing.T){
   }
  })}
 }
+
+func TestHeroLightingDiagnosticContract(t *testing.T){
+ a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ contains:=func(files []string,want string)bool{for _,p:=range files{if p==want{return true}};return false}
+ for _,mode:=range []string{"engine","review","art","fast","lighting"}{
+  tasks,err:=pipelineTasks(t.TempDir(),mode,a);if err!=nil{t.Fatal(mode,err)}
+  byID:=map[string]pipelineTask{};for _,p:=range tasks{byID[p.ID]=p}
+  if mode!="engine"&&mode!="review"{if _,ok:=byID["hero_godot"];ok{t.Fatal("diagnostic in unrelated profile",mode)};continue}
+  render,quality:=byID["hero_godot"],byID["hero_compare"]
+  if len(heroABFrames("build/godot-review"))!=12{t.Fatal("expected 12 ABBA frames")}
+  for _,p:=range heroABFrames("build/godot-review"){if !contains(render.Outputs,p)||!contains(quality.Inputs,p){t.Fatal("missing diagnostic handoff",p)}}
+  if !contains(quality.Outputs,"build/visual-review/hero-lighting-ab.json")||!contains(quality.Outputs,"build/visual-review/hero-lighting-ab.png"){t.Fatal("missing diagnostic outputs")}
+  if !contains(quality.Deps,"hero_godot")||render.ResumeSafe||quality.ResumeSafe{t.Fatal("diagnostic must be freshly validated")}
+ }
+}

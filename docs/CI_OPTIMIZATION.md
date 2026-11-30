@@ -202,3 +202,21 @@ Local Linux Go 1.23.2 fixture with the exact modified pipeline_core.go and new w
 Baseline #79 sequential non-isolated pair 123.225 / 110.060 s, jobs 486 / 410 s. No measured parallel benefit; runner variance large, CPU utilization/peak memory not measured, no causal attribution. Same SHA parallel repeats: identical GLB, six Blender mean luma deltas below 0.001 (0–255), Godot six views +8.121 to +30.827, actual sheets reviewed. Cause unknown; not proof of parallelism causing brightness variation.
 
 Decision: keep Core 0.1.7 checked staging; CI PR and workflow_dispatch default to isolated serial (1), parallel (2) diagnostic opt-in. Connector has no workflow_dispatch action; compare new PR run with unchanged component/toolchain pins, only workflow and docs differ, not identical checkout SHA. Full serial CI/repeat pending; no claim of faster serial until measured. C05b DEFERRED: project file staging does not prove complete environment/tool identity or Godot reproducibility. No new reuse, C03b deferred. After serial validation move to one S01 visual A/B with repeated baseline/candidate captures, no lab factor promotion.
+
+
+### C04b #83: isolated serial default verified; C05b deferred (30.11.2026)
+
+[Run #83](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46325719046), HEAD 7580bf91957fc97f3d52eeaab4bd2d123ea6d43d, checkout a6c28f95c103d13e9a177de5c923058a2980e948 attempts 1/2. All four workflows successful; exact APK/evidence and both hero sheets checked (STAGE_VALIDATION). Same component/toolchain pins as #81, central workflow default 1, parallel opt-in only.
+
+| Seconds, no queue | #83 r1 serial isolated | #83 r2 serial isolated |
+|---|---:|---:|
+| lab_blender | 55.174 | 32.375 |
+| hero_blender | 160.087 | 97.376 |
+| Pair sum | 215.261 | 129.751 |
+| Core artwork step | 223 | 135 |
+| Core engine step | 52 | 55 |
+| Gradle main / copy | 57 / 1 | 57 / 1 |
+| Export + validation | 64 | 63 |
+| Artwork + APK job sum | 516 | 406 |
+
+#79 legacy pair 123.225/110.060 s, jobs 486/410 s; #81 parallel pair 141.465/231.626 s, jobs 430/554 s. Runner variance large, no proven end-to-end benefit; no controlled CPU or peak-memory samples. KEEP isolated serial for verified source/output boundary, no performance claim; parallel remains opt-in diagnostic. C05b DEFERRED: staging verifies declared project bytes, not complete environment closure; Godot six views still show between-attempt mean luma changes of 8.121–30.827, unchanged GLB. No new reuse, partial execution or Gradle/Maven cache. C05a remains read-only. This closes bounded C04/C05/C07 optimization iteration; next single S01 key-light A/B per ADR-0009, not more infrastructure tuning.

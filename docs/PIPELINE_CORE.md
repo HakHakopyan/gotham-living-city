@@ -69,3 +69,8 @@ For the art/review profiles, optional GOTHAM_ART_WORKERS=1 runs isolated lab/her
 Core 0.1.7 correction: subprocess entry point is the verified absolute staged builder path and child PWD matches its staged cwd. Run #80 showed that relative --python with inherited environment could write into the parent checkout. Missing staged outputs correctly blocked packaging. The new adapter-level subprocess fixture exercises both worker settings; actual Blender validation remains separate.
 
 C04b measured decision (30.11.2026): corrected parallel execution passed #81 twice but pair spans 141/232 s exceeded legacy serial #79 123/110 s. Central PR and manual workflow now default to isolated serial 1; parallel 2 remains diagnostic opt-in, local unset unchanged. No domain/SDK source or lock change. Serial CI and clean repeat pending. C05b deferred until environment closure and reproducibility; no new cache or partial execution.
+
+
+## One hero-lighting diagnostic (S01-13, Core 0.1.8)
+
+Engine/review profiles retain existing hero_godot and hero_compare IDs, dependencies and 12-frame checks; after official captures render adds 12 declared ABBA diagnostic frames and metadata. Quality validator reads these exact files, writes hero-lighting-ab.json and hero-lighting-ab.png; core hashes inputs/outputs through normal journal. Existing visual and Godot artifact directories contain the diagnostic; the integration manifest still records the original 13 evidence hashes including the engine journal. No runtime switch, cached result, new profile or task ID. SDK tests validate declared handoff and independent Python validator. First real CI and same-SHA repeat pending. See ADR-0009 and ICD. #83 isolated serial repeat verified; no further optimization/reuse planned.

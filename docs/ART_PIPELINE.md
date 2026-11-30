@@ -62,3 +62,6 @@ Read-only GitHub token; no release secrets, no public signing key. Debug keystor
 - REWORK: остаются существенные дефекты — исправить в текущей ветке, повторить P02–P09. BLOCKED: отсутствуют кадры, сбой CI или нет возможности открыть артефакт; не выдавать кандидата. CANDIDATE: агент не выявил блокирующих дефектов, повторные проверки успешны; можно передать APK для финального физического теста.
 - GitHub Actions сам по себе не обладает зрением ИИ. Пока агент анализирует скачанные файлы в сессии ChatGPT. Для полностью автономного запуска потребуется отдельно реализованная интеграция с моделью анализа изображений (разрешения, секреты, бюджет), либо доступный мониторинг с проверкой артефактов. Не обещать фоновые проверки без подтверждённого механизма.
 - Не переходить к S02 без художественной и физической приемки S01 по DEVELOPMENT_STAGES.md. Промежуточный APK может существовать в CI, но не направляется владельцу как готовый кандидат.
+
+
+S01-13: one separate diagnostic ABBA night key-light comparison after six official hero captures; 0.52/0.78 only, same GLB and cameras. Diagnostic JSON and sheet accompany existing artifacts; MEASURABLE is not CANDIDATE. See ADR-0009 and ICD. No runtime promotion or device acceptance.

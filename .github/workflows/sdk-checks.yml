@@ -44,6 +44,9 @@ jobs:
           "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
+      - name: Test hero lighting A/B validator
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_hero_lighting_ab.py'
       - name: Verify isolated component source workspaces
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/integration/component_workspace.py --output ../build/component-source-probe.json

@@ -17,6 +17,11 @@ func combine(lists ...[]string)[]string{
  for _,list:=range lists{for _,p:=range list{if !seen[p]{out=append(out,p);seen[p]=true}}};return out
 }
 func heroFrames(dir string)[]string{return paths(dir,"day.png","day_2.png","day_3.png","night.png","night_2.png","night_3.png")}
+func heroABFrames(dir string)[]string{
+ var out []string
+ for i:=1;i<=3;i++{for _,sample:=range []string{"a1","b1","b2","a2"}{out=append(out,fmt.Sprintf("%s/ab_night_%d_%s.png",dir,i,sample))}}
+ return out
+}
 func labFrames(dir string)[]string{return paths(dir,"neutral.png","warm.png","night.png","metadata.json")}
 func sourceMaps()[]string{
  out:=paths("assets/pbr_downloaded","provenance.json")
@@ -139,12 +144,13 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   }},
   {ID:"lab_godot",Deps:[]string{"engine_tests"},Inputs:combine(generated,labFrames("build/artwork/material-lab")),Outputs:labFrames("build/material-lab-godot"),Action:func()error{return render("res://tools/visual/capture_material_lab.gd")}},
   {ID:"lab_compare",Deps:[]string{"lab_godot"},Inputs:combine(generated,labFrames("build/artwork/material-lab"),labFrames("build/material-lab-godot")),Outputs:paths("build/material-lab-review","neutral-comparison.png","warm-comparison.png","night-comparison.png","material-lab-metrics.json"),Action:func()error{return python("tools/materials/validate_lab.py","--review","build/artwork/material-lab","build/material-lab-godot","build/material-lab-review")}},
-  {ID:"hero_godot",Deps:[]string{"lab_compare"},Inputs:combine(generated,raw),Outputs:combine(heroFrames("build/godot-review"),paths("build/godot-review","metadata.json")),Action:func()error{return render("res://tools/visual/capture_hero.gd")}},
-  {ID:"hero_compare",Deps:[]string{"hero_godot"},Inputs:combine(heroFrames("build/artwork"),heroFrames("build/godot-review"),paths("build/artwork","manifest.json"),paths("build/godot-review","metadata.json"),paths("assets/generated","manifest.json")),Outputs:paths("build/visual-review","contact-sheet.png","visual-metrics.json"),Action:func()error{
+  {ID:"hero_godot",Deps:[]string{"lab_compare"},Inputs:combine(generated,raw,[]string{"tools/visual/capture_hero.gd"}),Outputs:combine(heroFrames("build/godot-review"),heroABFrames("build/godot-review"),paths("build/godot-review","metadata.json")),Action:func()error{return render("res://tools/visual/capture_hero.gd")}},
+  {ID:"hero_compare",Deps:[]string{"hero_godot"},Inputs:combine(heroFrames("build/artwork"),heroFrames("build/godot-review"),heroABFrames("build/godot-review"),paths("build/artwork","manifest.json"),paths("build/godot-review","metadata.json"),paths("assets/generated","manifest.json"),[]string{"tools/visual/check_frames.py","tools/visual/check_hero_lighting_ab.py"}),Outputs:paths("build/visual-review","contact-sheet.png","visual-metrics.json","hero-lighting-ab.png","hero-lighting-ab.json"),Action:func()error{
    h,err:=fileHashes(root,[]string{"build/artwork/manifest.json","assets/generated/manifest.json"});if err!=nil{return err}
    if h["build/artwork/manifest.json"]!=h["assets/generated/manifest.json"]{return fmt.Errorf("hero reference manifest mismatch")}
    if err=python("tools/visual/check_frames.py","build/artwork","build/godot-review","build/visual-review");err!=nil{return err}
-   return verifyReview(filepath.Join(root,"build/artwork"),filepath.Join(root,"build/godot-review"),filepath.Join(root,"build/visual-review/visual-metrics.json"))
+   if err=verifyReview(filepath.Join(root,"build/artwork"),filepath.Join(root,"build/godot-review"),filepath.Join(root,"build/visual-review/visual-metrics.json"));err!=nil{return err}
+   return python("tools/visual/check_hero_lighting_ab.py","build/godot-review","build/visual-review")
   }},
  }
  profile:=os.Getenv("GOTHAM_LIGHTING_PROFILE");if profile==""{profile="neutral"}

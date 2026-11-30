@@ -40,9 +40,12 @@
 
 | S01-12b | Завершить эксперимент параллелизма и сохранить изоляцию | #81 attempts 1/2 verified, pair 141/232 s vs #79 123/110 s; no demonstrated gain. Central CI serial default 1, parallel opt-in, Core 0.1.7 pins unchanged. New serial CI/repeat PENDING; C05b deferred | [Валидация](STAGE_VALIDATION.md), [ADR-0008](adr/0008-isolated-blender-pair.md), [замеры](CI_OPTIMIZATION.md) |
 
+| S01-12c | Проверить последовательный изолированный режим | #83 attempts 1/2 verified, pair 215.261/129.751 s, job sum 516/406 s, identical GLB; isolated serial KEEP for boundaries, no proven speedup; C05b deferred | [Валидация](STAGE_VALIDATION.md), [замеры](CI_OPTIMIZATION.md) |
+| S01-13 | Проверить направленный ночной свет без переноса lab factors | Render 0.1.4, quality 0.1.2, core 0.1.8; same GLB/views, key 0.52→0.78 ABBA; 5 exact Python fixture tests PASS; actual SDK/full CI/repeat and visual decision PENDING; base 7580bf91957fc97f3d52eeaab4bd2d123ea6d43d, PR #13 | [ADR-0009](adr/0009-hero-key-light-ab.md), [ICD](COMPONENT_BOUNDARIES.md) |
+
 ## Следующее разрешённое действие
 
-C02, C03a и C04a/C05a технически подтверждены; C03b deferred. C04b parallel validated but no benefit: check serial default full CI and clean repeat, retain isolated workspaces. C05b deferred (environment closure and reproducibility incomplete); затем один S01 A/B на здании по освещению/отражениям либо AO/normal/LOD с повторными baseline/candidate captures. Не переносить непроверенные lab factors, не переходить к S02, не просить установки при REWORK.
+C04b isolated serial verified, parallel opt-in, C05b/C03b deferred; C04/C05/C07 bounded work complete. One S01 key-light A/B prepared; verify actual first and clean repeat of new SHA, same GLB and diagnostic evidence, compare noise/effect/clipping and real PNGs, record decision. Do not promote diagnostic settings or touch facade PR. After this bounded experiment stop automation and report remaining owner gate; S01 REWORK, S02 and installation prohibited.
 
 ## Формат записи (обычно 5–8 строк)
 

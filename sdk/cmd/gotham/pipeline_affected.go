@@ -26,7 +26,7 @@ var impactSources = map[string][]string{
  "lab_godot": {"tools/visual/capture_material_lab.gd", "tools/materials/lab_spec.json"},
  "lab_compare": {"tools/materials/validate_lab.py"},
  "hero_godot": {"tools/visual/capture_hero.gd"},
- "hero_compare": {"tools/visual/check_frames.py"},
+ "hero_compare": {"tools/visual/check_frames.py","tools/visual/check_hero_lighting_ab.py","tools/visual/test_hero_lighting_ab.py"},
  "lighting_reference": {"tools/materials/verify_lighting_reference.py", "tools/materials/validate_lab.py"},
  "lighting_import": {"project.godot"},
  "lighting_sweep": {"tools/visual/capture_lighting_sweep.gd", "tools/materials/lab_spec.json"},

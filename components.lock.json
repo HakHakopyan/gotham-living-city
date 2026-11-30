@@ -39,11 +39,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e1c40e09d3ef6317cc404c9edb3b53386b9552bd"
+        "base_commit": "7580bf91957fc97f3d52eeaab4bd2d123ea6d43d"
       },
       "dependencies": {
         "architecture": "0.1.0",
@@ -57,7 +57,7 @@
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "d966e82cf4b23e06a760e95489373d7aa61ffc38",
-        "tools/visual/capture_hero.gd": "65407d4c68b4106a92a94e0c3fddb4aa5818ac69",
+        "tools/visual/capture_hero.gd": "c3bcdd72d1cf34c47072242bc5a2cf7a78ccd7c0",
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993"
@@ -65,15 +65,15 @@
     },
     {
       "id": "quality",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "8553f0129df26fe306417680a5f6066a13a7fe18"
+        "base_commit": "7580bf91957fc97f3d52eeaab4bd2d123ea6d43d"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.3",
+        "render": "0.1.4",
         "runtime": "0.1.1"
       },
       "files": {
@@ -81,34 +81,36 @@
         "tools/blender/validate_asset.py": "53aaaa6fffb671826fd9129040580868d926957f",
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
-        "tools/visual/check_frames.py": "8ee40bb06a29226b1225709b52fa8d9acc2f73ea"
+        "tools/visual/check_frames.py": "8ee40bb06a29226b1225709b52fa8d9acc2f73ea",
+        "tools/visual/check_hero_lighting_ab.py": "59bc42a21e9db85518046c2098c30e9dd962f0fb",
+        "tools/visual/test_hero_lighting_ab.py": "1630dfb38d74f5cca9fd27b0afc64590367088d0"
       }
     },
     {
       "id": "core",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "830c615a5aa96649d40f9011bcd63d5f57f376e4"
+        "base_commit": "7580bf91957fc97f3d52eeaab4bd2d123ea6d43d"
       },
       "dependencies": {
         "architecture": "0.1.0",
         "materials": "0.1.1",
-        "render": "0.1.3",
-        "quality": "0.1.1",
+        "render": "0.1.4",
+        "quality": "0.1.2",
         "runtime": "0.1.1"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
-        "sdk/cmd/gotham/pipeline_adapters.go": "765728ea1400897c2c172dd042c80db79e35cb8e",
+        "sdk/cmd/gotham/pipeline_adapters.go": "f5379db31926afc15a134aefbd2b21581e5fc705",
         "sdk/cmd/gotham/pipeline_cli.go": "16f6eca2245da13dc782932475357328116f6db0",
         "sdk/cmd/gotham/pipeline_core.go": "f549f18ebe3b8ddbfd6ddc5a25b63a76bb9afad8",
-        "sdk/cmd/gotham/pipeline_core_test.go": "bea169191161435b01456fb3c1c039e3d204a548",
+        "sdk/cmd/gotham/pipeline_core_test.go": "3238c2089d0da4b5b9bfe634385cc1188b19435c",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
-        "sdk/registry.json": "e2c579ea5e1544a748eee5b635302d227c969ffc",
-        "sdk/cmd/gotham/pipeline_affected.go": "3f990fc6a4ba4938fe5cd9c27dd5d1697305e72b",
+        "sdk/registry.json": "6e558ab08b345879bd3cadcbe5a7e39d498f864b",
+        "sdk/cmd/gotham/pipeline_affected.go": "6a4dde40c77a5fcf04cb589246acfe10d172c50f",
         "sdk/cmd/gotham/pipeline_affected_test.go": "ca574b6219aa72de3e83fa3f095c8595772082f0",
         "sdk/cmd/gotham/pipeline_workspace.go": "d94d077a77851bdbd693bb76c763564259ab64ab",
         "sdk/cmd/gotham/pipeline_workspace_test.go": "57ee21a21d9e95389212235e37f8990f597b7116"
