@@ -113,3 +113,6 @@ Owner approved implementation through EC19, explicitly excludes EC20/load tests.
 
 ### World Lab cinematic direction (mandatory, ADR-0035)
 Follow [World Lab](docs/WORLD_LAB.md) and [ADR-0035](docs/adr/0035-world-lab-cinematic.md): original Gotham monumentality + Max Payne 1/2 everyday noir, world-space light/material/weather, restrained physical art, real matched images and measured mobile cost. One diagnostic scene, existing components only; no gate bypass.
+
+### World Lab graphics quality first (ADR-0036)
+Follow [World Lab Art Standard v2](docs/WORLD_LAB_ART_STANDARD.md). Rejected castle-like facade and proxy props are technical baseline only. Style change or green CI is not graphics quality. Prioritize actual matched offline/Mobile renders, diagnose material vs renderer gaps, test indirect light, reflections, atmosphere and measured cost; no pipeline churn, no scene expansion, no renderer migration without owner approval. Report real before/after frames or explicit blocker.

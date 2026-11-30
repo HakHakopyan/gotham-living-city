@@ -206,3 +206,6 @@ Owner explicitly authorized implementation, no EC20/load tests. DOC-05a SDK 4650
 
 ### WL-CIN evidence — capture integration
 01.12.2026 / PR #13 / base 293ea035d52711eb88b929221bc1c2a66ff1b67c. Add explicit diagnostic capture/upload to existing engine workflow, exact one-time PR marker, independent receipt and PNG/hash verification. Declare actual render->world_definition dependency and unit edge; downstream versions updated without changing component source blobs. SDK #107 failure recorded in BUILD_TROUBLESHOOTING. No new workflow or gate relaxation. Actual frames pending; protect active CI before publication.
+
+### WL-ART — reject placeholder art; quality-first direction
+01.12.2026 / PR #13 / base c7569ef1ccf740ffa8e2af9f0071ac799fa90ba5. Owner rejected actual build178 art, approved stronger reference-based standard and clarified architectural style change is not graphics quality. ADR-0036, mandatory art standard, AGENTS, World Lab and stage evidence updated. RQ01–05 proposed as bounded implementation order within CIN01–06; no source/lock or pipeline change. Actual render experiments pending. Do not iterate rejected art or mistake CI for visual improvement.
