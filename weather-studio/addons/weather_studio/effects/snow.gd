@@ -43,6 +43,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not active or not weather.is_valid():
 		return
+	step_reference(delta)
+func step_reference(delta: float) -> void:
+	if _mesh == null or not weather.is_valid() or not is_finite(delta) or delta <= 0.0:
+		return
 	_acc += minf(delta, 0.1)
 	while _acc >= STEP:
 		advance(STEP)
