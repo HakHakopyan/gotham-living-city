@@ -43,9 +43,11 @@
 | S01-12c | Проверить последовательный изолированный режим | #83 attempts 1/2 verified, pair 215.261/129.751 s, job sum 516/406 s, identical GLB; isolated serial KEEP for boundaries, no proven speedup; C05b deferred | [Валидация](STAGE_VALIDATION.md), [замеры](CI_OPTIMIZATION.md) |
 | S01-13 | Проверить направленный ночной свет без переноса lab factors | Render 0.1.4, quality 0.1.2, core 0.1.8; same GLB/views, key 0.52→0.78 ABBA; 5 exact Python fixture tests PASS; actual SDK/full CI/repeat and visual decision PENDING; base 7580bf91957fc97f3d52eeaab4bd2d123ea6d43d, PR #13 | [ADR-0009](adr/0009-hero-key-light-ab.md), [ICD](COMPONENT_BOUNDARIES.md) |
 
+| S01-13a | Завершить ограниченный диагностический A/B (30.11.2026) | #86 attempts 1/2 verified, same checkout and GLB; all 18 Godot PNGs byte-identical, key 0.52→0.78 raises luma 6.90–8.85%, no sufficient art improvement; REWORK, no runtime promotion. Bounded iteration complete, stop automation | [Валидация](STAGE_VALIDATION.md), [ADR-0009](adr/0009-hero-key-light-ab.md) |
+
 ## Следующее разрешённое действие
 
-C04b isolated serial verified, parallel opt-in, C05b/C03b deferred; C04/C05/C07 bounded work complete. One S01 key-light A/B prepared; verify actual first and clean repeat of new SHA, same GLB and diagnostic evidence, compare noise/effect/clipping and real PNGs, record decision. Do not promote diagnostic settings or touch facade PR. After this bounded experiment stop automation and report remaining owner gate; S01 REWORK, S02 and installation prohibited.
+C04b isolated serial verified, parallel opt-in, C05b/C03b deferred; C04/C05/C07 bounded work complete. S01 key-light A/B #86 verified in both attempts, diagnostic retained, no runtime promotion. Bounded iteration complete. Stop central automation; await owner direction for further S01 art work without crossing facade PR ownership. S01 REWORK, S02 and installation prohibited. Tested source SHA and evidence in STAGE_VALIDATION; documentation reconciliation only.
 
 ## Формат записи (обычно 5–8 строк)
 
