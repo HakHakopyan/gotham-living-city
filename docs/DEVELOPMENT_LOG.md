@@ -65,3 +65,6 @@ C04b isolated serial verified, parallel opt-in, C05b/C03b deferred; C04/C05/C07 
 
 ### W-INT01 — staged Weather Studio integration (30.11.2026)
 Owner authorized merge into feature/component-integration, PR #18, base 27ea10b4, weather 38db0f0d (CI #8 success). No source conflicts: weather-only additions. Isolate nested Godot project via .gdignore and enable its independent CI on integration branch; no production activation, no APK inclusion intended. ADR-0014. Combined CI, artifact inspection, clean repeat and device checks pending; S01 gate unchanged.
+
+### W-INT02 — World Definition design transfer (30.11.2026)
+Owner explicitly authorized selective transfer from PR #14 into PR #13. Base ec3cbb7a76cba79fecc1a1e91dfa38497400a36a; source c2d583b85856c9411dcb7d5ed0cef9e9cab59649. ADR-0013 and draft fixture only; existing layout, ADR-0014, component pins, CI, geometry and runtime unchanged. Fixture parsed, five unique entity IDs and old_01 dimensions/position and road alignment checked against canonical layout. No S02/N05 implementation; schema/resolver and coordinated ICD registration pending. Publish only after active integration CI finishes and base remains unchanged.
