@@ -17,3 +17,6 @@
 
 2026-11-30 W02a: run 46387319426 attempts 1/2 success on 50be975e61576f109e29a9ceb7b30204d33b3c2c; artifact IDs 15361626578/15367757160. Prior review reported 197/197 sums per attempt, 180 identical PNGs between attempts.
 W02b: 60 s diagnostic cycle, 15 fps, 900 frames, 24h physical forcing, same host geometry/camera, explicit separate surface and visual clocks, lab-owned material adapter, phase checkpoint/mass balance and PNG validation. ADR 0006. Weather 0.1.3-dev, SDK unchanged. CI and actual MP4 review PENDING. No runtime promotion; no facade or central changes.
+
+## W-OPT02a — batch broadphase, 2026-11-30
+Base 666af503, detached candidate. Cache conservative world AABB once per synchronous snow step; reject disjoint segment bounds before local slab test. Preserve existing linear oracle, 32 proxy cap, physics stores and particle trajectories. Test 4000 seeded segments with rotated/scaled and moved proxies. Not a spatial index yet; CPU timings and clean CI pending. No central runtime activation.

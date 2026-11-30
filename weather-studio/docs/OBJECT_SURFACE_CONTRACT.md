@@ -17,3 +17,6 @@ Validate schema, actual GLB hash, unique surface IDs, relative node path resolut
 
 ## W01-OBJ02 prototype
 Fixture exporter and offline schema validator now exist; host adapter consumes prevalidated metadata and verifies GLB hash again, resolves relative node paths and registers instance-specific proxies transactionally. Host must detach before freeing nodes. Lab material allowlist is not the central catalog. General Blender authoring/export and visual lab integration remain pending. CI tests actual GLB dimensions, two instances, moving transform, rejected hash and detach. No production adoption.
+
+## Contact batch optimization
+A contact batch is valid only within one synchronous particle step with unchanged host geometry/transforms/registrations. Conservative world AABB rejects misses before exact local proxy intersection; physical state and IDs unchanged. Linear first_hit remains reference. No new schema or increased surface cap.

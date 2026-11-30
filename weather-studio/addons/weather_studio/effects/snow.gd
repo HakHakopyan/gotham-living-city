@@ -55,12 +55,15 @@ func step_reference(delta: float) -> void:
 	_draw()
 func advance(dt: float) -> void:
 	_time += dt
+	var batch: Array[Dictionary] = []
+	if surfaces != null:
+		batch = surfaces.contact_batch()
 	for i in _positions.size():
 		var p := _positions[i]
 		var previous := p
 		var phase := _phase[i]
 		p += (weather.wind + Vector3(sin(_time*1.3+phase)*0.45, -0.55-_sizes[i]*8.0, cos(_time+phase)*0.25))*dt
-		if surfaces != null and surfaces.first_hit(to_global(previous), to_global(p)) >= 0.0:
+		if surfaces != null and surfaces.first_hit_batch(to_global(previous), to_global(p), batch) >= 0.0:
 			p.y = 7.999
 		p.x = wrapf(p.x,-6,6)
 		p.y = wrapf(p.y,0,8)

@@ -39,3 +39,35 @@ func live_surfaces() -> Array[WeatherSurfaceProxy]:
 
 func generation(id: StringName) -> int:
 	return int(_generation.get(id,0))
+
+## Batch-scoped conservative broadphase. Rebuild once per synchronous particle step.
+## Never use a snapshot across host transform/registration changes.
+func contact_batch() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for surface in live_surfaces():
+		var transform := surface.global_transform
+		if not transform.is_finite() or is_zero_approx(transform.basis.determinant()):
+			continue
+		var box: AABB = transform * surface.bounds
+		# Local slab epsilon transformed into a conservative world margin.
+		var margin := 0.00001 * (transform.basis.x.length() + transform.basis.y.length() + transform.basis.z.length() + 1.0)
+		result.append({"surface":surface,"bounds":box.grow(margin)})
+	return result
+
+func first_hit_batch(from: Vector3, to: Vector3, batch: Array[Dictionary]) -> float:
+	if not from.is_finite() or not to.is_finite():
+		return -1.0
+	var lo := from.min(to)
+	var hi := from.max(to)
+	var nearest: float = -1.0
+	for entry in batch:
+		var box: AABB = entry["bounds"]
+		if hi.x < box.position.x or lo.x > box.end.x or hi.y < box.position.y or lo.y > box.end.y or hi.z < box.position.z or lo.z > box.end.z:
+			continue
+		var surface := entry["surface"] as WeatherSurfaceProxy
+		if not is_instance_valid(surface):
+			continue
+		var hit := surface.hit_fraction(from,to)
+		if hit >= 0.0 and (nearest < 0.0 or hit < nearest):
+			nearest = hit
+	return nearest
