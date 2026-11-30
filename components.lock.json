@@ -65,11 +65,11 @@
     },
     {
       "id": "quality",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "d6914889d52a346d0c7d5b9cc134d1196c49e8c2"
+        "base_commit": "e29dd3ffde5a6786f604300db262afa0e456807c"
       },
       "dependencies": {
         "materials": "0.1.1",
@@ -77,7 +77,7 @@
         "runtime": "0.1.5"
       },
       "files": {
-        "tests/preview_checks.gd": "fe71b3cc5ae7f09917410a3864e04f341adca434",
+        "tests/preview_checks.gd": "88e666df37150c00064997c0aa050b6599f1d610",
         "tools/blender/validate_asset.py": "d3c9ea404fe067e4d00fe952b75a4c33ccb64f91",
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
@@ -88,17 +88,17 @@
     },
     {
       "id": "core",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "d6914889d52a346d0c7d5b9cc134d1196c49e8c2"
+        "base_commit": "e29dd3ffde5a6786f604300db262afa0e456807c"
       },
       "dependencies": {
         "architecture": "0.1.3",
         "materials": "0.1.1",
         "render": "0.1.12",
-        "quality": "0.1.8",
+        "quality": "0.1.9",
         "runtime": "0.1.5"
       },
       "files": {

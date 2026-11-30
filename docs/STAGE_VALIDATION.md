@@ -245,3 +245,7 @@
 - Base ceb6fc80ae1f9cb622496fbc308e42e08d43062c; PR #14. Runtime groups `Stone` and `Metal` now duplicate their imported PBR materials for a uniform controlled dry/rain state; original catalog/GLB unchanged, real maps and metalness remain intact.
 - Added same-process `surface_dry.png`, `surface_recheck.png`, `surface-ab.png`, SHA and RGB error metrics, dry/wet/restored check. A/B neutral layers unchanged in lighting; dry surfaces for A/B, wet in C. Existing practical direction experiment, 12 base frames, GLB budgets and technical validation remain required.
 - STATUS: IMPLEMENTED / TECHNICAL CI NOT_RUN / ACTUAL PNG NOT_INSPECTED / S01 REWORK. No claim of realistic rain reflections or approved artwork. Requires CI plus independent clean repeat at exact SHA, full archive and real image review, then phone acceptance.
+
+### 30.11.2026 — N04a first CI failure / bounded corrective test patch
+- Exact SHA e29dd3ffde5a6786f604300db262afa0e456807c: Godot #148 (141651040452) and Android #99 (141650489550) fail the same `rain does not invent metallic stone` assertion. Artwork, SDK #38 and Lighting #34 pass; no actual surface-ab.png exists from #99 because engine_tests stopped before capture. See [BUILD_TROUBLESHOOTING](BUILD_TROUBLESHOOTING.md).
+- Corrective patch does not change rendering, geometry, material catalog or wetness. Use approximate tests for Godot PBR floats, including original coefficient preservation and saturating roughness. New result STATUS: CODE PATCH PREPARED; CI / clean repeat / physical images PENDING; S01 REWORK.

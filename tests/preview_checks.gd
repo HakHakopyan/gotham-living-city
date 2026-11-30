@@ -77,15 +77,19 @@ func _initialize() -> void:
 		var metal: StandardMaterial3D = surfaces["Metal"]
 		var dry_stone: float = stone.roughness
 		var dry_metal: float = metal.roughness
+		var stone_metallic_before: float = stone.metallic
+		var metal_metallic_before: float = metal.metallic
 		HeroMaterials.set_surface_wetness(surfaces, HeroMaterials.REFERENCE_WETNESS)
 		_check(stone.roughness < dry_stone and metal.roughness < dry_metal, "rain changes roughness separately")
-		_check(stone.metallic == 0.0 and metal.metallic == 0.6, "rain does not invent metallic stone")
+		# StandardMaterial3D stores PBR scalars with limited precision. Compare floats
+		# approximately, but require both original material coefficients to survive rain.
+		_check(is_zero_approx(stone.metallic) and is_equal_approx(metal.metallic, 0.6) and is_equal_approx(stone.metallic, stone_metallic_before) and is_equal_approx(metal.metallic, metal_metallic_before), "rain does not invent metallic stone")
 		_check(stone.albedo_color.r < 1.0 and metal.albedo_color.r < 1.0, "wet surfaces darken without a tint")
 		HeroMaterials.set_surface_wetness(surfaces, 0.0)
 		_check(is_equal_approx(stone.roughness, dry_stone) and is_equal_approx(metal.roughness, dry_metal), "dry material restoration")
 		_check(stone.albedo_color.is_equal_approx(Color.WHITE) and metal.albedo_color.is_equal_approx(Color.WHITE), "dry albedo restoration")
 		HeroMaterials.set_surface_wetness(surfaces, 2.0)
-		_check(stone.roughness >= 0.55 and metal.roughness >= 0.27, "bounded wetness")
+		_check(is_equal_approx(stone.roughness, 0.55) and is_equal_approx(metal.roughness, 0.27), "bounded wetness")
 	surface_root.free()
 	for b: Dictionary in second:
 		_check(not Profiles.profile(String(b["id"])).is_empty(), "stable architectural identity")
