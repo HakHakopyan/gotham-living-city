@@ -58,6 +58,10 @@ func _capture() -> void:
 	stage.add_child(building)
 	var entry_practical: SpotLight3D = HeroPractical.create(stage)
 	var glazing: Dictionary = HeroMaterials.bind(building)
+	var surfaces: Dictionary = HeroMaterials.bind_surfaces(building)
+	if surfaces.size() != 2:
+		_fail("Incomplete stone/metal surface bindings")
+		return
 	if glazing.size()!=3:
 		_fail("Incomplete hero glazing")
 		return
@@ -128,6 +132,7 @@ func _capture() -> void:
 		return
 	info["layer_contract"] = {"schema":1,"A":"clay","B":"pbr_neutral","C":"day_night","D":"NOT_IMPLEMENTED","E":"NOT_IMPLEMENTED"}
 	info["clay_color"] = clay.albedo_color.to_html()
+	info["surface_response"] = {"schema":1,"wetness":HeroMaterials.REFERENCE_WETNESS,"groups":HeroMaterials.SURFACES,"mode":"uniform diagnostic; no wetness mask or dynamic weather"}
 	# Capture C first: diagnostic lighting/shadow changes must never leak into C.
 	for mode: String in ["night","day","a_geometry","b_materials"]:
 		var diagnostic: bool = mode == "a_geometry" or mode == "b_materials"
@@ -142,6 +147,7 @@ func _capture() -> void:
 		rim.light_energy = 0.28 if day else 0.42
 		# Only the primary directional light casts directional shadows.
 		rim.shadow_enabled = false
+		HeroMaterials.set_surface_wetness(surfaces, 0.0 if diagnostic else HeroMaterials.REFERENCE_WETNESS)
 		for node: Variant in overrides:
 			var mesh := node as MeshInstance3D
 			mesh.material_override = clay if mode == "a_geometry" else overrides[node]
@@ -228,6 +234,38 @@ func _capture() -> void:
 							return
 						evidence["restoration_drift"] = restoration_drift
 				info["practical_ab"] = {"schema":1,"view":1,"mode":"night","candidate_file":"night.png","candidate_sha256":frame_hashes["night.png"],"samples":evidence}
+				# Fixed camera and lighting: dry -> rainy -> restored rainy.
+				var surface_evidence: Dictionary = {}
+				for surface_sample: String in ["surface_dry", "surface_recheck"]:
+					var sample_wetness: float = 0.0 if surface_sample == "surface_dry" else HeroMaterials.REFERENCE_WETNESS
+					HeroMaterials.set_surface_wetness(surfaces, sample_wetness)
+					for frame: int in range(WARMUP_FRAMES):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var sample_first := viewport.get_texture().get_image()
+					for frame: int in range(4):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var sample_last := viewport.get_texture().get_image()
+					if sample_first.is_empty() or sample_last.is_empty():
+						_fail("Empty surface sample")
+						return
+					var drift: float = _frame_difference(sample_first, sample_last)
+					if drift > STABILITY_LIMIT:
+						_fail("Unstable surface sample " + surface_sample)
+						return
+					var sample_path: String = out + "/" + surface_sample + ".png"
+					if sample_last.save_png(sample_path) != OK:
+						_fail("Cannot save surface comparison")
+						return
+					surface_evidence[surface_sample] = {"sha256":FileAccess.get_sha256(sample_path),"wetness":sample_wetness,"stability":drift}
+					if surface_sample == "surface_recheck":
+						var restoration: float = _frame_difference(second, sample_last)
+						if restoration > STABILITY_LIMIT:
+							_fail("Surface wet state failed restoration: " + str(restoration))
+							return
+						surface_evidence["restoration_drift"] = restoration
+				info["surface_ab"] = {"schema":1,"view":1,"mode":"night","wet_sha256":frame_hashes["night.png"],"samples":surface_evidence}
 
 	info["frame_hashes"] = frame_hashes
 	info["lighting"] = settings
