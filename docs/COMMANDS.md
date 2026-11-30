@@ -69,3 +69,5 @@ build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-impor
 
 ### CI profiles
 `gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
+
+Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup.

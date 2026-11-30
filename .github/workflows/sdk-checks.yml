@@ -109,6 +109,12 @@ jobs:
           python3 -c 'import json,pathlib; p=pathlib.Path("../build/grac-evidence"); a=json.loads((p/"local-ab.json").read_text()); b=json.loads((p/"restored.json").read_text()); assert a["first"]["built"]>0 and a["warm"]["built"]==0 and b["first"]["built"]==0 and a["roots"]==b["roots"]'
           cp "${meshes[0]}" ../build/grac-evidence/old_01.mesh.json
           cat ../build/grac-evidence/local-ab.json ../build/grac-evidence/geometry.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify Go-only asset profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gotham ci profiles > ../build/grac-evidence/profiles.json
+          ./gotham ci verify-asset | tee ../build/grac-evidence/asset-profile.json
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-sdk-plan-${{ matrix.os }}

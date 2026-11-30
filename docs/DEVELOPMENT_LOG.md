@@ -169,3 +169,6 @@ Existing Android integration reusable workflow: explicit compiled_publish publis
 
 ### CP01 — CI profile router and asset-only proof
 Owner approved profile-first execution. Added Go CLI ci profiles/route/verify-asset, exact cache-only diff allowlist, lock/module validation, cold/warm/pack proof against approved geometry baseline, tests. Core 0.1.23. Unknown/shared/output-changing scope remains FULL. No workflow routing activation in this commit; EC16 independent benchmark continues.
+
+### CP02 — profile-first CI routing
+Existing Android, Godot and Lighting workflows now execute a shared Go profile plan before expensive provisioning. Only narrow cache-only changes with lock/module and actual geometry/cold/warm/import proof plus fresh Go tests can skip heavy jobs. Failed output proof falls back FULL; unknown and release paths FULL. Manual Android workflow profiles Asset Build (Go), Art Production (Go/Blender, no Godot, candidate output only), Engine Integration (prepared package, no Blender/APK), APK Release (existing fresh acceptance) and FULL. APK manual flag default false; explicit request preserved. SDK CI verifies Go-only profile. No new workflow identities; EC16 separate. Actual routing verification pending.

@@ -3,6 +3,11 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      profile:
+        description: 'Select tools before provisioning; FULL remains conservative'
+        type: choice
+        options: [full, asset-build, art-production, engine-integration, apk-release]
+        default: full
       compiled_assets:
         description: 'Consume verified prepared resources; never install Blender; no APK'
         type: boolean
@@ -42,7 +47,7 @@ on:
       package_apk:
         description: 'Build signed Android APK (manual request)'
         type: boolean
-        default: true
+        default: false
       extracted_cache:
         description: 'Benchmark verified extracted tool cache'
         type: boolean
@@ -106,7 +111,68 @@ concurrency:
   cancel-in-progress: ${{ !inputs.benchmark_phase && github.event.pull_request.head.ref != 'feature/component-integration' }}
 
 jobs:
+  profile-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      profile: ${{ steps.select.outputs.profile }}
+    env:
+      REQUESTED_PROFILE: ${{ github.event_name == 'pull_request' && 'auto' || inputs.profile || 'full' }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      APK_REQUESTED: ${{ inputs.package_apk || inputs.profile == 'apk-release' }}
+      COMPILED_REQUESTED: ${{ inputs.compiled_assets || inputs.profile == 'engine-integration' }}
+      PRODUCER_REQUESTED: ${{ inputs.compiled_publish || inputs.asset_task_publish }}
+      OTHER_DIAGNOSTIC: ${{ inputs.asset_layers || inputs.asset_reuse || inputs.grac_reference }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        if: env.REQUESTED_PROFILE != 'full'
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Validate explicit profile options
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$REQUESTED_PROFILE" in
+            asset-build|art-production)
+              test "$APK_REQUESTED" != true
+              test "$COMPILED_REQUESTED" != true
+              test "$PRODUCER_REQUESTED" != true
+              test "$OTHER_DIAGNOSTIC" != true
+              ;;
+            engine-integration)
+              test "$APK_REQUESTED" != true
+              test "$PRODUCER_REQUESTED" != true
+              test "$OTHER_DIAGNOSTIC" != true
+              ;;
+            apk-release)
+              test "$COMPILED_REQUESTED" != true
+              test "$OTHER_DIAGNOSTIC" != true
+              test "$PRODUCER_REQUESTED" != true
+              ;;
+          esac
+      - name: Select and verify tool profile
+        id: select
+        shell: bash
+        run: bash tools/integration/select_ci_profile.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-profile-${{ github.run_id }}-${{ inputs.benchmark_phase || 'normal' }}
+          path: |
+            ${{ runner.temp }}/gotham-profile/route.json
+            ${{ runner.temp }}/gotham-profile/asset-proof.json
+            ${{ runner.temp }}/gotham-profile/fallback.json
+            ${{ runner.temp }}/gotham-profile/selected.txt
+          if-no-files-found: warn
+          retention-days: 14
   artwork:
+    needs: profile-plan
+    if: needs.profile-plan.outputs.profile != 'asset-build'
     outputs:
       asset_reused: ${{ steps.asset_restore.outputs.hit }}
       task_mode: ${{ steps.art_run.outputs.task_mode }}
@@ -131,7 +197,7 @@ jobs:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           MANUAL: ${{ inputs.grac_reference }}
-          APK: ${{ inputs.package_apk }}
+          APK: ${{ (inputs.package_apk || inputs.profile == 'apk-release') }}
           EXACT_REUSE: ${{ inputs.asset_reuse }}
           LAYERS: ${{ inputs.asset_layers }}
         shell: bash
@@ -146,14 +212,14 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Validate Asset Compiler diagnostic inputs
-        if: inputs.asset_layers || inputs.asset_task_publish || inputs.benchmark_phase || inputs.compiled_assets || inputs.compiled_publish
+        if: inputs.asset_layers || inputs.asset_task_publish || inputs.benchmark_phase || (inputs.compiled_assets || inputs.profile == 'engine-integration') || inputs.compiled_publish
         env:
           LAYER_MODE: ${{ inputs.asset_layers }}
           PUBLISH_TASKS: ${{ inputs.asset_task_publish }}
-          COMPILED: ${{ inputs.compiled_assets }}
+          COMPILED: ${{ (inputs.compiled_assets || inputs.profile == 'engine-integration') }}
           COMPILED_PUBLISH: ${{ inputs.compiled_publish }}
           GRAC_REFERENCE: ${{ inputs.grac_reference }}
-          APK: ${{ inputs.package_apk }}
+          APK: ${{ (inputs.package_apk || inputs.profile == 'apk-release') }}
           WORKERS: ${{ inputs.art_workers }}
           EXTRACTED: ${{ inputs.extracted_cache }}
           EXACT_REUSE: ${{ inputs.asset_reuse }}
@@ -226,7 +292,7 @@ jobs:
       - name: Resolve verified Core or build locally
         shell: bash
         env:
-          CORE_AUTO: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_auto && !inputs.package_apk && '1' || '0' }}
+          CORE_AUTO: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_auto && !(inputs.package_apk || inputs.profile == 'apk-release') && '1' || '0' }}
           CORE_DIGEST: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_digest || '' }}
           GHCR_TOKEN: ${{ github.token }}
         run: bash tools/integration/resolve_core.sh
@@ -242,7 +308,7 @@ jobs:
         run: build/gotham-sdk pipeline plan old_01 art > build/asset-compiler-plan.json
       - name: Resolve sealed asset package before Blender provisioning
         id: asset_restore
-        if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && inputs.asset_reuse && !inputs.package_apk && !inputs.extracted_cache && inputs.art_workers == '1' && inputs.artwork_digest != ''
+        if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && inputs.asset_reuse && !(inputs.package_apk || inputs.profile == 'apk-release') && !inputs.extracted_cache && inputs.art_workers == '1' && inputs.artwork_digest != ''
         env:
           REQUESTED_DIGEST: ${{ inputs.artwork_digest }}
           GHCR_TOKEN: ${{ github.token }}
@@ -265,13 +331,13 @@ jobs:
             echo "Asset Compiler miss; fresh Blender fallback" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Install ORAS for prepared asset consumption
-        if: inputs.compiled_assets
+        if: (inputs.compiled_assets || inputs.profile == 'engine-integration')
         uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
       - name: Resolve prepared asset package before tool provisioning
         id: compiled_restore
-        if: inputs.compiled_assets
+        if: (inputs.compiled_assets || inputs.profile == 'engine-integration')
         shell: bash
         env:
           GHCR_TOKEN: ${{ github.token }}
@@ -293,24 +359,24 @@ jobs:
           echo "hit=true" >> "$GITHUB_OUTPUT"
           echo "Verified prepared assets; restore elapsed=$((SECONDS-started))s; Blender invocations=0" >> "$GITHUB_STEP_SUMMARY"
       - name: Restore blender vendor archive cache
-        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
+        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-toolchain/blender
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
       - name: Restore blender extracted cache (experimental)
-        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
+        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration') && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-extracted/blender
           key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Install pinned Blender and verify official checksum
-        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
+        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
         shell: bash
         run: bash tools/integration/provision_blender.sh
       - name: Restore exact locked material source seed (run 65)
         id: material_seed
-        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
+        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -320,7 +386,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Pipeline Core — artwork
         id: art_run
-        if: steps.asset_restore.outputs.hit != 'true' && !inputs.compiled_assets
+        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
         shell: bash
         env:
           GOTHAM_MATERIAL_SOURCE_SEED: ${{ steps.material_seed.outcome == 'success' && '1' || '' }}
@@ -411,7 +477,7 @@ jobs:
             cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true' && !inputs.compiled_assets
+        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/old_01-art.json
@@ -472,7 +538,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   apk:
-    needs: artwork
+    needs: [profile-plan, artwork]
+    if: needs.profile-plan.outputs.profile != 'asset-build' && needs.profile-plan.outputs.profile != 'art-production'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -485,16 +552,16 @@ jobs:
       - name: Verify exact component versions on engine runner
         run: python3 tools/integration/verify_components.py --output build/components-resolved.json
       - uses: actions/setup-java@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         with:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         with:
           packages: "platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0"
       - name: Install Android SDK packages
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
         run: |
           set -euo pipefail
@@ -505,7 +572,7 @@ jobs:
           path: ${{ runner.temp }}/gotham-toolchain/godot
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Restore godot-templates vendor archive cache
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-toolchain/godot-templates
@@ -517,7 +584,7 @@ jobs:
           path: ${{ runner.temp }}/gotham-extracted/godot
           key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Restore godot-templates extracted cache (experimental)
-        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache && (inputs.package_apk || inputs.profile == 'apk-release')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-extracted/godot-templates
@@ -525,13 +592,13 @@ jobs:
       - name: Install Godot and Android export templates
         shell: bash
         run: |
-          if [[ "${{ github.event_name == 'workflow_dispatch' && inputs.package_apk }}" == "true" ]]; then
+          if [[ "${{ github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release') }}" == "true" ]]; then
             bash tools/integration/provision_godot.sh --templates
           else
             bash tools/integration/provision_godot.sh
           fi
       - name: Prepare version-matched Gradle project
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
         run: |
           set -euo pipefail
@@ -547,7 +614,7 @@ jobs:
           mv android/build/gradlew android/build/gradlew.gotham-original
           install -m 755 tools/integration/gradle_timing_wrapper.sh android/build/gradlew
       - name: Configure SDK and temporary debug signing
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
         run: |
           set -euo pipefail
@@ -695,7 +762,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Export signed debug APK
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
         env:
           GOTHAM_GRADLE_TIMINGS: ${{ runner.temp }}/gotham-gradle-timings.tsv
@@ -708,7 +775,7 @@ jobs:
           test -s build/gotham-preview.apk
           awk -F '\t' 'NR > 1 { if (NF != 2 || $1 !~ /^[0-9]+$/ || $2 != "0") bad=1; calls++ } END { exit !(calls > 0 && !bad) }' "$GOTHAM_GRADLE_TIMINGS"
       - name: Verify signed APK and integration manifest
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
         run: |
           set -euo pipefail
@@ -727,7 +794,7 @@ jobs:
           python3 tools/integration/build_manifest.py "build/$apk"
           printf 'APK: %s\n' "$apk" >> "$GITHUB_STEP_SUMMARY"
       - name: Record Android export profile
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: always() && github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
         run: |
           set -euo pipefail
@@ -749,7 +816,7 @@ jobs:
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: always() && github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-android-profile
           path: |
@@ -758,7 +825,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.package_apk
+        if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-artpipeline-arm64
           path: |
@@ -785,7 +852,7 @@ jobs:
     concurrency:
       group: gotham-trusted-art-publication
       cancel-in-progress: false
-    if: (github.event_name == 'workflow_dispatch' || inputs.benchmark_phase == 'fresh') && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true' && !inputs.compiled_assets
+    if: (github.event_name == 'workflow_dispatch' || inputs.benchmark_phase == 'fresh') && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -13,7 +13,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  profile-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      profile: ${{ steps.select.outputs.profile }}
+    env:
+      REQUESTED_PROFILE: ${{ github.event_name == 'pull_request' && 'auto' || 'full' }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        if: env.REQUESTED_PROFILE != 'full'
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Select and verify tool profile
+        id: select
+        shell: bash
+        run: bash tools/integration/select_ci_profile.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-profile-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/gotham-profile/route.json
+            ${{ runner.temp }}/gotham-profile/asset-proof.json
+            ${{ runner.temp }}/gotham-profile/fallback.json
+            ${{ runner.temp }}/gotham-profile/selected.txt
+          if-no-files-found: warn
+          retention-days: 14
   preview:
+    needs: profile-plan
+    if: needs.profile-plan.outputs.profile != 'asset-build'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
