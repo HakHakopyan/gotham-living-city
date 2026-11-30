@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'sdk/**'
+      - 'world-definition/**'
+      - 'docs/examples/world-definition-s01.json'
+      - 'docs/examples/ci-module-inventory.json'
       - 'components.lock.json'
       - 'docs/examples/component-ci-contract.json'
       - 'toolchain.lock.json'
@@ -64,13 +67,17 @@ jobs:
           ./gotham plan old_01 full > plan.json
           ./gotham apk-name 61 2
           base="$(git rev-parse --verify HEAD^1)"
-          for mode in fast art engine review lighting; do
+          for mode in fast art engine review lighting definition; do
             ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
             ./gotham pipeline affected old_01 "$mode" "$base" > "affected-$mode.json"
             python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["schema"]==1 and p["scope"]=="diagnostic_only" and p["full_clean_required"] is True and p["execution_authorized"] is False and p["full_plan"] and p["component_impact"]["contract_valid"] is True and p["component_impact"]["recommendation"]=="FULL" and p["component_impact"]["full_workflows"]' "affected-$mode.json"
           done
           GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 fast
           ./gotham pipeline diagnose old_01 fast
+          GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 definition
+          cp ../build/world-definition/resolved.json "$RUNNER_TEMP/definition-first.json"
+          GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 definition
+          cmp "$RUNNER_TEMP/definition-first.json" ../build/world-definition/resolved.json
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-sdk-plan-${{ matrix.os }}
@@ -80,5 +87,7 @@ jobs:
             sdk/affected-*.json
             build/pipeline/old_01-fast.json
             build/component-source-probe.json
+            build/world-definition/resolved.json
+            build/pipeline/old_01-definition.json
           if-no-files-found: error
           retention-days: 14

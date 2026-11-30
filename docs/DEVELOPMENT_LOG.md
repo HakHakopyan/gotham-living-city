@@ -95,3 +95,6 @@ Base 07622c9b1ca5d20fee2dc9c1b12d1c25083e3fd2. GHCR bundle publication after suc
 
 ### CI-policy — mandatory agent rules (30.11.2026)
 Owner authorized CI-01…CI-09 in root and Weather AGENTS; reconcile APK-on-demand with central evidence rules, keep diagnostic reuse separate from FULL. Base 07622c9b1ca5d20fee2dc9c1b12d1c25083e3fd2, includes prepared artwork transport 885d19e86cef4e89086d78d1e57f743f9dddf1e8. Prior four CI success; ordinary integration run 46443309349 artwork 199s + engine 214s, Android-specific setup/export/verification skipped as intended. Manual APK and extracted-cache benchmark not yet validated. No component pin or visual change. New CI pending.
+
+### World Definition 0.1.0 — combined compiler and CI increment
+Base 2a906f415a8c5c2eb7f2702652c0d941ffa045f8. Go resolver and catalog, per-model definition keys, canonical fixture check, component lock and CI coverage, definition profile and GHCR digest roundtrip. No geometry change. Context defaults/variants/runtime adoption and actual affected model rebuilds pending. Tests and CI pending.

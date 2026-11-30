@@ -49,3 +49,5 @@ Read docs/COMPONENT_CI.md, docs/PIPELINE_CORE.md, docs/CI_OPTIMIZATION.md and AD
 - CI-09 — FULL acceptance: retain fresh full validation and clean repeat on the exact checkout; for packaging/device/release acceptance explicitly run APK mode. Record first/repeat results, actual source SHA, artifact verification, timing and limitations in existing journals. Never weaken or skip required acceptance gates to claim speedup. Technical, artistic and device approval remain separate.
 
 Implement related CI changes in coherent increments, not repetitive status-only cycles. During active CI prepare code/tests without moving the branch; publish fast-forward only once current checks finish and HEAD is reconciled. Use measured wall/runner time and artifact size rather than estimated progress percentages. Do not change artistic/runtime parameters while working on CI-only optimization.
+
+Register all new modules in docs/examples/ci-module-inventory.json and applicable lock/CI contract. World Definition is a separate offline compiler; preserve canonical geography, no runtime migration without approval. Use definition profile and ADR-0019.

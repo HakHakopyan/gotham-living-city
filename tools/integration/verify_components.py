@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ID = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
-REQUIRED = {"architecture", "materials", "render", "quality", "core", "runtime"}
+REQUIRED = {"architecture", "materials", "render", "quality", "core", "runtime", "world_definition"}
 
 def require(ok, message):
     if not ok:
@@ -69,7 +69,7 @@ def resolve(root, lock):
         visit(mid)
     # Detect accidental unowned additions to existing component source areas.
     tracked=set()
-    for folder in ("tools/blender","tools/materials","tools/visual","sdk/cmd/gotham","city","engine","shaders","tests"):
+    for folder in ("tools/blender","tools/materials","tools/visual","sdk/cmd/gotham","sdk/worlddefinition","world-definition","city","engine","shaders","tests"):
         for p in (root/folder).rglob("*"):
             if p.is_file() and p.suffix in (".py",".go",".gd",".gdshader",".tscn",".json"):
                 tracked.add(p.relative_to(root).as_posix())

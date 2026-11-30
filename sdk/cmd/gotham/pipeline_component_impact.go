@@ -170,7 +170,7 @@ func componentImpact(root string,a Asset,profile string,changed []string) ciComp
  if err:=readJSON(filepath.Join(root,"components.lock.json"),&lock);err!=nil{r.Error=err.Error();return r}
  if err:=readJSON(filepath.Join(root,"docs/examples/component-ci-contract.json"),&c);err!=nil{r.Error=err.Error();return r}
  plans:=map[string][]pipelineTask{}
- for _,mode:=range []string{"fast","art","engine","review","lighting"}{
+ for _,mode:=range []string{"fast","art","engine","review","lighting","definition"}{
   ts,err:=pipelineTasks(root,mode,a);if err!=nil{r.Error=err.Error();return r}
   ts,err=sortTasks(ts);if err!=nil{r.Error=err.Error();return r}
   plans[mode]=ts

@@ -4,6 +4,7 @@ on:
     branches: [feature/component-integration]
     paths:
       - 'sdk/**'
+      - 'world-definition/**'
       - 'components.lock.json'
       - 'toolchain.lock.json'
       - 'tools/integration/package_core.py'
@@ -72,3 +73,48 @@ jobs:
             ${{ runner.temp }}/core-package-reference.txt
             ${{ runner.temp }}/core-package/manifest.json
           if-no-files-found: error
+  publish-definition:
+    if: github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Compile and verify definitions
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          python3 -m pip install Pillow==11.3.0
+          (cd sdk && go test -count=1 -race ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          "$RUNNER_TEMP/gotham" pipeline run old_01 definition
+          cp build/world-definition/resolved.json "$RUNNER_TEMP/first.json"
+          "$RUNNER_TEMP/gotham" pipeline run old_01 definition
+          cmp "$RUNNER_TEMP/first.json" build/world-definition/resolved.json
+          cd build/world-definition
+          sha256sum resolved.json > SHA256SUMS.txt
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish and pull verified definitions
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-world-definition"
+          tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cd build/world-definition
+          oras push "$package:$tag" --artifact-type application/vnd.gotham.definition.v1 --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" resolved.json:application/json SHA256SUMS.txt:text/plain
+          digest="$(oras resolve "$package:$tag")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          oras pull "$package@$digest" -o "$RUNNER_TEMP/definition-pull"
+          (cd "$RUNNER_TEMP/definition-pull" && sha256sum -c SHA256SUMS.txt)
+          cmp resolved.json "$RUNNER_TEMP/definition-pull/resolved.json"
+          printf '%s@%s\n' "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"

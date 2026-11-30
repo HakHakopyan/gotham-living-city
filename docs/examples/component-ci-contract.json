@@ -100,6 +100,16 @@
         "preflight",
         "art_package"
       ]
+    },
+    {
+      "id": "world_definition",
+      "workflows": [
+        "sdk-checks.yml",
+        "component-packages.yml"
+      ],
+      "tasks": [
+        "world_definition"
+      ]
     }
   ],
   "research": {

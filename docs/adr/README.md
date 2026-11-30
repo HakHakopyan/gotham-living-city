@@ -25,6 +25,8 @@
 
 | [ADR-0018](0018-artwork-package-transport.md) | GHCR artwork transport | Accepted direction; pilot pending |
 
+| [ADR-0019](0019-world-definition-compiler.md) | World Definition compiler v1 | Accepted direction; CI pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

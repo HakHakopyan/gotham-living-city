@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "production_lock": "components.lock.json",
+  "entries": [
+    {
+      "id": "architecture",
+      "status": "production_snapshot",
+      "owner": "architecture"
+    },
+    {
+      "id": "materials",
+      "status": "production_snapshot",
+      "owner": "materials"
+    },
+    {
+      "id": "render",
+      "status": "production_snapshot",
+      "owner": "render"
+    },
+    {
+      "id": "quality",
+      "status": "production_snapshot",
+      "owner": "quality"
+    },
+    {
+      "id": "runtime",
+      "status": "production_snapshot",
+      "owner": "runtime"
+    },
+    {
+      "id": "core",
+      "status": "production_snapshot",
+      "owner": "core"
+    },
+    {
+      "id": "lighting",
+      "status": "submodule",
+      "owner": "render",
+      "workflow": "lighting-studio.yml"
+    },
+    {
+      "id": "weather",
+      "status": "research",
+      "workflow": "weather-studio.yml"
+    },
+    {
+      "id": "runtime_component_sdk",
+      "status": "submodule",
+      "owner": "weather",
+      "workflow": "weather-studio.yml"
+    },
+    {
+      "id": "world_definition",
+      "status": "production_snapshot",
+      "workflow": "sdk-checks.yml",
+      "source": "world-definition/catalog.json",
+      "owner": "world_definition"
+    },
+    {
+      "id": "central_integration",
+      "status": "orchestration",
+      "workflow": "android-preview.yml"
+    },
+    {
+      "id": "component_packages",
+      "status": "orchestration",
+      "workflow": "component-packages.yml"
+    }
+  ]
+}

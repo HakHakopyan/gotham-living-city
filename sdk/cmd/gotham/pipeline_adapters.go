@@ -2,6 +2,8 @@ package main
 
 import (
  "fmt"
+ "encoding/json"
+ "gotham/sdk/worlddefinition"
  "os"
  "os/exec"
  "path/filepath"
@@ -169,6 +171,16 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   {ID:"lighting_compare",Deps:[]string{"lighting_actual"},Inputs:combine(reference,sweep,fitFiles,actual),Outputs:paths("build/lighting-review","lighting-validation.json","lighting-before-after.png"),Action:func()error{return python("tools/materials/fit_lighting.py","build/artwork/material-lab","build/lighting-sweep","build/lighting-review","--actual","build/lighting-actual","--candidate","build/lighting-fit","--profile",profile)}},
  }
  switch mode{
+ case "definition":return []pipelineTask{{ID:"world_definition",Inputs:[]string{"world-definition/catalog.json","world-definition/schema.json","docs/examples/world-definition-s01.json","city/district_layout.gd","sdk/registry.json"},Outputs:[]string{"build/world-definition/resolved.json"},Action:func()error{
+  if err:=python("tools/integration/verify_world_definition.py");err!=nil{return err}
+  var catalog worlddefinition.Catalog
+  if err:=readJSON(filepath.Join(root,"world-definition/catalog.json"),&catalog);err!=nil{return err}
+  result,err:=worlddefinition.Compile(catalog);if err!=nil{return err}
+  data,err:=json.MarshalIndent(result,"","  ");if err!=nil{return err}
+  p,err:=outputPath(root,"build/world-definition/resolved.json");if err!=nil{return err}
+  if err=os.MkdirAll(filepath.Dir(p),0755);err!=nil{return err}
+  return os.WriteFile(p,append(data,'\n'),0644)
+ }}},nil
  case "fast":return []pipelineTask{preflight},nil
  case "art":return art,nil
  case "engine":return append([]pipelineTask{handoff},engine...),nil

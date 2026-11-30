@@ -88,23 +88,24 @@
     },
     {
       "id": "core",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "d489bbeaf13c79d261f9a6df3f777076ea919b7f"
+        "base_commit": "2a906f415a8c5c2eb7f2702652c0d941ffa045f8"
       },
       "dependencies": {
         "architecture": "0.1.0",
         "materials": "0.1.1",
         "render": "0.1.4",
         "quality": "0.1.2",
-        "runtime": "0.1.1"
+        "runtime": "0.1.1",
+        "world_definition": "0.1.0"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
-        "sdk/cmd/gotham/pipeline_adapters.go": "f5379db31926afc15a134aefbd2b21581e5fc705",
+        "sdk/cmd/gotham/pipeline_adapters.go": "7d5fc704251d6deff1a0d6153f099c16db1634fb",
         "sdk/cmd/gotham/pipeline_cli.go": "1be1619cdf7f2e24f4e296a706594501fbe3f300",
         "sdk/cmd/gotham/pipeline_core.go": "d3fdd65d313874e6863ceb440c92f53babd85fae",
         "sdk/cmd/gotham/pipeline_core_test.go": "3238c2089d0da4b5b9bfe634385cc1188b19435c",
@@ -114,7 +115,7 @@
         "sdk/cmd/gotham/pipeline_affected_test.go": "ca574b6219aa72de3e83fa3f095c8595772082f0",
         "sdk/cmd/gotham/pipeline_workspace.go": "d94d077a77851bdbd693bb76c763564259ab64ab",
         "sdk/cmd/gotham/pipeline_workspace_test.go": "57ee21a21d9e95389212235e37f8990f597b7116",
-        "sdk/cmd/gotham/pipeline_component_impact.go": "0fcc67498d4a6fd3fa4d899d91e97588dc9857e5",
+        "sdk/cmd/gotham/pipeline_component_impact.go": "166eaf7331cf04c7a15a5561694959384f92c4fe",
         "sdk/cmd/gotham/pipeline_component_impact_test.go": "0c6654d855109bb316b1af01a445bf8c6ce63540",
         "sdk/cmd/gotham/pipeline_artifact.go": "2f4e2f34cd43842fc0b3ced0f63ab1a041a538be",
         "sdk/cmd/gotham/pipeline_artifact_test.go": "6619ffa21b20a62dd9730ccfb216b35d24e66b6c"
@@ -156,6 +157,22 @@
         "shaders/storm_rain.gdshader": "b749e3c7a566cb69d6d2c0f1960d7e7a4855246b",
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e"
+      }
+    },
+    {
+      "id": "world_definition",
+      "version": "0.1.0",
+      "contract": 1,
+      "source": {
+        "kind": "local",
+        "base_commit": "2a906f415a8c5c2eb7f2702652c0d941ffa045f8"
+      },
+      "dependencies": {},
+      "files": {
+        "sdk/worlddefinition/resolver.go": "cc7355713a7fb6cccdc204c9f325cde37c5f7116",
+        "sdk/worlddefinition/resolver_test.go": "5322bc82d776d9fe781ddf12f83ede8fdb0964a6",
+        "world-definition/catalog.json": "3818c68d1369fa36cf8fe367491128cbdfccd24e",
+        "world-definition/schema.json": "700b3a9629ca52a6c0696b12dffdabf92fb239da"
       }
     }
   ]
