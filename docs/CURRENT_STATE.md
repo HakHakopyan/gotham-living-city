@@ -29,3 +29,6 @@ EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c2
 
 ### CP03/CP04 and EC17–EC19 implementation (verification pending)
 DOC-05a SDK 46500309673 PASS. New ordinary integration PR path chooses verified prepared S01 package; explicit fresh producer and full acceptance unchanged. Added negative-only route prefilter, committed functional route fixture, recursive prepared static assembly and per-node immutable registry transport. Existing S01 still uses the whole prepared package and explicit raw Blender producer; per-node prepared pipeline is a separate small functional fixture pending GHCR proof. No EC20/load test; no S02/art acceptance.
+
+### C09–C13 / O1 — closed 01.12.2026
+Verified fresh FULL + independent repeat at 8ca866b2429e4a1d30a7bc0a5b5cd7957157f7c6, run 46530727951. All 5 current workflows PASS; 18 actual archives verified, 136 file checks, both art 6/6 and engine 7/7 PASS. C13 deferred, no proven cache/Vulkan acceleration, review size -98.94%. See CI_OPTIMIZATION for precise evidence and limitations. CI optimization scope complete; no S01 acceptance, no S02, no APK/device gate change. Separate CP/EC or artistic tracks not included in this closure.
