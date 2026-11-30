@@ -31,6 +31,8 @@
 
 | [ADR-0021](0021-core-handoff-and-artwork-equivalence.md) | Core handoff and artwork equivalence | Accepted direction; CI pending |
 
+| [ADR-0022](0022-layered-artwork-transport.md) | Layered artwork transport | Accepted direction; verification pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

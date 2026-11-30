@@ -251,3 +251,6 @@ Base 4ee42b8b835344842fbb8df3110429f4e188a23a. Add diagnostic transitive compone
 
 ### C27a/C29a/C23a — verified Core handoff and artwork comparison
 Base 0ed64013bf4dc4c4f6b7398c70e5bcd7850121dd. Build Core once per integration run, transport package to engine, verify exact lock/toolchain identity and binary SHA256, rebuild on miss. Trusted manual GHCR digest optional. Keep all existing tests. Compare isolated GHCR artwork restore to fresh outputs; no Blender skip yet. Record actual Core origin/timing. New CI pending; no measured acceleration claim.
+
+### C23b — layered artwork transport
+Base 44d1920c664d25a580c2e520da7580aa212a016a. Partition exact fresh journal inventory into materials, geometry and visual evidence, with separate immutable GHCR packages and supplier keys. Add tests for content invalidation and partition. Retain whole bundle and full validation. Whole-checkout source identity intentionally conservative; output keys are not predictive cache keys. Manual publisher and actual equivalence pending. No skip or acceleration claim.

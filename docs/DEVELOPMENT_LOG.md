@@ -104,3 +104,6 @@ Base 4ee42b8b835344842fbb8df3110429f4e188a23a. Fix stale count after seventh com
 
 ### C27a/C29a/C23a — combined CI transport increment
 Base 0ed64013bf4dc4c4f6b7398c70e5bcd7850121dd. Same-run verified Core package handoff, optional trusted GHCR digest, fresh fallback, isolated artwork equivalence report. No domain changes or component version changes. CI and manual digest verification pending.
+
+### C23b — independent artwork package layers
+Base 44d1920c664d25a580c2e520da7580aa212a016a. ADR-0022, three package layers, upstream content keys, exact inventory, digest pull/verify. No source owner/pin or graphics changes. Tests/CI pending; automatic reuse not yet enabled.

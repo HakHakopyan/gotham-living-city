@@ -480,6 +480,7 @@ jobs:
         run: |
           python3 tools/integration/verify_components.py
           python3 tools/integration/package_artwork.py create "$RUNNER_TEMP/art-package"
+          python3 tools/integration/artwork_layers.py create "$RUNNER_TEMP/art-layers"
       - uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
@@ -503,10 +504,32 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 tools/integration/package_artwork.py verify "$RUNNER_TEMP/art-roundtrip"
           printf '%s@%s\n' "$package" "$digest" | tee "$RUNNER_TEMP/artwork-reference.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish independent verified artwork layers
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/layer-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for layer in materials geometry visual; do
+            package="ghcr.io/${GITHUB_REPOSITORY,,}-art-$layer"
+            tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            (cd "$RUNNER_TEMP/art-layers/$layer" && oras push "$package:$tag" --artifact-type "application/vnd.gotham.art-$layer.v1" --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" files.zip:application/zip manifest.json:application/json)
+            digest="$(oras resolve "$package:$tag")"
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            oras pull "$package@$digest" -o "$RUNNER_TEMP/pull-$layer"
+            python3 tools/integration/artwork_layers.py verify "$layer" "$RUNNER_TEMP/pull-$layer"
+            printf '%s@%s\n' "$package" "$digest" | tee -a "$RUNNER_TEMP/layer-references.txt" >> "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: artwork-package-reference
           path: |
             ${{ runner.temp }}/artwork-reference.txt
             ${{ runner.temp }}/art-package/manifest.json
+            ${{ runner.temp }}/layer-references.txt
+            ${{ runner.temp }}/art-layers/index.json
+            ${{ runner.temp }}/art-layers/*/manifest.json
           if-no-files-found: error
