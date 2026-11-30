@@ -77,3 +77,6 @@ Owner explicitly prioritizes CI only. Base 83c896d0301bd61fa03408d53b954578fb44c
 
 ### C09a/C09b — validated contract and component impact (30.11.2026)
 Core 0.1.9, base 6645c87b802bf4c40e30206bb62ba49efab07905, PR #13, ADR-0015. Existing affected command extended, no second runner; actual workflow/task inventory, lock-based dependency closure, tests for invalid references and conservative FULL. Updated four pins; SDK matrix validates real profiles. Tests PENDING (local checkout network unavailable); no artistic changes. C10a/O1 first weather run succeeded, both cache misses, 3.63 MB vs 343.01 MB artifacts; see CI_OPTIMIZATION. Next validate checksums, warm hit and C11. Publish only after active CI finishes and base remains unchanged.
+
+### C14–C18a — local diagnostic artifact store
+Base d489bbeaf13c79d261f9a6df3f777076ea919b7f, Core 0.1.10. Implement key, atomic store, hash-verified restore and fallback for isolated serial Blender tasks. No changes to FULL or art parameters. Tests pending. Cross-CI reuse and full APK equivalence not authorized until closure/trust and comparison proven.

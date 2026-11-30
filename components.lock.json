@@ -88,11 +88,11 @@
     },
     {
       "id": "core",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6645c87b802bf4c40e30206bb62ba49efab07905"
+        "base_commit": "d489bbeaf13c79d261f9a6df3f777076ea919b7f"
       },
       "dependencies": {
         "architecture": "0.1.0",
@@ -105,8 +105,8 @@
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
         "sdk/cmd/gotham/pipeline_adapters.go": "f5379db31926afc15a134aefbd2b21581e5fc705",
-        "sdk/cmd/gotham/pipeline_cli.go": "f0f2ba7a05e3a8c4772d81ae12f5b82dc304ada9",
-        "sdk/cmd/gotham/pipeline_core.go": "f549f18ebe3b8ddbfd6ddc5a25b63a76bb9afad8",
+        "sdk/cmd/gotham/pipeline_cli.go": "1be1619cdf7f2e24f4e296a706594501fbe3f300",
+        "sdk/cmd/gotham/pipeline_core.go": "d3fdd65d313874e6863ceb440c92f53babd85fae",
         "sdk/cmd/gotham/pipeline_core_test.go": "3238c2089d0da4b5b9bfe634385cc1188b19435c",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
         "sdk/registry.json": "6e558ab08b345879bd3cadcbe5a7e39d498f864b",
@@ -115,7 +115,9 @@
         "sdk/cmd/gotham/pipeline_workspace.go": "d94d077a77851bdbd693bb76c763564259ab64ab",
         "sdk/cmd/gotham/pipeline_workspace_test.go": "57ee21a21d9e95389212235e37f8990f597b7116",
         "sdk/cmd/gotham/pipeline_component_impact.go": "0fcc67498d4a6fd3fa4d899d91e97588dc9857e5",
-        "sdk/cmd/gotham/pipeline_component_impact_test.go": "0c6654d855109bb316b1af01a445bf8c6ce63540"
+        "sdk/cmd/gotham/pipeline_component_impact_test.go": "0c6654d855109bb316b1af01a445bf8c6ce63540",
+        "sdk/cmd/gotham/pipeline_artifact.go": "2f4e2f34cd43842fc0b3ced0f63ab1a041a538be",
+        "sdk/cmd/gotham/pipeline_artifact_test.go": "6619ffa21b20a62dd9730ccfb216b35d24e66b6c"
       }
     },
     {

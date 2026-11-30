@@ -77,3 +77,6 @@ Engine/review profiles retain existing hero_godot and hero_compare IDs, dependen
 
 ## C09a/C09b — component impact (Core 0.1.9)
 The existing affected command now includes component_impact. Canonical lock ownership and transitive consumer dependencies, validated workflow inventory and task references, isolated Weather research, unknown/shared paths; hints never authorize a partial run. FULL remains mandatory, existing plan and adapters own inputs/outputs and validators. Invalid contracts report errors; SDK CI rejects them. See COMPONENT_CI and ADR-0015. Tests/clean repeat pending.
+
+## Diagnostic artifact experiment
+`GOTHAM_ART_WORKERS=1 GOTHAM_DIAGNOSTIC_STORE=/absolute/private/local/store build/gotham-sdk pipeline incremental old_01 art` runs isolated serial tasks with local artifact lookup. Only lab_blender and hero_blender can reuse verified outputs; remaining tasks run. The separate art-incremental journal ends DIAGNOSTIC_PASS, not TECHNICAL_PASS. Key intentionally includes full source and run identity, so this is not cross-commit or cross-CI reuse. No shared or untrusted store; FULL remains unchanged. Missing/corrupt entries rebuild, corrupt immutable entries require manual replacement. Test and actual timing pending.
