@@ -65,6 +65,13 @@
       "id": "component_packages",
       "status": "orchestration",
       "workflow": "component-packages.yml"
+    },
+    {
+      "id": "grac",
+      "status": "submodule",
+      "owner": "core",
+      "workflow": "sdk-checks.yml",
+      "source": "sdk/cmd/gotham/grac/graph.go"
     }
   ]
 }

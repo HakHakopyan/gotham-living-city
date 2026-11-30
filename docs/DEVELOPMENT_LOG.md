@@ -130,3 +130,6 @@ Base fcef6e2d6f49dc71e76d5e5dd56f12df91f76ba9, PR #13. Owner requested detailed 
 
 ### EC01–EC02 — accepted architecture and typed asset definitions
 Base a5ce90006f6494b90e67411b90ae51d41a7a9e34; PR #13. Owner approved staged commits without waiting for intermediate CI. Separate v2 catalog schema, typed immutable refs, inheritance/composition cycle checks, bounded repeat, canonical definition keys, published-version check and tests. World Definition 0.1.1, Core 0.1.14 and unit pins. Existing v1 untouched; no production promotion. CI pending.
+
+### EC03–EC04 — DAG and local CAS
+Base b16eb387a129aca716c2e3411bd120aae595592a; PR #13. Shared typed recipe keys, reverse graph, metadata-first recursive resolution, per-key futures, bounded compilation, immutable local CAS, checksums/quarantine, diamond and concurrent/warm/corruption tests. Core 0.1.15, core.grac 0.1.0. No production execution changes; CI pending.

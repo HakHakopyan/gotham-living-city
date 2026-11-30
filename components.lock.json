@@ -88,11 +88,11 @@
     },
     {
       "id": "core",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "a5ce90006f6494b90e67411b90ae51d41a7a9e34"
+        "base_commit": "b16eb387a129aca716c2e3411bd120aae595592a"
       },
       "dependencies": {
         "architecture": "0.1.0",
@@ -122,7 +122,11 @@
         "sdk/cmd/gotham/pipeline_modules.go": "2934a231b396993980f2aa426271b1c6e87fdb49",
         "sdk/cmd/gotham/pipeline_modules_test.go": "0e16fcba0982b30f5f690e24ff4de204a792deff",
         "sdk/cmd/gotham/pipeline_asset_tasks.go": "fbed0442e320ee2802c11d19025a708f159363f2",
-        "sdk/cmd/gotham/pipeline_asset_tasks_test.go": "e37be9a30fc1de3bf0705c1e338d0a17a25392b3"
+        "sdk/cmd/gotham/pipeline_asset_tasks_test.go": "e37be9a30fc1de3bf0705c1e338d0a17a25392b3",
+        "sdk/cmd/gotham/grac/graph.go": "986b90fc9c6452ea2bfc532b177d6d80706a1f31",
+        "sdk/cmd/gotham/grac/store.go": "0e98d3aa0e0e620109bbd1db94972420a2677fd6",
+        "sdk/cmd/gotham/grac/build.go": "159225b82c85877d42463c765cd85c3e0c9f9669",
+        "sdk/cmd/gotham/grac/build_test.go": "6b928ad7f6e90717b0b4f606513820595a46e9a3"
       }
     },
     {
