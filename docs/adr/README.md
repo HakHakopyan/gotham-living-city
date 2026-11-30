@@ -19,6 +19,8 @@
 
 | [ADR-0015](0015-component-ci-contract.md) | Component CI contracts and diagnostic profiles | Accepted direction; implementation pending |
 
+| [ADR-0016](0016-ghcr-component-packages.md) | GHCR component package transport | Accepted direction; pilot pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

@@ -230,3 +230,9 @@ Weather [46431936073](https://github.com/HakHakopyan/gotham-living-city/actions/
 
 ### C14–C18 diagnostic prototype (30.11.2026)
 Core 0.1.10, base d489bbeaf13c79d261f9a6df3f777076ea919b7f. Local content-addressed store for isolated serial Blender tasks, verified declared outputs, missing/tampered entry falls back to fresh work; all validators and packaging still run. Separate diagnostic journal/state, conservative entire checkout and run/tool identity, no cross-CI reuse or accepted APK. Negative fixtures added; actual tests and equivalence benchmark pending. C11/C12/C13 and cross-run registry remain open.
+
+### C15-GHCR transport pilot
+Use existing GHCR instead of custom service. First Core package tests, publish and pull in same job; unique tag and digest reference. No performance claim, remote resolver and artifact closure pending. Existing local diagnostic store stays separate. C11/C12/C13 remain pending.
+
+### C19 — Linux-only regular SDK checks (30.11.2026)
+Owner explicitly approved removing macOS from current CI. Previous 46436009327 Linux success, macOS cancelled without accessible log (404), targeted repeat ultimately workflow success. Retain every existing Go race/vet, Python, contract and plan validation on ubuntu-24.04; macOS/Windows compatibility unverified and not currently scheduled. No Android gate changes. GHCR transport pilot in same increment; actual publication and CI pending.

@@ -1,0 +1,74 @@
+name: Component packages
+on:
+  push:
+    branches: [feature/component-integration]
+    paths:
+      - 'sdk/**'
+      - 'components.lock.json'
+      - 'toolchain.lock.json'
+      - 'tools/integration/package_core.py'
+      - 'tools/integration/test_package_core.py'
+      - '.github/workflows/component-packages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish-core:
+    if: github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Verify source and build tested Core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          python3 -m unittest discover -s tools/integration -p 'test_package_core.py'
+          (cd sdk && go test -count=1 -race ./... && go vet ./...)
+          mkdir -p "$RUNNER_TEMP/core-package"
+          (cd sdk && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/core-package/gotham-sdk" ./cmd/gotham)
+          python3 tools/integration/package_core.py create "$RUNNER_TEMP/core-package"
+      - name: Install ORAS
+        uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish and pull by immutable digest
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$RUNNER_TEMP/registry-auth"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-core"
+          tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cd "$RUNNER_TEMP/core-package"
+          oras push "$package:$tag" --artifact-type application/vnd.gotham.core.v1 --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" gotham-sdk:application/octet-stream manifest.json:application/json
+          digest="$(oras resolve "$package:$tag")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '%s@%s\n' "$package" "$digest" > "$RUNNER_TEMP/core-package-reference.txt"
+          mkdir "$RUNNER_TEMP/core-package-pull"
+          oras pull "$package@$digest" -o "$RUNNER_TEMP/core-package-pull"
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/integration/package_core.py verify "$RUNNER_TEMP/core-package-pull"
+          cmp "$RUNNER_TEMP/core-package/gotham-sdk" "$RUNNER_TEMP/core-package-pull/gotham-sdk"
+          cat "$RUNNER_TEMP/core-package-reference.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-package-reference
+          path: |
+            ${{ runner.temp }}/core-package-reference.txt
+            ${{ runner.temp }}/core-package/manifest.json
+          if-no-files-found: error

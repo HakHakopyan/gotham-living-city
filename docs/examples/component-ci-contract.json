@@ -7,6 +7,7 @@
   "unknown_change": "full",
   "full_workflows": [
     "android-preview.yml",
+    "component-packages.yml",
     "godot-checks.yml",
     "lighting-studio.yml",
     "sdk-checks.yml",
@@ -92,7 +93,8 @@
       "workflows": [
         "sdk-checks.yml",
         "android-preview.yml",
-        "lighting-studio.yml"
+        "lighting-studio.yml",
+        "component-packages.yml"
       ],
       "tasks": [
         "preflight",

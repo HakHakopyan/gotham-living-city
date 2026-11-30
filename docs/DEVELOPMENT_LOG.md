@@ -80,3 +80,9 @@ Core 0.1.9, base 6645c87b802bf4c40e30206bb62ba49efab07905, PR #13, ADR-0015. Exi
 
 ### C14–C18a — local diagnostic artifact store
 Base d489bbeaf13c79d261f9a6df3f777076ea919b7f, Core 0.1.10. Implement key, atomic store, hash-verified restore and fallback for isolated serial Blender tasks. No changes to FULL or art parameters. Tests pending. Cross-CI reuse and full APK equivalence not authorized until closure/trust and comparison proven.
+
+### C15-GHCR — package transport pilot
+Base 6113b22d5842fc252c3a1e32d975fc73afe7485d. Add trusted branch workflow publishing tested Core Linux amd64 package via ORAS with immutable digest pull and byte/identity verification; exact workflow inventory updated. Actual package creation and CI pending. No cross-run reuse or APK change. ADR-0016.
+
+### C19 — Linux SDK CI only
+Owner approved removal of macOS runner from current SDK matrix. Base 6113b22d5842fc252c3a1e32d975fc73afe7485d; previous SDK cancellation recovered with job-only rerun, all four workflows now success. Combine with prepared GHCR pilot, same Linux test coverage, no source changes or component pin changes. Actual new CI pending.
