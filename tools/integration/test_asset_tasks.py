@@ -40,23 +40,25 @@ class AssetTaskTests(unittest.TestCase):
     def test_real_task_identity_excludes_unrelated_runtime_bytes(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
-            paths=["tools/blender/material_adapter.py","tools/blender/build_old_01.py",
-                   "tools/blender/architecture.py","tools/blender/old_01_geometry.py",
+            paths=["tools/blender/material_adapter.py","tools/blender/build_old_01.py","tools/blender/grac_bridge.py",
+                   "world-definition/old_01.assets.json","sdk/cmd/gotham/grac/mesh.go","sdk/cmd/gotham/grac/graph.go","sdk/worlddefinition/assets.go",
                    "assets/generated/material-studio.json","city/a.gd","pipeline.go"]
             for name in paths:
                 p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(name)
             (root/"components.lock.json").write_text("{}")
             units=[{"id":"materials.catalog","version":"0.1.0","files":[]},
                    {"id":"materials.studio","version":"0.1.0","files":[paths[0]]},
-                   {"id":"architecture.geometry","version":"0.1.0","files":paths[2:4]},
-                   {"id":"render.hero","version":"0.1.0","files":[paths[1]]}]
+                   {"id":"architecture.geometry","version":"0.1.0","files":[]},
+                   {"id":"render.hero","version":"0.1.0","files":paths[1:3]},
+                   {"id":"core.grac","version":"0.1.0","files":paths[4:6]},
+                   {"id":"world_definition.compiler","version":"0.1.0","files":[paths[3],paths[6]]}]
             catalog=root/"docs/examples/submodules.lock.json";catalog.parent.mkdir(parents=True)
             catalog.write_text(json.dumps({"units":units}))
             def inputs():
-                return {p:sha((root/p).read_bytes()) for p in paths[:5]}
+                return {p:sha((root/p).read_bytes()) for p in paths[:8]}
             def report(*args):
-                return {"components":[{"sha256":{p:sha((root/p).read_bytes()) for p in paths[:4]+[paths[5]]}}]}
-            task={"id":"hero_blender","inputs":paths[:5],"outputs":["assets/generated/old_01.glb"],"dependencies":["materials"]}
+                return {"components":[{"sha256":{p:sha((root/p).read_bytes()) for p in paths[:7]+[paths[8]]}}]}
+            task={"id":"hero_blender","inputs":paths[:8],"outputs":["assets/generated/old_01.glb"],"dependencies":["materials"]}
             env={"schema":1,"common":{"image":"test"},"blender":{"version":"4"}}
             with patch("asset_tasks.SHARED",("pipeline.go",)),patch("asset_tasks.resolve",side_effect=report):
                 before=key(task_identity(root,task,inputs(),env))

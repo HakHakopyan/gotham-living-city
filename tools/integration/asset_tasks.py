@@ -29,7 +29,7 @@ SHARED = (
 UNIT_IDS = {
     "materials": ("materials.catalog", "materials.studio"),
     "lab_blender": ("materials.catalog", "materials.studio", "render.lab"),
-    "hero_blender": ("materials.catalog", "materials.studio", "architecture.geometry", "render.hero"),
+    "hero_blender": ("materials.catalog", "materials.studio", "architecture.geometry", "render.hero", "core.grac", "world_definition.compiler"),
 }
 
 def key(x):
@@ -60,7 +60,7 @@ def environment():
             "python":sys.version,"python_binary":sha(Path(sys.executable).read_bytes()),
             "pillow":PIL.__version__,"pillow_files":key(pillow),
             "locale":{k:os.environ.get(k,"") for k in ("LANG","LC_ALL","LC_CTYPE","TZ")},
-            "workers":"1"}
+            "workers":"1","go":subprocess.check_output(["go","version"],text=True).strip()}
     return {"schema":1,"common":common,"blender":{"binary":sha(Path(blender).read_bytes()),
             "version":subprocess.check_output([blender,"--version"],text=True).splitlines()[0]}}
 
@@ -98,7 +98,7 @@ def task_identity(root, task, inputs, env):
         if tid=="lab_blender":
             required.update(("tools/blender/build_material_lab.py","tools/materials/lab_spec.json"))
         else:
-            required.update(("tools/blender/build_old_01.py","tools/blender/architecture.py","tools/blender/old_01_geometry.py"))
+            required.update(("tools/blender/build_old_01.py","tools/blender/grac_bridge.py","world-definition/old_01.assets.json","sdk/cmd/gotham/grac/mesh.go","sdk/cmd/gotham/grac/graph.go","sdk/worlddefinition/assets.go"))
         if not required<=set(inputs):
             raise ValueError("missing isolated Blender source closure")
     for p in inputs:

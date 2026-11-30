@@ -1,26 +1,21 @@
-"""Diagnostic comparison only: compare Go raw mesh to untouched legacy recipe."""
-import collections
+"""Compare current mesh with the pinned, legacy-equivalent GRAC baseline.
+Intentional geometry changes require explicit baseline review/versioning.
+"""
+import hashlib
 import json
 import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/"tools/blender"))
-from old_01_geometry import build_geometry
-SLOTS={"Masonry":"masonry","Stone":"stone","Roof":"roof","Metal":"metal","WarmWindows":"warm_windows","CoolWindows":"cool_windows","UnlitWindows":"unlit_windows"}
-def face_key(slot,coords):
-    p=[tuple(round(v*1000000) for v in x) for x in coords]
-    return slot,min(tuple(p[i:]+p[:i]) for i in range(len(p)))
-def compare(mesh):
-    old=collections.Counter()
-    for slot,(verts,faces) in build_geometry().items():
-        for f in faces:old[face_key(SLOTS[slot],[verts[i] for i in f])]+=1
-    new=collections.Counter()
-    if mesh.get("schema")!=2:raise ValueError("expected centimetre Mesh IR v2")
-    vs=[[x/100 for x in v] for v in mesh["vertices_cm"]]
-    for f in mesh["faces"]:new[face_key(f["slot"],[vs[i] for i in f["indices"]])]+=1
-    missing=sum((old-new).values());extra=sum((new-old).values())
-    return {"schema":1,"scope":"raw_geometry_diagnostic","legacy_faces":sum(old.values()),"go_faces":sum(new.values()),"missing":missing,"extra":extra,"equivalent":not(missing or extra),"quantization_m":1e-6}
+def compare(path):
+    raw=Path(path).read_bytes()
+    mesh=json.loads(raw)
+    baseline=json.loads((ROOT/"tools/blender/old_01.baseline.json").read_text())
+    actual=hashlib.sha256(raw).hexdigest()
+    faces=len(mesh["faces"])
+    groups=sorted({f["slot"] for f in mesh["faces"]})
+    ok=(mesh["schema"]==baseline["mesh_schema"] and faces==baseline["faces"] and groups==baseline["material_groups"] and actual==baseline["mesh_sha256"])
+    return {"schema":2,"scope":"pinned_geometry_regression","baseline_run":baseline["run"],"faces":faces,"mesh_sha256":actual,"expected_sha256":baseline["mesh_sha256"],"equivalent":ok}
 if __name__=="__main__":
-    r=compare(json.loads(Path(sys.argv[1]).read_text()))
-    print(json.dumps(r,sort_keys=True))
-    if not r["equivalent"]:raise SystemExit(1)
+    result=compare(sys.argv[1])
+    print(json.dumps(result,sort_keys=True))
+    if not result["equivalent"]:raise SystemExit(1)

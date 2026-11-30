@@ -21,7 +21,7 @@ func impactFixture() []pipelineTask {
 }
 func impactIDs(rows []impactTask)[]string{ids:=[]string{};for _,r:=range rows{ids=append(ids,r.ID)};return ids}
 func TestImpactSourceAndDownstream(t *testing.T){
- r,err:=makeImpactReport(impactFixture(),[]string{"tools/blender/architecture.py"});if err!=nil{t.Fatal(err)}
+ r,err:=makeImpactReport(impactFixture(),[]string{"world-definition/old_01.assets.json"});if err!=nil{t.Fatal(err)}
  if !reflect.DeepEqual(impactIDs(r.Affected),[]string{"hero_blender","hero_godot","hero_compare"}){t.Fatalf("affected: %+v",r)}
  if !reflect.DeepEqual(r.Prerequisites,[]string{"materials"})||r.ExecutionAuthorized||!r.FullCleanRequired||len(r.FullTasks)!=5{t.Fatalf("unsafe plan: %+v",r)}
 }

@@ -4,10 +4,9 @@
     {
       "id": "architecture.geometry",
       "owner": "architecture",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "files": [
-        "tools/blender/architecture.py",
-        "tools/blender/old_01_geometry.py",
+        "tools/blender/old_01.baseline.json",
         "tools/blender/test_architecture.py"
       ],
       "dependencies": {},
@@ -43,7 +42,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -70,7 +69,7 @@
         "shaders/wet_asphalt.gdshader"
       ],
       "dependencies": {
-        "architecture.geometry": "0.1.0",
+        "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.0"
       },
       "task": "engine_import"
@@ -91,13 +90,13 @@
     {
       "id": "render.hero",
       "owner": "render",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "files": [
         "tools/blender/build_old_01.py",
         "tools/blender/grac_bridge.py"
       ],
       "dependencies": {
-        "architecture.geometry": "0.1.0",
+        "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.0",
         "render.lab": "0.1.0"
       },
@@ -106,7 +105,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "files": [
         "tools/materials/fit_lighting.py",
         "tools/materials/lighting_policy.json",
@@ -118,15 +117,15 @@
       ],
       "dependencies": {
         "render.lab": "0.1.0",
-        "render.hero": "0.1.1",
-        "runtime.project": "0.1.0"
+        "render.hero": "0.1.2",
+        "runtime.project": "0.1.1"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "files": [
         "tests/preview_checks.gd",
         "tools/blender/validate_asset.py",
@@ -138,10 +137,10 @@
       ],
       "dependencies": {
         "render.lab": "0.1.0",
-        "render.hero": "0.1.1",
-        "render.lighting": "0.1.1",
+        "render.hero": "0.1.2",
+        "render.lighting": "0.1.2",
         "materials.studio": "0.1.0",
-        "runtime.project": "0.1.0"
+        "runtime.project": "0.1.1"
       },
       "task": "art_validate"
     },
@@ -165,7 +164,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "files": [
         "sdk/cmd/gotham/grac_cli.go",
         "sdk/cmd/gotham/main.go",
@@ -191,11 +190,11 @@
       ],
       "dependencies": {
         "world_definition.compiler": "0.1.3",
-        "quality.validators": "0.1.1",
-        "runtime.project": "0.1.0",
-        "architecture.geometry": "0.1.0",
+        "quality.validators": "0.1.2",
+        "runtime.project": "0.1.1",
+        "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.0",
-        "render.lighting": "0.1.1",
+        "render.lighting": "0.1.2",
         "core.grac": "0.1.4"
       }
     },

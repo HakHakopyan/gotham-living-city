@@ -125,7 +125,7 @@ jobs:
           run=false
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$HEAD_REF" == feature/component-integration && "$HEAD_REPO" == "$GITHUB_REPOSITORY" ]]; then
             subject="$(git show -s --format=%s "$PR_HEAD")"
-            if [[ "$subject" == 'CI: run EC09 GRAC reference equivalence' ]]; then run=true; fi
+            if [[ "$subject" == 'CI: run GRAC export repeat diagnostic' ]]; then run=true; fi
           elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MANUAL" == true && "$APK" == false && "$EXACT_REUSE" == false && "$LAYERS" == false ]]; then
             run=true
           fi

@@ -107,3 +107,6 @@ EC09 adapter boundary: existing S01 Blender normal/UV/material/export and refere
 
 ### EC10 diagnostic integration
 SDK CI runs actual old_01 cold/warm local CAS, legacy raw geometry comparison, pack/unpack into independent local store. Trusted component-package workflow marker invokes GHCR publication then an independent read-only restore and mesh comparison. Manual Android input grac_reference runs separate Blender material export and reference rendering from Go Mesh IR. All diagnostic, no production replacement or acceptance; legacy FULL unchanged. Owner approval required after measured equivalence.
+
+### EC11 — active implementation supersedes legacy oracle policy
+Owner approved removal of old_01_geometry.py and architecture.py after actual EC09-R equivalence. The verified raw mesh baseline lives at tools/blender/old_01.baseline.json, historical code in Git only. Existing Go Core hero_blender adapter compiles GRAC inside disposable verified workspace, Blender consumes Mesh IR for material/export/reference. No Python geometry fallback. Fresh FULL remains mandatory; recursive remote lookup stays diagnostic until further measured promotion. See ADR-0027 and CI_OPTIMIZATION.

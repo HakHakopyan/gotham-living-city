@@ -2,6 +2,8 @@ package main
 
 import (
  "fmt"
+ "context"
+ "gotham/sdk/cmd/gotham/grac"
  "encoding/json"
  "gotham/sdk/worlddefinition"
  "os"
@@ -66,7 +68,7 @@ func prepareGodotImport(root string)error{
 }
 func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  workers:=""
- if mode=="art"||mode=="review"{workers=os.Getenv("GOTHAM_ART_WORKERS");if workers!=""&&workers!="1"&&workers!="2"{return nil,fmt.Errorf("GOTHAM_ART_WORKERS must be empty, 1 or 2")}}
+ if mode=="art"||mode=="review"{workers=os.Getenv("GOTHAM_ART_WORKERS");if workers==""{workers="1"};if workers!=""&&workers!="1"&&workers!="2"{return nil,fmt.Errorf("GOTHAM_ART_WORKERS must be empty, 1 or 2")}}
  py:=executable("GOTHAM_PYTHON","python3")
  blender:=executable("GOTHAM_BLENDER","blender")
  godot:=executable("GOTHAM_GODOT","godot")
@@ -114,7 +116,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  if workers!=""{
   labSource:="tools/blender/build_material_lab.py"
   labInputs:=combine(materialOutputs,catalog,[]string{labSource,"tools/blender/material_adapter.py","tools/materials/lab_spec.json"})
-  heroInputs:=combine(materialOutputs,catalog,[]string{a.Builder,"tools/blender/material_adapter.py","tools/blender/architecture.py","tools/blender/old_01_geometry.py"})
+  heroInputs:=combine(materialOutputs,catalog,[]string{a.Builder,"tools/blender/material_adapter.py","tools/blender/build_old_01.py"},gracGeometryInputs())
   isolated:=func(script string,inputs,outputs []string)func()error{return func()error{
    tool,err:=exec.LookPath(blender);if err!=nil{return err};tool,err=filepath.Abs(tool);if err!=nil{return err}
    threads:="4";if workers=="2"{threads="2"}
@@ -124,6 +126,10 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
     stage,err=filepath.Abs(stage);if err!=nil{return err}
     stagedScript,err:=workspaceFile(stage,script);if err!=nil{return err}
     env:=[]string{"PWD="+stage,"BLENDER_USER_CONFIG="+filepath.Join(scratch,"config"),"BLENDER_USER_SCRIPTS="+filepath.Join(scratch,"scripts"),"BLENDER_USER_DATAFILES="+filepath.Join(scratch,"datafiles"),"TMPDIR="+scratch,"TEMP="+scratch,"TMP="+scratch}
+    if script==a.Builder {
+     mesh,e:=compileHeroMesh(stage,scratch);if e!=nil{return e}
+     env=append(env,"GOTHAM_GRAC_PHASE=build","GOTHAM_GRAC_MESH="+mesh)
+    }
     fmt.Printf("Isolated Blender: %s, threads=%s\n",stagedScript,threads)
     return executeEnv(stage,env,tool,"--background","--factory-startup","--threads",threads,"--python-exit-code","1","--python-expr","import sys; sys.dont_write_bytecode=True","--python",stagedScript)
    })
@@ -188,4 +194,20 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  case "lighting":return lighting,nil
  default:return nil,fmt.Errorf("unknown pipeline mode %q (fast/art/engine/review/lighting)",mode)
  }
+}
+
+ // The same compiler and key algorithm as the SDK diagnostic CLI. The store
+ // is disposable for a fresh FULL run; shared subnodes are still compiled once.
+func gracGeometryInputs()[]string{return []string{"world-definition/old_01.assets.json","sdk/cmd/gotham/grac/mesh.go","sdk/cmd/gotham/grac/graph.go","sdk/worlddefinition/assets.go"}}
+func compileHeroMesh(stage,scratch string)(string,error){
+ p,e:=gracPlan(stage,"world-definition/old_01.assets.json");if e!=nil{return "",e}
+ if len(p.Roots)!=1{return "",fmt.Errorf("expected one S01 root")}
+ s,e:=grac.OpenCAS(filepath.Join(scratch,"grac-cas"));if e!=nil{return "",e}
+ b:=grac.NewBuilder(p,s,gracCompilers(),4)
+ a,e:=b.Resolve(context.Background(),p.Roots[0]);if e!=nil{return "",e}
+ if _,e=grac.DecodeMesh(a.Data);e!=nil{return "",e}
+ path:=filepath.Join(scratch,"old_01.mesh.json")
+ if e=os.WriteFile(path,a.Data,0600);e!=nil{return "",e}
+ fmt.Printf("GRAC production geometry: %+v, root=%s, content=%s\n",b.Stats(),p.Roots[0],a.Record.Digest)
+ return path,nil
 }

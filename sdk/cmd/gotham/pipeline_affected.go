@@ -14,10 +14,10 @@ import (
 // input closure. The existing DAG is authoritative for ordering and propagation.
 // This diagnostic must never authorize cached outputs or skip acceptance checks.
 var impactSources = map[string][]string{
- "preflight": {"tools/blender/architecture.py", "tools/blender/old_01_geometry.py", "tools/blender/test_architecture.py", "tools/fetch_pbr_assets.py", "tools/materials/studio.py", "tools/materials/validate_catalog.py", "tools/materials/test_studio.py", "tools/materials/test_source_seed.py", "tools/materials/fit_lighting.py", "tools/materials/lighting_policy.json", "tools/materials/test_fit_lighting.py"},
+ "preflight": {"tools/blender/old_01.baseline.json", "tools/blender/test_architecture.py", "tools/fetch_pbr_assets.py", "tools/materials/studio.py", "tools/materials/validate_catalog.py", "tools/materials/test_studio.py", "tools/materials/test_source_seed.py", "tools/materials/fit_lighting.py", "tools/materials/lighting_policy.json", "tools/materials/test_fit_lighting.py"},
  "materials": {"tools/fetch_pbr_assets.py", "tools/materials/studio.py"},
  "lab_blender": {"tools/blender/build_material_lab.py", "tools/blender/material_adapter.py", "tools/materials/lab_spec.json"},
- "hero_blender": {"tools/blender/build_old_01.py", "tools/blender/architecture.py", "tools/blender/old_01_geometry.py", "tools/blender/material_adapter.py"},
+ "hero_blender": {"tools/blender/build_old_01.py", "tools/blender/grac_bridge.py", "world-definition/old_01.assets.json", "sdk/cmd/gotham/grac/mesh.go", "sdk/cmd/gotham/grac/graph.go", "sdk/worlddefinition/assets.go", "tools/blender/material_adapter.py"},
  "art_validate": {"tools/blender/validate_asset.py", "tools/materials/validate_lab.py"},
  "art_package": {},
  "handoff": {"tools/blender/validate_asset.py", "tools/materials/validate_lab.py"},

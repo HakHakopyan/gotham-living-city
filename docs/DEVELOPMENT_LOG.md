@@ -154,3 +154,6 @@ Base e3b101bfd137e2b73055d4d98ffbae9718819442; PR #13. Existing SDK CI executes 
 
 ### EC10 verification and EC09-R bounded reference probe
 Base 56163d03a7d4b71a1a24a5d41a110fcf333fa07f; raw mesh equivalence and local/independent GHCR restore proven; SDK and package CI PASS. Add one-time PR marker and manual reference comparison using existing Blender job, same legacy scene/materials and GRAC bridge; report GLB positions, normals, UVs, groups, material textures and six actual frame differences. No artistic acceptance/default promotion. See CI_OPTIMIZATION for exact run evidence. CI pending.
+
+### EC11 — GRAC production geometry migration and retirement
+Base e7a4792e2b10e950e79e5146c8ef39f368bd3d0d; owner approved replacement and removal of the old Python generator. EC09-R 46478503474 PASS; all seven groups position/normal/UV sets, bounds, triangle counts, texture bytes matched; six reference differences max 5/255; evidence 15406739214. Sole active GRAC geometry in existing isolated hero_blender; old_01_geometry.py and architecture.py removed; legacy-equivalent mesh SHA pinned as regression evidence. Blender adapter only binds/exports/renders. Existing FULL fresh and diagnostic package contracts retained, locks bumped, no runtime/art change. New CI pending.

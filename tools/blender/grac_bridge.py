@@ -1,4 +1,4 @@
-"""Diagnostic GRAC Mesh IR v2 -> existing S01 Blender adapter."""
+"""GRAC Mesh IR v2 -> S01 Blender material/export/render adapter."""
 import json
 import os
 import sys
@@ -35,7 +35,18 @@ def mesh_groups(path):
 
 def main():
     mode=os.environ.get("GOTHAM_GRAC_PHASE")
-    if mode=="export":
+    if mode=="build":
+        path=Path(os.environ["GOTHAM_GRAC_MESH"])
+        out=ROOT/"assets/generated"
+        art=ROOT/"build/artwork"
+        out.mkdir(parents=True,exist_ok=True)
+        model,mats=prepare_model(mesh_groups(path))
+        target=out/"old_01.glb"
+        export_model(model,target)
+        reference_render(art,mats)
+        write_manifest(out,target,"tools/blender/grac_bridge.py")
+        print("GRAC S01 model and six reference renders completed")
+    elif mode=="export":
         path=Path(os.environ["GOTHAM_GRAC_MESH"])
         OUT.mkdir(parents=True,exist_ok=False)
         model,mats=prepare_model(mesh_groups(path))
@@ -48,7 +59,7 @@ def main():
         mats={group:bpy.data.materials[mid] for group,mid in catalog["bindings"].items()}
         reference_render(OUT/"reference",mats)
     else:
-        raise ValueError("GOTHAM_GRAC_PHASE must be export or render")
+        raise ValueError("GOTHAM_GRAC_PHASE must be build, export or render")
 
 if __name__=="__main__":
     main()

@@ -51,7 +51,7 @@ func TestPipelineOutputSafety(t *testing.T){
  if _,err:=os.Stat(filepath.Join(outside,"keep"));err!=nil{t.Fatal("outside file deleted")}
 }
 func TestRealPipelineModes(t *testing.T){
- a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ a:=Asset{ID:"old_01",Builder:"tools/blender/grac_bridge.py"}
  for _,mode:=range []string{"fast","art","engine","review","lighting"}{
   tasks,err:=pipelineTasks(t.TempDir(),mode,a);if err!=nil{t.Fatal(err)}
   if _,err:=sortTasks(tasks);err!=nil{t.Fatalf("%s: %v",mode,err)}
@@ -74,7 +74,7 @@ func TestGodotImportWorkspace(t *testing.T){
 }
 
 func TestBlenderIsolationPlans(t *testing.T){
- a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ a:=Asset{ID:"old_01",Builder:"tools/blender/grac_bridge.py"}
  for _,workers:=range []string{"","1","2"}{t.Run("workers_"+workers,func(t *testing.T){
   t.Setenv("GOTHAM_ART_WORKERS",workers)
   for _,mode:=range []string{"art","review","engine","fast","lighting"}{
@@ -85,7 +85,7 @@ func TestBlenderIsolationPlans(t *testing.T){
    lab,hero:=byID["lab_blender"],byID["hero_blender"]
    if workers=="2"{if err:=validateArtPair(lab,hero,map[string]bool{"materials":true});err!=nil{t.Fatal(err)}}else if lab.ParallelGroup!=""||hero.ParallelGroup!=""{t.Fatal("parallel group enabled outside workers=2")}
    if workers!=""{
-    for _,pair:=range []struct{task pipelineTask;input string}{{lab,"tools/materials/lab_spec.json"},{hero,"tools/blender/architecture.py"}}{
+    for _,pair:=range []struct{task pipelineTask;input string}{{lab,"tools/materials/lab_spec.json"},{hero,"world-definition/old_01.assets.json"}}{
      found:=false;for _,p:=range pair.task.Inputs{if p==pair.input{found=true}};if !found{t.Fatal("missing source input",pair.input)}
     }
     deps:=byID["art_validate"].Deps;if len(deps)!=2||deps[0]!="lab_blender"||deps[1]!="hero_blender"{t.Fatal("validation must wait for both")}
@@ -99,7 +99,7 @@ func TestBlenderIsolationPlans(t *testing.T){
 // plan or workspace callback. The fake tool rejects a relative/checkout
 // script even when the working directory is correct (run #80 regression).
 func TestBlenderIsolatedAdapterExec(t *testing.T){
- a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ a:=Asset{ID:"old_01",Builder:"tools/blender/grac_bridge.py"}
  for _,workers:=range []string{"1","2"}{t.Run("workers_"+workers,func(t *testing.T){
   root:=t.TempDir()
   tool:=filepath.Join(t.TempDir(),"fake-blender")
@@ -134,6 +134,7 @@ func TestBlenderIsolatedAdapterExec(t *testing.T){
     script+="mkdir -p \"$(dirname '"+p+"')\"\nprintf '%s' 'fixture output' > '"+p+"'\n"
    }
    put(t,root,builder,script)
+   if task.ID=="hero_blender"{put(t,root,"world-definition/old_01.assets.json",`{"schema":2,"units":"cm","nodes":[{"id":"fixture","version":"1.0.0","kind":"element","compiler":"box/v1","output":"mesh","parameters":{"width_cm":100,"depth_cm":100,"height_cm":100}}],"roots":["fixture@1.0.0"]}`)}
    if err:=task.Action();err!=nil{t.Fatal(task.ID,err)}
    for _,p:=range task.Outputs{
     got,e:=os.ReadFile(filepath.Join(root,p))
@@ -144,7 +145,7 @@ func TestBlenderIsolatedAdapterExec(t *testing.T){
 }
 
 func TestHeroLightingDiagnosticContract(t *testing.T){
- a:=Asset{ID:"old_01",Builder:"tools/blender/build_old_01.py"}
+ a:=Asset{ID:"old_01",Builder:"tools/blender/grac_bridge.py"}
  contains:=func(files []string,want string)bool{for _,p:=range files{if p==want{return true}};return false}
  for _,mode:=range []string{"engine","review","art","fast","lighting"}{
   tasks,err:=pipelineTasks(t.TempDir(),mode,a);if err!=nil{t.Fatal(mode,err)}

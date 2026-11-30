@@ -1,4 +1,4 @@
-"""Shared S01 Blender export and reference-render adapter; legacy entry retained."""
+"""S01 Blender material binding, export and reference rendering; no geometry generator."""
 import bpy
 import bmesh
 import math
@@ -143,18 +143,3 @@ def write_manifest(out,target,source):
     manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":source,"catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((ROOT/"assets/generated/material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r4","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 
-def main():
-    from old_01_geometry import build_geometry
-    out=ROOT/"assets/generated"
-    art=ROOT/"build/artwork"
-    out.mkdir(parents=True,exist_ok=True)
-    art.mkdir(parents=True,exist_ok=True)
-    model,mats=prepare_model(build_geometry(W,D,H))
-    target=out/"old_01.glb"
-    export_model(model,target)
-    reference_render(art,mats)
-    write_manifest(out,target,"tools/blender/build_old_01.py")
-    print("S01 asset and six reference renders completed")
-
-if __name__=="__main__":
-    main()

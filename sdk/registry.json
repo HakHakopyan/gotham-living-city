@@ -28,8 +28,6 @@
         "tools/visual/check_frames.py",
         "tools/visual/check_hero_lighting_ab.py",
         "project.godot",
-        "tools/blender/architecture.py",
-        "tools/blender/old_01_geometry.py",
         "tools/materials/recipe.json",
         "tools/materials/studio.py",
         "city/hero_materials.gd",
@@ -40,9 +38,14 @@
         "tools/materials/lab_spec.json",
         "tools/blender/build_material_lab.py",
         "tools/visual/capture_material_lab.gd",
-        "tools/materials/validate_lab.py"
+        "tools/materials/validate_lab.py",
+        "tools/blender/grac_bridge.py",
+        "world-definition/old_01.assets.json",
+        "sdk/cmd/gotham/grac/mesh.go",
+        "sdk/cmd/gotham/grac/graph.go",
+        "sdk/worlddefinition/assets.go"
       ],
-      "builder": "tools/blender/build_old_01.py",
+      "builder": "tools/blender/grac_bridge.py",
       "artifact": "assets/generated/old_01.glb",
       "budget": {
         "triangles": 50000,
