@@ -204,3 +204,6 @@ textures/vram_compression/import_etc2_astc=true
 
 ### 30.11.2026 — #62 SDK macOS cancelled, no failed step
 [Run #62](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46434615857), SHA b084bf479a50cb321f169ba7495354b0bfd9335e, [job 141903137412](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46434615857/job/141903137412) cancelled, no failed step. GitHub job log fetch twice returned HTTP 404 BlobNotFound; exact failure cause not available, no source regression established. Linux SDK succeeded, #125 art/APK succeeded. Retry cancelled job at exact SHA, no test/CI/dependency change; clean repeat and full validation pending.
+
+
+#62 follow-up: attempt 2 completed successfully at same SHA; no source or workflow modification needed. Cancellation cause remains unknown; do not infer a code regression. #125 attempt 2 both jobs success, evidence and APK repeat recorded in STAGE_VALIDATION.
