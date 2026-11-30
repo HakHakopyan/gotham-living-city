@@ -122,3 +122,5 @@ Base 3dc1001fe962e1cb4a76ca97770f18a8e58f5162, PR #13, ADR-0025, Core 0.1.13/cor
 
 ### AC02-AB — controlled benchmark trigger
 Base 3cb07981a7f1df7fa21119c022174c06ddc6422d; owner requested real A/B. Existing Component packages invokes existing Android integration workflow twice on exact one-time push marker, fresh publication then diagnostic reuse at identical checkout; report actual journal/file hashes, task/job seconds and package provenance. No APK, no domain changes, no normal PR gate change. Pending CI.
+
+AC02-AB correction: base 694c9934f0f38e7a0f123befa6df9cdb7edbdd55; fix three YAML marker predicates after push validation failure 46465729208; locally reproduced scanner error, no runner log. See BUILD_TROUBLESHOOTING. Retry same controlled marker only once current PR checks complete; no domain changes.

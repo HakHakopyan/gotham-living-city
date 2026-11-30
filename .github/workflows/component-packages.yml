@@ -137,7 +137,8 @@ jobs:
           printf '%s@%s\n' "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"
 
   ac02-fresh:
-    if: github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
     permissions:
       contents: read
       actions: read
@@ -151,7 +152,8 @@ jobs:
 
   ac02-reuse:
     needs: ac02-fresh
-    if: github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
     permissions:
       contents: read
       actions: read
@@ -166,7 +168,8 @@ jobs:
 
   ac02-report:
     needs: [ac02-fresh, ac02-reuse]
-    if: github.event_name == 'push' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
+    if: >-
+      github.event_name == 'push' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
