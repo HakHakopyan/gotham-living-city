@@ -230,6 +230,17 @@ jobs:
           path: build/visual-review/
           if-no-files-found: error
           retention-days: 14
+      # Failure evidence is deliberately distinct from validated review bundles.
+      # Do not let a failed visual gate hide the actual failing PNGs.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gotham-godot-failed-review
+          path: |
+            build/godot-review/
+            build/visual-review/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Export signed debug APK
         shell: bash
         env:

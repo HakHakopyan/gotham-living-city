@@ -77,3 +77,6 @@
 
 ### S01-13c — N01 repeat and N02 execution
 30.11.2026 / PR #14 / VERIFIED technical repeat, REWORK artistic. #82 attempt 2 same exact SHA, all 16 evidence hashes, 12/12 byte-identical Godot frames, same GLB, actual APK and visual sheets rechecked. See [STAGE_VALIDATION](STAGE_VALIDATION.md). Proceed with previously prepared N02 glazing experiment only; exact prepared tree 2b842582, 59/59 pins and dependency versions rechecked. No integration/CI changes. N02 real CI and repeat pending.
+
+### S01-14a — N02 partial visual evidence, restore readable neutral clay
+30.11.2026 / PR #14 / BLOCKED on #84, fix IMPLEMENTED pending CI. Base d12f981a7cec43a8584018b71f1547a1da1d02a3. Actual Blender panes less uniformly luminous; #84 Godot clay close-up flat gate correctly blocked export, failed PNGs unavailable. #82 shows prior weak relief in clay shadow sides. Test hypothesis using paired shadowed neutral keys and lower ambient, A/B identical; preserve N02 asset, C, cameras and validators. Render 0.1.8, Quality 0.1.4 (negative fixture only); 7/7 exact fixture tests PASS. Failure-only raw visual evidence upload; no CI optimization. [STAGE_VALIDATION](STAGE_VALIDATION.md), [BUILD_TROUBLESHOOTING](BUILD_TROUBLESHOOTING.md). No claim fix validated; next actual A/B/C and clean repeat before further artistic changes.

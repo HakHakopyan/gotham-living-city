@@ -51,6 +51,14 @@ class LayerTests(unittest.TestCase):
         self.meta["layer_contract"]["D"]="DONE"
         self.save()
         with self.assertRaisesRegex(AssertionError,"layer contract"): validate(self.b,self.g,self.o)
+    def test_flat_clay_closeup_rejected_even_with_matching_hash(self):
+        name="a_geometry_2.png"
+        Image.new("RGB",(720,960),"#999999").save(self.g/name)
+        self.meta["frame_hashes"][name]=sha(self.g/name)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Flat frame: a_geometry_2.png"):
+            validate(self.b,self.g,self.o)
+        self.assertFalse((self.o/"layer-metrics.json").exists())
     def test_wrong_asset(self):
         self.meta["actual_glb_sha256"]="0"*64
         self.save()

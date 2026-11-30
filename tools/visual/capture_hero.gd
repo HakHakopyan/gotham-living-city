@@ -137,6 +137,7 @@ func _capture() -> void:
 		fill.light_energy = 0.0 if day else 5.0
 		rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
 		rim.light_energy = 0.28 if day else 0.42
+		rim.shadow_enabled = diagnostic
 		for node: Variant in overrides:
 			var mesh := node as MeshInstance3D
 			mesh.material_override = clay if mode == "a_geometry" else overrides[node]
@@ -144,14 +145,17 @@ func _capture() -> void:
 		if diagnostic:
 			env.background_color = Color("#59616b")
 			env.ambient_light_color = Color.WHITE
-			env.ambient_light_energy = 0.48
+			# Neutral relief rig: a single unshadowed side was too flat in clay.
+			# Use two opposing, shadowed white keys with lower ambient fill.
+			# A/B share this rig; C and all control cameras stay unchanged.
+			env.ambient_light_energy = 0.25
 			moon.light_color = Color.WHITE
-			moon.light_energy = 1.0
+			moon.light_energy = 0.9
 			fill.light_energy = 0.0
 			rim.light_color = Color.WHITE
-			rim.light_energy = 0.0
+			rim.light_energy = 0.45
 		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
-		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"fill_color":fill.light_color.to_html(),"fill_position":[fill.position.x,fill.position.y,fill.position.z],"fill_range":fill.omni_range,"rim_energy":rim.light_energy,"rim_color":rim.light_color.to_html(),"exposure":env.tonemap_exposure,"background":env.background_color.to_html(),"emission_daylight":1.0 if day else 0.0,"key_rotation":[moon.rotation_degrees.x,moon.rotation_degrees.y,moon.rotation_degrees.z],"rim_rotation":[rim.rotation_degrees.x,rim.rotation_degrees.y,rim.rotation_degrees.z]}
+		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"fill_color":fill.light_color.to_html(),"fill_position":[fill.position.x,fill.position.y,fill.position.z],"fill_range":fill.omni_range,"rim_energy":rim.light_energy,"rim_color":rim.light_color.to_html(),"rim_shadow":rim.shadow_enabled,"exposure":env.tonemap_exposure,"background":env.background_color.to_html(),"emission_daylight":1.0 if day else 0.0,"key_rotation":[moon.rotation_degrees.x,moon.rotation_degrees.y,moon.rotation_degrees.z],"rim_rotation":[rim.rotation_degrees.x,rim.rotation_degrees.y,rim.rotation_degrees.z]}
 		var views: Array = manifest["views"]
 		for i: int in range(views.size()):
 			camera.position = _vec(views[i]["position"])
