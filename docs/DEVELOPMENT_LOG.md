@@ -101,3 +101,7 @@
 
 ### S01-16b — исправление N04a CI после #148/#99
 30.11.2026 / PR #14 / base e29dd3ffde5a6786f604300db262afa0e456807c. Both real failed workflow logs identify one test assertion `rain does not invent metallic stone` after Godot import; actual metallic float not printed. Fix approximate floating-point equality only in Godot test for metallic conservation and full wetness roughness; no runtime art changes. Quality 0.1.9 and dependent core 0.1.11; updated lock pins and chronology. New clean CI and same-SHA repeat before rendering approval. Keep prod/S02 untouched.
+
+
+### S01-17 / координация параллельной разработки
+30.11.2026 / PR #14 / owner-approved / base e15f6e520eab06c4645bf1f98fb3dae2b5f8546f. Сверены PR #14 и #13 (27ea10b4), общий предок c5e5ba49: 36/28 изменённых файлов, 14 пересечений; два ADR-0008. Согласован [регламент](https://github.com/HakHakopyan/gotham-living-city/pull/14#issuecomment-7269823717), закреплён в COMPONENT_BOUNDARIES и ссылке AGENTS. Не создавать отдельную инфраструктуру координации; перед итерацией сверять ownership, diff, HEAD/CI и избегать дублирования. #100 и SDK/Godot/Lighting на base завершены success; это только технический статус, повторная/визуальная приемка не подтверждена данной записью. Изменения документационные, версии и pins исходников неизменны, интеграционная ветка не затронута. Проверка нового commit PENDING. Следующее: реальные dry/wet/restored PNG #100, метаданные, SHA, бюджеты и чистый повтор; затем разрешённая художественная правка N04a по фактическим дефектам. S01 REWORK.

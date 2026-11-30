@@ -94,3 +94,18 @@ N03b (prepared, Runtime 0.1.4): same N03a contract, emitter and budget; revised 
 
 ## N03b — controlled practical comparison
 Render keeps one actual C/night/view1 candidate, then captures practical_before.png at -65 degrees and practical_recheck.png after restoring -110 degrees in same process/view. Metadata practical_ab schema 1 identifies night.png/hash and the two sample hashes, rotations and stability; restoration reduced-RGB MAE <=0.5. Quality independently verifies dimensions/PNG/hash/angles/variation, full-frame restored MAE <=1, records full-frame before/after MAE without artistic threshold, produces practical-ab.png with sheet hash in existing layer-metrics.json (already bound by central manifest). Core declares the two files as existing hero_godot outputs and hero_compare inputs, sheet as hero_compare output. Existing 12 frame contract and CI artifacts remain, D/E NOT_IMPLEMENTED. This is diagnostic C evidence, not visual acceptance. No new dependency edge.
+
+
+## Координация параллельных потоков S01 (30.11.2026)
+
+Согласовано владельцем: [PR #14, регламент](https://github.com/HakHakopyan/gotham-living-city/pull/14#issuecomment-7269823717). Действует в художественной ветке; не меняет ICD, ownership компонентов, scope или gates.
+
+| Поток | Зона ответственности |
+|---|---|
+| PR #14 / feature/s01-cinematic-facade | Форма old_01, материалы, локальный мотивированный свет, художественная композиция; неизменные canonical ID/габариты и бюджеты. |
+| Отображение элементов | Общие render/runtime механизмы, эффекты и захват кадров: сверять параллельные реализации и использовать существующий контракт. Владелец исходника определяется lock и ICD, не названием потока. |
+| PR #13 / feature/component-integration | Core, workspace, зависимости, CI и кеширование; только чтение из художественного потока. |
+
+Перед итерацией сверить HEAD/PR/CI и изменения обеих веток относительно общего предка. При пересечении проверить фактический diff, записать зависимость и продолжать независимую художественную задачу; не дублировать механизм, не перезаписывать чужую работу, не выполнять самовольное merge/rebase. Активный CI не прерывать перемещением HEAD. Сверка 30.11: art e15f6e52, integration 27ea10b4, общий предок c5e5ba49; 14 общих изменённых файлов (не подтверждённые построчные конфликты).
+
+Особое согласование: capture_hero.gd (слои A–E и key-light A/B должны сохраниться), pipeline_adapters.go, pipeline_core_test.go, sdk/registry.json, components.lock.json, workflows и журналы. При интеграции сверять фактические blob SHA и версии зависимостей, не выбирать максимальный номер автоматически. Два разных ADR-0008 в ветках: сохранить оба решения, согласовать уникальные номера и ссылки, не переписывать историю. После объединения обязательны чистая повторная проверка точного SHA и просмотр реальных PNG. Никаких изменений prod, S02/N05 или ослабления gates.

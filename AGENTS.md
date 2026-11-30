@@ -40,3 +40,7 @@ Start with [docs/README.md](docs/README.md), [DEVELOPMENT_LOG.md](docs/DEVELOPME
 Before any visual change read [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md). Follow its architecture, materials, light and composition rules; never substitute a medieval castle, franchise copy, concept art or successful CI for actual mobile-rendered urban quality. Current task N01/S01, then N02–N04 only within S01; future steps do not authorize bypassing DEVELOPMENT_STAGES. Record real visual evidence and specific defects in STAGE_VALIDATION. Existing technical/device/art gates remain mandatory. Art workstream PR #14 is independent of CI optimization; do not make unrelated infrastructure changes.
 
 Use the A–E layered evidence sequence in ART_DIRECTION/ART_PIPELINE. Capture the real same-asset A/B/C frames with matching cameras, unchanged neutral A/B lighting. Preserve existing visual and technical checks; label D/E NOT_IMPLEMENTED until actual effects exist. Follow ADR-0008. Do not equate evidence completeness with visual approval.
+
+
+## Parallel workstream coordination
+Before each art iteration follow the owner-approved [coordination rules in COMPONENT_BOUNDARIES](docs/COMPONENT_BOUNDARIES.md#координация-параллельных-потоков-s01-30112026). Inspect current parallel PRs and shared-file diffs read-only; preserve both implementations, avoid duplicate render mechanisms, and never modify or merge another workstream. Keep the existing stage gates and active-CI protection.
