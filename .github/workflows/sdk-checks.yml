@@ -4,6 +4,7 @@ on:
     paths:
       - 'sdk/**'
       - 'components.lock.json'
+      - 'docs/examples/component-ci-contract.json'
       - 'toolchain.lock.json'
       - '.github/workflows/sdk-checks.yml'
       - 'tools/**'
@@ -66,7 +67,7 @@ jobs:
           for mode in fast art engine review lighting; do
             ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
             ./gotham pipeline affected old_01 "$mode" "$base" > "affected-$mode.json"
-            python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["schema"]==1 and p["scope"]=="diagnostic_only" and p["full_clean_required"] is True and p["execution_authorized"] is False and p["full_plan"]' "affected-$mode.json"
+            python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["schema"]==1 and p["scope"]=="diagnostic_only" and p["full_clean_required"] is True and p["execution_authorized"] is False and p["full_plan"] and p["component_impact"]["contract_valid"] is True and p["component_impact"]["recommendation"]=="FULL" and p["component_impact"]["full_workflows"]' "affected-$mode.json"
           done
           GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 fast
           ./gotham pipeline diagnose old_01 fast

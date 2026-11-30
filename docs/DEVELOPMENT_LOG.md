@@ -74,3 +74,6 @@ Owner authorized transfer of 91d8f5767c7c7cedb813a28115cf23643c7eb38e onto 666af
 
 ### C09a / C10a / O1 — CI-only optimization (30.11.2026)
 Owner explicitly prioritizes CI only. Base 83c896d0301bd61fa03408d53b954578fb44c147, PR #13; contract draft and ADR-0015, shared exact verified archive cache for Weather and separate review artifact. Full evidence and all gates retained, no component source/lock or weather appearance change. CI PENDING; next validate cache hits/size/time, implement diagnostic Go impact and capture profiles; do not claim acceleration without measured evidence.
+
+### C09a/C09b — validated contract and component impact (30.11.2026)
+Core 0.1.9, base 6645c87b802bf4c40e30206bb62ba49efab07905, PR #13, ADR-0015. Existing affected command extended, no second runner; actual workflow/task inventory, lock-based dependency closure, tests for invalid references and conservative FULL. Updated four pins; SDK matrix validates real profiles. Tests PENDING (local checkout network unavailable); no artistic changes. C10a/O1 first weather run succeeded, both cache misses, 3.63 MB vs 343.01 MB artifacts; see CI_OPTIMIZATION. Next validate checksums, warm hit and C11. Publish only after active CI finishes and base remains unchanged.

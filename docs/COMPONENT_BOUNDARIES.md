@@ -105,3 +105,6 @@ S01-13 outcome (30.11.2026): #86 attempts 1/2 verified, same GLB and 18 identica
 
 ## Weather Studio staged integration (ADR-0014)
 The nested research project is isolated from root Godot import/export; no production dependency or seventh lock component is introduced in W-INT01. Existing Object Surface Contract v1 is the research interface; asset compiler owns bounded physical zones and visual batches, weather owns stores/flux, visual adapter owns rendering, stable IDs across LOD. Do not silently extend v1. Production addon adoption needs versioned ICD, pins, tests, no lab APK resources and device evidence. See PR #18 and ADR-0014.
+
+## C09a/C09b — component CI ICD
+Central owns declarative CI metadata and workflow inventory; Core 0.1.9 consumes canonical lock plus metadata as a diagnostic extension of affected. Production dependencies/versions and ownership remain canonical lock fields. Task references resolve against existing profiles; workflow references resolve against actual workflow files. Weather remains isolated research. component_impact includes contract_valid, recommendation=FULL, full_workflows, changed_owners, affected_components, research_affected, unknown_paths, shared_paths and known hints. Malformed or incomplete reference contracts cannot authorize execution; SDK CI rejects invalid contracts. No gate/ownership/runtime change.

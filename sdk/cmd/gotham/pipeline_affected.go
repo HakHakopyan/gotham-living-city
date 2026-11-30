@@ -57,6 +57,7 @@ type impactReport struct {
  Reasons []string `json:"full_plan_reasons"`
  ExecutionAuthorized bool `json:"execution_authorized"`
  FullCleanRequired bool `json:"full_clean_required"`
+ ComponentImpact *ciComponentImpact `json:"component_impact,omitempty"`
 }
 
 func impactGlobal(p string) bool {
