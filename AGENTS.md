@@ -101,3 +101,6 @@ For every production build unit register at least one real test or pipeline vali
 
 ### Static dependency boundaries (mandatory, ADR-0031)
 SDK CI checks production Go/Python imports and literal Godot resource references against the canonical component/unit locks. Cross-unit source imports require direct declared dependencies; tracked data references may use declared transitive dependencies. Missing/ambiguous imports or undeclared edges fail; generated artifacts stay under separate Pipeline Core handoff contracts, never hide code imports there. Read the source/line/target report and fix the dependency or architecture; do not add a blanket exception. No implicit Blender/Godot installation. Static checks do not prove dynamic runtime dependency closure.
+
+### Adaptive asset granularity (mandatory, ADR-0032)
+Follow [ADR-0032](docs/adr/0032-adaptive-asset-granularity.md) and the [GRAC ICD](docs/RECURSIVE_ASSET_COMPILER.md). Prefer complete reusable parameterized modules; justify deeper decomposition by independent reuse, variation, behavior or measured cost. Preserve whole-node cache hits, immutable versions, separate placement/state, and distinguish definition from runtime and packaging. Do not atomize every physical detail or reintroduce per-building generators. No gate changes.

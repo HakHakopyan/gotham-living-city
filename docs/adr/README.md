@@ -33,6 +33,8 @@
 | [ADR-0030](0030-unit-verification.md) | Build unit verification | Accepted; CI verification pending |
 | [ADR-0031](0031-static-dependency-boundaries.md) | Static dependency boundaries | Accepted; CI verification pending |
 
+| [ADR-0032](0032-adaptive-asset-granularity.md) | Adaptive asset granularity | Accepted; authoring policy |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

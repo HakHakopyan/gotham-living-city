@@ -36,3 +36,6 @@ Go выбирает профиль до установки инструмент�
 EC11 заменил Python-рецепт геометрии на GRAC; старый код удалён. EC16 подтвердил независимый подготовленный S01 consumer без Blender. Статический Go GLB exporter есть, но raw → prepared binding S01 и универсальное размещение сложных моделей не завершены. FULL и APK Release пока сохраняют свежий offline producer. CP02 автоматически сужает только проверенный cache-only scope с неизменной геометрией; неизвестные/смешанные изменения → FULL. Подробности и фактический статус в [CURRENT_STATE](CURRENT_STATE.md).
 
 Сохранять канонические размеры/ID, S01 REWORK и этапные критерии. Техническая проверка не заменяет визуальную и физическую приемку.
+
+## Adaptive Granularity
+[ADR-0032](adr/0032-adaptive-asset-granularity.md): DAG nodes are reusable resources of any useful scale, not mandatory physical decomposition. Prefer complete parameterized assemblies; split only for practical independent reuse, variation, cost or behavior. Verified whole-node reuse avoids unnecessary child payload work. Definition, runtime meshes and transport packages have distinct boundaries. Follow the [GRAC ICD](RECURSIVE_ASSET_COMPILER.md); no stage or compiler changes implied.

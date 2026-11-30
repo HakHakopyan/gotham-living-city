@@ -184,3 +184,6 @@ DOC-02 confirmed: SDK 46489816597, artifact 15409799399, 76 Markdown files, 255 
 
 ### DOC-04 — automatic static import boundary enforcement (30.11.2026)
 Owner approved. Added ADR-0031, Go parser helper, Python AST and literal Godot resource checks against canonical component/unit locks, negative/positive tests, automatic SDK CI step and report; widened SDK path triggers for engine/shaders/tests/materials/workflows. Code edges direct, data transitive, generated handoff separate; no dynamic closure claim. Base 35ecfad8ceb010459031d43fd98e594d1ef11fcc; no component source/lock or runtime changes. Actual new CI pending.
+
+### DAG-G01 — adaptive asset granularity (30.11.2026)
+Owner approved practical coarse-grained reusable modules instead of compulsory decomposition of every window detail. PR #13 / base 4fffb848ea102b947262685b654d27de04fc4a67. ADR-0032, GRAC ICD, ARCHITECTURE, AGENTS and ADR index updated; replaces prior proposed mandatory DAG01–DAG04 atomization, not existing GRAC implementation. No source/lock/CI/runtime changes. Next: migrate urban facade through reusable complete window/floor/facade definitions and compare real geometry/render evidence; existing S01 gates unchanged. Publish after active CI completes; documentation checks pending.
