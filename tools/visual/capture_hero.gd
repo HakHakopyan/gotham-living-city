@@ -126,7 +126,8 @@ func _capture() -> void:
 		return
 	info["layer_contract"] = {"schema":1,"A":"clay","B":"pbr_neutral","C":"day_night","D":"NOT_IMPLEMENTED","E":"NOT_IMPLEMENTED"}
 	info["clay_color"] = clay.albedo_color.to_html()
-	for mode: String in ["a_geometry","b_materials","night","day"]:
+	# Capture C first: diagnostic lighting/shadow changes must never leak into C.
+	for mode: String in ["night","day","a_geometry","b_materials"]:
 		var diagnostic: bool = mode == "a_geometry" or mode == "b_materials"
 		var day: bool = mode == "day" or diagnostic
 		env.background_color = Color("#778b9c") if day else Color("#0c1726")
@@ -137,7 +138,8 @@ func _capture() -> void:
 		fill.light_energy = 0.0 if day else 5.0
 		rim.light_color = Color("#bdc9d8") if day else Color("#789dff")
 		rim.light_energy = 0.28 if day else 0.42
-		rim.shadow_enabled = diagnostic
+		# Only the primary directional light casts directional shadows.
+		rim.shadow_enabled = false
 		for node: Variant in overrides:
 			var mesh := node as MeshInstance3D
 			mesh.material_override = clay if mode == "a_geometry" else overrides[node]
@@ -145,13 +147,17 @@ func _capture() -> void:
 		if diagnostic:
 			env.background_color = Color("#59616b")
 			env.ambient_light_color = Color.WHITE
-			# Neutral relief rig: a single unshadowed side was too flat in clay.
-			# Use two opposing, shadowed white keys with lower ambient fill.
-			# A/B share this rig; C and all control cameras stay unchanged.
-			env.ambient_light_energy = 0.25
+			# #85 retained the actual flat clay frames; two shadowed directional
+			# lights produced poor relief. Use the existing single shadowed key
+			# and a white nearby raking light (the positional light works in C).
+			# Both diagnostics use exactly the same setup, after C is captured.
+			env.ambient_light_energy = 0.30
 			moon.light_color = Color.WHITE
-			moon.light_energy = 0.9
-			fill.light_energy = 0.0
+			moon.light_energy = 1.35
+			fill.position = Vector3(-13,15,20)
+			fill.omni_range = 36.0
+			fill.light_color = Color.WHITE
+			fill.light_energy = 7.0
 			rim.light_color = Color.WHITE
 			rim.light_energy = 0.45
 		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
