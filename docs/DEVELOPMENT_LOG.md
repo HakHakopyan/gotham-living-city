@@ -113,3 +113,6 @@ Base 9f6fb7b3ad02440686b7a38dc9751837ded249b0; PR #13. Port prepared a5a8189 CI/
 
 ### CI-10 — hierarchical versioning (30.11.2026)
 Base 4ed893f84e34b9b68add0e72a226bb52e1d09e53, PR #13, Core 0.1.12 exact updated pins, ADR-0023. Go submodule catalog validation and version gate, scoped Core binary keys, fresh repeat binary comparison and verified GHCR lookup pilot. C12 auto probe removed after inconclusive test; O1/C11 first Weather verifier PASS, repeat pending. No domain changes. CI pending; next verify actual key publication, restore and timing before enabling normal incremental execution.
+
+### AC01 — offline Asset Compiler (30.11.2026)
+Base d97d5c3837efa91eb1006b361eb3b119aaf59a99, PR #13, ADR-0024. Prior four PR workflows success. Central-only exact-checkout diagnostic producer/consumer using existing Go plan, sealed GHCR bundle, verified restore before Blender, new preflight and handoff receipt; tests and actual manual A/B pending. No new pinned component sources or versions. No domain/visual/runtime changes; S01 REWORK. Next validate a fresh trusted package and no-Blender consumer, then narrow keys and independently reusable layers.

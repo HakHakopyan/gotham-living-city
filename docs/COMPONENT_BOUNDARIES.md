@@ -119,3 +119,6 @@ Central integration owns verify_weather_evidence.py and the verification job; in
 
 ### Hierarchical build units (ADR-0023)
 Submodule catalog partitions canonical owned files, exact dependency versions and existing task hints; no new domain ownership or artifact production. A unit version is independent of unrelated siblings. Parent version tracks changed composition. Go source keys do not authorize task skips. Core v2 binary identity covers the Go compilation closure, not the entire product lock.
+
+### Asset Compiler pilot (ADR-0024)
+Render/materials still own model production; Core's existing art DAG is canonical. Central integration owns asset_compiler.py and immutable transport, sealing producer metadata plus exact DAG/journal output hashes. Asset consumer accepts the same clean checkout and full tracked source identity only, with an explicit trusted OCI digest; returns REUSED_VERIFIED diagnostic receipt, not a fresh art journal. Engine verifies transferred bytes and reruns the existing handoff and all engine validators. No runtime, material, geometry or public component API change.

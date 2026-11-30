@@ -215,3 +215,5 @@
 30.11.2026 CI-only: base 9f6fb7b3ad02440686b7a38dc9751837ded249b0, PR13, all four current workflows successful. C09a/b historical Linux/macOS 46434379641, C10 Weather 46431936073 cold/warm measurements recorded. O1/C11/C12 implementation pending first and clean repeat evidence; S01 REWORK, S02 blocked, no art/device acceptance.
 
 30.11.2026 CI-only: previous PR 4ed893f all four checks PASS (merge checkout bcf9774), Weather 46456342246 two jobs PASS, artifact metadata head 4ed893f. First O1/C11 verifier job success, clean repeat pending. C12 no skip, backend verified. ADR-0023 new source requires CI; S01 REWORK, S02 blocked, no device/art acceptance.
+
+30.11.2026 CI-only: d97d5c3 four PR checks PASS (merge bd9648f). AC01 Asset Compiler manual same-checkout diagnostic requires independent package/consumer verification and timings; no new device or artistic acceptance, S01 REWORK, S02 blocked. FULL and APK still require fresh producer.

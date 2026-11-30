@@ -83,3 +83,6 @@ The existing affected command now includes component_impact. Canonical lock owne
 
 ### Hierarchical units (ADR-0023)
 `gotham pipeline modules old_01 fast EXACT_BASE_SHA` validates the submodule partition and exact dependency graph, compares prior canonical lock/catalog, rejects stale versions and reports transitive diagnostic source keys. No second runner and no task skip. Core binary packages are resolved by the existing central integration adapter, not by a new task executor.
+
+### Asset Compiler v1 (ADR-0024)
+Use the existing gotham pipeline plan old_01 art and pipeline run old_01 art, not a second task runner. The central adapter validates the exact task/output inventory and seals an immutable art package. The diagnostic consumer restores verified output files before Blender installation, runs pipeline run old_01 fast, and then the unchanged pipeline run old_01 engine in a clean engine job. No old art journal copied into the current run. Same-checkout/source identity only; no new model generation, no automatic skip of default PR or acceptance paths.

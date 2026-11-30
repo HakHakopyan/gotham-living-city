@@ -11,6 +11,10 @@ on:
         description: 'Optional trusted Core package digest; incompatible package rebuilds'
         type: string
         default: ''
+      asset_reuse:
+        description: 'Exact-checkout Asset Compiler pilot; requires artwork_digest and package_apk=false'
+        type: boolean
+        default: false
       artwork_digest:
         description: 'Optional trusted artwork digest for restore diagnostic (no acceptance reuse)'
         type: string
@@ -40,6 +44,8 @@ concurrency:
 
 jobs:
   artwork:
+    outputs:
+      asset_reused: ${{ steps.asset_restore.outputs.hit }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -60,7 +66,7 @@ jobs:
         with:
           version: 1.2.3
       - name: Restore exact artwork package (diagnostic)
-        if: github.event_name == 'workflow_dispatch' && inputs.artwork_digest != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.artwork_digest != '' && !inputs.asset_reuse
         shell: bash
         env:
           REQUESTED_DIGEST: ${{ inputs.artwork_digest }}
@@ -77,20 +83,6 @@ jobs:
           else
             echo "Package missing or incompatible; fresh build" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Restore blender vendor archive cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/gotham-toolchain/blender
-          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
-      - name: Restore blender extracted cache (experimental)
-        if: github.event_name == 'workflow_dispatch' && inputs.extracted_cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/gotham-extracted/blender
-          key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
-      - name: Install pinned Blender and verify official checksum
-        shell: bash
-        run: bash tools/integration/provision_blender.sh
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
@@ -115,8 +107,51 @@ jobs:
           retention-days: 14
       - name: Install Material Studio dependencies
         run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Plan Asset Compiler outputs from Go Core
+        run: build/gotham-sdk pipeline plan old_01 art > build/asset-compiler-plan.json
+      - name: Resolve sealed asset package before Blender provisioning
+        id: asset_restore
+        if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && inputs.asset_reuse && !inputs.package_apk && !inputs.extracted_cache && inputs.art_workers == '1' && inputs.artwork_digest != ''
+        env:
+          REQUESTED_DIGEST: ${{ inputs.artwork_digest }}
+          GHCR_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          started=$SECONDS
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/asset-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          if [[ "$REQUESTED_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] &&
+             printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin &&
+             oras pull "ghcr.io/${GITHUB_REPOSITORY,,}-artwork@$REQUESTED_DIGEST" -o "$RUNNER_TEMP/asset-pull" &&
+             python3 tools/integration/asset_compiler.py consume build/asset-compiler-plan.json "$RUNNER_TEMP/asset-pull" "$REQUESTED_DIGEST" build/asset-reuse-receipt.json; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+            echo "Asset Compiler reused verified outputs; restore elapsed=$((SECONDS-started))s" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Any incomplete cleanup is a hard failure, not a contaminated fallback.
+            python3 -c 'import json,pathlib; p=json.load(open("build/asset-compiler-plan.json")); assert not any(pathlib.Path(f).exists() or pathlib.Path(f).is_symlink() for t in p["tasks"] for f in (t.get("outputs") or []))'
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+            echo "Asset Compiler miss; fresh Blender fallback" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Restore blender vendor archive cache
+        if: steps.asset_restore.outputs.hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/blender
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
+      - name: Restore blender extracted cache (experimental)
+        if: steps.asset_restore.outputs.hit != 'true' && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-extracted/blender
+          key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
+      - name: Install pinned Blender and verify official checksum
+        if: steps.asset_restore.outputs.hit != 'true'
+        shell: bash
+        run: bash tools/integration/provision_blender.sh
       - name: Restore exact locked material source seed (run 65)
         id: material_seed
+        if: steps.asset_restore.outputs.hit != 'true'
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -125,6 +160,7 @@ jobs:
           run-id: 46271297917
           github-token: ${{ github.token }}
       - name: Pipeline Core — artwork
+        if: steps.asset_restore.outputs.hit != 'true'
         shell: bash
         env:
           GOTHAM_MATERIAL_SOURCE_SEED: ${{ steps.material_seed.outcome == 'success' && '1' || '' }}
@@ -133,11 +169,20 @@ jobs:
           mkdir -p build
           build/gotham-sdk pipeline run old_01 art
           cp build/components-resolved.json build/artwork/components-resolved.json
+          if [[ "$GOTHAM_ART_WORKERS" == 1 ]]; then
+            python3 tools/integration/asset_compiler.py check build/asset-compiler-plan.json
+          fi
           cat assets/generated/validation.json >> "$GITHUB_STEP_SUMMARY"
           if test -d "$RUNNER_TEMP/art-restored"; then
             python3 tools/integration/compare_artwork_restore.py "$RUNNER_TEMP/art-restored" > build/art-restore-comparison.json
             cat build/art-restore-comparison.json >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Fresh preflight on restored resources (no Blender)
+        if: steps.asset_restore.outputs.hit == 'true'
+        run: |
+          set -euo pipefail
+          build/gotham-sdk pipeline run old_01 fast
+          cp build/components-resolved.json build/artwork/components-resolved.json
       - name: Record actual artwork task timing
         if: always()
         run: |
@@ -146,7 +191,7 @@ jobs:
             cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.asset_restore.outputs.hit != 'true'
         with:
           name: gotham-pipeline-art-journal
           path: build/pipeline/old_01-art.json
@@ -159,7 +204,17 @@ jobs:
           path: |
             build/art-timing.json
             build/art-restore-comparison.json
+            build/asset-compiler-plan.json
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: steps.asset_restore.outputs.hit == 'true'
+        with:
+          name: gotham-asset-reuse-receipt
+          path: |
+            build/asset-reuse-receipt.json
+            build/asset-compiler-plan.json
+            build/pipeline/old_01-fast.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-blender-review
@@ -311,9 +366,21 @@ jobs:
           name: gotham-blender-review
           path: build/artwork/
       - uses: actions/download-artifact@v4
+        if: needs.artwork.outputs.asset_reused != 'true'
         with:
           name: gotham-pipeline-art-journal
           path: build/pipeline/
+      - uses: actions/download-artifact@v4
+        if: needs.artwork.outputs.asset_reused == 'true'
+        with:
+          name: gotham-asset-reuse-receipt
+          path: build/asset-receipt/
+      - name: Verify reused asset handoff before fresh Godot tests
+        if: needs.artwork.outputs.asset_reused == 'true'
+        run: |
+          set -euo pipefail
+          GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline plan old_01 art > build/current-asset-plan.json
+          python3 tools/integration/asset_compiler.py handoff build/current-asset-plan.json build/asset-receipt/asset-reuse-receipt.json
       - name: Verify artwork and engine component agreement
         run: cmp build/artwork/components-resolved.json build/components-resolved.json
       - name: Install visual review dependencies
@@ -454,7 +521,7 @@ jobs:
 
   publish-artwork:
     needs: [artwork, apk]
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -476,6 +543,10 @@ jobs:
         with:
           name: gotham-pipeline-art-journal
           path: build/pipeline/
+      - uses: actions/download-artifact@v4
+        with:
+          name: gotham-art-timing
+          path: build/
       - name: Restore declared calibrated material outputs
         run: |
           set -euo pipefail
@@ -485,6 +556,9 @@ jobs:
         run: |
           python3 tools/integration/verify_components.py
           python3 tools/integration/package_artwork.py create "$RUNNER_TEMP/art-package"
+          if [[ "${{ inputs.art_workers }}" == 1 ]]; then
+            python3 tools/integration/asset_compiler.py seal build/asset-compiler-plan.json "$RUNNER_TEMP/art-package"
+          fi
           python3 tools/integration/artwork_layers.py create "$RUNNER_TEMP/art-layers"
       - uses: oras-project/setup-oras@v1
         with:
