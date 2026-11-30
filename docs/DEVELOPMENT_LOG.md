@@ -136,3 +136,6 @@ Base b16eb387a129aca716c2e3411bd120aae595592a; PR #13. Shared typed recipe keys,
 
 ### EC05–EC06 — Mesh IR and recursive assembly
 Base 9635168901890f19feaf1d16bd4943bde8cab002; PR #13. Typed local mm Mesh IR, validation, generic box/taper/lancet generators on Go, transform/repeat/slot composition, bounded vertex/face budgets, tests. Core 0.1.16/core.grac 0.1.1. No Blender/production replacement; geometry oracle comparison and CI pending.
+
+### EC07 — declarative old_01 pilot and A/B harness
+Base fd73364eae86355eac70e5fbece5722f08b39d4a; PR #13. Full diagnostic catalog generated as explicit declarations, 87 nodes, 24 distinct facade row recipes, 7 window dimensions. Sub-mm placement offset required by legacy half-mm wall centers. Go CLI plan/build/ab, independent raw face/slot/winding comparison against unchanged Python legacy recipe. Core 0.1.17, World Definition 0.1.2. No live model replacement; real equivalence and CI pending.

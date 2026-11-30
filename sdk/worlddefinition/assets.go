@@ -20,6 +20,7 @@ var assetVersion=regexp.MustCompile("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-
 type AssetRef string
 type Transform struct {
  TranslationMM [3]int64 `json:"translation_mm"`
+ OffsetUM [3]int64 `json:"offset_um,omitempty"`
  QuarterTurns int `json:"quarter_turns,omitempty"`
 }
 type Repeat struct {
@@ -99,6 +100,7 @@ func validateNode(n AssetNode)error{
   for _,x:=range p.Transform.TranslationMM{if x>1000000000||x< -1000000000{return fmt.Errorf("translation out of range")}}
   c:=1
   if p.Repeat!=nil{c=p.Repeat.Count;if c<1||c>MaxPlacements{return fmt.Errorf("repeat out of range")};for _,x:=range p.Repeat.StepMM{if x>1000000000||x< -1000000000{return fmt.Errorf("step out of range")};if x*int64(c-1)>1000000000||x*int64(c-1)< -1000000000{return fmt.Errorf("repeat extent out of range")}}}
+  for _,x:=range p.Transform.OffsetUM{if x<0||x>999{return fmt.Errorf("offset_um out of range")}}
   count+=c;if count>MaxPlacements{return fmt.Errorf("too many placements")}
   for k,v:=range p.Slots{if !assetID.MatchString(k)||!assetID.MatchString(v){return fmt.Errorf("invalid slot binding")}}
  }

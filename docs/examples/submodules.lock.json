@@ -147,7 +147,7 @@
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "files": [
         "sdk/worlddefinition/assets.go",
         "sdk/worlddefinition/assets_test.go",
@@ -155,6 +155,7 @@
         "sdk/worlddefinition/resolver_test.go",
         "world-definition/asset-v2.schema.json",
         "world-definition/catalog.json",
+        "world-definition/old_01.assets.json",
         "world-definition/schema.json"
       ],
       "dependencies": {},
@@ -163,8 +164,9 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "files": [
+        "sdk/cmd/gotham/grac_cli.go",
         "sdk/cmd/gotham/main.go",
         "sdk/cmd/gotham/main_test.go",
         "sdk/cmd/gotham/pipeline_adapters.go",
@@ -187,19 +189,19 @@
         "sdk/registry.json"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.1.1",
+        "world_definition.compiler": "0.1.2",
         "quality.validators": "0.1.0",
         "runtime.project": "0.1.0",
         "architecture.geometry": "0.1.0",
         "materials.studio": "0.1.0",
         "render.lighting": "0.1.0",
-        "core.grac": "0.1.1"
+        "core.grac": "0.1.2"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -209,7 +211,7 @@
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.1.1"
+        "world_definition.compiler": "0.1.2"
       }
     }
   ]

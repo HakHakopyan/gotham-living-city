@@ -219,6 +219,7 @@ func cli(args []string)error{
  if len(args)==0{return errors.New("usage: gotham pipeline | check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
  root,err:=rootDir();if err!=nil{return err}
  if args[0]=="pipeline"{return pipelineCLI(root,args[1:])}
+ if args[0]=="grac"{return gracCLI(root,args[1:])}
  if args[0]=="review-verify"&&len(args)==4{if err:=verifyReview(args[1],args[2],args[3]);err!=nil{return err};fmt.Println("12 frame hashes, PNGs and basic variation verified; art approval still required");return nil}
  if args[0]=="apk-name"&&len(args)==3{n,err:=apkName(root,args[1],args[2]);if err==nil{fmt.Println(n)};return err}
  r,m,err:=loadRegistry(root);if err!=nil{return err}

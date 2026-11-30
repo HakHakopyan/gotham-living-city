@@ -116,6 +116,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 3
+            },
+            "offset_um": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
             }
           }
         },

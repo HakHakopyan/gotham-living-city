@@ -88,7 +88,7 @@ func appendPlaced(m *Mesh,child Mesh,e Edge)error{
  if count<1||count>worlddefinition.MaxPlacements||e.Transform.QuarterTurns<0||e.Transform.QuarterTurns>3||int64(len(m.Vertices))+int64(count)*int64(len(child.Vertices))>maxVertices||int64(len(m.Faces))+int64(count)*int64(len(child.Faces))>maxFaces{return fmt.Errorf("assembly budget exceeded")}
  available:=map[string]bool{};for _,f:=range child.Faces{available[f.Slot]=true};for s:=range e.Slots{if !available[s]{return fmt.Errorf("unknown slot %s",s)}}
  for i:=0;i<count;i++{
-  start:=len(m.Vertices);for _,v:=range child.Vertices{v=rotate(v,e.Transform.QuarterTurns);for a:=0;a<3;a++{v[a]+=float64(e.Transform.TranslationMM[a])+float64(step[a])*float64(i)};m.Vertices=append(m.Vertices,v)}
+  start:=len(m.Vertices);for _,v:=range child.Vertices{v=rotate(v,e.Transform.QuarterTurns);for a:=0;a<3;a++{v[a]+=float64(e.Transform.TranslationMM[a])+float64(e.Transform.OffsetUM[a])/1000+float64(step[a])*float64(i)};m.Vertices=append(m.Vertices,v)}
   for _,f:=range child.Faces{s:=f.Slot;if x,ok:=e.Slots[s];ok{s=x};idx:=make([]int,len(f.Indices));for j,v:=range f.Indices{idx[j]=v+start};m.Faces=append(m.Faces,Face{s,idx})}
  };return nil
 }
