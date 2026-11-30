@@ -43,3 +43,6 @@ Use the A–E layered evidence sequence in ART_DIRECTION/ART_PIPELINE. Capture t
 
 ## Reusable surface response (ADR-0009)
 Any new asset (architecture, vehicle, kiosk) maps its mesh names to registered material IDs and uses `engine/materials/surface_state.gd`; do not copy wetness equations into each scene. Real car paint needs its own material ID, source maps, optical profile and review: never label it bronze for convenience. materials owns response data; runtime owns instance binding; render/quality own evidence. Do not expand city or implement global weather/SSR before stage authorization. Keep same SHA visual checks and clean repeat.
+
+## Architectural reusability — ADR-0010
+Never implement a new facade feature exclusively inside a single building recipe. Create a versioned, parameterized component in `tools/blender/facade_kit.py` and test it on at least two distinct envelopes/material sets before use in S01 old_01. Building recipes choose design/layout, not implement reusable window/cornice/portal geometry. Pure Python kit with no bpy/Godot imports; keep material IDs, optics, weather, lighting in their own components. Do not clone old_01 throughout the city, change city layout before gates or claim AI concept render is a Godot frame. Update ADR/ICD, lock pins and actual visual evidence.
