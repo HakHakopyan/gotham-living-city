@@ -87,3 +87,12 @@ python3 -m unittest discover -s tools/integration -p 'test_validate_docs.py'
 ```
 
 No network, Blender or Godot. Stage newly added documents in Git before local validation; the CI checks the committed tracked inventory. The report lists each broken link/contract with a source path and, where applicable, a line number.
+
+### Architecture unit verification
+After producing `build/submodule-plan.json` via `gotham pipeline modules old_01 fast EXACT_BASE_SHA` and `sdk/pipeline-{fast,art,engine,review,lighting,definition}.json` via `gotham pipeline plan old_01 MODE`, run:
+
+```sh
+python3 tools/integration/validate_unit_contract.py --module-plan build/submodule-plan.json --plans sdk --output build/unit-contract-validation.json
+```
+
+The report verifies references and declarations; it is not evidence that the referenced tests ran. See [ADR-0030](adr/0030-unit-verification.md).

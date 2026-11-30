@@ -95,3 +95,6 @@ Choose the smallest sufficient profile before provisioning tools:
 
 ### Documentation validation (mandatory)
 Keep local Markdown links and the central ADR index valid; register every new ADR with its actual number/status. Update the marked CI profile table whenever the Go profile/tool contract changes. SDK CI checks these against the real CLI and workflow choices, without Blender/Godot. Use immutable commit links for retired files in historical records; retain chronological prose. See [documentation validation](docs/README.md#automatic-validation).
+
+### Build unit verification (mandatory, ADR-0030)
+For every production build unit register at least one real test or pipeline validator in `docs/examples/unit-verification.json`. Keep owner/version/source pins/dependencies only in the canonical locks; use the actual Go module and task plans to verify them. New verification references must name existing owned test/validator files and CI steps. Cross-unit checks must follow declared consumer dependencies; pipeline validators must follow the unit's DAG task. Missing/stale entries fail SDK CI. This checks declarations, not test execution or sufficient semantic coverage. Do not use it to skip actual tests or release gates.

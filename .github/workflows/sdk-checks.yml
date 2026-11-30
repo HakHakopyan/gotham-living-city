@@ -9,6 +9,7 @@ on:
       - 'docs/examples/world-definition-s01.json'
       - 'docs/examples/ci-module-inventory.json'
       - 'docs/examples/submodules.lock.json'
+      - 'docs/examples/unit-verification.json'
       - 'components.lock.json'
       - 'docs/examples/component-ci-contract.json'
       - 'toolchain.lock.json'
@@ -93,6 +94,16 @@ jobs:
           cp ../build/world-definition/resolved.json "$RUNNER_TEMP/definition-first.json"
           GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 definition
           cmp "$RUNNER_TEMP/definition-first.json" ../build/world-definition/resolved.json
+      - name: Verify architecture unit contracts
+        run: |
+          python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-unit-contract-validation
+          path: build/unit-contract-validation.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: GRAC cold/warm geometry and local package equivalence
         shell: bash
         run: |

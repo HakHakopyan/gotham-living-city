@@ -178,3 +178,6 @@ Owner requested complete documentation/build audit. Reviewed 75 Markdown files, 
 
 ### DOC-02 — automated documentation contract (30.11.2026)
 Owner approved following DOC-01. Added offline standard-library validator for tracked local Markdown links/reference definitions, required index, central ADR number/status coverage (separate research namespace) and AGENTS CI profile tool matrix versus actual Go CLI and Android dispatch choices. Negative/positive unit tests in SDK discovery; Markdown changes trigger SDK CI; validation JSON published separately. Code examples, external URLs, anchor fragments and historical prose not treated as live contracts. No component pin/runtime/stage change. Base 5097fa2f1676d0a2a71536e1054580298bd51b6d; new CI pending.
+
+### DOC-03 — explicit architecture unit verification (30.11.2026)
+DOC-02 confirmed: SDK 46489816597, artifact 15409799399, 76 Markdown files, 255 local links, 34 ADRs, 5 CI profiles, PASS; all four PR checks green. Owner approved unit contract completeness. Added ADR-0030, verification-only mapping for 11 production build units, actual Go plan/lock reconciliation and real CI step/test references, unit regression tests, SDK validation/report. Existing ownership, version and dependency checks reused; no runtime or lock modifications. Reference check is not execution evidence. CI pending on new checkout.

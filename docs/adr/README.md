@@ -30,6 +30,7 @@
 | [ADR-0027](0027-grac-production-geometry.md) | Remove legacy geometry | Accepted; EC11 CI PASS |
 | [ADR-0028](0028-blender-free-assembly.md) | Prepared consumer | Accepted; EC16 independent PASS; default promotion pending |
 | [ADR-0029](0029-ci-profiles.md) | Profile-first provisioning | Accepted; CP02 implemented; bounded routing benchmark pending |
+| [ADR-0030](0030-unit-verification.md) | Build unit verification | Accepted; CI verification pending |
 
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 

@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "scope": "production_build_units",
+  "units": {
+    "architecture.geometry": [
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test architecture modules without Blender",
+        "files": [
+          "tools/blender/test_architecture.py"
+        ]
+      }
+    ],
+    "materials.catalog": [
+      {
+        "kind": "python-validator",
+        "workflow": "sdk-checks.yml",
+        "step": "Test material catalog and calibration",
+        "files": [
+          "tools/materials/validate_catalog.py"
+        ]
+      }
+    ],
+    "materials.studio": [
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test material catalog and calibration",
+        "files": [
+          "tools/materials/test_source_seed.py",
+          "tools/materials/test_studio.py"
+        ]
+      }
+    ],
+    "runtime.project": [
+      {
+        "kind": "pipeline-validation",
+        "workflow": "android-preview.yml",
+        "step": "Pipeline Core — engine and visual evidence",
+        "files": [
+          "tests/preview_checks.gd"
+        ],
+        "mode": "engine",
+        "verify_task": "engine_tests"
+      }
+    ],
+    "render.lab": [
+      {
+        "kind": "pipeline-validation",
+        "workflow": "android-preview.yml",
+        "step": "Pipeline Core — artwork",
+        "files": [
+          "tools/materials/validate_lab.py"
+        ],
+        "mode": "art",
+        "verify_task": "art_validate"
+      }
+    ],
+    "render.hero": [
+      {
+        "kind": "pipeline-validation",
+        "workflow": "android-preview.yml",
+        "step": "Pipeline Core — artwork",
+        "files": [
+          "tools/blender/validate_asset.py"
+        ],
+        "mode": "art",
+        "verify_task": "art_validate"
+      }
+    ],
+    "render.lighting": [
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test material catalog and calibration",
+        "files": [
+          "tools/materials/test_fit_lighting.py"
+        ]
+      },
+      {
+        "kind": "pipeline-validation",
+        "workflow": "lighting-studio.yml",
+        "step": "Pipeline Core — lighting diagnostics",
+        "files": [
+          "tools/materials/fit_lighting.py"
+        ],
+        "mode": "lighting",
+        "verify_task": "lighting_compare"
+      }
+    ],
+    "quality.validators": [
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test hero lighting A/B validator",
+        "files": [
+          "tools/visual/test_hero_lighting_ab.py"
+        ]
+      },
+      {
+        "kind": "pipeline-validation",
+        "workflow": "android-preview.yml",
+        "step": "Pipeline Core — artwork",
+        "files": [
+          "tools/blender/validate_asset.py",
+          "tools/materials/validate_lab.py"
+        ],
+        "mode": "art",
+        "verify_task": "art_validate"
+      }
+    ],
+    "world_definition.compiler": [
+      {
+        "kind": "go-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test SDK",
+        "files": [
+          "sdk/worlddefinition/assets_test.go",
+          "sdk/worlddefinition/resolver_test.go"
+        ]
+      }
+    ],
+    "core.sdk": [
+      {
+        "kind": "go-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test SDK",
+        "files": [
+          "sdk/cmd/gotham/main_test.go",
+          "sdk/cmd/gotham/pipeline_core_test.go",
+          "sdk/cmd/gotham/ci_profiles_test.go"
+        ]
+      }
+    ],
+    "core.grac": [
+      {
+        "kind": "go-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test SDK",
+        "files": [
+          "sdk/cmd/gotham/grac/build_test.go",
+          "sdk/cmd/gotham/grac/mesh_test.go",
+          "sdk/cmd/gotham/grac/compiled_test.go",
+          "sdk/cmd/gotham/grac/pack_test.go"
+        ]
+      }
+    ]
+  }
+}
