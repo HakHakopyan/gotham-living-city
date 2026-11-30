@@ -1,6 +1,6 @@
 """Offline profile and reusable adapter tests without bpy."""
 import unittest
-from reference_studio import profile, apply_glazing, apply_quality, GLASS, QUALITY
+from reference_studio import profile, apply_glazing, apply_quality, inset_face, GLASS, QUALITY
 from types import SimpleNamespace
 
 class ReferenceStudioTests(unittest.TestCase):
@@ -34,3 +34,25 @@ class ReferenceStudioTests(unittest.TestCase):
         self.assertEqual(scene.cycles.samples, QUALITY["samples"])
         self.assertTrue(scene.cycles.use_adaptive_sampling)
         self.assertEqual(scene.view_settings.view_transform, "AgX")
+
+    def test_inset_face_all_outward_directions(self):
+        for normal in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0)):
+            # Local vertical plane in arbitrary world position.
+            tangent=(-normal[1],normal[0],0)
+            origin=(5,7,9)
+            points=[tuple(origin[i]+u*tangent[i]+(z if i==2 else 0) for i in range(3))
+                    for u,z in ((0,0),(2,0),(2,3),(0,3))]
+            moved=inset_face(points,normal,.18,.34)
+            for a,b in zip(points,moved):
+                self.assertAlmostEqual(sum((a[i]-b[i])*normal[i] for i in range(3)),.18)
+                self.assertEqual(a[2],b[2])
+            self.assertEqual(len(moved),len(points))
+
+    def test_inset_rejects_bad_clearance_normal_and_polygon(self):
+        points=[(0,0,0),(0,1,0),(0,1,1)]
+        for normal,depth,clearance in (((2,0,0),.18,.34),((1,0,0),.34,.34),
+                                       ((1,0,0),.001,.34),((1,0,0),float("nan"),.34)):
+            with self.assertRaises(ValueError):
+                inset_face(points,normal,depth,clearance)
+        with self.assertRaises(ValueError):
+            inset_face([(0,0,0),(0,1,0),(1,1,1)],(1,0,0),.18,.34)
