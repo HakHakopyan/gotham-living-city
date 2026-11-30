@@ -47,7 +47,8 @@
         "engine/lighting/hero_practical.gd",
         "assets/materials/surface_profiles.json",
         "engine/materials/surface_state.gd",
-        "tools/materials/test_surface_profiles.py"
+        "tools/materials/test_surface_profiles.py",
+        "tools/blender/facade_kit.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

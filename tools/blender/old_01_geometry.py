@@ -1,5 +1,7 @@
 """S01 N02: 1920s commercial masonry block, in meters; no Blender dependency."""
 from architecture import Architecture
+from facade_kit import (glazing_faces, rectangular_row, cornice_bands,
+                        vertical_rib, stepped_parapet, compose)
 
 
 # Fixed late-night office occupancy, by facade and floor (bottom to top).
@@ -22,56 +24,6 @@ PANE_STATES = {
 }
 
 
-def glazing_faces(arch, side, left, right, bottom, top, state):
-    def pane(label, l, r, b, t):
-        points = [(l,b),(r,b),(r,t),(l,t)]
-        arch.poly(label, [arch.face_point(side,x,-.56,z) for x,z in points], [(3,2,1,0)])
-    if isinstance(state, str):
-        pane(state,left,right,bottom,top)
-        return
-    left_label, right_label, shade = state
-    if not 0 < shade < 1:
-        raise ValueError("invalid glazing shade fraction")
-    mid = (left+right)/2
-    split = top-(top-bottom)*shade
-    # Exactly partition the old glazing quad; no coplanar overlap or new depth.
-    pane(left_label,left,mid,bottom,split)
-    pane(right_label,mid,right,bottom,split)
-    pane("UnlitWindows",left,right,split,top)
-
-
-def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
-    """Cut actual rectangular openings in a 0.9 m shell; glass faces outward."""
-    half = (arch.w if side < 2 else arch.d) / 2
-    edge = -half + .44
-    end = half - .44
-    for u, bottom, width, height, glass in openings:
-        left, right = u - width / 2, u + width / 2
-        top = bottom + height
-        if width <= .30 or height <= .30 or left < edge - 1e-8 or right > end + 1e-8 or bottom < low or top > high:
-            raise ValueError("invalid or overlapping rectangular opening")
-        def fill(l, r, b, t):
-            if r-l > 1e-8 and t-b > 1e-8:
-                arch.facade_box(wall, side, (l+r)/2, (b+t)/2, r-l, t-b, .9, -.45)
-        fill(edge, left, low, high)
-        fill(left, right, low, bottom)
-        fill(left, right, top, high)
-        # Window is behind the outer facade by 0.56 m, with a metal frame.
-        glazing_faces(arch,side,left,right,bottom,top,glass)
-        for x in (left+.045,right-.045):
-            arch.facade_box("Metal",side,x,(bottom+top)/2,.09,height,.12,-.50)
-        for z in (bottom+.045,top-.045):
-            arch.facade_box("Metal",side,u,z,width-.18,.09,.12,-.50)
-        arch.facade_box("Metal",side,u,(bottom+top)/2,.075,height-.18,.12,-.50)
-        if height > 2.8:
-            arch.facade_box("Metal",side,u,top-.55,width-.18,.09,.12,-.50)
-        if bottom > low+.14:
-            arch.facade_box("Stone",side,u,bottom-.065,width+.12,.13,.94,-.39)
-        edge = right
-    if end-edge > 1e-8:
-        arch.facade_box(wall,side,(edge+end)/2,(low+high)/2,end-edge,high-low,.9,-.45)
-
-
 def build_geometry(W=23.0,D=25.0,H=29.0):
     groups={}
     arch=Architecture(W,D,groups)
@@ -84,8 +36,8 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             box("Stone",x,y,2.52,.90,.90,4.44)
             box("Masonry",x,y,16.75,.90,.90,24.0)
     # The heavy base and upper cornice terminate whole facade zones.
-    for z,projection,height in [( .15,.10,.30),(4.85,.30,.34),(5.15,.12,.20),(25.42,.20,.24),(28.57,.14,.24)]:
-        box("Stone",0,0,z,W+projection,D+projection,height)
+    cornice_bands(arch, [( .15,.10,.30),(4.85,.30,.34),(5.15,.12,.20),
+                         (25.42,.20,.24),(28.57,.14,.24)])
     for side in range(4):
         if side==0:
             ground=[(-8,.70,2.85,3.35,PANE_STATES["w"]),(-4,.70,2.85,3.35,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.70,2.85,3.35,PANE_STATES["r"]),(8,.70,2.85,3.35,"UnlitWindows")]
@@ -114,25 +66,16 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
         for left,right in zip(cols,cols[1:]):
             u=(left+right)/2
-            fb("Masonry",side,u,15.28,.42,20.06,.30,.09)
+            vertical_rib(arch,side,u,15.28)
             fb("Stone",side,u,25.24,.57,.45,.43,.13)
-        # Flat parapet with stepped public-side center, no spires or pitched roof.
-        length=(W if side<2 else D)-.90
-        fb("Stone",side,0,28.76,length,.48,.36,-.18)
-        if side in (0,3):
-            fb("Stone",side,0,29.06,8.4,.28,.42,-.19)
-            fb("Stone",side,0,29.28,5.0,.16,.46,-.20)
-    # Only the main street gets the oversized central portal and canopy.
-    for u in (-1.62,1.62):
-        fb("Stone",0,u,2.44,.46,4.30,.66,.23)
-    fb("Stone",0,0,4.37,3.90,.38,.76,.30)
-    fb("Metal",0,0,3.86,3.55,.14,1.55,.64)
-    # Small service-side vents above the ground-floor openings.
+        # All elevations reuse the same parapet component, not a bespoke mesh.
+        stepped_parapet(arch,side,public=side in (0,3))
+    # Building-specific selection and placement; reusable geometry lives in FacadeKit.
+    accent_recipe = [{"type":"entrance_portal","params":{"side":0}}]
     for side in (1,2):
         for u in (-3.2,3.2):
-            fb("Metal",side,u,4.01,1.0,.36,.15,.07)
-            for z in (3.91,4.01,4.11):
-                fb("Stone",side,u,z,.87,.035,.08,.17)
+            accent_recipe.append({"type":"service_vent","params":{"side":side,"u":u}})
+    compose(arch, accent_recipe)
     # Flat roof and asymmetric lift/ventilation plant, contained in the footprint.
     box("Roof",0,0,28.48,W-1.0,D-1.0,.20)
     box("Masonry",-3.6,4.8,29.70,5.4,5.0,2.24)

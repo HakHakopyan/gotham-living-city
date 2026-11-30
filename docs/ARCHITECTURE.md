@@ -61,3 +61,17 @@ flowchart TD
     R --> Q[Quality: same-view dry/wet evidence]
 ```
 Material IDs, source maps, profiles and licenses принадлежат materials; instance binding и влажность — runtime; сравнимые кадры — render/quality. Одна реализация для всех типов объектов; сейчас только S01 hero использует её в продукте. [ADR-0009](adr/0009-object-agnostic-material-state.md). Без новой географии и переноса на prod.
+
+## Переиспользуемые фасадные модули — ADR-0010
+
+```mermaid
+flowchart LR
+    G[Facade Kit: pure Python component library] --> R[Building recipe: old_01]
+    G --> N[Future building-specific recipe]
+    R --> M[Material groups and UV]
+    N --> M
+    M --> GLB[Blender GLB]
+    GLB --> Godot[Godot Mobile renderer]
+```
+
+Геометрические компоненты размещаются в `tools/blender/facade_kit.py`, каждый рецепт задаёт собственный силуэт/план/фасады/ритм. Материалы и визуальные состояния независимы от модуля; kit не знает о Godot, времени суток и погоде. [Полный контракт и примеры](ARCHITECTURE_KIT.md), [ADR-0010](adr/0010-reusable-facade-grammar.md). До приемки S01 новые здания — только fixtures, не в городе.

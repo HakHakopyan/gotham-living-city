@@ -258,3 +258,8 @@
 ### 30.11.2026 — PR #15 first clean CI result
 - Base `d42c95a4913cbb2c4cea6bb923a0b8a63c35d990`: Godot #150 PASS, SDK #40/Android #101/Lighting #36 BLOCKED by central verifier inventory omission of the newly pinned `assets/materials/surface_profiles.json`. All three stop at verify_components before artwork; no actual new PNG or APK. Identical confirmed error across workflow logs. No optical comparison or device approval.
 - Correction to integration source discovery only; strict ownership/blob checks retained, patch CI PENDING; current stage S01 REWORK.
+
+### 30.11.2026 — S01/ADR-0010 reusable facade geometry implementation
+- Base `4a525179ade0125abf4e35a65a7c5d79c44be9dc` / `feature/s01-reusable-facade-kit`, PR PENDING. Building-specific window/portal/cornice/vent code migrated to independent `facade_kit.py`. Contract records exact architectural sink and named material groups.
+- New Python fixtures: two different building envelopes (14×17 and 20×25 m), materials and composition, source mesh validation and deterministic output; legacy old_01 remains on fixed plan. This does NOT add new district objects nor claim a finished cinematic facade.
+- Status: CODE PREPARED, CI NOT_RUN, fresh Blender GLB and 12 real Godot PNG NOT_REVIEWED, clean repeat and phone PENDING. Compare old/new GLB byte SHA and dimensions/budget; inspect actual day/night/neutral evidence before artistic work. S01 remains REWORK. Do not merge to prod.
