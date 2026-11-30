@@ -5,6 +5,7 @@ const WARMUP_FRAMES := 24
 const STABILITY_LIMIT := 0.5
 const PBR = preload("res://city/pbr_materials.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
+const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -55,6 +56,7 @@ func _capture() -> void:
 	viewport.add_child(stage)
 	var building := packed.instantiate() as Node3D
 	stage.add_child(building)
+	var entry_practical: SpotLight3D = HeroPractical.create(stage)
 	var glazing: Dictionary = HeroMaterials.bind(building)
 	if glazing.size()!=3:
 		_fail("Incomplete hero glazing")
@@ -161,7 +163,9 @@ func _capture() -> void:
 			rim.light_color = Color.WHITE
 			rim.light_energy = 0.45
 		HeroMaterials.set_daylight(glazing,1.0 if day else 0.0)
+		HeroPractical.set_daylight(entry_practical,1.0 if day else 0.0)
 		settings[mode] = {"ambient_energy":env.ambient_light_energy,"ambient_color":env.ambient_light_color.to_html(),"key_energy":moon.light_energy,"key_color":moon.light_color.to_html(),"fill_energy":fill.light_energy,"fill_color":fill.light_color.to_html(),"fill_position":[fill.position.x,fill.position.y,fill.position.z],"fill_range":fill.omni_range,"rim_energy":rim.light_energy,"rim_color":rim.light_color.to_html(),"rim_shadow":rim.shadow_enabled,"exposure":env.tonemap_exposure,"background":env.background_color.to_html(),"emission_daylight":1.0 if day else 0.0,"key_rotation":[moon.rotation_degrees.x,moon.rotation_degrees.y,moon.rotation_degrees.z],"rim_rotation":[rim.rotation_degrees.x,rim.rotation_degrees.y,rim.rotation_degrees.z]}
+		settings[mode]["entry_practical"] = {"energy":entry_practical.light_energy,"visible":entry_practical.visible,"position":[entry_practical.position.x,entry_practical.position.y,entry_practical.position.z],"rotation":[entry_practical.rotation_degrees.x,entry_practical.rotation_degrees.y,entry_practical.rotation_degrees.z],"color":entry_practical.light_color.to_html(),"range":entry_practical.spot_range,"angle":entry_practical.spot_angle,"shadow":entry_practical.shadow_enabled}
 		var views: Array = manifest["views"]
 		for i: int in range(views.size()):
 			camera.position = _vec(views[i]["position"])

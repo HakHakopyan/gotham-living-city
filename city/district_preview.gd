@@ -4,9 +4,11 @@ const Profiles = preload("res://city/architecture_profiles.gd")
 const Roofs = preload("res://city/landmark_roofs.gd")
 const PBR = preload("res://city/pbr_materials.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
+const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
 const BLENDER_ASSET: String = "res://assets/generated/old_01.glb"
 
 var hero_glazing: Dictionary = {}
+var hero_practical: SpotLight3D
 var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
 var dark_window: StandardMaterial3D
@@ -103,6 +105,7 @@ func _add_blender_building(parent: Node3D) -> void:
 	asset.name = "BlenderArchitecture"
 	parent.add_child(asset)
 	hero_glazing = HeroMaterials.bind(asset)
+	hero_practical = HeroPractical.create(parent)
 
 func _register_pbr(target: MeshInstance3D, material: Material) -> void:
 	pbr_targets.append(target)
@@ -115,6 +118,7 @@ func set_pbr_enabled(enabled: bool) -> void:
 
 func set_daylight(day: float, hour: float) -> void:
 	HeroMaterials.set_daylight(hero_glazing,day)
+	HeroPractical.set_daylight(hero_practical,day)
 	window_material.emission_energy_multiplier = lerpf(1.7, 0.035, day)
 	cold_window.emission_energy_multiplier = lerpf(0.95, 0.025, day)
 	road_material.set_shader_parameter("night", 1.0-day)
