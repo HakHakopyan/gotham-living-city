@@ -65,4 +65,4 @@ ADR-0024: [Offline Asset Compiler pilot](0024-offline-asset-compiler.md) — Acc
 
 ADR-0025: [Scoped asset task packages](0025-scoped-asset-task-packages.md) — Accepted direction; implementation/verification pending.
 
-ADR-0026: [Recursive Asset Compiler (GRAC)](0026-recursive-asset-compiler.md) — Proposed; design only, no implementation or promotion.
+ADR-0026: [Recursive Asset Compiler (GRAC)](0026-recursive-asset-compiler.md) — Accepted direction; implementation and verification in progress.

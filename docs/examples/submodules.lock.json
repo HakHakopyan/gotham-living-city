@@ -147,10 +147,13 @@
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "files": [
+        "sdk/worlddefinition/assets.go",
+        "sdk/worlddefinition/assets_test.go",
         "sdk/worlddefinition/resolver.go",
         "sdk/worlddefinition/resolver_test.go",
+        "world-definition/asset-v2.schema.json",
         "world-definition/catalog.json",
         "world-definition/schema.json"
       ],
@@ -160,7 +163,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "files": [
         "sdk/cmd/gotham/main.go",
         "sdk/cmd/gotham/main_test.go",
@@ -184,7 +187,7 @@
         "sdk/registry.json"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.1.0",
+        "world_definition.compiler": "0.1.1",
         "quality.validators": "0.1.0",
         "runtime.project": "0.1.0",
         "architecture.geometry": "0.1.0",

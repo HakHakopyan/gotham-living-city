@@ -88,11 +88,11 @@
     },
     {
       "id": "core",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "3dc1001fe962e1cb4a76ca97770f18a8e58f5162"
+        "base_commit": "a5ce90006f6494b90e67411b90ae51d41a7a9e34"
       },
       "dependencies": {
         "architecture": "0.1.0",
@@ -100,7 +100,7 @@
         "render": "0.1.4",
         "quality": "0.1.2",
         "runtime": "0.1.1",
-        "world_definition": "0.1.0"
+        "world_definition": "0.1.1"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
@@ -165,18 +165,21 @@
     },
     {
       "id": "world_definition",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "2a906f415a8c5c2eb7f2702652c0d941ffa045f8"
+        "base_commit": "a5ce90006f6494b90e67411b90ae51d41a7a9e34"
       },
       "dependencies": {},
       "files": {
         "sdk/worlddefinition/resolver.go": "cc7355713a7fb6cccdc204c9f325cde37c5f7116",
         "sdk/worlddefinition/resolver_test.go": "5322bc82d776d9fe781ddf12f83ede8fdb0964a6",
         "world-definition/catalog.json": "3818c68d1369fa36cf8fe367491128cbdfccd24e",
-        "world-definition/schema.json": "700b3a9629ca52a6c0696b12dffdabf92fb239da"
+        "world-definition/schema.json": "700b3a9629ca52a6c0696b12dffdabf92fb239da",
+        "sdk/worlddefinition/assets.go": "6d1a27b30ec5480cc8f8a43bc6d2a658d47ae219",
+        "sdk/worlddefinition/assets_test.go": "109ec6d261a9ffa3c422a0193cf7f70b9204c44f",
+        "world-definition/asset-v2.schema.json": "1a4bead332aa6206b32711276dc17aedf81e3481"
       }
     }
   ]

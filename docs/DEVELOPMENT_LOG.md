@@ -127,3 +127,6 @@ AC02-AB correction: base 694c9934f0f38e7a0f123befa6df9cdb7edbdd55; fix three YAM
 
 ### EC01 — GRAC design draft (30.11.2026)
 Base fcef6e2d6f49dc71e76d5e5dd56f12df91f76ba9, PR #13. Owner requested detailed recursive shared-resource compiler design before implementation. Proposed ADR-0026 and ICD describe typed global DAG, immutable version locks, two-stage recipe/content identities, top-down lookup/bottom-up build, shared deduplication, CAS/GHCR packing, facet invalidation, old_01 migration and test gates. Design only; no source, runtime, art, CI or lock changes. Existing AC02 evidence separate; next owner review then EC02 contract tests. Publication must respect active CI.
+
+### EC01–EC02 — accepted architecture and typed asset definitions
+Base a5ce90006f6494b90e67411b90ae51d41a7a9e34; PR #13. Owner approved staged commits without waiting for intermediate CI. Separate v2 catalog schema, typed immutable refs, inheritance/composition cycle checks, bounded repeat, canonical definition keys, published-version check and tests. World Definition 0.1.1, Core 0.1.14 and unit pins. Existing v1 untouched; no production promotion. CI pending.
