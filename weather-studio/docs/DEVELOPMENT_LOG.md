@@ -1,0 +1,2 @@
+# Development log
+2026-11-30 W00/W01: owner approved independent weather research; base 27ea10b4cfd3e299de2c8aaf1ee0c04a79878ec7. Added standalone project and seeded bounded snow reference, neutral lamp scene and contract/repeat test. ADR 0001 records boundary. Validation PENDING; no engine run or rendered video claimed. Next: run Godot tests, capture actual frames/video, review flake shape and depth; then GPU implementation and compare mobile costs. No city or central changes.
