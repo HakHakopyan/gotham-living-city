@@ -1,7 +1,8 @@
 extends RefCounted
-## N03a: one bounded practical light under the old_01 entrance canopy.
+## N03b: direct the same bounded canopy practical outward onto the approach.
+## Godot spot local -Z; negative pitch beyond -90 degrees points down and streetward.
 const POSITION := Vector3(0.0, 3.70, 13.42)
-const ROTATION := Vector3(-65.0, 0.0, 0.0)
+const ROTATION := Vector3(-110.0, 0.0, 0.0)
 const NIGHT_ENERGY := 3.4
 const LIGHT_RANGE := 7.0
 

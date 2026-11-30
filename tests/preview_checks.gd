@@ -40,6 +40,11 @@ func _initialize() -> void:
 	var entry := HeroPractical.create(holder)
 	_check(holder.get_child_count()==1 and entry.get_parent()==holder, "one hero entrance practical")
 	_check(entry.position.is_equal_approx(Vector3(0,3.70,13.42)), "entrance practical under canopy")
+	var beam: Vector3 = Basis.from_euler(entry.rotation) * Vector3.FORWARD
+	_check(beam.y < -0.90 and beam.z > 0.30, "practical aims down and toward street")
+	if beam.y < 0.0:
+		var footprint: Vector3 = entry.position + beam * (-entry.position.y / beam.y)
+		_check(is_zero_approx(footprint.y) and footprint.z > entry.position.z + 1.0 and footprint.distance_to(entry.position) < entry.spot_range, "practical center lands beyond canopy toward sidewalk")
 	_check(entry.spot_range<=7.0 and not entry.shadow_enabled, "bounded non-shadowed practical")
 	_check(not entry.visible and is_zero_approx(entry.light_energy), "practical initially off")
 	HeroPractical.set_daylight(entry,0.0)

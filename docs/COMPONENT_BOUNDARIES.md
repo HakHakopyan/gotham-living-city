@@ -89,3 +89,5 @@ Additive diagnostic contract, no new dependency edges. Render emits actual 12 Go
 
 ## Дополнение ICD: N03a local entrance practical
 Runtime owns engine/lighting/hero_practical.gd: create(parent: Node3D) -> SpotLight3D and set_daylight(light, daylight in [0,1], clamped). The parent uses canonical old_01 local meters. Render consumes the same helper in isolated hero capture, existing runtime dependency unchanged; records actual entry_practical settings within per-mode lighting metadata (additive, schema 1 unchanged). Exactly one non-shadowed bounded spot, off during day/A/B, no global city lighting changes. Quality tests placement, range, day/night fade; actual matched render and device review remain mandatory. Registry tracks helper as source input, no CI/task graph/cache change.
+
+N03b (prepared, Runtime 0.1.4): same N03a contract, emitter and budget; revised aiming angle only, with regression test for streetward ground footprint within range. No schema/API change; existing capture metadata records actual rotation. Real rendered verification required.
