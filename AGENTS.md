@@ -73,3 +73,20 @@ Ordinary assembly/integration must not require installed Blender or invoke it on
 
 ## CI-14 — profile-first provisioning (ADR-0029)
 Go SDK owns profile selection before installing Blender/Godot. Asset Build only for verified cache-only committed scope and identical approved geometry plus cold/warm/import proof; unknown or changed asset output => FULL. Explicit Art Production, Engine Integration and APK Release have distinct purposes. Release/FULL/prod gates stay mandatory and fresh; do not report skipped tools as executed. No automatic Blender fallback for prepared engine consumer. Preserve workflow identities.
+
+### Profile selection checklist (mandatory)
+
+Choose the smallest sufficient profile before provisioning tools:
+
+| Profile | When to use | Tools |
+| --- | --- | --- |
+| Asset Build | Definition, GRAC compiler/cache/assembly or GLB work; use for local compiler tests. Auto-skip heavy CI only for approved cache-only scope with unchanged geometry and cold/warm/import proof. | Go |
+| Art Production | Explicitly create or revise complex authored assets, bake textures or render new reference evidence. Outputs are candidates until integration passes. | Go + Blender |
+| Engine Integration | Runtime, GDScript, camera, lighting, weather, or changed prepared assets; validate real import and frames. Require verified prepared resources; missing dependency = BLOCKED_ASSET. | Go + Godot |
+| APK Release | Explicit APK/device/release request; retain all current clean acceptance and signing gates. Transitional fresh art gate remains until approved migration. | Go + Godot + Android SDK (+ Blender only for the current fresh art gate) |
+| FULL | Unknown/mixed impact, changed shared contracts, failed asset-only proof, mandatory acceptance or uncertain dependency closure. | Current full integration toolchain |
+
+- Inspect exact committed diff and dependencies first; use `gotham ci route auto EXACT_BASE_SHA`. Do not bypass its conservative result: automatic narrowing currently covers approved cache-only changes, not all Go changes.
+- Do not install Blender or Godot for Asset Build. Never invoke Blender implicitly on a prepared-resource cache miss.
+- Do not build APK without an explicit request. Do not equate skipped checks with PASS.
+- Record chosen profile, reason, actual tool usage, validation and timing in the CI evidence; perform full clean/repeat validation before release.
