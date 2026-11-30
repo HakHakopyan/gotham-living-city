@@ -46,3 +46,28 @@ compose(model, [
 ## Тесты, статус, следующий релиз
 
 `python3 -m unittest discover -s tools/blender -p 'test_*.py'` проверяет детерминированность, корректные грани, отказ неверным рецептам и **два здания других размеров**. Blender референс/GLB и реальные Godot кадры подтвердят, что old_01 не изменился вследствие чистого рефакторинга. Перед художественной реализацией концепта новые детали добавляются в `facade_kit` и затем комбинируются в `old_01`; никаких уникальных скопированных модулей. Полный каталог дизайнерских элементов, сложные карнизы, балконы, high-poly bake, внешнее распространение библиотеки и профилирование мобильной видеокарты — дальнейшие этапы, не DONE.
+
+## Component sockets + profiles v1 (ADR-0011)
+
+`facade_profiles.json` хранит именованные версионированные настройки геометрии (не PBR). `facade_assembly.py` выполняет декларативную сборку `id/profile/params/attach` без Blender-зависимости; Blender вызывает `old_01_geometry.build_geometry(..., component_metadata=...)`, затем сохраняет socket descriptors в `assets/generated/manifest.json` и размещает editor-only `SOCKET__...` empties **после** GLB экспорта. Элементы имеют одинаковую схему сокетов, но разные собственные функции геометрии. Точки крепления существуют и у портала, вентиляции, окон, карнизов, ребёр и парапета.
+
+### Сборка с привязкой
+
+```python
+from architecture import Architecture
+from facade_assembly import load_profiles, assemble
+
+groups = {}
+arch = Architecture(20, 25, groups)
+metadata = assemble(arch, [
+    {"id":"entry", "profile":"portal_urban_01", "params":{"side":0,"center":-2}},
+    {"id":"service", "profile":"louver_service_01",
+     "params":{"side":0,"u":0},
+     "attach":{"to":"entry","socket":"lintel_top","offset_u":2,"offset_z":.3}}
+], load_profiles())
+# geometry is emitted to groups, socket metadata is structured for Blender.
+```
+
+Socket: `name`, `kind` (`facade`, `opening`, `fixture`), `side` (0–3), локальные `u,z,depth` в метрах, глобальный в системе Blender `position_m: [x,y,z]`, `normal: [x,y,z]`. Поддерживается только крепление нового фасадного элемента к существующему `facade` socket на той же стороне; `opening` и `fixture` пока являются контрактными точками для будущих деталей/светильников, не создают объектов автоматически. Перенос в другую систему координат выполняет адаптер экспортера, не изменяя исходный контракт.
+
+Тесты `python3 -m unittest discover -s tools/blender -p 'test_*.py'` проверяют 6 типов, два разных envelope, deterministic output, связи, отклонение неверных профилей/сокетов и JSON handoff. Снимки B/Godot и сравнение GLB обязательны; зелёный CI не означает художественную приемку. Не делать из профиля здания — здания остаются индивидуальными recipe.

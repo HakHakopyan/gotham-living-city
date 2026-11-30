@@ -27,7 +27,8 @@ from material_adapter import CATALOG_PATH,catalog,catalog_material
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
 from old_01_geometry import build_geometry
-groups=build_geometry(W,D,H)
+facade_components = {}
+groups=build_geometry(W,D,H,component_metadata=facade_components)
 
 def mesh_object(name, verts, faces, mat):
     tile_u,tile_v=catalog["materials"][catalog["bindings"][name]]["tile_m"]
@@ -70,6 +71,21 @@ target=OUT/"old_01.glb"
 bpy.ops.export_scene.gltf(filepath=str(target),export_format="GLB",use_selection=True,export_yup=True,export_apply=True,export_cameras=False,export_lights=False)
 if not target.is_file():
     raise RuntimeError("GLB export missing")
+
+# The verified render/export uses only the seven canonical material groups.
+# Designer sockets are editor-only Blender empties created AFTER GLB export,
+# so they never become draw calls or accidental mobile-scene nodes.
+for component in facade_components["elements"]:
+    for socket in component["sockets"].values():
+        marker = bpy.data.objects.new(
+            "SOCKET__" + component["id"] + "__" + socket["name"], None)
+        scene.collection.objects.link(marker)
+        marker.empty_display_type = "PLAIN_AXES"
+        marker.empty_display_size = 0.18
+        marker.location = tuple(socket["position_m"])
+        marker["gotham_component_id"] = component["id"]
+        marker["gotham_socket_kind"] = socket["kind"]
+        marker["gotham_socket_side"] = socket["side"]
 
 # Reference art: the same model, with offline lights and a ground plane.
 ground_mat=catalog_material("asphalt_reference_01")
@@ -145,5 +161,6 @@ for i,(position,look) in enumerate(VIEWS):
     bpy.ops.render.render(write_still=True)
 
 manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r7-N02","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest["facade_components"] = facade_components
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

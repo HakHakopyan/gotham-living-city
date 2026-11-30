@@ -75,3 +75,16 @@ flowchart LR
 ```
 
 Геометрические компоненты размещаются в `tools/blender/facade_kit.py`, каждый рецепт задаёт собственный силуэт/план/фасады/ритм. Материалы и визуальные состояния независимы от модуля; kit не знает о Godot, времени суток и погоде. [Полный контракт и примеры](ARCHITECTURE_KIT.md), [ADR-0010](adr/0010-reusable-facade-grammar.md). До приемки S01 новые здания — только fixtures, не в городе.
+
+## Facade socket assembly (ADR-0011)
+
+```mermaid
+flowchart TD
+    P[Architecture: versioned profiles] --> C[Portable facade assembly: IDs + sockets]
+    C --> G[Deterministic mesh groups and anchor metadata]
+    G --> B[Blender scene and GLB export]
+    B --> M[Manifest with sockets, edit-only .blend markers]
+    B --> R[Godot: imported GLB, unchanged runtime geometry]
+```
+
+Типы сокетов `facade`, `opening`, `fixture`; соединение пока реализовано только для `facade` на одной стороне. Исходная геометрия и материалы не содержат действий подключения или источников света. См. [ARCHITECTURE_KIT](ARCHITECTURE_KIT.md) и [ADR-0011](adr/0011-facade-sockets-and-profiles.md).
