@@ -68,3 +68,5 @@ ADR-0025: [Scoped asset task packages](0025-scoped-asset-task-packages.md) — A
 ADR-0026: [Recursive Asset Compiler (GRAC)](0026-recursive-asset-compiler.md) — Accepted direction; implementation and verification in progress.
 
 ADR-0027: [GRAC replaces legacy S01 geometry generator](0027-grac-production-geometry.md) — Accepted direction; fresh integration verification pending.
+
+ADR-0028: [Blender-free consumer and offline asset production](0028-blender-free-assembly.md) — Accepted direction; implementation/verification pending.

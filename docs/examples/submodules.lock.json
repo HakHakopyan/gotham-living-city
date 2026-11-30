@@ -164,7 +164,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "files": [
         "sdk/cmd/gotham/grac_cli.go",
         "sdk/cmd/gotham/main.go",
@@ -195,16 +195,18 @@
         "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.0",
         "render.lighting": "0.1.2",
-        "core.grac": "0.1.4"
+        "core.grac": "0.1.5"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
+        "sdk/cmd/gotham/grac/compiled.go",
+        "sdk/cmd/gotham/grac/compiled_test.go",
         "sdk/cmd/gotham/grac/graph.go",
         "sdk/cmd/gotham/grac/mesh.go",
         "sdk/cmd/gotham/grac/mesh_test.go",

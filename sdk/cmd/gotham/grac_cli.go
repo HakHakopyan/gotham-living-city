@@ -1,5 +1,5 @@
 package main
-import("context";"encoding/json";"fmt";"os";"path/filepath";"runtime";"time";"regexp";"os/exec";"gotham/sdk/cmd/gotham/grac";"gotham/sdk/worlddefinition")
+import("context";"encoding/json";"strings";"io";"fmt";"os";"path/filepath";"runtime";"time";"regexp";"os/exec";"gotham/sdk/cmd/gotham/grac";"gotham/sdk/worlddefinition")
 func gracPlan(root,catalog string)(grac.Plan,error){
  p,e:=inside(root,catalog);if e!=nil{return grac.Plan{},e};raw,e:=os.ReadFile(p);if e!=nil{return grac.Plan{},e}
  c,e:=worlddefinition.DecodeAssets(raw);if e!=nil{return grac.Plan{},e};g,e:=worlddefinition.ResolveAssets(c);if e!=nil{return grac.Plan{},e}
@@ -9,6 +9,11 @@ func gracPlan(root,catalog string)(grac.Plan,error){
 }
 func gracCompilers()map[string]grac.Compiler{m:=map[string]grac.Compiler{};for _,id:=range []string{"box/v1","taper/v1","lancet/v1","assembly/v1"}{m[id]=grac.MeshCompiler{}};return m}
 func gracCLI(root string,args []string)error{
+ if len(args)==3&&args[0]=="export-compiled"{
+  p,e:=inside(root,args[1]);if e!=nil{return e};raw,e:=os.ReadFile(p);if e!=nil{return e};if len(raw)>grac.MaxPayload{return fmt.Errorf("compiled input too large")}
+  var m grac.CompiledMesh;d:=json.NewDecoder(strings.NewReader(string(raw)));d.DisallowUnknownFields();if e=d.Decode(&m);e!=nil{return e};var extra any;if d.Decode(&extra)!=io.EOF{return fmt.Errorf("trailing compiled input")}
+  glb,e:=grac.ExportCompiledGLB(m);if e!=nil{return e};f,e:=os.OpenFile(args[2],os.O_CREATE|os.O_EXCL|os.O_WRONLY,0600);if e!=nil{return e};if _,e=f.Write(glb);e!=nil{f.Close();return e};return f.Close()
+ }
  if len(args)!=2&&len(args)!=4{return fmt.Errorf("usage: gotham grac plan CATALOG | build|ab|pack|unpack|pull CATALOG CAS OUTPUT_OR_DIGEST")}
  p,e:=gracPlan(root,args[1]);if e!=nil{return e}
  if args[0]=="plan"&&len(args)==2{return json.NewEncoder(os.Stdout).Encode(p)}

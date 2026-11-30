@@ -110,3 +110,6 @@ SDK CI runs actual old_01 cold/warm local CAS, legacy raw geometry comparison, p
 
 ### EC11 — active implementation supersedes legacy oracle policy
 Owner approved removal of old_01_geometry.py and architecture.py after actual EC09-R equivalence. The verified raw mesh baseline lives at tools/blender/old_01.baseline.json, historical code in Git only. Existing Go Core hero_blender adapter compiles GRAC inside disposable verified workspace, Blender consumes Mesh IR for material/export/reference. No Python geometry fallback. Fresh FULL remains mandatory; recursive remote lookup stays diagnostic until further measured promotion. See ADR-0027 and CI_OPTIMIZATION.
+
+### EC12–EC16 — Blender-free assembly target
+ADR-0028 supersedes mandatory Blender export for supported prepared static surfaces. Go exporter supports explicit triangles, normals, UV and static PBR including embedded textures. Does not infer material/normal/UV from raw polygons, support rigs or replace reference production. Separate trusted producer from normal consumer; no implicit Blender fallback. Promotion needs real verification.

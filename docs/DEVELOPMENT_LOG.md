@@ -157,3 +157,6 @@ Base 56163d03a7d4b71a1a24a5d41a110fcf333fa07f; raw mesh equivalence and local/in
 
 ### EC11 — GRAC production geometry migration and retirement
 Base e7a4792e2b10e950e79e5146c8ef39f368bd3d0d; owner approved replacement and removal of the old Python generator. EC09-R 46478503474 PASS; all seven groups position/normal/UV sets, bounds, triangle counts, texture bytes matched; six reference differences max 5/255; evidence 15406739214. Sole active GRAC geometry in existing isolated hero_blender; old_01_geometry.py and architecture.py removed; legacy-equivalent mesh SHA pinned as regression evidence. Blender adapter only binds/exports/renders. Existing FULL fresh and diagnostic package contracts retained, locks bumped, no runtime/art change. New CI pending.
+
+### EC12–EC13 — prepared static surface and Go GLB exporter
+Owner approved Blender-free ordinary pipeline. ADR-0028 and CI-13 define separation. Added typed prepared static triangle/normal/UV/PBR/texture contract, Go deterministic GLB exporter and tests; CLI grac export-compiled. No raw S01 binding, rig support or equivalence claim yet. EC14–EC16 registry producer/consumer integration next; existing FULL retained. CI pending.
