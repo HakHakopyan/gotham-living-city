@@ -21,6 +21,7 @@ class CompatibilityTests(unittest.TestCase):
         self.assertEqual(compare(old, {})[0]["category"], "removed-contract")
         self.assertFalse(compare({}, {"go:sdk/grac:func New": self.row("func()")}))
         self.assertTrue(compare({}, {"go:sdk/grac:method Mesh.New": self.row("func()")}))
+        self.assertFalse(compare({}, {"go:sdk/grac:type NewType": self.row("struct{}"), "go:sdk/grac:method NewType.Compile": self.row("func()")}))
 
     def test_schema_wire_and_task(self):
         old = {"type": "object", "description": "old", "properties": {"title": {"type": "string"}}}

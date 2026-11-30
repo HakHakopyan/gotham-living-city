@@ -103,8 +103,15 @@ def compare(before, after):
         if a is None:
             # New independent Go symbols are additive. New schema/task
             # contracts or new methods on existing types remain reviewable.
-            if key.startswith("go:") and ":method " not in key:
-                continue
+            if key.startswith("go:"):
+                if ":method " not in key:
+                    continue
+                pkg, method = key.split(":method ", 1)
+                receiver = method.rsplit(".", 1)[0]
+                # Methods of a newly introduced named type are additive.
+                type_key = pkg + ":type " + receiver
+                if type_key in after and type_key not in before:
+                    continue
             category = "new-contract"
         elif b is None:
             category = "removed-contract"

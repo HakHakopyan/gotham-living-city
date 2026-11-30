@@ -142,7 +142,9 @@
           "sdk/cmd/gotham/grac/build_test.go",
           "sdk/cmd/gotham/grac/mesh_test.go",
           "sdk/cmd/gotham/grac/compiled_test.go",
-          "sdk/cmd/gotham/grac/pack_test.go"
+          "sdk/cmd/gotham/grac/pack_test.go",
+          "sdk/cmd/gotham/grac/prepared_test.go",
+          "sdk/cmd/gotham/grac/node_registry_test.go"
         ]
       }
     ]

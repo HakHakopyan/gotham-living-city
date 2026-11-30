@@ -164,7 +164,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -187,6 +187,7 @@
         "sdk/cmd/gotham/pipeline_modules_test.go",
         "sdk/cmd/gotham/pipeline_workspace.go",
         "sdk/cmd/gotham/pipeline_workspace_test.go",
+        "sdk/cmd/gotham/prepared_cli.go",
         "sdk/go.mod",
         "sdk/registry.json"
       ],
@@ -197,13 +198,13 @@
         "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.0",
         "render.lighting": "0.1.2",
-        "core.grac": "0.1.5"
+        "core.grac": "0.1.6"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -212,8 +213,12 @@
         "sdk/cmd/gotham/grac/graph.go",
         "sdk/cmd/gotham/grac/mesh.go",
         "sdk/cmd/gotham/grac/mesh_test.go",
+        "sdk/cmd/gotham/grac/node_registry.go",
+        "sdk/cmd/gotham/grac/node_registry_test.go",
         "sdk/cmd/gotham/grac/pack.go",
         "sdk/cmd/gotham/grac/pack_test.go",
+        "sdk/cmd/gotham/grac/prepared.go",
+        "sdk/cmd/gotham/grac/prepared_test.go",
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {

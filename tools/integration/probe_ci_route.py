@@ -1,0 +1,64 @@
+"""CP04: actual committed narrow diff in a disposable local clone, no remote write."""
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+def run(*args, cwd=ROOT, env=None):
+    return subprocess.check_output(args,cwd=cwd,env=env,text=True)
+def bump(s):
+    a,b,c=map(int,s.split("."));return f"{a}.{b}.{c+1}"
+def update(path, obj):
+    path.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n")
+def main():
+    report=Path(os.environ["RUNNER_TEMP"])/"cp04-report"
+    report.mkdir()
+    with tempfile.TemporaryDirectory(prefix="cp04-") as tmp:
+        clone=Path(tmp)/"repo"
+        run("git","clone","--quiet","--no-hardlinks","--local",str(ROOT),str(clone))
+        base=run("git","rev-parse","HEAD",cwd=clone).strip()
+        p="sdk/cmd/gotham/grac/build_test.go"
+        path=clone/p
+        path.write_bytes(path.read_bytes()+b"\nfunc TestCP04RecipeKeyStable(t *testing.T){ r:=Recipe{Schema:2,Compiler:\"box/v1\",Output:\"mesh\"}; a,e:=RecipeKey(r);if e!=nil{t.Fatal(e)};b,e:=RecipeKey(r);if e!=nil||a!=b{t.Fatal(\"unstable recipe key\")} }\n")
+        data=path.read_bytes()
+        pin=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+        lock=clone/"components.lock.json"
+        l=json.loads(lock.read_text())
+        core=next(c for c in l["components"] if c["id"]=="core")
+        core["version"]=bump(core["version"]);core["source"]["base_commit"]=base;core["files"][p]=pin
+        update(lock,l)
+        sub=clone/"docs/examples/submodules.lock.json"
+        s=json.loads(sub.read_text())
+        by={u["id"]:u for u in s["units"]}
+        g=by["core.grac"];g["version"]=bump(g["version"])
+        c=by["core.sdk"];c["version"]=bump(c["version"]);c["dependencies"][g["id"]]=g["version"]
+        update(sub,s)
+        run("git","add",p,"components.lock.json","docs/examples/submodules.lock.json",cwd=clone)
+        run("git","-c","user.name=CP04 fixture","-c","user.email=fixture@example.invalid","commit","-qm","controlled cache-only fixture",cwd=clone)
+        head=run("git","rev-parse","HEAD",cwd=clone).strip()
+        env=dict(os.environ,REQUESTED_PROFILE="auto",BASE_SHA=base,RUNNER_TEMP=tmp,
+                 GITHUB_OUTPUT=str(report/"output.txt"),GITHUB_STEP_SUMMARY=str(report/"summary.txt"))
+        run("bash","tools/integration/select_ci_profile.sh",cwd=clone,env=env)
+        route=json.loads((Path(tmp)/"gotham-profile/route.json").read_text())
+        proof=json.loads((Path(tmp)/"gotham-profile/asset-proof.json").read_text())
+        if route["profile"]!="asset-build" or "profile=asset-build" not in (report/"output.txt").read_text() or proof["blender_invocations"] or proof["godot_invocations"]:
+            raise ValueError("CP04 did not select verified Go-only route")
+        update(report/"result.json",{"schema":1,"base":base,"fixture_head":head,"route":route,"proof":proof,
+               "scope":"local_committed_fixture_not_actual_pr","no_graphics_provisioning":True})
+        # Change actual runtime source in a second committed fixture: must return FULL without compiling.
+        p=clone/"city/preview.gd"
+        p.write_bytes(p.read_bytes()+b"\n# CP04 mixed diff fixture\n")
+        run("git","add","city/preview.gd",cwd=clone)
+        run("git","-c","user.name=CP04 fixture","-c","user.email=fixture@example.invalid","commit","-qm","controlled mixed fixture",cwd=clone)
+        mixed=Path(tmp)/"mixed";mixed.mkdir()
+        env.update(RUNNER_TEMP=str(mixed),GITHUB_OUTPUT=str(report/"mixed-output.txt"))
+        run("bash","tools/integration/select_ci_profile.sh",cwd=clone,env=env)
+        route=json.loads((mixed/"gotham-profile/route.json").read_text())
+        if route["profile"]!="full" or (mixed/"gotham-profile/gotham").exists():
+            raise ValueError("mixed diff not rejected by cheap prefilter")
+        update(report/"mixed.json",route)
+    print((report/"result.json").read_text())
+if __name__=="__main__":
+    main()

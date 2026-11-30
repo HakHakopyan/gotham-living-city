@@ -96,3 +96,6 @@ python3 tools/integration/validate_unit_contract.py --module-plan build/submodul
 ```
 
 The report verifies references and declarations; it is not evidence that the referenced tests ran. See [ADR-0030](adr/0030-unit-verification.md).
+
+### Prepared static DAG (EC18/EC19)
+`gotham prepared build CATALOG INPUT_DIR CAS OUTPUT_DIR` — existing Definition v2, output prepared, immutable source leaf JSON <SHA256>.json with compiler prepared/<SHA256>, composition prepared-assembly/v1. Output validated prepared JSON and GLB per root. `registry-build` restores individual compatible nodes via existing GHCR (ORAS authenticated read), rebuilds supported parents and blocks on missing offline leaf; `registry-publish` is trusted CI-only after local build. Use fresh output directory. No Blender/Godot or load test. Ordinary PR13 prepared whole-package consumer is separate until S01 node migration is validated.

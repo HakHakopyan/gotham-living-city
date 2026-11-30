@@ -26,3 +26,6 @@ EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c2
 
 ## Источники
 [Обязательные правила](../AGENTS.md) · [Архитектура](ARCHITECTURE.md) · [Команды](COMMANDS.md) · [GRAC ICD](RECURSIVE_ASSET_COMPILER.md) · [CI](COMPONENT_CI.md) · [ADR](adr/README.md) · [Доказательства](STAGE_VALIDATION.md) · [Замеры](CI_OPTIMIZATION.md).
+
+### CP03/CP04 and EC17–EC19 implementation (verification pending)
+DOC-05a SDK 46500309673 PASS. New ordinary integration PR path chooses verified prepared S01 package; explicit fresh producer and full acceptance unchanged. Added negative-only route prefilter, committed functional route fixture, recursive prepared static assembly and per-node immutable registry transport. Existing S01 still uses the whole prepared package and explicit raw Blender producer; per-node prepared pipeline is a separate small functional fixture pending GHCR proof. No EC20/load test; no S02/art acceptance.

@@ -31,3 +31,5 @@ CP02: existing Android/Godot/Lighting workflows have profile-plan jobs before pr
 
 
 EC16 independent producer and consumer completed PASS in [46484324131](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46484324131); fresh Godot checks, no Blender provisioning on prepared consumer. CP02 route and Go-only proof implemented and verified by SDK; automatic narrow path still requires a real controlled cache-only PR test. Mixed/default FULL and APK fresh gate unchanged. Current rules are in [AGENTS.md](../AGENTS.md), not older experiment paragraphs.
+
+CP03/04 and EC17–EC19 (ADR-0034): negative-only route prefilter avoids Go selector build for certainly mixed scopes; candidates still execute Go router/proof independently. Controlled committed narrow/mixed fixture on isolated clone; no remote branch or actual PR claim. Ordinary same-repo integration PR defaults to verified prepared S01 consumer; explicit FULL/APK retains fresh producer, missing asset blocks. Per-node GHCR publisher/consumer functional fixture runs only explicit trusted marker/manual, not load test. See CURRENT_STATE for pending verification.

@@ -211,6 +211,19 @@ jobs:
             run=true
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
+      - name: Select prepared consumer for integration PR
+        id: prepared_mode
+        env:
+          AUTO_PREPARED: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && steps.grac_probe.outputs.run != 'true' }}
+          EXPLICIT_PREPARED: ${{ inputs.compiled_assets || inputs.profile == 'engine-integration' }}
+        run: |
+          set -euo pipefail
+          if [[ "$AUTO_PREPARED" == true || "$EXPLICIT_PREPARED" == true ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Prepared consumer selected; missing compatible resource blocks, no Blender fallback." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Validate Asset Compiler diagnostic inputs
         if: inputs.asset_layers || inputs.asset_task_publish || inputs.benchmark_phase || (inputs.compiled_assets || inputs.profile == 'engine-integration') || inputs.compiled_publish
         env:
@@ -331,13 +344,13 @@ jobs:
             echo "Asset Compiler miss; fresh Blender fallback" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Install ORAS for prepared asset consumption
-        if: (inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: steps.prepared_mode.outputs.enabled == 'true'
         uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
       - name: Resolve prepared asset package before tool provisioning
         id: compiled_restore
-        if: (inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: steps.prepared_mode.outputs.enabled == 'true'
         shell: bash
         env:
           GHCR_TOKEN: ${{ github.token }}
@@ -359,24 +372,24 @@ jobs:
           echo "hit=true" >> "$GITHUB_OUTPUT"
           echo "Verified prepared assets; restore elapsed=$((SECONDS-started))s; Blender invocations=0" >> "$GITHUB_STEP_SUMMARY"
       - name: Restore blender vendor archive cache
-        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: steps.asset_restore.outputs.hit != 'true' && steps.prepared_mode.outputs.enabled != 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-toolchain/blender
           key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
       - name: Restore blender extracted cache (experimental)
-        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration') && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
+        if: steps.asset_restore.outputs.hit != 'true' && steps.prepared_mode.outputs.enabled != 'true' && github.event_name == 'workflow_dispatch' && inputs.extracted_cache
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/gotham-extracted/blender
           key: gotham-extracted-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json', 'tools/integration/extracted_toolchain.py') }}
       - name: Install pinned Blender and verify official checksum
-        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: steps.asset_restore.outputs.hit != 'true' && steps.prepared_mode.outputs.enabled != 'true'
         shell: bash
         run: bash tools/integration/provision_blender.sh
       - name: Restore exact locked material source seed (run 65)
         id: material_seed
-        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: steps.asset_restore.outputs.hit != 'true' && steps.prepared_mode.outputs.enabled != 'true'
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -386,7 +399,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Pipeline Core — artwork
         id: art_run
-        if: steps.asset_restore.outputs.hit != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: steps.asset_restore.outputs.hit != 'true' && steps.prepared_mode.outputs.enabled != 'true'
         shell: bash
         env:
           GOTHAM_MATERIAL_SOURCE_SEED: ${{ steps.material_seed.outcome == 'success' && '1' || '' }}
@@ -477,7 +490,7 @@ jobs:
             cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true' && !(inputs.compiled_assets || inputs.profile == 'engine-integration')
+        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true' && steps.prepared_mode.outputs.enabled != 'true'
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/old_01-art.json

@@ -373,3 +373,116 @@ jobs:
       compiled_assets: true
       package_apk: false
       art_workers: '1'
+
+  cp04-controlled-route:
+    if: >-
+      github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'CI: run CP04 and EC19 functional proof')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Verify actual committed narrow and mixed diffs
+        run: python3 tools/integration/probe_ci_route.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cp04-route-evidence
+          path: ${{ runner.temp }}/cp04-report/
+          if-no-files-found: error
+
+  ec19-node-producer:
+    if: >-
+      github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'CI: run CP04 and EC19 functional proof')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: grac-node-trusted-publication
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Compile prepared assets and publish independent nodes
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go test -count=1 -race ./... && go vet ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          python3 tools/integration/fixture_prepared_assets.py
+          mkdir -p build/ec19-evidence
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/node-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          "$RUNNER_TEMP/gotham" prepared registry-publish build/ec19-fixture/catalog.json build/ec19-fixture/leaves "$RUNNER_TEMP/cas" build/ec19-evidence/models | tee build/ec19-evidence/producer.json
+          python3 -c 'import json; d=json.load(open("build/ec19-evidence/producer.json")); assert d["recipes"]==3 and d["stats"]["built"]==3'
+          (cd build/ec19-evidence/models && sha256sum *.glb *.prepared.json) > build/ec19-evidence/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ec19-prepared-producer
+          path: build/ec19-evidence/
+          if-no-files-found: error
+  ec19-node-consumer:
+    needs: ec19-node-producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: ec19-prepared-producer
+          path: build/ec19-original/
+      - name: Independent restore and parent-only rebuild
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          python3 tools/integration/fixture_prepared_assets.py --no-sources
+          python3 tools/integration/fixture_prepared_assets.py --no-sources --changed
+          test ! -e build/ec19-fixture/leaves
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/node-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          mkdir -p build/ec19-consumer
+          "$RUNNER_TEMP/gotham" prepared registry-build build/ec19-fixture/catalog.json build/ec19-fixture/leaves "$RUNNER_TEMP/restore-cas" build/ec19-consumer/restored | tee build/ec19-consumer/restored.json
+          (cd build/ec19-consumer/restored && sha256sum -c ../../ec19-original/SHA256SUMS.txt)
+          "$RUNNER_TEMP/gotham" prepared registry-build build/ec19-fixture/changed.json build/ec19-fixture/leaves "$RUNNER_TEMP/changed-cas" build/ec19-consumer/changed | tee build/ec19-consumer/changed.json
+          python3 -c 'import json; a=json.load(open("build/ec19-original/producer.json")); b=json.load(open("build/ec19-consumer/restored.json")); c=json.load(open("build/ec19-consumer/changed.json")); assert b["stats"]["built"]==0 and a["roots"]==b["roots"] and c["stats"]["built"]==1 and c["stats"]["reused"]==2 and c["roots"]!=a["roots"]'
+          cat build/ec19-consumer/restored.json build/ec19-consumer/changed.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ec19-independent-restore
+          path: build/ec19-consumer/
+          if-no-files-found: error

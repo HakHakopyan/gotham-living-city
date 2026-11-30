@@ -35,6 +35,7 @@
 
 | [ADR-0032](0032-adaptive-asset-granularity.md) | Adaptive asset granularity | Accepted; authoring policy |
 | [ADR-0033](0033-versioned-compatibility.md) | Versioned compatibility gate | Accepted; CI verification pending |
+| [ADR-0034](0034-prepared-first-integration.md) | Prepared-first integration and per-node cache | Accepted; CI verification pending |
 
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 

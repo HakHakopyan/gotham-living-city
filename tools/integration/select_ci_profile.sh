@@ -10,6 +10,15 @@ if [[ "$requested" == full ]]; then
   cat "$report/route.json" >> "$GITHUB_STEP_SUMMARY"
   exit 0
 fi
+if [[ "$requested" == auto ]]; then
+  if python3 tools/integration/ci_route_prefilter.py "$BASE_SHA" > "$report/route.json"; then
+    echo "profile=full" >> "$GITHUB_OUTPUT"
+    echo full > "$report/selected.txt"
+    cat "$report/route.json" >> "$GITHUB_STEP_SUMMARY"
+    echo "Negative-only prefilter: no selector SDK compilation" >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+  fi
+fi
 python3 tools/integration/verify_components.py
 (cd sdk && go build -trimpath -o "$report/gotham" ./cmd/gotham)
 if [[ "$requested" == auto ]]; then
