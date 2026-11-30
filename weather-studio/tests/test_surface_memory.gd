@@ -52,8 +52,9 @@ func _run() -> void:
 		components.append(weather)
 		proxies.append(surface)
 	for i in 100:
-		for host in hosts:
-			host.tick(0.1)
+		hosts[0].tick(0.1)
+		for substep in 5:
+			hosts[1].tick(0.02)
 	var a := components[0].surface_snapshot(&"sample")
 	var b := components[1].surface_snapshot(&"sample")
 	if not require(not a.is_empty() and a == b and a["snow_water_equivalent_mm"] > 0,7):
