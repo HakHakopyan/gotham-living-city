@@ -142,3 +142,6 @@ Base fd73364eae86355eac70e5fbece5722f08b39d4a; PR #13. Full diagnostic catalog g
 
 ### EC08 — indexed package transport
 Base ee63fa3cbf82c73c429b07c2dda4edc198426076; PR #13. Immutable indexed pack, shared payload deduplication by digest, full bounded inventory/closure/bytes validation, import compatible members across changed graph roots; local roundtrip and explicit GHCR OCI digest pull via ORAS with producer restrictions. Core 0.1.18/core.grac 0.1.3. Trusted workflow publication and actual registry measurement pending EC10; no automatic production reuse.
+
+### EC07-U — centimetre contract
+Base c848727a570240854de28be3b43bc156e169e722; owner chose centimetres for city architecture. Migrated 87 draft definitions, dimensions, transforms, repeat vectors, primitive IDs and Mesh IR to cm; explicit units=cm, Mesh IR v2, recipe schema 2; retain fractional cm for exact legacy geometry and metres at export boundary. Core 0.1.19, World Definition 0.1.3. Tests updated, no production geometry changes; CI pending.

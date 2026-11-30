@@ -12,3 +12,5 @@ Per-building scripts, tree of private copies, version-only cache, global SHA inv
 
 ## Consequences
 Schema/ownership evolution requires explicit approval and pins. Metadata resolution before payload restore; standalone vs external refs must be distinguished. Concurrent cross-run duplicate work may happen; immutable publication and quarantine protect correctness. Added complexity and network cost must be measured, not assumed beneficial. No stage/runtime/art change; retain FULL and device/visual gates. Owner authorized EC01–EC10 implementation with consecutive fast-forward commits before final CI reconciliation. No default-path promotion before equivalence.
+
+Owner clarification: GRAC public length unit is centimetres, including Mesh IR and placement. Fractional cm only as required; metres at Blender/Godot export boundary. Explicit schema and key invalidation; no released asset mutation.

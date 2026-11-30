@@ -14,28 +14,29 @@ Illustrative definition (JSON, not current implemented schema):
 ```json
 {
   "schema": 2,
+  "units": "cm",
   "id": "floor.office.standard",
   "version": "1.3.0",
   "kind": "assembly",
   "compiler": "mesh.assemble/v1",
-  "parameters": {"height_mm":3400},
+  "parameters": {"height_cm":340},
   "parts": [
     {"role":"window","ref":"window.lancet.commercial@1.2.0",
      "mount":"bottom_center","pattern":{"kind":"linear","count":7,
-       "start_mm":[-8400,0,350],"step_mm":[2800,0,0]}},
+       "start_cm":[-840,0,35],"step_cm":[280,0,0]}},
     {"role":"cornice","ref":"cornice.stone.standard@1.1.0",
-     "mount":"bottom_center","transform":{"translation_mm":[0,0,3200],"rotation_mdeg":[0,0,0]}}
+     "mount":"bottom_center","transform":{"translation_cm":[0,0,320],"quarter_turns":0}}
   ],
   "outputs":["mesh_ir","interfaces"]
 }
 ```
-This example does not encode the actual old_01 recipe; no production definition is changed. Parameter schemas are typed, with unit/range/precision and explicit default rules; choose integer mm/millidegrees where exact and specify conversion/rounding; dimensions that require finer precision use a versioned rational/fixed-point encoding. Coordinate convention for intermediate geometry is right-handed +Z up, +Y outward in local facade space, origin/mount explicit; GLB export converts to glTF convention exactly once. Rotation order and mirroring/winding rules are part of the assembly contract. Repeat expansions must be bounded and ordered, can remain compressed in scene descriptors. No global mutable random source.
+This example does not encode the actual old_01 recipe; no production definition is changed. Parameter schemas are typed, with unit/range/precision and explicit default rules; centimetres are the sole length unit of GRAC definitions and Mesh IR; normal city dimensions use whole centimetres, fractional centimetres are allowed for faithful legacy geometry. Use explicit unit marker, finite bounded numbers and deterministic encoding. Convert to metres only at export/runtime boundaries. Coordinate convention for intermediate geometry is right-handed +Z up, +Y outward in local facade space, origin/mount explicit; GLB export converts to glTF convention exactly once. Rotation order and mirroring/winding rules are part of the assembly contract. Repeat expansions must be bounded and ordered, can remain compressed in scene descriptors. No global mutable random source.
 
 ## 3. Three identities and two-stage resolution
 
 Logical identity = (AssetID, immutable SemVer, variant, output kind/target). Dependency lock maps exact reference to normalized definition, compiler contract and trusted immutable package/content digests. A version already published cannot be changed in-place. A new compiler revision may create a new build identity for the same unmodified definition, but cannot silently replace a release lock. Human version is governance, not the cache lookup algorithm. Parent release version updates when its locked composition changes; unrelated parents pinned to the old child remain reproducible.
 
-BuildKey = SHA-256 of canonical typed recipe: schema/domain tag, output kind, normalized effective relevant fields, generator identity (version + exact source/tool closure), ordered dependency edge records (role, placement/parameters and expected child BuildKeys), target/ABI/format and significant tool environment. Use deterministic encoding (canonical JSON with integer/fixed precision, sorted maps, duplicate-key rejection, UTF-8, array order preserved when semantic; no unframed concatenation). Separate DefinitionKey includes provenance/inheritance chain and version; GeometryKey excludes logical name and material/state/placement unless geometry actually consumes them. Two logical IDs may alias a physical content object only for identical relevant build specs and compatible verified contracts. Whole Git SHA, run ID and unrelated sources are provenance, not key inputs. Source closure must be declared and validated; unknown changes/inputs or incomplete closure force fresh diagnostic or block acceptance.
+BuildKey = SHA-256 of canonical typed recipe: schema/domain tag, output kind, normalized effective relevant fields, generator identity (version + exact source/tool closure), ordered dependency edge records (role, placement/parameters and expected child BuildKeys), target/ABI/format and significant tool environment. Use deterministic encoding (canonical typed JSON with finite numeric centimetres, sorted maps, duplicate-key rejection, UTF-8, array order preserved when semantic; no unframed concatenation). Separate DefinitionKey includes provenance/inheritance chain and version; GeometryKey excludes logical name and material/state/placement unless geometry actually consumes them. Two logical IDs may alias a physical content object only for identical relevant build specs and compatible verified contracts. Whole Git SHA, run ID and unrelated sources are provenance, not key inputs. Source closure must be declared and validated; unknown changes/inputs or incomplete closure force fresh diagnostic or block acceptance.
 
 ContentDigest = SHA-256 of canonical actual payload bytes or canonical sorted file inventory (path, size, hash), distinct from OCI manifest digest. Package digest addresses immutable OCI transport. No circular requirement to know new output bytes to compute a predictive key. Two phases: (1) compute candidate recipe keys from metadata, bottom-up, O(V+E) for unique nodes/edges; (2) resolve trusted mapping from BuildKey to actual ContentDigest/OCI digest, verify exact dependency content closure in manifests. Before publishing a consumer, pin actual dependency digest(s) and validate current selection. For a miss or ambiguous/quarantined child, build/resolve child and validate actual dependency closure before accepting any parent candidate; no parent hit by recipe key alone if actual child mapping cannot be established. A final realized identity can include actual dependency digests; recipe key is only discovery. Distinguish embedded dependencies (baked bytes) and external references (must be available at consumer deployment). Changing a child version in the lock changes only parents which opt into it, transitively; reverse index is derived, not source of truth.
 
@@ -97,3 +98,7 @@ Mandatory tests: diamond graph W shared by A/B and 100 parallel requests -> one 
 ## 9. Relation to current AC02
 
 AC02 is existing task-level diagnostic transport for materials/lab_blender/hero_blender; it is not the recursive asset compiler and does not prove element-level reuse. Reuse its security/transport/evidence lessons, not its broad task key as future element identity. Existing task-level A/B continues separately. Do not add a competing workflow or change current workflow while checks run. GRAC is the next architectural direction after EC01 review. No source modifications in this draft.
+
+
+### EC07 unit decision (owner, 30.11.2026)
+Centimetres throughout new GRAC definitions, transforms, primitive dimensions and Mesh IR v2. No separate millimetre/micrometre offset. Catalog units=cm required; old draft schema without units is rejected, old mesh cache keys are invalidated by schema and generator source changes. Legacy Python and Godot remain in metres. Fractional centimetres preserve existing geometry; precision of the comparison oracle is not a new city unit. No change to world scale or appearance.

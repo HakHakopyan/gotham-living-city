@@ -63,3 +63,5 @@ Existing Core DAG owns execution. For isolated serial materials/lab_blender/hero
 
 ## EC — recursive asset compiler and fast development cadence
 Owner approved EC01–EC10 on 30.11.2026. Follow ADR-0026 and docs/RECURSIVE_ASSET_COMPILER.md. For these sequential EC implementation increments only, owner explicitly authorizes fast-forward commits without waiting for intermediate CI; reconcile HEAD before each write, never force push, retain all gates, reconcile final CI and correct failures. This overrides the previous wait-for-CI rule only for this EC sequence. Diagnostic execution and unchanged production path until measured equivalence and acceptance. Go Core is the single orchestrator. Version and pin owned files and submodules at each commit.
+
+GRAC unit rule: use centimetres in all new definition lengths, placement and Mesh IR; no separate mm/µm offset system. Use metres at Blender, glTF and Godot boundaries. Keep fractional cm only when required to preserve existing geometry. Reject implicit unit conversion and incompatible old cached payloads.

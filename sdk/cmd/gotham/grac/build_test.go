@@ -3,10 +3,10 @@ import("context";"testing";"strings";"sync";"fmt";"os";"gotham/sdk/worlddefiniti
 type fakeCompiler struct{}
 func(fakeCompiler)Compile(_ context.Context,r Recipe,deps []Artifact)([]byte,error){return []byte(fmt.Sprint(r.Parameters,r.Edges,len(deps))),nil}
 func graphFixture(t *testing.T)Plan{
- t.Helper();n:=worlddefinition.AssetNode{ID:"window",Version:"1.0.0",Kind:"element",Compiler:"fake",Output:"mesh",Parameters:map[string]int64{"width":1}}
+ t.Helper();n:=worlddefinition.AssetNode{ID:"window",Version:"1.0.0",Kind:"element",Compiler:"fake",Output:"mesh",Parameters:map[string]float64{"width":1}}
  a:=n;a.ID="a";a.Parts=[]worlddefinition.Part{{Role:"window",Ref:n.Ref()}}
- b:=a;b.ID="b";b.Parameters=map[string]int64{"width":2}
- g,e:=worlddefinition.ResolveAssets(worlddefinition.AssetCatalog{Schema:2,Nodes:[]worlddefinition.AssetNode{a,b,n},Roots:[]worlddefinition.AssetRef{a.Ref(),b.Ref()}});if e!=nil{t.Fatal(e)}
+ b:=a;b.ID="b";b.Parameters=map[string]float64{"width":2}
+ g,e:=worlddefinition.ResolveAssets(worlddefinition.AssetCatalog{Schema:2,Units:"cm",Nodes:[]worlddefinition.AssetNode{a,b,n},Roots:[]worlddefinition.AssetRef{a.Ref(),b.Ref()}});if e!=nil{t.Fatal(e)}
  p,e:=MakePlan(g,map[string]string{"fake":strings.Repeat("a",64)});if e!=nil{t.Fatal(e)};return p
 }
 func TestDiamondAndWarm(t *testing.T){

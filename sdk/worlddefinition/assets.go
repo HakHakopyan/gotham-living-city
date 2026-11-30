@@ -7,6 +7,7 @@ import (
  "encoding/json"
  "fmt"
  "io"
+ "math"
  "regexp"
  "sort"
  "strings"
@@ -19,13 +20,12 @@ var assetID=regexp.MustCompile("^[a-z][a-z0-9_.-]{0,127}$")
 var assetVersion=regexp.MustCompile("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
 type AssetRef string
 type Transform struct {
- TranslationMM [3]int64 `json:"translation_mm"`
- OffsetUM [3]int64 `json:"offset_um,omitempty"`
+ TranslationCM [3]float64 `json:"translation_cm"`
  QuarterTurns int `json:"quarter_turns,omitempty"`
 }
 type Repeat struct {
  Count int `json:"count"`
- StepMM [3]int64 `json:"step_mm"`
+ StepCM [3]float64 `json:"step_cm"`
 }
 type Part struct {
  Role string `json:"role"`
@@ -41,12 +41,13 @@ type AssetNode struct {
  Compiler string `json:"compiler"`
  Output string `json:"output"`
  Extends AssetRef `json:"extends,omitempty"`
- Parameters map[string]int64 `json:"parameters"`
+ Parameters map[string]float64 `json:"parameters"`
  Parts []Part `json:"parts,omitempty"`
 }
 func (n AssetNode) Ref() AssetRef{return AssetRef(n.ID+"@"+n.Version)}
 type AssetCatalog struct {
  Schema int `json:"schema"`
+ Units string `json:"units"`
  Nodes []AssetNode `json:"nodes"`
  Roots []AssetRef `json:"roots"`
 }
@@ -86,21 +87,21 @@ func DecodeAssets(data []byte)(AssetCatalog,error){
  if e:=scanJSON(s,0);e!=nil{return c,e}
  if _,e:=s.Token();e!=io.EOF{return c,fmt.Errorf("trailing JSON")}
  d:=json.NewDecoder(bytes.NewReader(data));d.DisallowUnknownFields()
- if e:=d.Decode(&c);e!=nil{return c,e};return c,nil
+ if e:=d.Decode(&c);e!=nil{return c,e};if c.Units!="cm"{return c,fmt.Errorf("asset units must be cm")};return c,nil
 }
+func finiteCM(v float64)bool{return !math.IsNaN(v)&&!math.IsInf(v,0)&&math.Abs(v)<=1e8}
 func validateNode(n AssetNode)error{
  if !validRef(n.Ref())||!assetID.MatchString(n.Kind)||!assetID.MatchString(n.Output)||n.Compiler==""||len(n.Compiler)>128{return fmt.Errorf("invalid node %s",n.Ref())}
  if n.Extends!=""&&!validRef(n.Extends){return fmt.Errorf("invalid parent")}
- for k,v:=range n.Parameters{if !assetID.MatchString(k)||v>1000000000||v< -1000000000{return fmt.Errorf("invalid parameter %s",k)}}
+ for k,v:=range n.Parameters{if !assetID.MatchString(k)||!finiteCM(v){return fmt.Errorf("invalid parameter %s",k)}}
  count:=0
  roles:=map[string]bool{}
  for _,p:=range n.Parts{
   if !assetID.MatchString(p.Role)||roles[p.Role]||!validRef(p.Ref)||p.Transform.QuarterTurns<0||p.Transform.QuarterTurns>3{return fmt.Errorf("invalid part in %s",n.Ref())}
   roles[p.Role]=true
-  for _,x:=range p.Transform.TranslationMM{if x>1000000000||x< -1000000000{return fmt.Errorf("translation out of range")}}
+  for _,x:=range p.Transform.TranslationCM{if !finiteCM(x){return fmt.Errorf("translation out of range")}}
   c:=1
-  if p.Repeat!=nil{c=p.Repeat.Count;if c<1||c>MaxPlacements{return fmt.Errorf("repeat out of range")};for _,x:=range p.Repeat.StepMM{if x>1000000000||x< -1000000000{return fmt.Errorf("step out of range")};if x*int64(c-1)>1000000000||x*int64(c-1)< -1000000000{return fmt.Errorf("repeat extent out of range")}}}
-  for _,x:=range p.Transform.OffsetUM{if x<0||x>999{return fmt.Errorf("offset_um out of range")}}
+  if p.Repeat!=nil{c=p.Repeat.Count;if c<1||c>MaxPlacements{return fmt.Errorf("repeat out of range")};for _,x:=range p.Repeat.StepCM{if !finiteCM(x){return fmt.Errorf("step out of range")};if !finiteCM(x*float64(c-1)){return fmt.Errorf("repeat extent out of range")}}}
   count+=c;if count>MaxPlacements{return fmt.Errorf("too many placements")}
   for k,v:=range p.Slots{if !assetID.MatchString(k)||!assetID.MatchString(v){return fmt.Errorf("invalid slot binding")}}
  }
@@ -108,7 +109,7 @@ func validateNode(n AssetNode)error{
 }
 func ResolveAssets(c AssetCatalog)(AssetGraph,error){
  g:=AssetGraph{Nodes:map[AssetRef]ResolvedAsset{},Roots:append([]AssetRef(nil),c.Roots...)}
- if c.Schema!=2||len(c.Nodes)==0||len(c.Nodes)>MaxAssets||len(c.Roots)==0{return g,fmt.Errorf("invalid asset catalog")}
+ if c.Schema!=2||c.Units!="cm"||len(c.Nodes)==0||len(c.Nodes)>MaxAssets||len(c.Roots)==0{return g,fmt.Errorf("invalid asset catalog")}
  index:=map[AssetRef]AssetNode{}
  for _,n:=range c.Nodes{if e:=validateNode(n);e!=nil{return g,e};if _,ok:=index[n.Ref()];ok{return g,fmt.Errorf("duplicate node %s",n.Ref())};index[n.Ref()]=n}
  active:=map[AssetRef]bool{}
@@ -117,7 +118,7 @@ func ResolveAssets(c AssetCatalog)(AssetGraph,error){
   if v,ok:=g.Nodes[r];ok{return v,nil}
   n,ok:=index[r];if !ok||active[r]||depth>MaxDepth{return ResolvedAsset{},fmt.Errorf("missing/cyclic/deep preset %s",r)}
   active[r]=true;defer delete(active,r)
-  effective:=n;effective.Parameters=map[string]int64{};parentKey:=""
+  effective:=n;effective.Parameters=map[string]float64{};parentKey:=""
   if n.Extends!=""{
    p,e:=inherit(n.Extends,depth+1);if e!=nil{return ResolvedAsset{},e}
    if p.Node.Kind!=n.Kind||p.Node.Output!=n.Output||p.Node.Compiler!=n.Compiler{return ResolvedAsset{},fmt.Errorf("incompatible inheritance %s",r)}

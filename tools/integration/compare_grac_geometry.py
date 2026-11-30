@@ -15,7 +15,8 @@ def compare(mesh):
     for slot,(verts,faces) in build_geometry().items():
         for f in faces:old[face_key(SLOTS[slot],[verts[i] for i in f])]+=1
     new=collections.Counter()
-    vs=[[x/1000 for x in v] for v in mesh["vertices_mm"]]
+    if mesh.get("schema")!=2:raise ValueError("expected centimetre Mesh IR v2")
+    vs=[[x/100 for x in v] for v in mesh["vertices_cm"]]
     for f in mesh["faces"]:new[face_key(f["slot"],[vs[i] for i in f["indices"]])]+=1
     missing=sum((old-new).values());extra=sum((new-old).values())
     return {"schema":1,"scope":"raw_geometry_diagnostic","legacy_faces":sum(old.values()),"go_faces":sum(new.values()),"missing":missing,"extra":extra,"equivalent":not(missing or extra),"quantization_m":1e-6}

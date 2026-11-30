@@ -19,7 +19,7 @@ type Recipe struct{
  Compiler string `json:"compiler"`
  Identity string `json:"identity"`
  Output string `json:"output"`
- Parameters map[string]int64 `json:"parameters"`
+ Parameters map[string]float64 `json:"parameters"`
  Edges []Edge `json:"edges"`
 }
 type Plan struct{
@@ -34,7 +34,7 @@ func MakePlan(g worlddefinition.AssetGraph,identities map[string]string)(Plan,er
  for _,ref:=range g.Order{
   v,ok:=g.Nodes[ref];if !ok{return p,fmt.Errorf("unknown definition %s",ref)};n:=v.Node
   id:=identities[n.Compiler];if !hexKey.MatchString(id){return p,fmt.Errorf("missing compiler identity %s",n.Compiler)}
-  r:=Recipe{Schema:1,Compiler:n.Compiler,Identity:id,Output:n.Output,Parameters:n.Parameters,Edges:[]Edge{}}
+  r:=Recipe{Schema:2,Compiler:n.Compiler,Identity:id,Output:n.Output,Parameters:n.Parameters,Edges:[]Edge{}}
   for _,part:=range n.Parts{k,ok:=p.Refs[part.Ref];if !ok{return p,fmt.Errorf("non-topological dependency %s",part.Ref)};r.Edges=append(r.Edges,Edge{part.Role,k,part.Transform,part.Repeat,part.Slots})}
   k,e:=RecipeKey(r);if e!=nil{return p,e};p.Refs[ref]=k
   if _,ok:=p.Nodes[k];!ok{p.Nodes[k]=r;for _,edge:=range r.Edges{p.Reverse[edge.Key]=append(p.Reverse[edge.Key],k)}}
