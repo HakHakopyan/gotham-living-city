@@ -3,6 +3,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      core_digest:
+        description: 'Optional trusted Core package digest; incompatible package rebuilds'
+        type: string
+        default: ''
       artwork_digest:
         description: 'Optional trusted artwork digest for restore diagnostic (no acceptance reuse)'
         type: string
@@ -87,6 +91,23 @@ jobs:
         with:
           go-version: '1.23.12'
           cache: false
+      - name: Install ORAS for Core package
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_digest != ''
+        uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Resolve verified Core or build locally
+        shell: bash
+        env:
+          CORE_DIGEST: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_digest || '' }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: bash tools/integration/resolve_core.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-run-core
+          path: build/core-package/
+          if-no-files-found: error
+          retention-days: 14
       - name: Install Material Studio dependencies
         run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
       - name: Restore exact locked material source seed (run 65)
@@ -105,10 +126,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
           build/gotham-sdk pipeline run old_01 art
           cp build/components-resolved.json build/artwork/components-resolved.json
           cat assets/generated/validation.json >> "$GITHUB_STEP_SUMMARY"
+          if test -d "$RUNNER_TEMP/art-restored"; then
+            python3 tools/integration/compare_artwork_restore.py "$RUNNER_TEMP/art-restored" > build/art-restore-comparison.json
+            cat build/art-restore-comparison.json >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Record actual artwork task timing
         if: always()
         run: |
@@ -127,7 +151,9 @@ jobs:
         if: always()
         with:
           name: gotham-art-timing
-          path: build/art-timing.json
+          path: |
+            build/art-timing.json
+            build/art-restore-comparison.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
@@ -244,12 +270,19 @@ jobs:
         with:
           go-version: '1.23.12'
           cache: false
+      - name: Download same-run Core package
+        id: core_handoff
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: gotham-run-core
+          path: build/core-package/
       - name: Build SDK and verify registry geometry budget
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build
-          (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+          bash tools/integration/resolve_core.sh
           build/gotham-sdk check
           build/gotham-sdk plan old_01 full > build/sdk-plan.json
       - name: Install and verify software Vulkan for Godot import

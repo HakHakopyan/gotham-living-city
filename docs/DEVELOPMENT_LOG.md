@@ -101,3 +101,6 @@ Base 2a906f415a8c5c2eb7f2702652c0d941ffa045f8. Go resolver and catalog, per-mode
 
 ### C22a/C24a/C31a — CI regression fix and diagnostics
 Base 4ee42b8b835344842fbb8df3110429f4e188a23a. Fix stale count after seventh component, add transitive build-key prototype and model diff tests; publish actual task timings. Preserve full integration, no graphics/runtime change. Actual CI pending; remaining C22–C31 work not claimed complete.
+
+### C27a/C29a/C23a — combined CI transport increment
+Base 0ed64013bf4dc4c4f6b7398c70e5bcd7850121dd. Same-run verified Core package handoff, optional trusted GHCR digest, fresh fallback, isolated artwork equivalence report. No domain changes or component version changes. CI and manual digest verification pending.

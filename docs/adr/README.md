@@ -29,6 +29,8 @@
 
 | [ADR-0020](0020-ci-build-keys-and-metrics.md) | Diagnostic keys and metrics | Accepted direction; verification pending |
 
+| [ADR-0021](0021-core-handoff-and-artwork-equivalence.md) | Core handoff and artwork equivalence | Accepted direction; CI pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

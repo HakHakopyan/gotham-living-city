@@ -248,3 +248,6 @@ Run 46443309349 success; artwork 199s, engine job 214s, sum 413s. Android Java/S
 
 ### C22a/C24a/C31a — diagnostic keys, model impact and timing
 Base 4ee42b8b835344842fbb8df3110429f4e188a23a. Add diagnostic transitive component keys, model key diff, task journal timing artifacts, and fix stale component count test. No execution authorization, no cross-CI artifact reuse or visual skip. Actual CI and A/B pending. C23/C25–C30 and complete environment closure remain open. Prior successful run 46445167807 artwork 225s, engine 217s; task steps 176s and 170s respectively.
+
+### C27a/C29a/C23a — verified Core handoff and artwork comparison
+Base 0ed64013bf4dc4c4f6b7398c70e5bcd7850121dd. Build Core once per integration run, transport package to engine, verify exact lock/toolchain identity and binary SHA256, rebuild on miss. Trusted manual GHCR digest optional. Keep all existing tests. Compare isolated GHCR artwork restore to fresh outputs; no Blender skip yet. Record actual Core origin/timing. New CI pending; no measured acceleration claim.
