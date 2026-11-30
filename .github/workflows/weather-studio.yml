@@ -63,6 +63,7 @@ jobs:
           grep -q 'SDK contract tests PASS' "$RUNNER_TEMP/weather-evidence/test_component_sdk.log"
           grep -q 'Weather surface tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather_surface.log"
           /usr/bin/python3 weather-studio/tests/test_surface_aggregation.py
+          /usr/bin/python3 weather-studio/tests/test_asset_surface_handoff.py
           grep -q 'Weather contact grid tests PASS' "$RUNNER_TEMP/weather-evidence/test_contact_grid.log"
           grep -q 'Weather surface memory tests PASS' "$RUNNER_TEMP/weather-evidence/test_surface_memory.log"
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$RUNNER_TEMP/weather-evidence/"*.log; then exit 1; fi
