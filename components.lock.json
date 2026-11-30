@@ -88,11 +88,11 @@
     },
     {
       "id": "core",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b16eb387a129aca716c2e3411bd120aae595592a"
+        "base_commit": "9635168901890f19feaf1d16bd4943bde8cab002"
       },
       "dependencies": {
         "architecture": "0.1.0",
@@ -126,7 +126,9 @@
         "sdk/cmd/gotham/grac/graph.go": "986b90fc9c6452ea2bfc532b177d6d80706a1f31",
         "sdk/cmd/gotham/grac/store.go": "0e98d3aa0e0e620109bbd1db94972420a2677fd6",
         "sdk/cmd/gotham/grac/build.go": "159225b82c85877d42463c765cd85c3e0c9f9669",
-        "sdk/cmd/gotham/grac/build_test.go": "6b928ad7f6e90717b0b4f606513820595a46e9a3"
+        "sdk/cmd/gotham/grac/build_test.go": "6b928ad7f6e90717b0b4f606513820595a46e9a3",
+        "sdk/cmd/gotham/grac/mesh.go": "c289504777b5528f4b7595e187779b9a2620a41f",
+        "sdk/cmd/gotham/grac/mesh_test.go": "9b9b13ac3994f8c076180557eb09266960ce9407"
       }
     },
     {

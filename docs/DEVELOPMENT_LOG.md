@@ -133,3 +133,6 @@ Base a5ce90006f6494b90e67411b90ae51d41a7a9e34; PR #13. Owner approved staged com
 
 ### EC03–EC04 — DAG and local CAS
 Base b16eb387a129aca716c2e3411bd120aae595592a; PR #13. Shared typed recipe keys, reverse graph, metadata-first recursive resolution, per-key futures, bounded compilation, immutable local CAS, checksums/quarantine, diamond and concurrent/warm/corruption tests. Core 0.1.15, core.grac 0.1.0. No production execution changes; CI pending.
+
+### EC05–EC06 — Mesh IR and recursive assembly
+Base 9635168901890f19feaf1d16bd4943bde8cab002; PR #13. Typed local mm Mesh IR, validation, generic box/taper/lancet generators on Go, transform/repeat/slot composition, bounded vertex/face budgets, tests. Core 0.1.16/core.grac 0.1.1. No Blender/production replacement; geometry oracle comparison and CI pending.
