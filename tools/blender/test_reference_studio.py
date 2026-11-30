@@ -139,3 +139,23 @@ class LocalPracticalTests(unittest.TestCase):
         for value in (float("nan"),float("inf"),0,-1):
             with self.assertRaises(ValueError):
                 local_practical((0,0,2),(0,0,0),value,(1,.72,.48),.32)
+
+
+class ReferenceDepthTests(unittest.TestCase):
+    def test_reference_backing_depth_fits_shell_and_preserves_pane(self):
+        from reference_studio import GLASS, inset_face, backing_uv
+        depth = GLASS["backing_depth_m"]
+        self.assertAlmostEqual(depth, .28)
+        self.assertGreaterEqual(.34-depth, .05)
+        for normal in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0)):
+            tangent=(-normal[1],normal[0],0)
+            points=[tuple(7+u*tangent[i]+(z if i==2 else 0) for i in range(3))
+                    for u,z in ((0,0),(.7,0),(.7,1.1),(0,1.1))]
+            moved=inset_face(points,normal,depth,.34)
+            for p,q in zip(points,moved):
+                self.assertAlmostEqual(sum((p[i]-q[i])*normal[i] for i in range(3)),depth)
+            for uv_a,uv_b in zip(backing_uv(points,normal),backing_uv(moved,normal)):
+                for a,b in zip(uv_a,uv_b):
+                    self.assertAlmostEqual(a,b)
+            with self.assertRaises(ValueError):
+                inset_face(points,normal,depth,.27)

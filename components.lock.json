@@ -39,11 +39,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.21",
+      "version": "0.1.22",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b084bf479a50cb321f169ba7495354b0bfd9335e"
+        "base_commit": "0f6081c8369a3bb023b7d50ded69e553d6840ea5"
       },
       "dependencies": {
         "architecture": "0.1.7",
@@ -61,21 +61,21 @@
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
-        "tools/blender/reference_studio.py": "91e9dfc40f1691c8f3901efb9dd545b586d7cc9e",
-        "tools/blender/test_reference_studio.py": "a38f679181c15e7d9342bb393733c3ac00db9a37"
+        "tools/blender/reference_studio.py": "9e9adf2b3d97bb0035d8c614537729ff79a2b785",
+        "tools/blender/test_reference_studio.py": "0c3ac9645c6f2739bd6072d21ea10aa18f0dd975"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.18",
+      "version": "0.1.19",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b084bf479a50cb321f169ba7495354b0bfd9335e"
+        "base_commit": "0f6081c8369a3bb023b7d50ded69e553d6840ea5"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.21",
+        "render": "0.1.22",
         "runtime": "0.1.9"
       },
       "files": {
@@ -90,17 +90,17 @@
     },
     {
       "id": "core",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b084bf479a50cb321f169ba7495354b0bfd9335e"
+        "base_commit": "0f6081c8369a3bb023b7d50ded69e553d6840ea5"
       },
       "dependencies": {
         "architecture": "0.1.7",
         "materials": "0.1.1",
-        "render": "0.1.21",
-        "quality": "0.1.18",
+        "render": "0.1.22",
+        "quality": "0.1.19",
         "runtime": "0.1.9"
       },
       "files": {

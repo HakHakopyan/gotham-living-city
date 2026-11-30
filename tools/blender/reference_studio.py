@@ -5,7 +5,7 @@ PROFILES = {
     "day": {"horizon": (0.50, 0.58, 0.66), "zenith": (0.18, 0.28, 0.42), "strength": 0.8},
     "night": {"horizon": (0.12, 0.17, 0.25), "zenith": (0.015, 0.028, 0.065), "strength": 0.35},
 }
-GLASS = {"roughness": 0.12, "metallic": 0.0, "ior": 1.5, "transmission": 1.0, "thickness_m": 0.006, "backing_depth_m": 0.18, "backing_roughness": 0.78, "emission_noise_scale_per_m": 2.0, "emission_min_factor": 0.35}
+GLASS = {"roughness": 0.12, "metallic": 0.0, "ior": 1.5, "transmission": 1.0, "thickness_m": 0.006, "backing_depth_m": 0.28, "backing_roughness": 0.78, "emission_noise_scale_per_m": 2.0, "emission_min_factor": 0.35}
 QUALITY = {"samples": 48, "seed": 19, "adaptive_threshold": 0.03, "denoise": True, "view_transform": "AgX"}
 
 def profile(mode):
