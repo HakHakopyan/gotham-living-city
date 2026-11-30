@@ -48,7 +48,10 @@
         "assets/materials/surface_profiles.json",
         "engine/materials/surface_state.gd",
         "tools/materials/test_surface_profiles.py",
-        "tools/blender/facade_kit.py"
+        "tools/blender/facade_kit.py",
+        "tools/blender/facade_assembly.py",
+        "tools/blender/facade_profiles.json",
+        "tools/blender/test_facade_assembly.py"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

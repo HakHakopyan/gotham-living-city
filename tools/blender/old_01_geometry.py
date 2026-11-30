@@ -1,7 +1,8 @@
 """S01 N02: 1920s commercial masonry block, in meters; no Blender dependency."""
 from architecture import Architecture
 from facade_kit import (glazing_faces, rectangular_row, cornice_bands,
-                        vertical_rib, stepped_parapet, compose)
+                        vertical_rib, stepped_parapet)
+from facade_assembly import load_profiles, assemble
 
 
 # Fixed late-night office occupancy, by facade and floor (bottom to top).
@@ -24,7 +25,7 @@ PANE_STATES = {
 }
 
 
-def build_geometry(W=23.0,D=25.0,H=29.0):
+def build_geometry(W=23.0,D=25.0,H=29.0, component_metadata=None):
     groups={}
     arch=Architecture(W,D,groups)
     box,fb=arch.box,arch.facade_box
@@ -71,11 +72,20 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         # All elevations reuse the same parapet component, not a bespoke mesh.
         stepped_parapet(arch,side,public=side in (0,3))
     # Building-specific selection and placement; reusable geometry lives in FacadeKit.
-    accent_recipe = [{"type":"entrance_portal","params":{"side":0}}]
+    # Building recipe selects common, versioned module profiles. The kit
+    # solves named sockets and emits geometry consumed directly by Blender.
+    accent_recipe = [{"id":"street_portal_01", "profile":"portal_urban_01",
+                      "params":{"side":0}}]
     for side in (1,2):
-        for u in (-3.2,3.2):
-            accent_recipe.append({"type":"service_vent","params":{"side":side,"u":u}})
-    compose(arch, accent_recipe)
+        for i,u in enumerate((-3.2,3.2)):
+            accent_recipe.append({
+                "id":"louver_%d_%d" % (side,i),
+                "profile":"louver_service_01",
+                "params":{"side":side,"u":u}
+            })
+    assembly = assemble(arch, accent_recipe, load_profiles())
+    if component_metadata is not None:
+        component_metadata.update(assembly)
     # Flat roof and asymmetric lift/ventilation plant, contained in the footprint.
     box("Roof",0,0,28.48,W-1.0,D-1.0,.20)
     box("Masonry",-3.6,4.8,29.70,5.4,5.0,2.24)

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "profiles": {
+    "window_row_deep_01": {
+      "type": "window_row",
+      "version": 1,
+      "params": {
+        "wall": "Masonry",
+        "detail": {
+          "glass_depth": -0.56,
+          "shell_depth": 0.9,
+          "shell_offset": -0.45,
+          "frame_group": "Metal",
+          "sill_group": "Stone",
+          "dark_group": "UnlitWindows",
+          "frame_width": 0.09,
+          "frame_depth": 0.12,
+          "frame_offset": -0.5
+        }
+      }
+    },
+    "cornice_stone_01": {
+      "type": "cornice_bands",
+      "version": 1,
+      "params": {
+        "material": "Stone"
+      }
+    },
+    "rib_masonry_01": {
+      "type": "vertical_rib",
+      "version": 1,
+      "params": {
+        "material": "Masonry",
+        "width": 0.42,
+        "height": 20.06,
+        "depth": 0.3,
+        "offset": 0.09
+      }
+    },
+    "parapet_flat_01": {
+      "type": "stepped_parapet",
+      "version": 1,
+      "params": {
+        "material": "Stone",
+        "top": 28.76,
+        "public": false
+      }
+    },
+    "portal_urban_01": {
+      "type": "entrance_portal",
+      "version": 1,
+      "params": {
+        "material": "Stone",
+        "canopy_material": "Metal"
+      }
+    },
+    "louver_service_01": {
+      "type": "service_vent",
+      "version": 1,
+      "params": {
+        "metal": "Metal",
+        "stone": "Stone"
+      }
+    }
+  }
+}

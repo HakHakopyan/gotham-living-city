@@ -263,3 +263,8 @@
 - Base `4a525179ade0125abf4e35a65a7c5d79c44be9dc` / `feature/s01-reusable-facade-kit`, PR PENDING. Building-specific window/portal/cornice/vent code migrated to independent `facade_kit.py`. Contract records exact architectural sink and named material groups.
 - New Python fixtures: two different building envelopes (14×17 and 20×25 m), materials and composition, source mesh validation and deterministic output; legacy old_01 remains on fixed plan. This does NOT add new district objects nor claim a finished cinematic facade.
 - Status: CODE PREPARED, CI NOT_RUN, fresh Blender GLB and 12 real Godot PNG NOT_REVIEWED, clean repeat and phone PENDING. Compare old/new GLB byte SHA and dimensions/budget; inspect actual day/night/neutral evidence before artistic work. S01 remains REWORK. Do not merge to prod.
+
+### 30.11.2026 — S01 socket/profile assembly contract
+- Branch `feature/s01-facade-sockets`, base `01fe5b0f9cdbe490e9c03da88e23bd708eecda81`, ADR-0011. Pure Python profiles, deterministic named sockets for six module kinds, single-side snap placement. Existing old_01 keeps entrance/service vent geometry; assembly metadata goes to Blender editable .blend and manifest; editor empties created after GLB mobile export.
+- Tests: schema/version/unknown params, all module socket descriptors, two envelopes, attach to portal lintel and rejected unknown/incompatible/NaN attachments; old_01 unique IDs and mesh groups. Source test/local CI and actual art review PENDING.
+- Gate: confirm old_01 GLB SHA/triangle/material-group budget vs PR #16 and 12 actual Godot day/night/clay frames; check no socket empties in exported GLB; full CI, clean repeat, phone review. STATUS CODE PREPARED, S01 REWORK; never mark CANDIDATE before actual evidence.

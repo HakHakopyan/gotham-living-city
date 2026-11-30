@@ -36,6 +36,19 @@ assert vertices <= 120000 and primitives <= 12, (vertices,primitives)
 assert len(raw) <= 16*1024*1024, len(raw)
 assert len(doc.get("images",[])) <= 9
 assert manifest["canonical_dimensions_m"] == [23,25,29]
+assembly = manifest.get("facade_components", {})
+assert assembly.get("schema") == 1 and assembly.get("units") == "m", "missing component contract"
+parts = assembly.get("elements", [])
+assert len(parts) == 5, "unexpected S01 facade component count"
+assert len({x.get("id") for x in parts}) == len(parts), "duplicate component IDs"
+for part in parts:
+    assert part["profile_version"] >= 1 and part["sockets"], "invalid facade profile/socket"
+    assert part["type"] in ("entrance_portal", "service_vent"), "unexpected S01 module"
+    for label, sock in part["sockets"].items():
+        assert sock["name"] == label and sock["kind"] in ("facade","fixture","opening")
+        assert sock["side"] in (0, 1, 2, 3) and len(sock["position_m"]) == 3
+        assert len(sock["normal"]) == 3 and sum(abs(n) for n in sock["normal"]) == 1
+        assert all(isinstance(c, (int,float)) and abs(c) < 1e5 for c in sock["position_m"]), "invalid socket point"
 scale=manifest.get("night_window_scale",1.0)
 assert type(scale) in (float,int) and 0 <= scale <= 1, "invalid scene window scale"
 provenance=json.loads((ASSETS/"pbr_downloaded/provenance.json").read_text())
