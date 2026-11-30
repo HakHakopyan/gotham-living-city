@@ -1,0 +1,2 @@
+# ADR-0020 — Diagnostic component keys and measured task timing
+Use canonical lock resolved bytes and transitive supplier keys with explicit environment identity. Until tool and dependency closure is proven, keys are diagnostic only. Compare model definition keys for changed/added/removed IDs, not geometry artifact equivalence. Derive timing from actual task journals; separate sum from wall time. No skip authority. Continue existing full gates. Verify negative and dependency fixtures in CI.

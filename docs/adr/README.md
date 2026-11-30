@@ -27,6 +27,8 @@
 
 | [ADR-0019](0019-world-definition-compiler.md) | World Definition compiler v1 | Accepted direction; CI pending |
 
+| [ADR-0020](0020-ci-build-keys-and-metrics.md) | Diagnostic keys and metrics | Accepted direction; verification pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

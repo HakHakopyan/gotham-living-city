@@ -245,3 +245,6 @@ Base 07622c9b1ca5d20fee2dc9c1b12d1c25083e3fd2. Add manual trusted publisher of a
 
 ### C20 first ordinary integration run / CI-policy
 Run 46443309349 success; artwork 199s, engine job 214s, sum 413s. Android Java/SDK/templates/signing/export and APK artifact steps skipped; existing engine checks ran. Historical 528s job sum is not controlled same-source A/B, so no causal speedup claim. Manual APK and extracted-cache benchmark pending. Root AGENTS now defines CI-01…CI-09; retain all acceptance gates. Artwork transport pilot included, actual publication/reuse unverified.
+
+### C22a/C24a/C31a — diagnostic keys, model impact and timing
+Base 4ee42b8b835344842fbb8df3110429f4e188a23a. Add diagnostic transitive component keys, model key diff, task journal timing artifacts, and fix stale component count test. No execution authorization, no cross-CI artifact reuse or visual skip. Actual CI and A/B pending. C23/C25–C30 and complete environment closure remain open. Prior successful run 46445167807 artwork 225s, engine 217s; task steps 176s and 170s respectively.

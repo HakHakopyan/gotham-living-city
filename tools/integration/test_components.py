@@ -12,7 +12,7 @@ class ComponentTests(unittest.TestCase):
 
     def test_actual_lock(self):
         result=resolve(ROOT,self.lock)
-        self.assertEqual(len(result["components"]),6)
+        self.assertEqual({c["id"] for c in result["components"]}, {c["id"] for c in self.lock["components"]})
         order=[c["id"] for c in result["components"]]
         for c in result["components"]:
             for dep in c["dependencies"]:

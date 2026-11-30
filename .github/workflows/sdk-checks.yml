@@ -54,6 +54,11 @@ jobs:
       - name: Verify isolated component source workspaces
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/integration/component_workspace.py --output ../build/component-source-probe.json
+      - name: Diagnostic component build keys
+        run: |
+          mkdir -p ../build
+          python3 -c 'import json,os,platform,subprocess,hashlib; print(json.dumps({"runner_image":os.environ.get("ImageVersion","unknown"),"platform":platform.platform(),"go":subprocess.check_output(["go","version"],text=True).strip(),"toolchain":hashlib.sha256(open("../toolchain.lock.json","rb").read()).hexdigest()}))' > ../build/build-environment.json
+          python3 ../tools/integration/component_build_keys.py ../build/build-environment.json > ../build/component-build-keys.json
       - name: Test SDK
         run: go test -count=1 -race ./...
       - name: Static checks
@@ -87,6 +92,8 @@ jobs:
             sdk/affected-*.json
             build/pipeline/old_01-fast.json
             build/component-source-probe.json
+            build/component-build-keys.json
+            build/build-environment.json
             build/world-definition/resolved.json
             build/pipeline/old_01-definition.json
           if-no-files-found: error

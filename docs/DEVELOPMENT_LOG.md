@@ -98,3 +98,6 @@ Owner authorized CI-01…CI-09 in root and Weather AGENTS; reconcile APK-on-dema
 
 ### World Definition 0.1.0 — combined compiler and CI increment
 Base 2a906f415a8c5c2eb7f2702652c0d941ffa045f8. Go resolver and catalog, per-model definition keys, canonical fixture check, component lock and CI coverage, definition profile and GHCR digest roundtrip. No geometry change. Context defaults/variants/runtime adoption and actual affected model rebuilds pending. Tests and CI pending.
+
+### C22a/C24a/C31a — CI regression fix and diagnostics
+Base 4ee42b8b835344842fbb8df3110429f4e188a23a. Fix stale count after seventh component, add transitive build-key prototype and model diff tests; publish actual task timings. Preserve full integration, no graphics/runtime change. Actual CI pending; remaining C22–C31 work not claimed complete.

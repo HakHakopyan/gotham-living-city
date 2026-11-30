@@ -109,6 +109,13 @@ jobs:
           build/gotham-sdk pipeline run old_01 art
           cp build/components-resolved.json build/artwork/components-resolved.json
           cat assets/generated/validation.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Record actual artwork task timing
+        if: always()
+        run: |
+          if test -f build/pipeline/old_01-art.json; then
+            python3 tools/integration/ci_task_metrics.py build/pipeline/old_01-art.json > build/art-timing.json
+            cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -116,6 +123,12 @@ jobs:
           path: build/pipeline/old_01-art.json
           if-no-files-found: warn
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-art-timing
+          path: build/art-timing.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-blender-review
@@ -274,6 +287,19 @@ jobs:
         run: |
           set -euo pipefail
           build/gotham-sdk pipeline run old_01 engine
+      - name: Record actual engine task timing
+        if: always()
+        run: |
+          if test -f build/pipeline/old_01-engine.json; then
+            python3 tools/integration/ci_task_metrics.py build/pipeline/old_01-engine.json > build/engine-timing.json
+            cat build/engine-timing.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-engine-timing
+          path: build/engine-timing.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
