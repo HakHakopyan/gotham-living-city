@@ -152,3 +152,130 @@ def build_glazing_layers(objects, collection, clearance_m):
         solidify.offset = -1.0
         counts[obj.name] = len(faces)
     return counts
+
+# R2R03: offline curated finish candidates; not catalog revisions or runtime state.
+FINISHES = {
+    "limestone": (
+        ("base", (1.0, 1.0, 1.0), 1.0, 60),
+        ("aged", (0.94, 0.88, 0.80), 1.08, 28),
+        ("soiled", (0.72, 0.70, 0.67), 1.16, 12),
+    ),
+    "brick": (
+        ("base", (1.0, 1.0, 1.0), 1.0, 60),
+        ("aged", (0.94, 0.86, 0.79), 1.08, 28),
+        ("soiled", (0.72, 0.68, 0.63), 1.16, 12),
+    ),
+}
+FINISH_SEED = 23
+FINISH_SPAN_LIMIT_M = 8.0
+
+
+def finish_assignments(vertices, faces, family, seed=FINISH_SEED, span_limit_m=FINISH_SPAN_LIMIT_M):
+    """Select one curated finish per connected source element, never per face.
+
+    Quantized local bounding-box centers make selection independent of mesh face
+    and vertex ordering. Long continuous trim stays base to preserve rhythm.
+    """
+    from hashlib import sha256
+    if family not in FINISHES or not isinstance(seed, int):
+        raise ValueError("invalid finish family or seed")
+    if not isfinite(span_limit_m) or span_limit_m <= 0:
+        raise ValueError("invalid finish span limit")
+    if not vertices or not faces or any(len(v) != 3 or not all(isfinite(x) for x in v) for v in vertices):
+        raise ValueError("invalid finish mesh")
+    owners = {}
+    parent = list(range(len(faces)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, face in enumerate(faces):
+        if len(face) < 3 or len(set(face)) != len(face):
+            raise ValueError("invalid finish face")
+        for v in face:
+            if not isinstance(v, int) or not 0 <= v < len(vertices):
+                raise ValueError("invalid finish vertex index")
+            if v in owners:
+                parent[root(i)] = root(owners[v])
+            else:
+                owners[v] = i
+    components = {}
+    for i in range(len(faces)):
+        components.setdefault(root(i), []).append(i)
+    choices = ["base"] * len(faces)
+    counts = {name: 0 for name, _, _, _ in FINISHES[family]}
+    for indices in components.values():
+        points = [vertices[v] for i in indices for v in faces[i]]
+        lo = [min(v[a] for v in points) for a in range(3)]
+        hi = [max(v[a] for v in points) for a in range(3)]
+        name = "base"
+        if max(b-a for a,b in zip(lo,hi)) <= span_limit_m:
+            center_mm = tuple(round((a+b)*500) for a,b in zip(lo,hi))
+            key = repr((family, seed, center_mm)).encode("ascii")
+            pick = int.from_bytes(sha256(key).digest()[:8], "big") % 100
+            for candidate, _, _, weight in FINISHES[family]:
+                if pick < weight:
+                    name = candidate
+                    break
+                pick -= weight
+        counts[name] += 1
+        for i in indices:
+            choices[i] = name
+    return choices, counts
+
+
+def _finish_material(base, name, tint, roughness_factor):
+    """Copy the existing PBR graph, sharing all image datablocks and normals."""
+    material = base.copy()
+    material.name = base.name + "_reference_" + name
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    bs = nodes["Principled BSDF"]
+    color, roughness = bs.inputs["Base Color"], bs.inputs["Roughness"]
+    if len(color.links) != 1 or len(roughness.links) != 1:
+        raise ValueError("reference finish needs existing albedo and roughness maps")
+    source_color, source_roughness = color.links[0].from_socket, roughness.links[0].from_socket
+    tint_node = nodes.new("ShaderNodeMixRGB")
+    tint_node.blend_type = "MULTIPLY"
+    tint_node.inputs[0].default_value = 1.0
+    tint_node.inputs[2].default_value = (*tint, 1.0)
+    links.new(source_color, tint_node.inputs[1])
+    links.new(tint_node.outputs[0], color)
+    factor = nodes.new("ShaderNodeMath")
+    factor.operation = "MULTIPLY"
+    factor.use_clamp = True
+    factor.inputs[1].default_value = roughness_factor
+    links.new(source_roughness, factor.inputs[0])
+    links.new(factor.outputs[0], roughness)
+    return material
+
+
+def apply_reference_finishes(batches):
+    """Explicit (mesh object, finish family) pairs, after mobile GLB export."""
+    reports = {}
+    for obj, family in batches:
+        mesh = obj.data
+        if len(mesh.materials) != 1 or not mesh.polygons or obj.name in reports:
+            raise ValueError("expected unique single-material reference batch")
+        vertices = [tuple(v.co) for v in mesh.vertices]
+        faces = [tuple(p.vertices) for p in mesh.polygons]
+        choices, counts = finish_assignments(vertices, faces, family)
+        slots = {"base": 0}
+        for name, tint, factor, _ in FINISHES[family]:
+            if name != "base" and counts[name]:
+                slots[name] = len(mesh.materials)
+                mesh.materials.append(_finish_material(mesh.materials[0], name, tint, factor))
+        for polygon, choice in zip(mesh.polygons, choices):
+            polygon.material_index = slots[choice]
+        if len(mesh.polygons) != len(choices) or sum(counts.values()) == 0:
+            raise RuntimeError("reference finish coverage changed")
+        reports[obj.name] = {
+            "family": family, "element_counts": counts,
+            "face_counts": {name: choices.count(name) for name in counts},
+        }
+    if not reports:
+        raise ValueError("no reference finish batches")
+    return {"seed": FINISH_SEED, "span_limit_m": FINISH_SPAN_LIMIT_M,
+            "profiles": FINISHES, "batches": reports}

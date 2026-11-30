@@ -2,6 +2,7 @@
 import unittest
 from reference_studio import profile, apply_glazing, apply_quality, inset_face, GLASS, QUALITY
 from types import SimpleNamespace
+from reference_studio import FINISHES, finish_assignments
 
 class ReferenceStudioTests(unittest.TestCase):
     def test_environment_is_directional_and_distinct(self):
@@ -56,3 +57,44 @@ class ReferenceStudioTests(unittest.TestCase):
                 inset_face(points,normal,depth,clearance)
         with self.assertRaises(ValueError):
             inset_face([(0,0,0),(0,1,0),(1,1,1)],(1,0,0),.18,.34)
+
+
+class ReferenceFinishTests(unittest.TestCase):
+    def test_curated_profiles_are_bounded(self):
+        for variants in FINISHES.values():
+            self.assertEqual([v[0] for v in variants], ["base", "aged", "soiled"])
+            self.assertEqual(sum(v[3] for v in variants), 100)
+            self.assertGreater(variants[0][3], 50)
+            for _, tint, roughness, weight in variants:
+                self.assertTrue(all(.60 <= x <= 1 for x in tint))
+                self.assertTrue(1 <= roughness <= 1.2)
+                self.assertGreater(weight, 0)
+
+    def test_element_coherence_repeat_and_reorder(self):
+        vertices, faces = [], []
+        for i in range(100):
+            n = len(vertices)
+            vertices.extend([(i*2,0,0),(i*2+1,0,0),(i*2+1,0,1),(i*2,0,1)])
+            faces.extend([(n,n+1,n+2),(n,n+2,n+3)])
+        for family in FINISHES:
+            choices, counts = finish_assignments(vertices, faces, family)
+            self.assertEqual(sum(counts.values()),100)
+            self.assertTrue(all(n > 0 for n in counts.values()))
+            self.assertTrue(all(choices[i] == choices[i+1] for i in range(0,len(choices),2)))
+            self.assertEqual((choices, counts), finish_assignments(vertices, faces, family))
+            self.assertEqual((choices[::-1], counts), finish_assignments(vertices, faces[::-1], family))
+            reversed_vertices = vertices[::-1]
+            remapped_faces = [tuple(len(vertices)-1-v for v in f) for f in faces]
+            self.assertEqual((choices, counts), finish_assignments(reversed_vertices, remapped_faces, family))
+
+    def test_long_trim_and_invalid_inputs(self):
+        vertices = [(0,0,0),(10,0,0),(10,0,1),(0,0,1)]
+        faces = [(0,1,2,3)]
+        self.assertEqual(finish_assignments(vertices, faces, "brick")[0], ["base"])
+        for bad in ([(0,1,9)], [(0,0,1)], []):
+            with self.assertRaises(ValueError):
+                finish_assignments(vertices, bad, "brick")
+        with self.assertRaises(ValueError):
+            finish_assignments(vertices, faces, "unknown")
+        with self.assertRaises(ValueError):
+            finish_assignments(vertices, faces, "brick", span_limit_m=float("nan"))
