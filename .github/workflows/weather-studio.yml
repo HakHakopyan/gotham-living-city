@@ -1,7 +1,7 @@
 name: Weather Studio
 on:
   push:
-    branches: [feature/weather-studio, feature/component-integration]
+    branches: [feature/weather-studio, feature/component-integration, feature/weather-optimization-validation]
     paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py', 'tools/integration/verify_weather_evidence.py', 'tools/integration/test_verify_weather_evidence.py']
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   weather:
-    if: github.ref == 'refs/heads/feature/weather-studio' || github.ref == 'refs/heads/feature/component-integration'
+    if: github.ref == 'refs/heads/feature/weather-studio' || github.ref == 'refs/heads/feature/component-integration' || github.ref == 'refs/heads/feature/weather-optimization-validation'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -56,12 +56,14 @@ jobs:
           godot=Godot_v4.5.1-stable_linux.x86_64
           "$godot" --version
           "$godot" --headless --path weather-studio --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/weather-evidence/import.log"
-          for test in test_weather test_component_sdk test_weather_surface test_surface_memory; do
+          for test in test_weather test_component_sdk test_weather_surface test_surface_memory test_contact_grid; do
             timeout 90 "$godot" --headless --path weather-studio --script "res://tests/$test.gd" 2>&1 | tee "$RUNNER_TEMP/weather-evidence/$test.log"
           done
           grep -q 'Weather reference tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather.log"
           grep -q 'SDK contract tests PASS' "$RUNNER_TEMP/weather-evidence/test_component_sdk.log"
           grep -q 'Weather surface tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather_surface.log"
+          /usr/bin/python3 weather-studio/tests/test_surface_aggregation.py
+          grep -q 'Weather contact grid tests PASS' "$RUNNER_TEMP/weather-evidence/test_contact_grid.log"
           grep -q 'Weather surface memory tests PASS' "$RUNNER_TEMP/weather-evidence/test_surface_memory.log"
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$RUNNER_TEMP/weather-evidence/"*.log; then exit 1; fi
       - name: Blender GLB surface roundtrip

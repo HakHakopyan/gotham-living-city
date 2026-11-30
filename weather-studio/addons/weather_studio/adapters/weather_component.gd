@@ -5,6 +5,8 @@ extends RuntimeComponent
 var _snow: WeatherSnow
 var _memory: Dictionary = {}
 var _generations: Dictionary = {}
+const PHYSICAL_STEP: float = 0.1
+var _physical_pending: float = 0.0
 ## Optional host-owned registry; no object-specific dependency.
 var surfaces: WeatherSurfaceRegistry
 
@@ -30,9 +32,14 @@ func component_tick(delta: float, context: ComponentWorldContext) -> void:
 	_snow.weather.wind = state.wind
 	_snow.weather.intensity = state.intensity * context.quality_fraction
 	_snow.step_reference(delta)
-	_step_surfaces(delta)
+	# Host supplies bounded simulation time, independent of render quality.
+	_physical_pending += delta
+	while _physical_pending + 0.000000001 >= PHYSICAL_STEP:
+		_step_surfaces(PHYSICAL_STEP)
+		_physical_pending = maxf(0.0, _physical_pending - PHYSICAL_STEP)
 
 func component_stop() -> void:
+	_physical_pending = 0.0
 	_memory.clear()
 	_generations.clear()
 	if is_instance_valid(_snow):
