@@ -122,3 +122,6 @@ Submodule catalog partitions canonical owned files, exact dependency versions an
 
 ### Asset Compiler pilot (ADR-0024)
 Render/materials still own model production; Core's existing art DAG is canonical. Central integration owns asset_compiler.py and immutable transport, sealing producer metadata plus exact DAG/journal output hashes. Asset consumer accepts the same clean checkout and full tracked source identity only, with an explicit trusted OCI digest; returns REUSED_VERIFIED diagnostic receipt, not a fresh art journal. Engine verifies transferred bytes and reruns the existing handoff and all engine validators. No runtime, material, geometry or public component API change.
+
+### Asset Compiler v2 (ADR-0025)
+Core 0.1.13, core.sdk 0.1.1: existing executor optionally calls central asset_tasks.py for the three existing isolated serial producer tasks. The package adapter uses Go-declared inputs/outputs, relevant canonical source files and unit versions; no independent DAG or new domain owner. Separate immutable task package manifests, source provenance and receipt; never copy old journal or claim a fresh Blender run. Engine consumes only verified asset bytes and fresh current packaging metadata. Frames and GLB remain atomic within each existing Blender action; separating frame generation is a future contract change.

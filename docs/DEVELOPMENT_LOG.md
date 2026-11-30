@@ -116,3 +116,6 @@ Base 4ed893f84e34b9b68add0e72a226bb52e1d09e53, PR #13, Core 0.1.12 exact updated
 
 ### AC01 — offline Asset Compiler (30.11.2026)
 Base d97d5c3837efa91eb1006b361eb3b119aaf59a99, PR #13, ADR-0024. Prior four PR workflows success. Central-only exact-checkout diagnostic producer/consumer using existing Go plan, sealed GHCR bundle, verified restore before Blender, new preflight and handoff receipt; tests and actual manual A/B pending. No new pinned component sources or versions. No domain/visual/runtime changes; S01 REWORK. Next validate a fresh trusted package and no-Blender consumer, then narrow keys and independently reusable layers.
+
+### AC02 — scoped asset task packages (30.11.2026)
+Base 3dc1001fe962e1cb4a76ca97770f18a8e58f5162, PR #13, ADR-0025, Core 0.1.13/core.sdk 0.1.1 with exact new pins. AC01 four PR checks PASS; fresh inventory 39 files, manual no-Blender path not exercised. AC02 adds task-level candidate package identities, GHCR publication/discovery, existing Go runner diagnostic restore/rebuild and fresh validators, independent handoff/receipts. Actual CI and A/B pending; no domain changes or default gate changes. S01 REWORK, S02 blocked.

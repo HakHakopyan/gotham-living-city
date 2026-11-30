@@ -11,6 +11,14 @@ on:
         description: 'Optional trusted Core package digest; incompatible package rebuilds'
         type: string
         default: ''
+      asset_layers:
+        description: 'Diagnostic per-task GHCR lookup; serial art and no APK'
+        type: boolean
+        default: false
+      asset_task_publish:
+        description: 'Publish independent candidate task packages after fresh successful integration (no APK)'
+        type: boolean
+        default: false
       asset_reuse:
         description: 'Exact-checkout Asset Compiler pilot; requires artwork_digest and package_apk=false'
         type: boolean
@@ -46,22 +54,47 @@ jobs:
   artwork:
     outputs:
       asset_reused: ${{ steps.asset_restore.outputs.hit }}
+      task_mode: ${{ steps.art_run.outputs.task_mode }}
+      task_packages: ${{ steps.art_run.outputs.task_packages }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       BLENDER_VERSION: 4.2.9
+      PYTHONDONTWRITEBYTECODE: '1'
       GOTHAM_EXTRACTED_CACHE: ${{ inputs.extracted_cache && '1' || '0' }}
       GOTHAM_ART_WORKERS: ${{ inputs.art_workers || '1' }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.asset_layers && '0' || '1' }}
+      - name: Validate Asset Compiler diagnostic inputs
+        if: inputs.asset_layers || inputs.asset_task_publish
+        env:
+          LAYER_MODE: ${{ inputs.asset_layers }}
+          PUBLISH_TASKS: ${{ inputs.asset_task_publish }}
+          APK: ${{ inputs.package_apk }}
+          WORKERS: ${{ inputs.art_workers }}
+          EXTRACTED: ${{ inputs.extracted_cache }}
+          EXACT_REUSE: ${{ inputs.asset_reuse }}
+          REQUESTED_ART: ${{ inputs.artwork_digest }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = HakHakopyan/gotham-living-city
+          test "$GITHUB_REF" = refs/heads/feature/component-integration
+          test "$APK" = false
+          test "$WORKERS" = 1
+          test "$EXTRACTED" = false
+          test "$EXACT_REUSE" = false
+          test -z "$REQUESTED_ART"
+          if [[ "$LAYER_MODE" == true ]]; then test "$PUBLISH_TASKS" = false; fi
       - name: Verify central component lock
         run: |
           python3 tools/integration/verify_components.py --output build/components-resolved.json
           python3 -m unittest discover -s tools/integration -p 'test_*.py'
       - name: Install ORAS for artwork diagnostic
-        if: github.event_name == 'workflow_dispatch' && inputs.artwork_digest != ''
+        if: github.event_name == 'workflow_dispatch' && (inputs.artwork_digest != '' || inputs.asset_layers)
         uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
@@ -160,18 +193,48 @@ jobs:
           run-id: 46271297917
           github-token: ${{ github.token }}
       - name: Pipeline Core — artwork
+        id: art_run
         if: steps.asset_restore.outputs.hit != 'true'
         shell: bash
         env:
           GOTHAM_MATERIAL_SOURCE_SEED: ${{ steps.material_seed.outcome == 'success' && '1' || '' }}
+          LAYER_MODE: ${{ inputs.asset_layers }}
+          PUBLISH_TASKS: ${{ inputs.asset_task_publish }}
+          GHCR_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p build
-          build/gotham-sdk pipeline run old_01 art
-          cp build/components-resolved.json build/artwork/components-resolved.json
-          if [[ "$GOTHAM_ART_WORKERS" == 1 ]]; then
-            python3 tools/integration/asset_compiler.py check build/asset-compiler-plan.json
+          # Actual producer/consumer plan includes locked material seed inputs.
+          build/gotham-sdk pipeline plan old_01 art > build/asset-compiler-plan.json
+          if [[ "$LAYER_MODE" == true || "$PUBLISH_TASKS" == true ]]; then
+            if ! python3 tools/integration/asset_tasks.py environment > build/asset-task-environment.json; then
+              rm -f build/asset-task-environment.json
+              echo "Asset task environment unavailable; fresh fallback" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
+          if [[ "$LAYER_MODE" == true ]]; then
+            echo "task_mode=true" >> "$GITHUB_OUTPUT"
+            mkdir -p build/asset-task-receipts
+            export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/asset-task-auth.XXXXXX")"
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+            if ! printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
+              rm -f build/asset-task-environment.json
+            fi
+            GOTHAM_ASSET_TASKS=1 build/gotham-sdk pipeline assets old_01 art
+            python3 tools/integration/asset_tasks.py handoff build/asset-compiler-plan.json build/pipeline/old_01-art-assets.json build/asset-task-receipts | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            build/gotham-sdk pipeline run old_01 art
+            if [[ "$GOTHAM_ART_WORKERS" == 1 ]]; then
+              python3 tools/integration/asset_compiler.py check build/asset-compiler-plan.json
+            fi
+            if [[ "$PUBLISH_TASKS" == true && "$GOTHAM_MATERIAL_SOURCE_SEED" == 1 && -s build/asset-task-environment.json ]]; then
+              python3 tools/integration/asset_tasks.py create build/asset-compiler-plan.json build/asset-task-packages
+              echo "task_packages=true" >> "$GITHUB_OUTPUT"
+            elif [[ "$PUBLISH_TASKS" == true ]]; then
+              echo "Asset task publication deferred: source seed or environment missing" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          cp build/components-resolved.json build/artwork/components-resolved.json
           cat assets/generated/validation.json >> "$GITHUB_STEP_SUMMARY"
           if test -d "$RUNNER_TEMP/art-restored"; then
             python3 tools/integration/compare_artwork_restore.py "$RUNNER_TEMP/art-restored" > build/art-restore-comparison.json
@@ -189,9 +252,12 @@ jobs:
           if test -f build/pipeline/old_01-art.json; then
             python3 tools/integration/ci_task_metrics.py build/pipeline/old_01-art.json > build/art-timing.json
             cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
+          elif test -f build/pipeline/old_01-art-assets.json; then
+            python3 tools/integration/ci_task_metrics.py build/pipeline/old_01-art-assets.json > build/art-timing.json
+            cat build/art-timing.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && steps.asset_restore.outputs.hit != 'true'
+        if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true'
         with:
           name: gotham-pipeline-art-journal
           path: build/pipeline/old_01-art.json
@@ -205,7 +271,23 @@ jobs:
             build/art-timing.json
             build/art-restore-comparison.json
             build/asset-compiler-plan.json
+            build/asset-task-environment.json
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: steps.art_run.outputs.task_mode == 'true'
+        with:
+          name: gotham-asset-task-diagnostic
+          path: |
+            build/pipeline/old_01-art-assets.json
+            build/asset-task-receipts/
+            build/asset-compiler-plan.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: steps.art_run.outputs.task_packages == 'true'
+        with:
+          name: gotham-asset-task-packages
+          path: build/asset-task-packages/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: steps.asset_restore.outputs.hit == 'true'
         with:
@@ -366,7 +448,7 @@ jobs:
           name: gotham-blender-review
           path: build/artwork/
       - uses: actions/download-artifact@v4
-        if: needs.artwork.outputs.asset_reused != 'true'
+        if: needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
         with:
           name: gotham-pipeline-art-journal
           path: build/pipeline/
@@ -381,6 +463,17 @@ jobs:
           set -euo pipefail
           GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline plan old_01 art > build/current-asset-plan.json
           python3 tools/integration/asset_compiler.py handoff build/current-asset-plan.json build/asset-receipt/asset-reuse-receipt.json
+      - uses: actions/download-artifact@v4
+        if: needs.artwork.outputs.task_mode == 'true'
+        with:
+          name: gotham-asset-task-diagnostic
+          path: build/asset-task-diagnostic/
+      - name: Verify task-level reused asset handoff
+        if: needs.artwork.outputs.task_mode == 'true'
+        run: |
+          set -euo pipefail
+          GOTHAM_ART_WORKERS=1 build/gotham-sdk pipeline plan old_01 art > build/current-asset-plan.json
+          python3 tools/integration/asset_tasks.py handoff build/current-asset-plan.json build/asset-task-diagnostic/pipeline/old_01-art-assets.json build/asset-task-diagnostic/asset-task-receipts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify artwork and engine component agreement
         run: cmp build/artwork/components-resolved.json build/components-resolved.json
       - name: Install visual review dependencies
@@ -521,7 +614,10 @@ jobs:
 
   publish-artwork:
     needs: [artwork, apk]
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true'
+    concurrency:
+      group: gotham-trusted-art-publication
+      cancel-in-progress: false
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -547,6 +643,11 @@ jobs:
         with:
           name: gotham-art-timing
           path: build/
+      - uses: actions/download-artifact@v4
+        if: needs.artwork.outputs.task_packages == 'true'
+        with:
+          name: gotham-asset-task-packages
+          path: build/asset-task-packages/
       - name: Restore declared calibrated material outputs
         run: |
           set -euo pipefail
@@ -602,6 +703,17 @@ jobs:
             python3 tools/integration/artwork_layers.py verify "$layer" "$RUNNER_TEMP/pull-$layer"
             printf '%s@%s\n' "$package" "$digest" | tee -a "$RUNNER_TEMP/layer-references.txt" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Publish independently keyed Asset Compiler task packages
+        if: needs.artwork.outputs.task_packages == 'true'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/task-publish-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          python3 tools/integration/asset_tasks.py publish build/asset-compiler-plan.json build/asset-task-packages | tee "$RUNNER_TEMP/asset-task-references.json" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: artwork-package-reference
@@ -611,4 +723,5 @@ jobs:
             ${{ runner.temp }}/layer-references.txt
             ${{ runner.temp }}/art-layers/index.json
             ${{ runner.temp }}/art-layers/*/manifest.json
+            ${{ runner.temp }}/asset-task-references.json
           if-no-files-found: error

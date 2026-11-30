@@ -160,7 +160,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "files": [
         "sdk/cmd/gotham/main.go",
         "sdk/cmd/gotham/main_test.go",
@@ -169,6 +169,8 @@
         "sdk/cmd/gotham/pipeline_affected_test.go",
         "sdk/cmd/gotham/pipeline_artifact.go",
         "sdk/cmd/gotham/pipeline_artifact_test.go",
+        "sdk/cmd/gotham/pipeline_asset_tasks.go",
+        "sdk/cmd/gotham/pipeline_asset_tasks_test.go",
         "sdk/cmd/gotham/pipeline_cli.go",
         "sdk/cmd/gotham/pipeline_component_impact.go",
         "sdk/cmd/gotham/pipeline_component_impact_test.go",

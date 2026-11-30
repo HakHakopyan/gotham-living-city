@@ -9,7 +9,7 @@ import (
 )
 
 func pipelineCLI(root string,args []string)error{
- if len(args)<2{return fmt.Errorf("usage: gotham pipeline plan|run|incremental|resume|status|diagnose|modules old_01 [fast|art|engine|review|lighting]; affected old_01 PROFILE BASE_SHA")}
+ if len(args)<2{return fmt.Errorf("usage: gotham pipeline plan|run|incremental|assets|resume|status|diagnose|modules old_01 [fast|art|engine|review|lighting]; affected old_01 PROFILE BASE_SHA")}
  op,id:=args[0],args[1];mode:="review"
  if op=="affected"||op=="modules"{if len(args)!=4{return fmt.Errorf("usage: gotham pipeline affected old_01 PROFILE BASE_SHA")}}else if len(args)>3{return fmt.Errorf("too many pipeline arguments")}
  if len(args)>=3{mode=args[2]}
@@ -43,7 +43,8 @@ func pipelineCLI(root string,args []string)error{
    healthy[t.ID]=row.Status=="PASS";rows=append(rows,row)
   }
   return e.Encode(rows)
- case "run","resume","incremental":
+ case "run","resume","incremental","assets":
+  if op=="assets"&&(mode!="art"||os.Getenv("GOTHAM_ART_WORKERS")!="1"||os.Getenv("GOTHAM_ASSET_TASKS")!="1"){return fmt.Errorf("assets requires explicit serial art diagnostic opt-in")}
   p,err:=plan(root,r,assets,id,"full");if err!=nil{return err}
   ids,err:=toolIdentities(mode);if err!=nil{return err}
   if op=="incremental"{
@@ -62,6 +63,7 @@ func pipelineCLI(root string,args []string)error{
    if rel==""{continue};f,err:=inside(root,rel);if err!=nil{return err};sum,err:=digest(f);if err!=nil{return err};ids=append(ids,rel+":"+sum)
   }
   source,err:=pipelineSource(root,p[0].SourceKey,tasks,ids);if err!=nil{return err}
+  if op=="assets"{return runPipelineWithAssetTasks(root,id,"art-assets",source,tasks,false,"","",true)}
   if op=="incremental"{return runPipelineDiagnostic(root,id,mode+"-incremental",source,tasks,false,os.Getenv("GOTHAM_DIAGNOSTIC_STORE"),source)}
   return runPipeline(root,id,mode,source,tasks,op=="resume")
  default:return fmt.Errorf("unknown pipeline operation %s",op)

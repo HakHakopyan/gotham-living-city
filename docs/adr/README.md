@@ -62,3 +62,5 @@ ADR фиксирует решение, а не техническую/худож
 ADR-0023: [Hierarchical versioned build units and durable package keys](0023-hierarchical-build-units.md) — Accepted direction; implementation/verification pending.
 
 ADR-0024: [Offline Asset Compiler pilot](0024-offline-asset-compiler.md) — Accepted direction; implementation/verification pending.
+
+ADR-0025: [Scoped asset task packages](0025-scoped-asset-task-packages.md) — Accepted direction; implementation/verification pending.

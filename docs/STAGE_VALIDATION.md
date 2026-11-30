@@ -217,3 +217,5 @@
 30.11.2026 CI-only: previous PR 4ed893f all four checks PASS (merge checkout bcf9774), Weather 46456342246 two jobs PASS, artifact metadata head 4ed893f. First O1/C11 verifier job success, clean repeat pending. C12 no skip, backend verified. ADR-0023 new source requires CI; S01 REWORK, S02 blocked, no device/art acceptance.
 
 30.11.2026 CI-only: d97d5c3 four PR checks PASS (merge bd9648f). AC01 Asset Compiler manual same-checkout diagnostic requires independent package/consumer verification and timings; no new device or artistic acceptance, S01 REWORK, S02 blocked. FULL and APK still require fresh producer.
+
+30.11.2026 CI-only: AC01 3dc1001 four PR checks PASS, integration checkout 27a68d5, fresh Asset Compiler inventory PASS 39 files, no manual producer/consumer. AC02 candidate keys and task-level diagnostic reuse require real A/B; no S01 acceptance, no APK/device or artistic approval.
