@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
 from reference_studio import apply_world, build_glazing_layers, apply_quality, profile, GLASS, QUALITY, BACKING_LIGHT
-from reference_studio import apply_reference_finishes
+from reference_studio import apply_reference_finishes, local_practical
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
@@ -96,7 +96,10 @@ def area(name,loc,watts,color,size,target):
     aim(obj,target)
     return obj
 key=area("Moon key",(25,-30,45),42000,(0.52,0.68,1.0),16,(0,0,14))
-fill=area("Warm street",(-10,-19,8),7500,(1.0,0.59,0.34),7,(0,0,8))
+# Replace the unmotivated facade flood with a compact light under the entrance canopy.
+# Reference only: daytime still disables this source; no runtime transfer.
+practical=local_practical((0,-13.60,3.55),(0,-15.0,.50),180,(1.0,.72,.48),.32)
+fill=area("Entrance practical",practical["position"],practical["watts"],practical["color"],practical["diameter_m"],practical["target"])
 rim=area("Rim",(-28,15,28),24000,(0.40,0.61,1.0),10,(0,0,17))
 world=bpy.data.worlds.new("Overcast")
 scene.world=world
@@ -150,6 +153,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"finishes":finish_report,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"entrance_practical":practical,"finishes":finish_report,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

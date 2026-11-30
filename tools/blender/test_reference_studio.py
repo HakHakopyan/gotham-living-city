@@ -122,3 +122,20 @@ class ReferenceBackingLightTests(unittest.TestCase):
                               ([(0,0,0),(0,1,0),(0,1,float("nan"))],(1,0,0))):
             with self.assertRaises(ValueError):
                 backing_uv(points,normal)
+
+
+class LocalPracticalTests(unittest.TestCase):
+    def test_bounded_local_light(self):
+        from reference_studio import local_practical
+        p=local_practical((0,-13.6,3.55),(0,-15,0.5),180,(1,.72,.48),.32)
+        self.assertEqual(p["watts"],180)
+        self.assertEqual(p["diameter_m"],.32)
+        self.assertEqual(p["position"],(0,-13.6,3.55))
+        self.assertLess(p["target"][2],p["position"][2])
+        for watts,size,target in ((7500,.32,(0,0,1)),(180,7,(0,0,1)),
+                                  (180,.32,(0,0,20)),(180,.32,(0,0,0))):
+            with self.assertRaises(ValueError):
+                local_practical((0,0,0),target,watts,(1,.72,.48),size)
+        for value in (float("nan"),float("inf"),0,-1):
+            with self.assertRaises(ValueError):
+                local_practical((0,0,2),(0,0,0),value,(1,.72,.48),.32)

@@ -17,6 +17,24 @@ def profile(mode):
             raise ValueError("invalid environment color")
     return dict(p)
 
+def local_practical(position, target, watts, color, diameter_m):
+    """Bounded single-source entrance-light candidate, in local meters and watts."""
+    for vector in (position, target, color):
+        if len(vector) != 3 or not all(isfinite(x) for x in vector):
+            raise ValueError("invalid practical vector")
+    if not all(0 <= x <= 1 for x in color) or not any(color):
+        raise ValueError("invalid practical color")
+    if not isfinite(watts) or not 0 < watts <= 500:
+        raise ValueError("local practical power outside candidate range")
+    if not isfinite(diameter_m) or not 0 < diameter_m <= 1:
+        raise ValueError("local practical diameter outside candidate range")
+    distance = sqrt(sum((a-b)**2 for a,b in zip(position,target)))
+    if not .1 < distance <= 8:
+        raise ValueError("local practical needs a nearby target")
+    return {"position": tuple(position), "target": tuple(target),
+            "watts": watts, "color": tuple(color), "diameter_m": diameter_m}
+
+
 def apply_world(world, mode):
     """Directional environment radiance, not a screen overlay or city light bake."""
     p = profile(mode)
