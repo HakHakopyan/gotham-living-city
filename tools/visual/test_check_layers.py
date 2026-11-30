@@ -36,6 +36,13 @@ class LayerTests(unittest.TestCase):
             samples[name]={"sha256":sha(self.g/(name+".png")),"rotation":[angle,0.0,0.0],"stability":0.0}
         samples["restoration_drift"]=0.0
         self.meta["practical_ab"]={"schema":1,"view":1,"mode":"night","candidate_file":"night.png","candidate_sha256":self.meta["frame_hashes"]["night.png"],"samples":samples}
+        surface_samples={}
+        for name,wetness in (("surface_dry",0.0),("surface_recheck",0.65)):
+            im.save(self.g/(name+".png"))
+            surface_samples[name]={"sha256":sha(self.g/(name+".png")),"wetness":wetness,"stability":0.0}
+        surface_samples["restoration_drift"]=0.0
+        self.meta["surface_response"]={"schema":1,"groups":["Stone","Metal"],"wetness":0.65}
+        self.meta["surface_ab"]={"schema":1,"view":1,"mode":"night","wet_sha256":self.meta["frame_hashes"]["night.png"],"samples":surface_samples}
         self.save()
     def save(self):
         (self.g/"metadata.json").write_text(json.dumps(self.meta))
@@ -44,6 +51,17 @@ class LayerTests(unittest.TestCase):
         self.assertEqual(len(report["frames"]),12)
         self.assertEqual(report["layers"]["D"],"NOT_IMPLEMENTED")
         self.assertEqual(report["contact_sheet_sha256"],sha(self.o/"layer-contact-sheet.png"))
+    def test_surface_hash(self):
+        with (self.g/"surface_dry.png").open("ab") as f: f.write(b"x")
+        with self.assertRaisesRegex(AssertionError,"Surface frame hash"): validate(self.b,self.g,self.o)
+    def test_surface_restore_rejected(self):
+        name="surface_recheck.png"
+        changed=Image.new("RGB",(720,960),"#dddddd")
+        ImageDraw.Draw(changed).rectangle((100,100,500,700),fill="#333333")
+        changed.save(self.g/name)
+        self.meta["surface_ab"]["samples"]["surface_recheck"]["sha256"]=sha(self.g/name)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Surface full-resolution restoration drift"): validate(self.b,self.g,self.o)
     def test_practical_mismatch(self):
         self.meta["practical_ab"]["samples"]["practical_before"]["rotation"]=[-110.0,0.0,0.0]
         self.save()
