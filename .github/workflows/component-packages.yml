@@ -487,3 +487,32 @@ jobs:
           name: ec19-independent-restore
           path: build/ec19-consumer/
           if-no-files-found: error
+
+  # One-shot C09–C13/O1 closeout: fresh FULL producer and independent
+  # repeat on the exact same push SHA, no generated result reuse or APK.
+  ci-acceptance-first:
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: verify C09-C13 O1 full clean repeat'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/android-preview.yml
+    with:
+      benchmark_phase: ci-acceptance-first
+      package_apk: false
+      art_workers: '1'
+
+  ci-acceptance-repeat:
+    needs: ci-acceptance-first
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: verify C09-C13 O1 full clean repeat'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/android-preview.yml
+    with:
+      benchmark_phase: ci-acceptance-repeat
+      package_apk: false
+      art_workers: '1'

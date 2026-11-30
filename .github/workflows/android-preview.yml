@@ -251,6 +251,7 @@ jobs:
               fresh) test "$PUBLISH_TASKS" = true; test "$LAYER_MODE" = false ;;
               reuse) test "$PUBLISH_TASKS" = false; test "$LAYER_MODE" = true ;;
               compiled) test "$PUBLISH_TASKS" = false; test "$LAYER_MODE" = false; test "$COMPILED" = true ;;
+              ci-acceptance-first|ci-acceptance-repeat) test "$PUBLISH_TASKS" = false; test "$LAYER_MODE" = false; test "$COMPILED" = false; test "$COMPILED_PUBLISH" = false; test "$GRAC_REFERENCE" != true ;;
               *) exit 1 ;;
             esac
           else
@@ -484,6 +485,31 @@ jobs:
           set -euo pipefail
           build/gotham-sdk pipeline run old_01 fast
           cp build/components-resolved.json build/artwork/components-resolved.json
+      - name: Record fresh FULL producer evidence
+        if: inputs.benchmark_phase == 'ci-acceptance-first' || inputs.benchmark_phase == 'ci-acceptance-repeat'
+        shell: bash
+        env:
+          PREPARED_HIT: ${{ steps.compiled_restore.outputs.hit }}
+          ASSET_HIT: ${{ steps.asset_restore.outputs.hit }}
+          TASK_MODE: ${{ steps.art_run.outputs.task_mode }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$PREPARED_HIT" != true
+          test "$ASSET_HIT" != true
+          test "$TASK_MODE" != true
+          test -s build/pipeline/old_01-art.json
+          mkdir -p build/ci-full-producer
+          git rev-parse HEAD > build/ci-full-producer/checkout.txt
+          sha256sum build/pipeline/old_01-art.json > build/ci-full-producer/journal.sha256
+          find build/artwork assets/generated assets/pbr_downloaded -type f -print0 | sort -z | xargs -0 sha256sum > build/ci-full-producer/files.sha256
+          test -s build/ci-full-producer/files.sha256
+      - uses: actions/upload-artifact@v4
+        if: inputs.benchmark_phase == 'ci-acceptance-first' || inputs.benchmark_phase == 'ci-acceptance-repeat'
+        with:
+          name: ${{ inputs.benchmark_phase }}-full-producer-evidence
+          path: build/ci-full-producer/
+          if-no-files-found: error
       - name: Record actual artwork task timing
         if: always()
         run: |
@@ -788,6 +814,24 @@ jobs:
         run: |
           set -euo pipefail
           build/gotham-sdk pipeline run old_01 engine
+      - name: Record fresh FULL engine evidence
+        if: inputs.benchmark_phase == 'ci-acceptance-first' || inputs.benchmark_phase == 'ci-acceptance-repeat'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s build/pipeline/old_01-engine.json
+          mkdir -p build/ci-full-engine
+          git rev-parse HEAD > build/ci-full-engine/checkout.txt
+          sha256sum build/pipeline/old_01-engine.json > build/ci-full-engine/journal.sha256
+          find build/godot-review build/visual-review build/material-lab-godot build/material-lab-review -type f -print0 | sort -z | xargs -0 sha256sum > build/ci-full-engine/files.sha256
+          test -s build/ci-full-engine/files.sha256
+      - uses: actions/upload-artifact@v4
+        if: inputs.benchmark_phase == 'ci-acceptance-first' || inputs.benchmark_phase == 'ci-acceptance-repeat'
+        with:
+          name: ${{ inputs.benchmark_phase }}-full-engine-evidence
+          path: build/ci-full-engine/
+          if-no-files-found: error
       - name: Record actual engine task timing
         if: always()
         run: |
@@ -944,7 +988,7 @@ jobs:
           godot --headless --editor --path . --import 2>&1 | tee "$RUNNER_TEMP/rq-import.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/rq-import.log"; then exit 1; fi
           for renderer in mobile forward_plus; do
-            timeout 360 xvfb-run -a godot --path . --rendering-method "$renderer" --script res://tools/visual/capture_rq_reference.gd 2>&1 | tee "$RUNNER_TEMP/rq-$renderer.log"
+            timeout 360 xvfb-run -a godot --path . --audio-driver Dummy --rendering-method "$renderer" --script res://tools/visual/capture_rq_reference.gd 2>&1 | tee "$RUNNER_TEMP/rq-$renderer.log"
             if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/rq-$renderer.log"; then exit 1; fi
           done
           python3 - <<'PY'
