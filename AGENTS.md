@@ -70,3 +70,6 @@ GRAC EC11: one active geometry producer on Go. Do not reintroduce per-building P
 
 ## CI-13 / EC12–EC16 — Blender-free assembly (ADR-0028)
 Ordinary assembly/integration must not require installed Blender or invoke it on cache miss. Separate explicit offline producer from Go consumer; use prepared, verified resources, pinned dependency digests, independent geometry/export/material/reference identities. Missing offline-only dependency blocks with exact resource identity; no automatic Blender fallback. Fresh Go/Godot validators and evidence remain required. FULL producer and release gates are retained until proven replacement; no silent promotion. Use centimetres in definitions, metres only at export/runtime boundary.
+
+## CI-14 — profile-first provisioning (ADR-0029)
+Go SDK owns profile selection before installing Blender/Godot. Asset Build only for verified cache-only committed scope and identical approved geometry plus cold/warm/import proof; unknown or changed asset output => FULL. Explicit Art Production, Engine Integration and APK Release have distinct purposes. Release/FULL/prod gates stay mandatory and fresh; do not report skipped tools as executed. No automatic Blender fallback for prepared engine consumer. Preserve workflow identities.

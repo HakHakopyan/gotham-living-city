@@ -164,8 +164,10 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "files": [
+        "sdk/cmd/gotham/ci_profiles.go",
+        "sdk/cmd/gotham/ci_profiles_test.go",
         "sdk/cmd/gotham/grac_cli.go",
         "sdk/cmd/gotham/main.go",
         "sdk/cmd/gotham/main_test.go",

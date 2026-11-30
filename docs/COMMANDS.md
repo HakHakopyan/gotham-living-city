@@ -66,3 +66,6 @@ build/gotham-sdk grac pack world-definition/old_01.assets.json /tmp/grac-cas /tm
 build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-import /tmp/grac-package
 ```
 `grac pull` accepts a verified immutable GHCR digest; only trusted CI publication. Diagnostic only; no release authorization.
+
+### CI profiles
+`gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
