@@ -47,11 +47,14 @@ def glazing_faces(arch, side, left, right, bottom, top, state):
         pane("UnlitWindows",left,right,bottom,sill)
 
 
-def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
+def rectangular_row(arch, side, low, high, openings, wall="Masonry", corner_width=.90):
     """Cut actual rectangular openings in a 0.9 m shell; glass faces outward."""
     half = (arch.w if side < 2 else arch.d) / 2
-    edge = -half + .44
-    end = half - .44
+    # Corner blocks own the entire 0.90 m return; do not overlap their outer faces.
+    if not 0 < corner_width < half:
+        raise ValueError("invalid corner width")
+    edge = -half + corner_width
+    end = half - corner_width
     for u, bottom, width, height, glass in openings:
         left, right = u - width / 2, u + width / 2
         top = bottom + height

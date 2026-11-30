@@ -167,5 +167,23 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             restrained_piers(Architecture(23,25,{}),0,[1,0],public=True)
 
+    def test_rectangular_row_corner_ownership(self):
+        from old_01_geometry import rectangular_row
+        for side in range(4):
+            groups={}
+            rectangular_row(Architecture(23,25,groups),side,0,3,[])
+            verts,faces=groups["Masonry"]
+            axis=0 if side<2 else 1
+            half=11.5 if side<2 else 12.5
+            self.assertEqual(len(faces),6)
+            self.assertAlmostEqual(min(p[axis] for p in verts),-half+.90)
+            self.assertAlmostEqual(max(p[axis] for p in verts),half-.90)
+            with self.assertRaises(ValueError):
+                rectangular_row(Architecture(23,25,{}),side,0,3,
+                                [(half-.95,.5,.5,1.5,"UnlitWindows")])
+        for bad in (0,-1,12,float("nan")):
+            with self.assertRaises(ValueError):
+                rectangular_row(Architecture(23,25,{}),0,0,3,[],corner_width=bad)
+
 if __name__=="__main__":
     unittest.main()
