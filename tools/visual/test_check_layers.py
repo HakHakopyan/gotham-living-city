@@ -29,6 +29,13 @@ class LayerTests(unittest.TestCase):
                 im.save(self.g/name)
                 self.meta["frame_hashes"][name]=sha(self.g/name)
                 self.meta["within_run_stability"][name[:-4]]=0.0
+        self.meta["lighting"]["night"]["entry_practical"]={"rotation":[-110.0,0.0,0.0]}
+        samples={}
+        for name,angle in (("practical_before",-65.0),("practical_recheck",-110.0)):
+            im.save(self.g/(name+".png"))
+            samples[name]={"sha256":sha(self.g/(name+".png")),"rotation":[angle,0.0,0.0],"stability":0.0}
+        samples["restoration_drift"]=0.0
+        self.meta["practical_ab"]={"schema":1,"view":1,"mode":"night","candidate_file":"night.png","candidate_sha256":self.meta["frame_hashes"]["night.png"],"samples":samples}
         self.save()
     def save(self):
         (self.g/"metadata.json").write_text(json.dumps(self.meta))
@@ -37,6 +44,21 @@ class LayerTests(unittest.TestCase):
         self.assertEqual(len(report["frames"]),12)
         self.assertEqual(report["layers"]["D"],"NOT_IMPLEMENTED")
         self.assertEqual(report["contact_sheet_sha256"],sha(self.o/"layer-contact-sheet.png"))
+    def test_practical_mismatch(self):
+        self.meta["practical_ab"]["samples"]["practical_before"]["rotation"]=[-110.0,0.0,0.0]
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Practical comparison state"): validate(self.b,self.g,self.o)
+    def test_practical_restore_rejected(self):
+        name="practical_recheck.png"
+        changed=Image.new("RGB",(720,960),"#dddddd")
+        ImageDraw.Draw(changed).rectangle((100,100,500,700),fill="#333333")
+        changed.save(self.g/name)
+        self.meta["practical_ab"]["samples"]["practical_recheck"]["sha256"]=sha(self.g/name)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"full-resolution restoration drift"): validate(self.b,self.g,self.o)
+    def test_practical_hash(self):
+        with (self.g/"practical_before.png").open("ab") as f: f.write(b"x")
+        with self.assertRaisesRegex(AssertionError,"Practical frame hash"): validate(self.b,self.g,self.o)
     def test_changed_lighting(self):
         self.meta["lighting"]["b_materials"]["key_energy"]=2
         self.save()

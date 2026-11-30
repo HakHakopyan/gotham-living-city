@@ -194,6 +194,41 @@ func _capture() -> void:
 				_fail("Failed writing screenshot")
 				return
 			frame_hashes[mode+suffix+".png"] = FileAccess.get_sha256(out+"/"+mode+suffix+".png")
+			# One controlled C-lighting experiment, not a new art layer. Capture the
+			# old direction and then restore the candidate in the same process/view.
+			if mode == "night" and i == 0:
+				var candidate_rotation: Vector3 = entry_practical.rotation_degrees
+				var evidence: Dictionary = {}
+				for sample_name: String in ["practical_before","practical_recheck"]:
+					entry_practical.rotation_degrees = Vector3(-65.0,0.0,0.0) if sample_name == "practical_before" else candidate_rotation
+					for frame: int in range(WARMUP_FRAMES):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var sample_first := viewport.get_texture().get_image()
+					for frame: int in range(4):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var sample_last := viewport.get_texture().get_image()
+					if sample_first.is_empty() or sample_last.is_empty():
+						_fail("Empty practical comparison frame")
+						return
+					var sample_drift: float = _frame_difference(sample_first,sample_last)
+					if sample_drift > STABILITY_LIMIT:
+						_fail("Unstable practical comparison "+sample_name)
+						return
+					var sample_path: String = out+"/"+sample_name+".png"
+					if sample_last.save_png(sample_path) != OK:
+						_fail("Cannot save practical comparison")
+						return
+					evidence[sample_name] = {"sha256":FileAccess.get_sha256(sample_path),"rotation":[entry_practical.rotation_degrees.x,entry_practical.rotation_degrees.y,entry_practical.rotation_degrees.z],"stability":sample_drift}
+					if sample_name == "practical_recheck":
+						var restoration_drift: float = _frame_difference(second,sample_last)
+						if restoration_drift > STABILITY_LIMIT:
+							_fail("Practical candidate did not restore: "+str(restoration_drift))
+							return
+						evidence["restoration_drift"] = restoration_drift
+				info["practical_ab"] = {"schema":1,"view":1,"mode":"night","candidate_file":"night.png","candidate_sha256":frame_hashes["night.png"],"samples":evidence}
+
 	info["frame_hashes"] = frame_hashes
 	info["lighting"] = settings
 	info["within_run_stability"] = stability

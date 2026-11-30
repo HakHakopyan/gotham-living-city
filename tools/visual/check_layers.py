@@ -5,13 +5,54 @@ import json
 import math
 import re
 from pathlib import Path
-from PIL import Image, ImageStat, ImageOps, ImageDraw
+from PIL import Image, ImageStat, ImageOps, ImageDraw, ImageChops
 
 MODES=("a_geometry","b_materials","night","day")
 CONTRACT={"schema":1,"A":"clay","B":"pbr_neutral","C":"day_night","D":"NOT_IMPLEMENTED","E":"NOT_IMPLEMENTED"}
 LABELS=("A — geometry","B — materials","C — night","C — day")
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def practical_comparison(godot,meta,output):
+    """Same-process candidate/baseline/candidate; do not score artistic success."""
+    ab=meta["practical_ab"]
+    assert ab["schema"]==1 and ab["view"]==1 and ab["mode"]=="night"
+    assert ab["candidate_file"]=="night.png" and ab["candidate_sha256"]==meta["frame_hashes"]["night.png"]
+    samples=ab["samples"]
+    assert set(samples)=={"practical_before","practical_recheck","restoration_drift"}
+    def bounded(value):
+        return type(value) in (float,int) and math.isfinite(value) and 0<=value<=.5
+    assert bounded(samples["restoration_drift"]), "Practical restoration drift"
+    def angle_matches(actual,expected):
+        return len(actual)==3 and all(math.isclose(a,b,abs_tol=1e-4,rel_tol=0) for a,b in zip(actual,expected))
+    assert angle_matches(meta["lighting"]["night"]["entry_practical"]["rotation"],[-110.0,0.0,0.0]), "Unexpected practical candidate angle"
+    images={}
+    for name,rotation in (("practical_before",[-65.0,0.0,0.0]),("practical_recheck",[-110.0,0.0,0.0])):
+        sample=samples[name]; path=godot/(name+".png")
+        assert angle_matches(sample["rotation"],rotation) and bounded(sample["stability"]), "Practical comparison state"
+        assert sha(path)==sample["sha256"], "Practical frame hash mismatch"
+        with Image.open(path) as im:
+            im.load()
+            assert im.format=="PNG" and im.size==(720,960)
+            images[name]=im.convert("RGB")
+            assert ImageStat.Stat(images[name].convert("L")).stddev[0]>3, "Flat practical frame"
+    with Image.open(godot/"night.png") as im:
+        candidate=im.convert("RGB")
+    def mae(a,b):
+        return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+    restored=mae(candidate,images["practical_recheck"])
+    assert restored<=1.0, "Practical full-resolution restoration drift"
+    baseline=images["practical_before"]
+    sheet=Image.new("RGB",(1440,994),"#20242a")
+    draw=ImageDraw.Draw(sheet)
+    draw.text((10,10),"Before: -65 deg",fill="white")
+    draw.text((730,10),"Candidate: -110 deg",fill="white")
+    sheet.paste(baseline,(0,34));sheet.paste(candidate,(720,34))
+    path=output/"practical-ab.png"
+    sheet.save(path)
+    return {"schema":1,"view":1,"candidate_sha256":ab["candidate_sha256"],"samples":samples,
+            "restored_full_rgb_mae":restored,"before_after_rgb_mae":mae(baseline,candidate),
+            "sheet_sha256":sha(path),"status":"DIAGNOSTIC_ONLY"}
 
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())
@@ -59,6 +100,7 @@ def validate(blender,godot,output):
     sheet_path=output/"layer-contact-sheet.png"
     sheet.save(sheet_path)
     report={"schema":1,"source_sha":meta["source_sha"],"asset_sha256":meta["asset_sha256"],"manifest_sha256":meta["manifest_sha256"],"metadata_sha256":sha(meta_path),"contact_sheet_sha256":sha(sheet_path),"layers":CONTRACT,"frames":frames,"status":"TECHNICAL_EVIDENCE_ONLY","note":"D/E not implemented; no artistic or device approval."}
+    report["practical_ab"]=practical_comparison(godot,meta,output)
     (output/"layer-metrics.json").write_text(json.dumps(report,indent=2)+"\n")
     return report
 
