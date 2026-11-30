@@ -69,3 +69,22 @@ func surface_snapshot(id: StringName) -> Dictionary:
 	if surfaces == null or not _memory.has(id) or _generations.get(id) != surfaces.generation(id):
 		return {}
 	return (_memory[id] as SurfaceWeatherMemory).snapshot()
+
+## Explicit host-driven physical-only stepping for diagnostic replay. Host must disable its automatic tick.
+func advance_surface_time(seconds: float) -> bool:
+	if not is_instance_valid(_snow) or state == null or not state.is_valid() or not is_finite(seconds) or seconds <= 0.0 or seconds > 120.0:
+		return false
+	var count := int(ceil(seconds / 0.1))
+	var step := seconds / float(count)
+	for i in count:
+		_step_surfaces(step)
+	return true
+
+## Diagnostic playback advances only visual particles, not physical surface stores.
+func advance_visual_time(seconds: float, quality: float) -> bool:
+	if not is_instance_valid(_snow) or state == null or not state.is_valid() or not is_finite(seconds) or seconds <= 0.0 or seconds > 0.1 or not is_finite(quality) or quality < 0.0 or quality > 1.0:
+		return false
+	_snow.weather.wind = state.wind
+	_snow.weather.intensity = state.intensity * quality
+	_snow.step_reference(seconds)
+	return true

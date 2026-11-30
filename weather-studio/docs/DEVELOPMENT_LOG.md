@@ -14,3 +14,6 @@
 
 2026-11-30 W01-OBJ02a: run 46379378762 attempts 1/2 success on 708057337ba034d2c953c87204d7140936af610b; artifact IDs 15357458254/15357839728. Prior review reported 196/196 sums and 90/90 matching frame pairs per attempt. S01 REWORK.
 2026-11-30 W02a: base 708057337ba034d2c953c87204d7140936af610b; add Weather Memory reference model, physical forcing independent of visual intensity, representative patch and imported material coefficients, registration generation, adapter snapshot and regression tests (including quality 0 vs 1). ADR 0005; weather revision 0.1.2-dev. No visual material changes, no automatic exposure or wind redistribution, no central changes. CI PENDING; next verify and repeat, then lab visual adapter.
+
+2026-11-30 W02a: run 46387319426 attempts 1/2 success on 50be975e61576f109e29a9ceb7b30204d33b3c2c; artifact IDs 15361626578/15367757160. Prior review reported 197/197 sums per attempt, 180 identical PNGs between attempts.
+W02b: 60 s diagnostic cycle, 15 fps, 900 frames, 24h physical forcing, same host geometry/camera, explicit separate surface and visual clocks, lab-owned material adapter, phase checkpoint/mass balance and PNG validation. ADR 0006. Weather 0.1.3-dev, SDK unchanged. CI and actual MP4 review PENDING. No runtime promotion; no facade or central changes.

@@ -66,6 +66,11 @@ jobs:
           done
           /usr/bin/python3 weather-studio/tests/validate_capture.py "$evidence"
           ffmpeg -hide_banner -loglevel error -framerate 30 -i "$evidence/first/frame_%04d.png" -c:v libx264 -pix_fmt yuv420p "$evidence/snow.mp4"
+          mkdir "$evidence/cycle"
+          timeout 600 xvfb-run -a -s '-screen 0 1280x1200x24' Godot_v4.5.1-stable_linux.x86_64 --audio-driver Dummy --path weather-studio --script res://lab/capture_cycle.gd -- "$evidence/cycle" 2>&1 | tee "$evidence/cycle.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/cycle.log"; then exit 1; fi
+          /usr/bin/python3 weather-studio/tests/validate_cycle.py "$evidence/cycle"
+          ffmpeg -hide_banner -loglevel error -framerate 15 -i "$evidence/cycle/frame_%04d.png" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$evidence/weather-cycle.mp4"
           cd "$evidence"
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
