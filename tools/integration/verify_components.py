@@ -73,7 +73,11 @@ def resolve(root, lock):
         for p in (root/folder).rglob("*"):
             if p.is_file() and p.suffix in (".py",".go",".gd",".gdshader",".tscn",".json"):
                 tracked.add(p.relative_to(root).as_posix())
-    tracked.update(("tools/fetch_pbr_assets.py","sdk/go.mod","sdk/registry.json","assets/materials/catalog.json","project.godot","export_presets.cfg","assets/app_icon.svg"))
+    # Track every source material profile, not only the original catalog. Unknown JSON here must be owned and pinned.
+    for p in (root/"assets/materials").glob("*.json"):
+        require(not p.is_symlink(), f"Symlink not allowed: {p}")
+        tracked.add(p.relative_to(root).as_posix())
+    tracked.update(("tools/fetch_pbr_assets.py","sdk/go.mod","sdk/registry.json","project.godot","export_presets.cfg","assets/app_icon.svg"))
     require(tracked==set(owners), f"Unowned or unexpected component files: {sorted(tracked^set(owners))}")
     report=[]
     for mid in order:

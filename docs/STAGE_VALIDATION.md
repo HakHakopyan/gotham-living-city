@@ -254,3 +254,7 @@
 - Base `e15f6e520eab06c4645bf1f98fb3dae2b5f8546f`, branch `feature/s01-universal-material-system`. #100 in_progress on feature/s01-cinematic-facade at branch creation. No changes to that branch, feature/component-integration or prod.
 - Common material ID → profile mapping and per-object runtime binding implemented; old_01 intended to remain numerically identical, needs actual Godot screenshots to confirm. Synthetic vehicle/kiosk mesh labels verify abstraction only; no new objects modelled.
 - Checks: profile schema/unknown IDs, Godot stone/metal and independent per-object wetness, central lock/registry pins. STATUS: CODE IMPLEMENTED / CI NOT_RUN / ACTUAL PNG NOT_INSPECTED / DEVICE NOT_RUN / S01 REWORK. Complete PR checks, clean repeat and visual/device acceptance before merge.
+
+### 30.11.2026 — PR #15 first clean CI result
+- Base `d42c95a4913cbb2c4cea6bb923a0b8a63c35d990`: Godot #150 PASS, SDK #40/Android #101/Lighting #36 BLOCKED by central verifier inventory omission of the newly pinned `assets/materials/surface_profiles.json`. All three stop at verify_components before artwork; no actual new PNG or APK. Identical confirmed error across workflow logs. No optical comparison or device approval.
+- Correction to integration source discovery only; strict ownership/blob checks retained, patch CI PENDING; current stage S01 REWORK.

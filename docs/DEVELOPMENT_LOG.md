@@ -104,3 +104,6 @@
 
 ### S01-17 / ADR-0009 — generic material state
 30.11.2026 / owner approved architecture change / base `e15f6e520eab06c4645bf1f98fb3dae2b5f8546f` / independent branch `feature/s01-universal-material-system`; PR pending. Extract hero-only wet logic into catalog-ID optical profiles owned by materials and object-agnostic per-instance Godot SurfaceState owned by runtime. Same old_01 group IDs, lighting, GLB, camera, dry/wet coefficients; no new city object or shader. Distinct test fixtures vehicle/kiosk names only, per-instance isolation; Python profile schema rejection. Alternatives: duplicated object logic and global heavy shader rejected. Version/pins: materials 0.1.2, runtime 0.1.6, render 0.1.13, quality 0.1.10, core 0.1.12. Parallel branch avoids cancelling active #100. CODE IMPLEMENTED; real CI, image comparison, clean repeat and phone PENDING. S01 REWORK.
+
+### S01-17a — PR #15 central verifier discovery correction
+30.11.2026 / base `d42c95a4913cbb2c4cea6bb923a0b8a63c35d990` / CI #40/#101/#36 blocked by the same pinned-profile inventory omission; Godot #150 PASS. Central integration scans `assets/materials/*.json` and still rejects unowned/symlink files. Source surface profiles unchanged. Next clean CI, actual A/B/C and dry/wet comparison, separate repeat; no merge to prod.
