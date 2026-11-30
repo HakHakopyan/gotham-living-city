@@ -108,3 +108,6 @@ The nested research project is isolated from root Godot import/export; no produc
 
 ## C09a/C09b — component CI ICD
 Central owns declarative CI metadata and workflow inventory; Core 0.1.9 consumes canonical lock plus metadata as a diagnostic extension of affected. Production dependencies/versions and ownership remain canonical lock fields. Task references resolve against existing profiles; workflow references resolve against actual workflow files. Weather remains isolated research. component_impact includes contract_valid, recommendation=FULL, full_workflows, changed_owners, affected_components, research_affected, unknown_paths, shared_paths and known hints. Malformed or incomplete reference contracts cannot authorize execution; SDK CI rejects invalid contracts. No gate/ownership/runtime change.
+
+## Incremental build and registry policy
+Root AGENTS.md CI-01…CI-09 is normative for component ownership, build identity, immutable GHCR artifact transport, restore/rebuild and complete assembly. Current lock remains local_snapshot; Core transport verified, artwork package pilot pending, cross-run production reuse not yet authorized. Ordinary integration CI does not require APK; packaging/device/release acceptance retains all signature, ABI, manifest and clean-repeat gates. See ADR-0015–0018 and COMPONENT_CI.md.

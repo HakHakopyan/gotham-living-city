@@ -4,3 +4,6 @@ Existing gotham pipeline affected old_01 PROFILE BASE_SHA adds component_impact:
 Validation: SDK CI runs all five actual task profiles and checks contract validity on Linux/macOS, Go race tests include negative references, invalid versions/cycles, unknown/shared changes, research isolation and reverse closure. Initial CI pending.
 
 Platform policy (owner approved 30.11.2026): regular SDK verification uses ubuntu-24.04 only. Previous Linux/macOS coverage is historical; no claim of current macOS verification. Android remains the product target. Restore macOS checks only if required later.
+
+## Mandatory policy
+Root AGENTS.md CI-01…CI-09 governs all components, with ADR-0015–0018 as decision history. Affected-only execution, complete assembly and GHCR restore/rebuild are target architecture; diagnostic-only until closure, provenance and equivalence proven. Regular Linux integration is separate from explicit APK packaging per ADR-0017. Existing full acceptance remains mandatory.

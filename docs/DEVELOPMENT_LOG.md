@@ -89,3 +89,9 @@ Owner approved removal of macOS runner from current SDK matrix. Base 6113b22d584
 
 ### C20/C10b — CI-only increment
 Owner approved APK on demand and extracted cache. Base f9a26d8b26f1ecab044bf960a9054d5cc5e3ed1f, ADR-0017. Existing integration workflow kept, manual flags package_apk/extracted_cache. No change to component sources, pins, artwork or acceptance gates. Actual CI pending; compare cache cold/warm and manual APK before promotion.
+
+### C15–C18 artwork transport pilot
+Base 07622c9b1ca5d20fee2dc9c1b12d1c25083e3fd2. GHCR bundle publication after successful manual integration, explicit digest restore diagnostic, tests and ADR-0018. Full acceptance unchanged. Actual CI and remote reuse/equivalence pending.
+
+### CI-policy — mandatory agent rules (30.11.2026)
+Owner authorized CI-01…CI-09 in root and Weather AGENTS; reconcile APK-on-demand with central evidence rules, keep diagnostic reuse separate from FULL. Base 07622c9b1ca5d20fee2dc9c1b12d1c25083e3fd2, includes prepared artwork transport 885d19e86cef4e89086d78d1e57f743f9dddf1e8. Prior four CI success; ordinary integration run 46443309349 artwork 199s + engine 214s, Android-specific setup/export/verification skipped as intended. Manual APK and extracted-cache benchmark not yet validated. No component pin or visual change. New CI pending.

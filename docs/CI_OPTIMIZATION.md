@@ -239,3 +239,9 @@ Owner explicitly approved removing macOS from current CI. Previous 46436009327 L
 
 ### C10b/C10c/C20/C21 — optional packaging and extracted cache experiment
 Base f9a26d8b26f1ecab044bf960a9054d5cc5e3ed1f; previous five workflows success, GHCR Core publish/pull digest verified in job log. Ordinary PR retains artwork and engine evidence, omits Android setup/export/signature/artifacts; manual package_apk=true retains previous full checks. Extracted cache opt-in for manual run, verified against original pinned archive, invalid hit rebuilt. Added inventory/tamper/path fixtures. Timing and actual CI pending, no speedup claimed. C15–C18 remote GLB/PBR reuse still pending.
+
+### C15–C18 artwork transport pilot
+Base 07622c9b1ca5d20fee2dc9c1b12d1c25083e3fd2. Add manual trusted publisher of already generated art outputs, exact journal inventory and hashes, immutable digest roundtrip and isolated restore diagnostic with fresh fallback. No extra Blender run in publication job. No cross-commit reuse or timing claim yet; source/environment and provenance closure unresolved. C11/C12/C13 remain pending.
+
+### C20 first ordinary integration run / CI-policy
+Run 46443309349 success; artwork 199s, engine job 214s, sum 413s. Android Java/SDK/templates/signing/export and APK artifact steps skipped; existing engine checks ran. Historical 528s job sum is not controlled same-source A/B, so no causal speedup claim. Manual APK and extracted-cache benchmark pending. Root AGENTS now defines CI-01…CI-09; retain all acceptance gates. Artwork transport pilot included, actual publication/reuse unverified.
