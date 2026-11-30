@@ -151,3 +151,6 @@ Base 347ebcaeb5d2e936008cccadcc4e2acfa4e3bf99; PR #13. Shared legacy Blender ada
 
 ### EC10 — GRAC controlled CI integration
 Base e3b101bfd137e2b73055d4d98ffbae9718819442; PR #13. Existing SDK CI executes actual old_01 cold/warm geometry and immutable pack roundtrip with exact raw-face oracle. Existing Component packages workflow adds one-time trusted marker/manual publish and independent read-only GHCR restore, same SHA, compare actual mesh and zero builds on restore. Existing Android workflow manual grac_reference opt-in uses diagnostic export/reference separate from legacy outputs, no APK. No new workflow or default runtime promotion. EC01–EC10 staged implementation committed; actual CI, compatibility and net-benefit gates pending.
+
+### EC10 verification and EC09-R bounded reference probe
+Base 56163d03a7d4b71a1a24a5d41a110fcf333fa07f; raw mesh equivalence and local/independent GHCR restore proven; SDK and package CI PASS. Add one-time PR marker and manual reference comparison using existing Blender job, same legacy scene/materials and GRAC bridge; report GLB positions, normals, UVs, groups, material textures and six actual frame differences. No artistic acceptance/default promotion. See CI_OPTIMIZATION for exact run evidence. CI pending.

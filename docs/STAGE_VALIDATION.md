@@ -219,3 +219,5 @@
 30.11.2026 CI-only: d97d5c3 four PR checks PASS (merge bd9648f). AC01 Asset Compiler manual same-checkout diagnostic requires independent package/consumer verification and timings; no new device or artistic acceptance, S01 REWORK, S02 blocked. FULL and APK still require fresh producer.
 
 30.11.2026 CI-only: AC01 3dc1001 four PR checks PASS, integration checkout 27a68d5, fresh Asset Compiler inventory PASS 39 files, no manual producer/consumer. AC02 candidate keys and task-level diagnostic reuse require real A/B; no S01 acceptance, no APK/device or artistic approval.
+
+EC10 technical raw geometry evidence: SDK 46477431756 and registry 46477413152 PASS, source 56163d03a7d4b71a1a24a5d41a110fcf333fa07f, 20128 faces each, zero missing/extra, restored exact mesh and zero builds on independent runner. Export/UV/render equivalence remains unverified, S01 REWORK, S02 blocked. See CI_OPTIMIZATION. No device approval.
