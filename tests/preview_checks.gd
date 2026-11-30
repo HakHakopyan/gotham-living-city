@@ -68,6 +68,27 @@ func _initialize() -> void:
 				asset.free()
 		var old: Dictionary = second[0]
 		_check(old["id"] == "old_01" and float(old["w"]) == 23.0 and float(old["d"]) == 25.0 and float(old["h"]) == 29.0, "authored geometry matches canonical dimensions")
+	var lab_script = load("res://city/world_lab.gd")
+	var lab = lab_script.new()
+	_check(lab.setup(OS.get_environment("GOTHAM_REQUIRE_BLENDER") == "1"), "World Lab builds from diagnostic definition")
+	if lab.ready_ok:
+		_check(lab.entities.size() == 8 and lab.entities["old_01"].position == Vector3(-44,0,-44), "World Lab canonical building and eight entities")
+		_check(lab.entities["road_demo_01"].position.z == -22.0, "World Lab canonical road")
+		lab.set_conditions(12,0)
+		var day_energy: float = lab.sun.light_energy
+		lab.set_conditions(0,1)
+		_check(lab.sun.light_energy < day_energy and lab.lamp.light_energy > 0 and lab.road.roughness < .5, "World Lab world-space lighting and wet response")
+		var before: Vector3 = lab.person.position
+		lab.set_time(2)
+		_check(lab.person.position != before, "World Lab pedestrian moves")
+		lab.set_effects(true,false,false,false)
+		_check(lab.probe == null and not lab.environment.fog_enabled and lab.road.roughness > .8, "World Lab independent reflection and atmosphere switches")
+		lab.set_effects(true,true,true,true)
+		_check(lab.probe != null and lab.probe.update_mode == ReflectionProbe.UPDATE_ONCE and lab.environment.fog_enabled, "World Lab bounded probe and fog")
+		var lamp_energy: float = lab.lamp.light_energy
+		lab.camera.position += Vector3(2,1,1)
+		_check(lab.lamp.light_energy == lamp_energy, "World Lab light independent of camera")
+	lab.free()
 	print("Failures: ", failures)
 	quit(0 if failures == 0 else 1)
 

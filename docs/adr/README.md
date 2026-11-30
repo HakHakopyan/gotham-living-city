@@ -37,6 +37,8 @@
 | [ADR-0033](0033-versioned-compatibility.md) | Versioned compatibility gate | Accepted; CI verification pending |
 | [ADR-0034](0034-prepared-first-integration.md) | Prepared-first integration and per-node cache | Accepted; CI verification pending |
 
+| [ADR-0035](0035-world-lab-cinematic.md) | View-independent Urban Gothic Noir / World Lab | Accepted; prototype pending validation |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

@@ -96,3 +96,6 @@ S01 old_01 — REWORK; S02–S07 заблокированы по прежним 
 ## Связь с журналом решений
 
 Каждая существенная работа получает стабильный ID в [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) с причиной, решением, ссылкой на проверку и следующим разрешённым действием. Крупные решения фиксируются в [ADR](adr/README.md), реальные доказательства — в STAGE_VALIDATION. Журнал и ADR не меняют критерии приемки и не разрешают переход к следующему этапу.
+
+## S01 contextual diagnostic exception (owner authorized)
+One isolated [World Lab](WORLD_LAB.md) with one building, road, sidewalk, one vehicle, pedestrian, street lamp, traffic signal and tree. This is diagnostic S01 only; no production expansion or changes to existing stage gates.

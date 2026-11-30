@@ -39,3 +39,6 @@ EC11 заменил Python-рецепт геометрии на GRAC; стары
 
 ## Adaptive Granularity
 [ADR-0032](adr/0032-adaptive-asset-granularity.md): DAG nodes are reusable resources of any useful scale, not mandatory physical decomposition. Prefer complete parameterized assemblies; split only for practical independent reuse, variation, cost or behavior. Verified whole-node reuse avoids unnecessary child payload work. Definition, runtime meshes and transport packages have distinct boundaries. Follow the [GRAC ICD](RECURSIVE_ASSET_COMPILER.md); no stage or compiler changes implied.
+
+## Cinematic World Lab (S01 diagnostic)
+[ADR-0035](adr/0035-world-lab-cinematic.md) and [World Lab](WORLD_LAB.md) define view-independent Urban Gothic Noir and CIN01–CIN06. Existing component responsibilities and production pipeline remain unchanged. Prototype implementation and evidence pending.

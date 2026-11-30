@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "scope": "isolated_s01_diagnostic",
+  "units": "m",
+  "entities": [
+    {
+      "id": "old_01",
+      "kind": "building",
+      "position": [
+        -44,
+        0,
+        -44
+      ]
+    },
+    {
+      "id": "road_demo_01",
+      "kind": "road",
+      "position": [
+        -44,
+        -0.15,
+        -22
+      ],
+      "size": [
+        44,
+        0.3,
+        12
+      ]
+    },
+    {
+      "id": "sidewalk_demo_01",
+      "kind": "sidewalk",
+      "position": [
+        -44,
+        0.06,
+        -29.75
+      ],
+      "size": [
+        44,
+        0.12,
+        3.5
+      ]
+    },
+    {
+      "id": "car_demo_01",
+      "kind": "vehicle",
+      "position": [
+        -39,
+        0,
+        -26
+      ]
+    },
+    {
+      "id": "lamp_demo_01",
+      "kind": "street_light",
+      "position": [
+        -34,
+        0.12,
+        -29
+      ]
+    },
+    {
+      "id": "traffic_demo_01",
+      "kind": "traffic_light",
+      "position": [
+        -27,
+        0.12,
+        -29
+      ]
+    },
+    {
+      "id": "pedestrian_demo_01",
+      "kind": "pedestrian",
+      "position": [
+        -45,
+        0.12,
+        -30
+      ]
+    },
+    {
+      "id": "tree_demo_01",
+      "kind": "vegetation",
+      "position": [
+        -53,
+        0.12,
+        -29
+      ]
+    }
+  ]
+}
