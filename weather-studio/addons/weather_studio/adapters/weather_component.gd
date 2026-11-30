@@ -3,6 +3,8 @@ extends RuntimeComponent
 
 @export var state: WeatherState = WeatherState.new()
 var _snow: WeatherSnow
+## Optional host-owned registry; no object-specific dependency.
+var surfaces: WeatherSurfaceRegistry
 
 func component_id() -> StringName:
 	return &"weather"
@@ -13,6 +15,7 @@ func component_start(context: ComponentWorldContext, events: ComponentEventBus) 
 	_snow = WeatherSnow.new()
 	_snow.weather = state.duplicate(true) as WeatherState
 	_snow.active = false
+	_snow.surfaces = surfaces
 	add_child(_snow)
 	_snow.weather.intensity = state.intensity * context.quality_fraction
 	_snow._draw()

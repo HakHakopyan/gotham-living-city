@@ -3,6 +3,7 @@ extends Node3D
 ## CPU reference renderer; bounded, seeded, world-space particles.
 @export var weather: WeatherState = WeatherState.new()
 @export var active: bool = true
+var surfaces: WeatherSurfaceRegistry
 const COUNT: int = 480
 const STEP: float = 1.0 / 60.0
 var _rng := RandomNumberGenerator.new()
@@ -56,8 +57,11 @@ func advance(dt: float) -> void:
 	_time += dt
 	for i in _positions.size():
 		var p := _positions[i]
+		var previous := p
 		var phase := _phase[i]
 		p += (weather.wind + Vector3(sin(_time*1.3+phase)*0.45, -0.55-_sizes[i]*8.0, cos(_time+phase)*0.25))*dt
+		if surfaces != null and surfaces.first_hit(to_global(previous), to_global(p)) >= 0.0:
+			p.y = 7.999
 		p.x = wrapf(p.x,-6,6)
 		p.y = wrapf(p.y,0,8)
 		p.z = wrapf(p.z,-10,4)

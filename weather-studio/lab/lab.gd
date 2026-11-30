@@ -45,7 +45,29 @@ func _ready() -> void:
 	lamp.material_override = glow
 	lamp.position = light.position
 	add_child(lamp)
+	var surfaces := WeatherSurfaceRegistry.new()
+	var ground := WeatherSurfaceProxy.new()
+	ground.surface_id = &"lab.ground"
+	ground.bounds = AABB(Vector3(-15,-0.1,-15),Vector3(30,0.1,30))
+	add_child(ground)
+	if not surfaces.register_surface(ground):
+		push_error("Ground registration failed")
+	var sample := MeshInstance3D.new()
+	var sample_mesh := BoxMesh.new()
+	sample_mesh.size = Vector3(2.4,1.8,1.8)
+	sample.mesh = sample_mesh
+	sample.material_override = mat
+	sample.position = Vector3(-1.6,0.9,-2.5)
+	add_child(sample)
+	var roof := WeatherSurfaceProxy.new()
+	roof.surface_id = &"lab.sample"
+	roof.bounds = AABB(-sample_mesh.size * 0.5,sample_mesh.size)
+	sample.add_child(roof)
+	if not surfaces.register_surface(roof):
+		push_error("Sample registration failed")
 	var host := RuntimeComponentHost.new()
 	add_child(host)
-	if not host.register_component(WeatherRuntimeComponent.new()) or not host.start():
+	var weather := WeatherRuntimeComponent.new()
+	weather.surfaces = surfaces
+	if not host.register_component(weather) or not host.start():
 		push_error("Weather component startup failed")
