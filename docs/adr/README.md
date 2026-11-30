@@ -58,3 +58,5 @@ ADR фиксирует решение, а не техническую/худож
 ## Ссылки
 Журнал, ICD, PR/commit, CI; supersedes при наличии.
 ```
+
+ADR-0023: [Hierarchical versioned build units and durable package keys](0023-hierarchical-build-units.md) — Accepted direction; implementation/verification pending.

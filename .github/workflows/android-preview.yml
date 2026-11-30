@@ -3,6 +3,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      core_auto:
+        description: 'Opt-in verified cross-run Core package lookup (diagnostic until repeat validated)'
+        type: boolean
+        default: false
       core_digest:
         description: 'Optional trusted Core package digest; incompatible package rebuilds'
         type: string
@@ -92,13 +96,14 @@ jobs:
           go-version: '1.23.12'
           cache: false
       - name: Install ORAS for Core package
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_digest != ''
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && (inputs.core_digest != '' || inputs.core_auto)
         uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
       - name: Resolve verified Core or build locally
         shell: bash
         env:
+          CORE_AUTO: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_auto && !inputs.package_apk && '1' || '0' }}
           CORE_DIGEST: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/component-integration' && inputs.core_digest || '' }}
           GHCR_TOKEN: ${{ github.token }}
         run: bash tools/integration/resolve_core.sh

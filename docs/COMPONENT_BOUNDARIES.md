@@ -116,3 +116,6 @@ World Definition 0.1.0 owns sdk/worlddefinition and world-definition catalog/sch
 
 ## C11/O1/C12 CI evidence boundary
 Central integration owns verify_weather_evidence.py and the verification job; inputs are full/compact run artifacts and exact source SHA. Output verification.json schema 1 reports diagnostic-only status, manifest hash, file counts and selected file hashes. Invalid/missing inventory, hash or source mismatch fails; no weather simulation, image or runtime change. Lighting C12 changes provisioning only; required backend checks unchanged. C13 deferred. See ADR-0015 and COMPONENT_CI.
+
+### Hierarchical build units (ADR-0023)
+Submodule catalog partitions canonical owned files, exact dependency versions and existing task hints; no new domain ownership or artifact production. A unit version is independent of unrelated siblings. Parent version tracks changed composition. Go source keys do not authorize task skips. Core v2 binary identity covers the Go compilation closure, not the entire product lock.

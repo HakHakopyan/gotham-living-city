@@ -80,3 +80,6 @@ The existing affected command now includes component_impact. Canonical lock owne
 
 ## Diagnostic artifact experiment
 `GOTHAM_ART_WORKERS=1 GOTHAM_DIAGNOSTIC_STORE=/absolute/private/local/store build/gotham-sdk pipeline incremental old_01 art` runs isolated serial tasks with local artifact lookup. Only lab_blender and hero_blender can reuse verified outputs; remaining tasks run. The separate art-incremental journal ends DIAGNOSTIC_PASS, not TECHNICAL_PASS. Key intentionally includes full source and run identity, so this is not cross-commit or cross-CI reuse. No shared or untrusted store; FULL remains unchanged. Missing/corrupt entries rebuild, corrupt immutable entries require manual replacement. Test and actual timing pending.
+
+### Hierarchical units (ADR-0023)
+`gotham pipeline modules old_01 fast EXACT_BASE_SHA` validates the submodule partition and exact dependency graph, compares prior canonical lock/catalog, rejects stale versions and reports transitive diagnostic source keys. No second runner and no task skip. Core binary packages are resolved by the existing central integration adapter, not by a new task executor.

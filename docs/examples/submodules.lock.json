@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "units": [
+    {
+      "id": "architecture.geometry",
+      "owner": "architecture",
+      "version": "0.1.0",
+      "files": [
+        "tools/blender/architecture.py",
+        "tools/blender/old_01_geometry.py",
+        "tools/blender/test_architecture.py"
+      ],
+      "dependencies": {},
+      "task": "hero_blender"
+    },
+    {
+      "id": "materials.catalog",
+      "owner": "materials",
+      "version": "0.1.0",
+      "files": [
+        "assets/materials/catalog.json",
+        "tools/materials/recipe.json",
+        "tools/materials/validate_catalog.py"
+      ],
+      "dependencies": {}
+    },
+    {
+      "id": "materials.studio",
+      "owner": "materials",
+      "version": "0.1.0",
+      "files": [
+        "tools/blender/material_adapter.py",
+        "tools/fetch_pbr_assets.py",
+        "tools/materials/studio.py",
+        "tools/materials/test_source_seed.py",
+        "tools/materials/test_studio.py"
+      ],
+      "dependencies": {
+        "materials.catalog": "0.1.0"
+      },
+      "task": "materials"
+    },
+    {
+      "id": "runtime.project",
+      "owner": "runtime",
+      "version": "0.1.0",
+      "files": [
+        "assets/app_icon.svg",
+        "city/arched_entrances.gd",
+        "city/architecture_profiles.gd",
+        "city/district_layout.gd",
+        "city/district_preview.gd",
+        "city/graphics_details.gd",
+        "city/hero_materials.gd",
+        "city/horizon.gd",
+        "city/landmark_roofs.gd",
+        "city/pbr_materials.gd",
+        "city/preview.gd",
+        "city/preview.tscn",
+        "city/storm_overlay.gd",
+        "engine/camera/camera_route.gd",
+        "engine/camera/street_route.gd",
+        "engine/lighting/day_cycle.gd",
+        "export_presets.cfg",
+        "project.godot",
+        "shaders/distant_facade.gdshader",
+        "shaders/masonry.gdshader",
+        "shaders/storm_rain.gdshader",
+        "shaders/storm_sky.gdshader",
+        "shaders/wet_asphalt.gdshader"
+      ],
+      "dependencies": {
+        "architecture.geometry": "0.1.0",
+        "materials.studio": "0.1.0"
+      },
+      "task": "engine_import"
+    },
+    {
+      "id": "render.lab",
+      "owner": "render",
+      "version": "0.1.0",
+      "files": [
+        "tools/blender/build_material_lab.py",
+        "tools/materials/lab_spec.json"
+      ],
+      "dependencies": {
+        "materials.studio": "0.1.0"
+      },
+      "task": "lab_blender"
+    },
+    {
+      "id": "render.hero",
+      "owner": "render",
+      "version": "0.1.0",
+      "files": [
+        "tools/blender/build_old_01.py"
+      ],
+      "dependencies": {
+        "architecture.geometry": "0.1.0",
+        "materials.studio": "0.1.0",
+        "render.lab": "0.1.0"
+      },
+      "task": "hero_blender"
+    },
+    {
+      "id": "render.lighting",
+      "owner": "render",
+      "version": "0.1.0",
+      "files": [
+        "tools/materials/fit_lighting.py",
+        "tools/materials/lighting_policy.json",
+        "tools/materials/lighting_reference.lock.json",
+        "tools/materials/test_fit_lighting.py",
+        "tools/visual/capture_hero.gd",
+        "tools/visual/capture_lighting_sweep.gd",
+        "tools/visual/capture_material_lab.gd"
+      ],
+      "dependencies": {
+        "render.lab": "0.1.0",
+        "render.hero": "0.1.0",
+        "runtime.project": "0.1.0"
+      },
+      "task": "lighting_actual"
+    },
+    {
+      "id": "quality.validators",
+      "owner": "quality",
+      "version": "0.1.0",
+      "files": [
+        "tests/preview_checks.gd",
+        "tools/blender/validate_asset.py",
+        "tools/materials/validate_lab.py",
+        "tools/materials/verify_lighting_reference.py",
+        "tools/visual/check_frames.py",
+        "tools/visual/check_hero_lighting_ab.py",
+        "tools/visual/test_hero_lighting_ab.py"
+      ],
+      "dependencies": {
+        "render.lab": "0.1.0",
+        "render.hero": "0.1.0",
+        "render.lighting": "0.1.0",
+        "materials.studio": "0.1.0",
+        "runtime.project": "0.1.0"
+      },
+      "task": "art_validate"
+    },
+    {
+      "id": "world_definition.compiler",
+      "owner": "world_definition",
+      "version": "0.1.0",
+      "files": [
+        "sdk/worlddefinition/resolver.go",
+        "sdk/worlddefinition/resolver_test.go",
+        "world-definition/catalog.json",
+        "world-definition/schema.json"
+      ],
+      "dependencies": {},
+      "task": "world_definition"
+    },
+    {
+      "id": "core.sdk",
+      "owner": "core",
+      "version": "0.1.0",
+      "files": [
+        "sdk/cmd/gotham/main.go",
+        "sdk/cmd/gotham/main_test.go",
+        "sdk/cmd/gotham/pipeline_adapters.go",
+        "sdk/cmd/gotham/pipeline_affected.go",
+        "sdk/cmd/gotham/pipeline_affected_test.go",
+        "sdk/cmd/gotham/pipeline_artifact.go",
+        "sdk/cmd/gotham/pipeline_artifact_test.go",
+        "sdk/cmd/gotham/pipeline_cli.go",
+        "sdk/cmd/gotham/pipeline_component_impact.go",
+        "sdk/cmd/gotham/pipeline_component_impact_test.go",
+        "sdk/cmd/gotham/pipeline_core.go",
+        "sdk/cmd/gotham/pipeline_core_test.go",
+        "sdk/cmd/gotham/pipeline_modules.go",
+        "sdk/cmd/gotham/pipeline_modules_test.go",
+        "sdk/cmd/gotham/pipeline_workspace.go",
+        "sdk/cmd/gotham/pipeline_workspace_test.go",
+        "sdk/go.mod",
+        "sdk/registry.json"
+      ],
+      "dependencies": {
+        "world_definition.compiler": "0.1.0",
+        "quality.validators": "0.1.0",
+        "runtime.project": "0.1.0",
+        "architecture.geometry": "0.1.0",
+        "materials.studio": "0.1.0",
+        "render.lighting": "0.1.0"
+      }
+    }
+  ]
+}

@@ -9,9 +9,9 @@ import (
 )
 
 func pipelineCLI(root string,args []string)error{
- if len(args)<2{return fmt.Errorf("usage: gotham pipeline plan|run|incremental|resume|status|diagnose old_01 [fast|art|engine|review|lighting]; affected old_01 PROFILE BASE_SHA")}
+ if len(args)<2{return fmt.Errorf("usage: gotham pipeline plan|run|incremental|resume|status|diagnose|modules old_01 [fast|art|engine|review|lighting]; affected old_01 PROFILE BASE_SHA")}
  op,id:=args[0],args[1];mode:="review"
- if op=="affected"{if len(args)!=4{return fmt.Errorf("usage: gotham pipeline affected old_01 PROFILE BASE_SHA")}}else if len(args)>3{return fmt.Errorf("too many pipeline arguments")}
+ if op=="affected"||op=="modules"{if len(args)!=4{return fmt.Errorf("usage: gotham pipeline affected old_01 PROFILE BASE_SHA")}}else if len(args)>3{return fmt.Errorf("too many pipeline arguments")}
  if len(args)>=3{mode=args[2]}
  r,assets,err:=loadRegistry(root);if err!=nil{return err}
  a,ok:=assets[id];if !ok||id!="old_01"||len(a.Dependencies)!=0{return fmt.Errorf("pipeline v1 supports old_01 only")}
@@ -19,6 +19,8 @@ func pipelineCLI(root string,args []string)error{
  tasks,err=sortTasks(tasks);if err!=nil{return err}
  e:=json.NewEncoder(os.Stdout);e.SetIndent("","  ")
  switch op{
+ case "modules":
+  report,err:=modulePlan(root,a,args[3]);if err!=nil{return err};return e.Encode(report)
  case "affected":
   report,err:=affectedFromGit(root,args[3],id,mode,tasks);if err!=nil{return err};ci:=componentImpact(root,a,mode,report.ChangedPaths);report.ComponentImpact=&ci;return e.Encode(report)
  case "plan":return e.Encode(struct{Stage string `json:"stage"`;Asset string `json:"asset"`;Mode string `json:"mode"`;Tasks []pipelineTask `json:"tasks"`;Gate string `json:"remaining_gate"`}{r.Stage,id,mode,tasks,"visual review, clean repeat validation and physical acceptance remain external"})

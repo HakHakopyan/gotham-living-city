@@ -6,6 +6,7 @@ on:
       - 'world-definition/**'
       - 'docs/examples/world-definition-s01.json'
       - 'docs/examples/ci-module-inventory.json'
+      - 'docs/examples/submodules.lock.json'
       - 'components.lock.json'
       - 'docs/examples/component-ci-contract.json'
       - 'toolchain.lock.json'
@@ -31,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
@@ -72,6 +73,13 @@ jobs:
           ./gotham plan old_01 full > plan.json
           ./gotham apk-name 61 2
           base="$(git rev-parse --verify HEAD^1)"
+          if [[ "${{ github.event_name }}" == pull_request ]]; then
+            head="${{ github.event.pull_request.head.sha }}"
+            base_unit="$(git rev-parse "$head^1")"
+          else
+            base_unit="$base"
+          fi
+          ./gotham pipeline modules old_01 fast "$base_unit" > ../build/submodule-plan.json
           for mode in fast art engine review lighting definition; do
             ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
             ./gotham pipeline affected old_01 "$mode" "$base" > "affected-$mode.json"
@@ -93,6 +101,7 @@ jobs:
             build/pipeline/old_01-fast.json
             build/component-source-probe.json
             build/component-build-keys.json
+            build/submodule-plan.json
             build/build-environment.json
             build/world-definition/resolved.json
             build/pipeline/old_01-definition.json

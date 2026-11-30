@@ -110,3 +110,6 @@ Base 44d1920c664d25a580c2e520da7580aa212a016a. ADR-0022, three package layers, u
 
 ### C11/O1/C12/C13 — scoped CI-only implementation (30.11.2026)
 Base 9f6fb7b3ad02440686b7a38dc9751837ded249b0; PR #13. Port prepared a5a8189 CI/evidence changes without replacing newer work. O1 independent actual artifact download and checksum verification; C11 comparison/snapshot/motion diagnostic projections and negative tests; C12 bounded neutral probe (restore manual-only after measurement), preserve backend checks; C13 deferred (dependency closure unproven). C09a/b original Linux/macOS success; current Linux race checks success, C10 cache hit/cold-warm recorded in CI_OPTIMIZATION. No other changes. Actual new CI and repeat pending.
+
+### CI-10 — hierarchical versioning (30.11.2026)
+Base 4ed893f84e34b9b68add0e72a226bb52e1d09e53, PR #13, Core 0.1.12 exact updated pins, ADR-0023. Go submodule catalog validation and version gate, scoped Core binary keys, fresh repeat binary comparison and verified GHCR lookup pilot. C12 auto probe removed after inconclusive test; O1/C11 first Weather verifier PASS, repeat pending. No domain changes. CI pending; next verify actual key publication, restore and timing before enabling normal incremental execution.

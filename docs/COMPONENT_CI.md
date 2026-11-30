@@ -10,3 +10,5 @@ Root AGENTS.md CI-01…CI-09 governs all components, with ADR-0015–0018 as dec
 
 ## C11/O1/C12/C13 bounded diagnostics
 O1 verifies independently downloaded full and compact Weather evidence by complete SHA256 inventory, exact subset and source checkout SHA. C11 derives snapshot/motion/comparison files from verified FULL captures only. No new task runner, no gate or source contract change. C12 one bounded PR13 neutral preinstalled-package probe with existing Vulkan backend verification and separate timing; return to manual-only after measurement. C13 deferred until dependency/plugin closure and hashes trusted. C09a/b historical Linux/macOS 46434379641 passed; current Linux-only policy unchanged.
+
+ADR-0023: SDK invokes existing Go Core pipeline modules old_01 fast EXACT_BASE_SHA for coverage, versions, dependency graph and source-key impact. Bootstrap emits all units affected; subsequent comparisons require unit/parent bumps. Core binary v2 is keyed by scoped source and toolchain identity, published after tests and two builds, and optionally resolved by immutable GHCR digest. Ordinary FULL/release behavior unchanged; actual cross-run evidence pending.

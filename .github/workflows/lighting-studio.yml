@@ -79,7 +79,7 @@ jobs:
         run: bash tools/integration/provision_godot.sh
       - name: Install and verify software Vulkan
         env:
-          C12_PROBE: ${{ inputs.probe_preinstalled_vulkan || (github.event_name == 'pull_request' && github.event.pull_request.number == 13 && github.head_ref == 'feature/component-integration') }}
+          C12_PROBE: ${{ inputs.probe_preinstalled_vulkan || false }}
         shell: bash
         run: |
           set -euo pipefail
