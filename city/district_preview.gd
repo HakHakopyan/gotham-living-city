@@ -8,6 +8,7 @@ const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
 const BLENDER_ASSET: String = "res://assets/generated/old_01.glb"
 
 var hero_glazing: Dictionary = {}
+var hero_surfaces: Dictionary = {}
 var hero_practical: SpotLight3D
 var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
@@ -105,6 +106,9 @@ func _add_blender_building(parent: Node3D) -> void:
 	asset.name = "BlenderArchitecture"
 	parent.add_child(asset)
 	hero_glazing = HeroMaterials.bind(asset)
+	hero_surfaces = HeroMaterials.bind_surfaces(asset)
+	# Preview rain is always enabled; this is a fixed optical state, not weather simulation.
+	HeroMaterials.set_surface_wetness(hero_surfaces, HeroMaterials.REFERENCE_WETNESS)
 	hero_practical = HeroPractical.create(parent)
 
 func _register_pbr(target: MeshInstance3D, material: Material) -> void:
