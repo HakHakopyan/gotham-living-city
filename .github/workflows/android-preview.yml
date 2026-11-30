@@ -8,6 +8,10 @@ on:
         type: choice
         options: [full, asset-build, art-production, engine-integration, apk-release]
         default: full
+      world_lab:
+        description: 'Capture World Lab diagnostic frames after engine checks (no release approval)'
+        type: boolean
+        default: false
       compiled_assets:
         description: 'Consume verified prepared resources; never install Blender; no APK'
         type: boolean
@@ -772,6 +776,52 @@ jobs:
         with:
           name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-visual-review
           path: build/visual-review/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capture World Lab diagnostic on request
+        id: world_lab_capture
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && inputs.world_lab)
+        timeout-minutes: 8
+        env:
+          REQUEST_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPLICIT_WORLD_LAB: ${{ inputs.world_lab }}
+        run: |
+          set -euo pipefail
+          if [[ "$EXPLICIT_WORLD_LAB" != true ]]; then
+            [[ -n "$REQUEST_HEAD" ]] || exit 1
+            if [[ "$(git show -s --format=%s "$REQUEST_HEAD")" != "art: capture World Lab evidence" ]]; then exit 0; fi
+          fi
+          test -f assets/generated/old_01.glb
+          test ! -e build/world-lab
+          timeout 360 xvfb-run -a godot --path . --rendering-method mobile --script res://tools/visual/capture_world_lab.gd 2>&1 | tee "$RUNNER_TEMP/world-lab.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/world-lab.log"; then exit 1; fi
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          from PIL import Image
+          root = pathlib.Path("build/world-lab")
+          info = json.loads((root / "metadata.json").read_text())
+          sha = lambda p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+          expected = {f"{mode}_{i}.png" for mode in ("day","dusk","night","wet_night") for i in range(1,4)}
+          expected |= {"ab_"+n+".png" for n in ("all_on","without_light","without_reflections","without_atmosphere","without_optics","all_on_repeat")}
+          assert set(info["frames"]) == expected == {p.name for p in root.glob("*.png")}
+          assert info["scope"] == "diagnostic_only"
+          assert info["asset_sha256"] == sha("assets/generated/old_01.glb")
+          assert info["definition_sha256"] == sha("world-definition/world-lab.json")
+          for name, digest in info["frames"].items():
+              p = root / name
+              assert sha(p) == digest, name
+              with Image.open(p) as im:
+                  assert im.size == (1280,720), name
+                  im.verify()
+          receipt = {"checkout":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"pr_head":os.environ.get("REQUEST_HEAD",""),"metadata_sha256":sha(root/"metadata.json"),"frame_count":len(expected),"scope":"diagnostic_only"}
+          (root/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          PY
+          echo "captured=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.world_lab_capture.outputs.captured == 'true'
+        with:
+          name: gotham-world-lab-review
+          path: build/world-lab/
           if-no-files-found: error
           retention-days: 14
       - name: Export signed debug APK

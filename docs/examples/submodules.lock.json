@@ -108,7 +108,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "files": [
         "tools/materials/fit_lighting.py",
         "tools/materials/lighting_policy.json",
@@ -122,14 +122,15 @@
       "dependencies": {
         "render.lab": "0.1.0",
         "render.hero": "0.1.2",
-        "runtime.project": "0.1.2"
+        "runtime.project": "0.1.2",
+        "world_definition.compiler": "0.1.4"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "files": [
         "tests/preview_checks.gd",
         "tools/blender/validate_asset.py",
@@ -142,7 +143,7 @@
       "dependencies": {
         "render.lab": "0.1.0",
         "render.hero": "0.1.2",
-        "render.lighting": "0.1.3",
+        "render.lighting": "0.1.4",
         "materials.studio": "0.1.0",
         "runtime.project": "0.1.2"
       },
@@ -169,7 +170,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -198,11 +199,11 @@
       ],
       "dependencies": {
         "world_definition.compiler": "0.1.4",
-        "quality.validators": "0.1.3",
+        "quality.validators": "0.1.4",
         "runtime.project": "0.1.2",
         "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.0",
-        "render.lighting": "0.1.3",
+        "render.lighting": "0.1.4",
         "core.grac": "0.1.8"
       }
     },
