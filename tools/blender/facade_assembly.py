@@ -77,7 +77,13 @@ def _anchor(kind, params):
     """Local facade (side,u,z,depth) placement of a module's mount socket."""
     if kind == "window_row":
         _side(params["side"])
-        return params["side"], 0.0, (params["low"] + params["high"]) / 2.0, 0.0
+        openings = params.get("openings")
+        if not isinstance(openings, (list, tuple)) or not openings:
+            raise ValueError("window row requires openings")
+        # A row's mount follows the actual bays after snapping; it is not
+        # permanently anchored to u=0 in an arbitrary building.
+        center = sum(opening[0] for opening in openings) / len(openings)
+        return params["side"], center, (params["low"] + params["high"]) / 2.0, 0.0
     if kind == "cornice_bands":
         if not params["bands"]:
             raise ValueError("empty cornice bands")
@@ -200,6 +206,8 @@ def assemble(arch, elements, profiles):
         if attachment is not None:
             if not isinstance(attachment, dict) or not {"to", "socket"} <= set(attachment) or not set(attachment) <= {"to", "socket", "offset_u", "offset_z"}:
                 raise ValueError("invalid facade attachment")
+            if not isinstance(attachment["to"], str) or not isinstance(attachment["socket"], str):
+                raise ValueError("facade attachment target/socket must be IDs")
             parent = seen.get(attachment["to"])
             if parent is None:
                 raise ValueError("unknown or forward facade socket reference")

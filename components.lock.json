@@ -4,11 +4,11 @@
   "components": [
     {
       "id": "architecture",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "01fe5b0f9cdbe490e9c03da88e23bd708eecda81"
+        "base_commit": "8a767c64e89b66ef204d939aaa130094e02b3e18"
       },
       "dependencies": {},
       "files": {
@@ -17,9 +17,9 @@
         "tools/blender/test_architecture.py": "62c7e411dcb51d7a43d84531f8b1ae025613922f",
         "tools/blender/facade_kit.py": "32af4c1b6695021eb4bbb67c59b782f73e59ab25",
         "tools/blender/test_facade_kit.py": "6a7a998331a7b1e6fb6b76e1377fa4e3dcd97a3d",
-        "tools/blender/facade_assembly.py": "77b73083bdd1676660fbca08f13228031b28d20d",
+        "tools/blender/facade_assembly.py": "367e122a173c0e8d195c6db4910d0d61f298f055",
         "tools/blender/facade_profiles.json": "c37e45d6957ec57fbfda8f8ed3c76666cef2c55a",
-        "tools/blender/test_facade_assembly.py": "4dfd25540cb77704df8ad06e07f322968b467a74"
+        "tools/blender/test_facade_assembly.py": "e3d041df2ba16af900ea53c806852a9c7bcdd853"
       }
     },
     {
@@ -46,16 +46,16 @@
     },
     {
       "id": "render",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "01fe5b0f9cdbe490e9c03da88e23bd708eecda81"
+        "base_commit": "8a767c64e89b66ef204d939aaa130094e02b3e18"
       },
       "dependencies": {
-        "architecture": "0.1.5",
+        "architecture": "0.1.6",
         "materials": "0.1.2",
-        "runtime": "0.1.8"
+        "runtime": "0.1.9"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -72,20 +72,20 @@
     },
     {
       "id": "quality",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "01fe5b0f9cdbe490e9c03da88e23bd708eecda81"
+        "base_commit": "8a767c64e89b66ef204d939aaa130094e02b3e18"
       },
       "dependencies": {
         "materials": "0.1.2",
-        "render": "0.1.15",
-        "runtime": "0.1.8"
+        "render": "0.1.16",
+        "runtime": "0.1.9"
       },
       "files": {
         "tests/preview_checks.gd": "29218287dc331e5208dd8d8d75b443c543fcf7e8",
-        "tools/blender/validate_asset.py": "0a39583db5bac8302bbc380f3f3cc39d816c7e7a",
+        "tools/blender/validate_asset.py": "f51bcc34df2b6750b667634cfa34053884d91efe",
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
         "tools/visual/check_frames.py": "8ee40bb06a29226b1225709b52fa8d9acc2f73ea",
@@ -95,18 +95,18 @@
     },
     {
       "id": "core",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "01fe5b0f9cdbe490e9c03da88e23bd708eecda81"
+        "base_commit": "8a767c64e89b66ef204d939aaa130094e02b3e18"
       },
       "dependencies": {
-        "architecture": "0.1.5",
+        "architecture": "0.1.6",
         "materials": "0.1.2",
-        "render": "0.1.15",
-        "quality": "0.1.12",
-        "runtime": "0.1.8"
+        "render": "0.1.16",
+        "quality": "0.1.13",
+        "runtime": "0.1.9"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
@@ -121,15 +121,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "01fe5b0f9cdbe490e9c03da88e23bd708eecda81"
+        "base_commit": "8a767c64e89b66ef204d939aaa130094e02b3e18"
       },
       "dependencies": {
         "materials": "0.1.2",
-        "architecture": "0.1.5"
+        "architecture": "0.1.6"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",

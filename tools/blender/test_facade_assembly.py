@@ -70,6 +70,26 @@ class FacadeAssemblyTests(unittest.TestCase):
         self.assertAlmostEqual(meta1["elements"][1]["params"]["center_z"], child["z"])
         self.assertEqual(len(g1["Metal"][1]), 12)  # two boxes, six quad faces each
 
+    def test_window_row_mount_tracks_attachment(self):
+        arch, groups = self.make()
+        meta = assemble(arch, [
+            {"id":"entry", "profile":"portal_urban_01", "params":{
+                "side":0, "center":-2.0}},
+            {"id":"windows", "profile":"window_row_deep_01", "params":{
+                "side":0, "low":5.0, "high":8.0,
+                "openings":[(-1.0,5.5,1.3,1.9,"WarmWindows"),
+                            (1.0,5.5,1.3,1.9,"WarmWindows")]},
+             "attach":{"to":"entry","socket":"lintel_top","offset_z":2.0}}
+        ], self.catalog)
+        target = meta["elements"][0]["sockets"]["lintel_top"]
+        row = meta["elements"][1]
+        mount = row["sockets"]["mount"]
+        centers = [p[0] for p in row["params"]["openings"]]
+        self.assertAlmostEqual(mount["u"],target["u"])
+        self.assertAlmostEqual(mount["z"],target["z"]+2.0)
+        self.assertAlmostEqual(sum(centers)/len(centers), mount["u"])
+        self.assertIn("WarmWindows", groups)
+
     def test_different_building_envelopes_use_same_profile(self):
         def one(width, depth, side):
             arch, groups = self.make(width, depth)
@@ -93,6 +113,7 @@ class FacadeAssemblyTests(unittest.TestCase):
 
     def test_invalid_attachment_is_atomic(self):
         invalids = [
+            {"to":["not_hashable"],"socket":"mount"},
             {"to":"missing","socket":"mount"},
             {"to":"entry","socket":"no_such_socket"},
             {"to":"entry","socket":"canopy_under"},  # fixture vs facade
