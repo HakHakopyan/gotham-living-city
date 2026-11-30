@@ -125,3 +125,6 @@
 
 ### S01-22 follow-up / #110 repeat and publication decision
 30.11.2026 / PR #14. #110 r2 completed: same-source actual Cycles nearly identical by RGB MAE; Godot repeat remains materially divergent with unchanged scene metadata. External Maven 429 at final export prevents APK repeat acceptance; exact failed log documented in BUILD_TROUBLESHOOTING, evidence in STAGE_VALIDATION. No dependency or CI changes. R2R03 detached candidate `62064bb14e30bb6343fe885604884684c781192c` descends from current art head; all 62 pins match its tree. Parallel PR heads #13/15/16/17 unchanged, #17 still shares build_old_01.py; preserve its pre-export geometry work. Publish offline finish experiment together with this evidence, require fresh full CI and clean repeat on resulting SHA; no S02/N05 or mobile transfer.
+
+### S01-23 / World Definition design
+30.11.2026 / PR #14 / base ba4edf93b2382f5b0ba9de53fc945e4334cd30e8. Owner approved separate data module and contextual fixture (city/district/street/old_01 + car/lamp/pedestrian/tree). ADR-0013 and draft JSON example; existing layout remains authoritative, no registered component or runtime changes. #111 GitHub technical status success; visual/repeat acceptance not established here. Next: coordinated ICD and schema/resolver integration, migration parity; no S02/N05 or actual street expansion before gate.

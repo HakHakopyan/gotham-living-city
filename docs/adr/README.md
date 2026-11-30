@@ -16,6 +16,8 @@
 
 | [ADR-0012](0012-reference-to-realtime.md) | Reference-to-Realtime и Performance by Design | Accepted; implementation pending |
 
+| [ADR-0013](0013-world-definition.md) | World Definition и контекстный фрагмент улицы | Accepted design; integration pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила
