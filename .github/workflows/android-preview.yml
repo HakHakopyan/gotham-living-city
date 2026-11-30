@@ -824,6 +824,58 @@ jobs:
           path: build/world-lab/
           if-no-files-found: error
           retention-days: 14
+      - name: Capture shared Weather Studio snow in World Lab
+        if: steps.world_lab_capture.outputs.captured == 'true'
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Diagnostic-only staged sources, exact byte copies; never package in APK.
+          test ! -e addons/weather_studio
+          test ! -e build/world-lab-snow
+          trap 'rm -rf addons/weather_studio' EXIT
+          mkdir -p addons/weather_studio/{effects,shaders,diagnostics}
+          cp weather-studio/addons/weather_studio/effects/cinematic_snow.gd addons/weather_studio/effects/
+          cp weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader addons/weather_studio/shaders/
+          cp weather-studio/tools/capture_world_lab_snow.gd addons/weather_studio/diagnostics/
+          timeout 90 godot --headless --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/world-lab-snow-import.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/world-lab-snow-import.log"; then exit 1; fi
+          timeout 240 xvfb-run -a godot --path . --rendering-method mobile --script res://addons/weather_studio/diagnostics/capture_world_lab_snow.gd 2>&1 | tee "$RUNNER_TEMP/world-lab-snow.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/world-lab-snow.log"; then exit 1; fi
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          from PIL import Image, ImageChops
+          root = pathlib.Path("build/world-lab-snow")
+          info = json.loads((root / "metadata.json").read_text())
+          sha = lambda p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+          expected = {f"{mode}_{i}.png" for mode in ("clear","snow") for i in range(1,4)}
+          expected |= {f"motion_{i:03d}.png" for i in range(24)}
+          assert set(info["frames"]) == expected == {p.name for p in root.glob("*.png")}
+          assert set(info["visible_flakes"]) == expected
+          assert info["scope"] == "diagnostic_only"
+          assert info["asset_sha256"] == sha("assets/generated/old_01.glb")
+          assert info["definition_sha256"] == sha("world-definition/world-lab.json")
+          for key, path in (("snow_script_sha256","effects/cinematic_snow.gd"),("snow_shader_sha256","shaders/cinematic_snow.gdshader")):
+              assert info[key] == sha("weather-studio/addons/weather_studio/"+path) == sha("addons/weather_studio/"+path)
+          for name, digest in info["frames"].items():
+              p = root / name
+              assert sha(p) == digest, name
+              assert info["visible_flakes"][name] == (0 if name.startswith("clear") else 482), name
+              with Image.open(p) as im:
+                  assert im.size == (1280,720), name
+                  im.verify()
+          for i in range(1,4):
+              with Image.open(root/f"clear_{i}.png") as a, Image.open(root/f"snow_{i}.png") as b:
+                  assert ImageChops.difference(a.convert("RGB"),b.convert("RGB")).getbbox(), f"no visible change in view {i}"
+          (root/"receipt.json").write_text(json.dumps({"checkout":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"metadata_sha256":sha(root/"metadata.json"),"frame_count":len(expected)},indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: steps.world_lab_capture.outputs.captured == 'true'
+        with:
+          name: gotham-world-lab-snow-review
+          path: build/world-lab-snow/
+          if-no-files-found: error
+          retention-days: 14
       - name: Export signed debug APK
         if: github.event_name == 'workflow_dispatch' && (inputs.package_apk || inputs.profile == 'apk-release')
         shell: bash
