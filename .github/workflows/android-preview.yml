@@ -182,6 +182,7 @@ jobs:
       task_mode: ${{ steps.art_run.outputs.task_mode }}
       task_packages: ${{ steps.art_run.outputs.task_packages }}
       compiled_mode: ${{ steps.compiled_restore.outputs.hit }}
+      rq_reference: ${{ steps.rq_produce.outputs.run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -554,6 +555,53 @@ jobs:
             assets/generated/
           if-no-files-found: error
           retention-days: 14
+      - name: Restore Blender cache for explicit RQ reference experiment
+        if: (github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/component-integration' && hashFiles('docs/examples/rq01-request.json') != '') && steps.prepared_mode.outputs.enabled == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/blender
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
+      - name: Produce RQ01–03 shared reference and baked surface maps
+        id: rq_produce
+        if: github.event_name == 'pull_request' && github.repository == 'HakHakopyan/gotham-living-city' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/component-integration' && hashFiles('docs/examples/rq01-request.json') != ''
+        timeout-minutes: 18
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Explicit offline art experiment, not a prepared cache-miss fallback.
+          if ! command -v blender >/dev/null; then
+            bash tools/integration/provision_blender.sh
+          fi
+          mkdir -p build/rq-input
+          curl --fail --silent --show-error --location --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15420005961/zip" \
+            -o "$RUNNER_TEMP/rq-art.zip"
+          python3 - <<'PY'
+          import hashlib, json, pathlib, os, zipfile
+          root=pathlib.Path("build/rq-input")
+          request=json.loads(pathlib.Path("docs/examples/rq01-request.json").read_text())
+          assert request["artifact_id"]==15420005961 and request["scope"]=="rq01_03_diagnostic_only"
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"])/"rq-art.zip") as z:
+              for name in ("old_01.glb","manifest.json","source-commit.txt"):
+                  assert z.namelist().count(name)==1 and z.getinfo(name).file_size<25*1024*1024
+                  (root/name).write_bytes(z.read(name))
+          assert (root/"source-commit.txt").read_text().strip()==request["source_sha"]
+          assert hashlib.sha256((root/"old_01.glb").read_bytes()).hexdigest()==request["glb_sha256"]
+          PY
+          # Existing materials have already been restored or produced and verified.
+          blender --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/build_rq_reference.py 2>&1 | tee "$RUNNER_TEMP/rq-blender.log"
+          test -s build/rq-reference/manifest.json
+          test -s build/rq-reference/reference.glb
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.rq_produce.outputs.run == 'true'
+        with:
+          name: gotham-rq-reference
+          path: build/rq-reference/
+          if-no-files-found: error
+          retention-days: 14
   apk:
     needs: [profile-plan, artwork]
     if: needs.profile-plan.outputs.profile != 'asset-build' && needs.profile-plan.outputs.profile != 'art-production'
@@ -874,6 +922,76 @@ jobs:
         with:
           name: gotham-world-lab-snow-review
           path: build/world-lab-snow/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/download-artifact@v4
+        if: needs.artwork.outputs.rq_reference == 'true'
+        with:
+          name: gotham-rq-reference
+          path: build/rq-transfer/
+      - name: Capture actual RQ Mobile and Forward+ comparison
+        if: needs.artwork.outputs.rq_reference == 'true'
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
+          test ! -e assets/generated/rq_reference
+          mkdir -p assets/generated/rq_reference build/rq-review
+          trap 'rm -rf assets/generated/rq_reference' EXIT
+          cp build/rq-transfer/reference.glb build/rq-transfer/manifest.json build/rq-transfer/RQ_*_ao.png build/rq-transfer/RQ_*_indirect.exr assets/generated/rq_reference/
+          godot --headless --editor --path . --import 2>&1 | tee "$RUNNER_TEMP/rq-import.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/rq-import.log"; then exit 1; fi
+          for renderer in mobile forward_plus; do
+            timeout 360 xvfb-run -a godot --path . --rendering-method "$renderer" --script res://tools/visual/capture_rq_reference.gd 2>&1 | tee "$RUNNER_TEMP/rq-$renderer.log"
+            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/rq-$renderer.log"; then exit 1; fi
+          done
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          from PIL import Image,ImageDraw,ImageChops,ImageStat
+          root=pathlib.Path("build")
+          manifest=json.loads((root/"rq-transfer/manifest.json").read_text())
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha(root/"rq-transfer/reference.glb")==manifest["shared_glb_sha256"]
+          assert set(manifest["frames"])=={"cycles_"+m+"_"+v+".png" for m in ("night","day") for v in ("street","diagonal")}|{"cycles_night_no_diffuse_bounce.png"}
+          for name,digest in manifest["frames"].items():
+              p=root/"rq-transfer"/name
+              assert sha(p)==digest
+              with Image.open(p) as im: assert im.size==(960,720); im.verify()
+          report={"scope":"rq01_03_diagnostic_only","shared_glb_sha256":manifest["shared_glb_sha256"],"car":manifest["car"],"renderers":{}}
+          expected={"night_street_"+c+".png" for c in ("baseline","ao","indirect","reflections","all","all_repeat")}|{"night_diagonal_all.png","day_street.png","day_diagonal.png"}
+          for mode in ("mobile","forward_plus"):
+              folder=root/("rq-godot-"+mode)
+              meta=json.loads((folder/"metadata.json").read_text())
+              assert meta["renderer"]==mode and meta["shared_glb_sha256"]==manifest["shared_glb_sha256"]
+              assert meta["manifest_sha256"]==sha(root/"rq-transfer/manifest.json")
+              assert set(meta["frames"])==expected
+              for name,digest in meta["frames"].items():
+                  assert sha(folder/name)==digest
+                  with Image.open(folder/name) as im: assert im.size==(960,720); im.verify()
+              def diff(a,b):
+                  with Image.open(folder/a) as x,Image.open(folder/b) as y:
+                      return sum(ImageStat.Stat(ImageChops.difference(x.convert("RGB"),y.convert("RGB"))).mean)/3
+              report["renderers"][mode]={"ablation_mean_rgb_delta":{c:diff("night_street_baseline.png","night_street_"+c+".png") for c in ("ao","indirect","reflections","all")},"repeat_delta":diff("night_street_all.png","night_street_all_repeat.png")}
+          sheet=Image.new("RGB",(1440,810),"#16191d")
+          draw=ImageDraw.Draw(sheet)
+          for row,(label,case) in enumerate((("Night","night"),("Day","day"))):
+              for col,mode in enumerate(("cycles","mobile","forward_plus")):
+                  path=(root/"rq-transfer"/("cycles_"+case+"_street.png")) if mode=="cycles" else (root/("rq-godot-"+mode)/(case+"_street"+("_all" if case=="night" else "")+".png"))
+                  im=Image.open(path).convert("RGB")
+                  im.thumbnail((468,351))
+                  x,y=col*480+6,row*405+32
+                  sheet.paste(im,(x,y))
+                  draw.text((x,y-20),label+" | "+mode,fill="white")
+          sheet.save(root/"rq-review/comparison.jpg",quality=94)
+          (root/"rq-review/metrics.json").write_text(json.dumps(report,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: needs.artwork.outputs.rq_reference == 'true'
+        with:
+          name: gotham-rq-real-render-comparison
+          path: |
+            build/rq-review/
+            build/rq-godot-mobile/
+            build/rq-godot-forward_plus/
           if-no-files-found: error
           retention-days: 14
       - name: Export signed debug APK
