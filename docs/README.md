@@ -27,3 +27,5 @@
 ## Актуальность
 
 Начинать с AGENTS, DEVELOPMENT_STAGES, DEVELOPMENT_LOG, STAGE_VALIDATION и нужного ICD. Обновлять журнал при существенном изменении; крупное решение — отдельный ADR. Статус приемки определяется последними подтверждёнными evidence и обязательными gates, а не зелёным CI. При конфликте критериев обратиться к владельцу. Историю не стирать. Различать run/attempt, HEAD и фактический checkout SHA.
+
+- Проект следующего архитектурного этапа (EC01, Proposed): [Recursive Asset Compiler ICD](RECURSIVE_ASSET_COMPILER.md).
