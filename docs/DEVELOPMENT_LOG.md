@@ -68,3 +68,6 @@ Owner authorized merge into feature/component-integration, PR #18, base 27ea10b4
 
 ### W-INT02 — World Definition design transfer (30.11.2026)
 Owner explicitly authorized selective transfer from PR #14 into PR #13. Base ec3cbb7a76cba79fecc1a1e91dfa38497400a36a; source c2d583b85856c9411dcb7d5ed0cef9e9cab59649. ADR-0013 and draft fixture only; existing layout, ADR-0014, component pins, CI, geometry and runtime unchanged. Fixture parsed, five unique entity IDs and old_01 dimensions/position and road alignment checked against canonical layout. No S02/N05 implementation; schema/resolver and coordinated ICD registration pending. Publish only after active integration CI finishes and base remains unchanged.
+
+### W03a — cinematic weather research (30.11.2026)
+Owner authorized transfer of 91d8f5767c7c7cedb813a28115cf23643c7eb38e onto 666af50373e7a52d250f9b6c34d08d36035e09df; preserve W-INT02. Weather 0.1.4-dev, isolated research only; see weather-studio/docs/ARCHITECTURE.md and ADR 0007. Actual candidate CI, repeat, video and mobile evidence pending. No root runtime, component pins, facade or S02 changes.

@@ -20,3 +20,8 @@ W02b: 60 s diagnostic cycle, 15 fps, 900 frames, 24h physical forcing, same host
 
 ## W-OPT02a — batch broadphase, 2026-11-30
 Base 666af503, detached candidate. Cache conservative world AABB once per synchronous snow step; reject disjoint segment bounds before local slab test. Preserve existing linear oracle, 32 proxy cap, physics stores and particle trajectories. Test 4000 seeded segments with rotated/scaled and moved proxies. Not a spatial index yet; CPU timings and clean CI pending. No central runtime activation.
+
+
+W03a: base ec3cbb7a76cba79fecc1a1e91dfa38497400a36a, PR #13, Weather research 0.1.4-dev. Owner rejected previous visuals. Three analytic GPU quad batches (804 maximum), procedural flake shapes and lamp weighting, slope/noise snow material, same physical state and unchanged reference capture; added separate 900-frame candidate and exact checkpoint comparison. ADR 0007. No root runtime changes. CI/real video/repeat/mobile pending. No performance claim. Next assess actual video, then improve camera-relative bounds, occlusion and silhouette snow only after evidence.
+
+W03a replay: preserve contact broadphase from b0164fa58438f0e4127fdd00b574e4dfc4694b68; candidate source 6913243acbf5dab28bbfd7003ad4cf304f9cc29f. Combined CI pending; no runtime activation.
