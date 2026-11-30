@@ -86,12 +86,14 @@ class ArchitectureTests(unittest.TestCase):
         self.assertLess(cells.count("c")/len(cells),.05)
         self.assertTrue(any(set(row)=={"."} for row in rows))
         self.assertTrue(any("wW" in row or "rW" in row for row in rows))
+        self.assertEqual(cells.count("B"),5)
+        self.assertEqual(cells.count("s"),3)
         self.assertEqual(build_geometry(),build_geometry())
 
     def test_n02_partition_glazing(self):
         from old_01_geometry import glazing_faces, PANE_STATES
         for side,expected in enumerate([(0,-1,0),(0,1,0),(-1,0,0),(1,0,0)]):
-            for code in ("w","r","W","c"):
+            for code in ("w","r","W","c","B","s"):
                 groups={}
                 glazing_faces(Architecture(23,25,groups),side,-1,1,1,3,PANE_STATES[code])
                 rects=[]
@@ -112,7 +114,10 @@ class ArchitectureTests(unittest.TestCase):
                         self.assertTrue(-1<=l<r<=1 and 1<=b<t<=3)
                         if label!="UnlitWindows":
                             lit_area+=(r-l)*(t-b)
-                self.assertEqual(len(rects),3)
+                self.assertEqual(len(rects),4 if code in ("B","s") else 3)
+                if code in ("B","s"):
+                    expected_area = 4*(1-PANE_STATES[code][2]-PANE_STATES[code][3])*(.5 if code=="s" else 1)
+                    self.assertAlmostEqual(lit_area,expected_area)
                 self.assertAlmostEqual(sum((r-l)*(t-b) for l,r,b,t in rects),4.0)
                 self.assertGreater(lit_area,0)
                 self.assertLess(lit_area,3.0)
@@ -122,6 +127,9 @@ class ArchitectureTests(unittest.TestCase):
                             self.assertLessEqual(min(r,R)-max(l,L),0)
         with self.assertRaises(ValueError):
             glazing_faces(Architecture(23,25,{}),0,-1,1,1,3,("WarmWindows","WarmWindows",1))
+        for lower in (-.1,.5,.8):
+            with self.assertRaises(ValueError):
+                glazing_faces(Architecture(23,25,{}),0,-1,1,1,3,("WarmWindows","WarmWindows",.5,lower))
 
 if __name__=="__main__":
     unittest.main()

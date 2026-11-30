@@ -1,17 +1,17 @@
-"""S01 N02: 1920s commercial masonry block, in meters; no Blender dependency."""
+"""S01 N04b: 1920s commercial masonry block, in meters; no Blender dependency."""
 from architecture import Architecture
 
 
 # Fixed late-night office occupancy, by facade and floor (bottom to top).
 # Each code describes one opening, not an independently randomized pane.
 OFFICE_OCCUPANCY = (
-    ("..wW...", "....rW.", ".wW....", ".......", "..rW...", ".....c."),
-    ("...rW.", "......", ".wW...", "....c.", "..wW..", "......"),
-    ("..wW..", "......", "....r.", ".wW...", "..W...", "..c..."),
-    ("....wW.", "..c....", ".......", ".wW....", "...rW..", ".....wr"),
+    ("..wB...", "....rW.", ".sW....", ".......", "..rB...", ".....c."),
+    ("...rW.", "......", ".wB...", "....c.", "..sW..", "......"),
+    ("..wB..", "......", "....r.", ".wW...", "..W...", "..c..."),
+    ("....wB.", "..c....", ".......", ".sW....", "...rW..", ".....wr"),
 )
 
-# Opaque approximation: a dark upper band and individually lit panes.
+# Opaque approximation: varied blind heights, lower interior silhouettes and individually lit panes.
 # No new materials, transparency, interior meshes or per-window runtime nodes.
 PANE_STATES = {
     ".": "UnlitWindows",
@@ -19,6 +19,9 @@ PANE_STATES = {
     "r": ("UnlitWindows", "WarmWindows", .38),
     "W": ("WarmWindows", "WarmWindows", .30),
     "c": ("CoolWindows", "UnlitWindows", .25),
+    # Partly lowered blinds and a lower desk/interior silhouette, not actual transparency.
+    "B": ("WarmWindows", "WarmWindows", .48, .16),
+    "s": ("WarmWindows", "UnlitWindows", .55, .12),
 }
 
 
@@ -29,15 +32,19 @@ def glazing_faces(arch, side, left, right, bottom, top, state):
     if isinstance(state, str):
         pane(state,left,right,bottom,top)
         return
-    left_label, right_label, shade = state
-    if not 0 < shade < 1:
+    left_label, right_label, shade = state[:3]
+    lower = state[3] if len(state) == 4 else 0.0
+    if len(state) not in (3, 4) or not 0 < shade < 1 or not 0 <= lower < 1-shade:
         raise ValueError("invalid glazing shade fraction")
     mid = (left+right)/2
     split = top-(top-bottom)*shade
+    sill = bottom+(top-bottom)*lower
     # Exactly partition the old glazing quad; no coplanar overlap or new depth.
-    pane(left_label,left,mid,bottom,split)
-    pane(right_label,mid,right,bottom,split)
+    pane(left_label,left,mid,sill,split)
+    pane(right_label,mid,right,sill,split)
     pane("UnlitWindows",left,right,split,top)
+    if lower > 0:
+        pane("UnlitWindows",left,right,bottom,sill)
 
 
 def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
