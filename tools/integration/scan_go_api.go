@@ -53,7 +53,7 @@ func main(){
       if (f.Name.Name!="main"&&ast.IsExported(y.Name.Name))||names[y.Name.Name]{put("type "+y.Name.Name,render(fs,y))}
      case *ast.ValueSpec:
       if f.Name.Name=="main"{continue}
-      for _,n:=range y.Names{if ast.IsExported(n.Name){put(x.Tok.String()+" "+n.Name.Name,render(fs,y))}}
+      for _,n:=range y.Names{if ast.IsExported(n.Name){put(x.Tok.String()+" "+n.Name,render(fs,y))}}
      }
     }
    }

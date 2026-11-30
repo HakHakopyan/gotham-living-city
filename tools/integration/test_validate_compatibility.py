@@ -1,7 +1,10 @@
 import tempfile
+import json
+import os
+import subprocess
 import unittest
 from pathlib import Path
-from validate_compatibility import compare, breaking_bump, downstream, schema_shape, check_migration, sha
+from validate_compatibility import compare, breaking_bump, downstream, schema_shape, check_migration, sha, ROOT
 
 
 class CompatibilityTests(unittest.TestCase):
@@ -56,3 +59,17 @@ class CompatibilityTests(unittest.TestCase):
             self.assertIsNone(check_migration(change, [migration], old_c, new_c, old_u, new_u, root))
             new_u["core.sdk"]["version"] = "0.1.0"
             self.assertIn("dependent", check_migration(change, [migration], old_c, new_c, old_u, new_u, root))
+
+    def test_actual_go_scanner(self):
+        # Exercise the actual helper, including exported const/var AST identifiers.
+        source = 'package grac\nconst Max = 4\nvar Limit = 2\ntype Mesh struct { Size int `json:"size"` }\nfunc (m *Mesh) Export() int {return m.Size}\nfunc New() Mesh{return Mesh{}}\n'
+        env = dict(os.environ, GOPROXY="off", GOSUMDB="off", GOTOOLCHAIN="local")
+        out = subprocess.check_output(
+            ["go", "run", str(ROOT / "tools/integration/scan_go_api.go")],
+            cwd=ROOT, env=env,
+            input=json.dumps({"Files": {"sdk/grac/a.go": source}, "PrivateTypes": []}).encode(),
+        )
+        self.assertEqual(set(json.loads(out)), {
+            "sdk/grac:const Max", "sdk/grac:var Limit", "sdk/grac:type Mesh",
+            "sdk/grac:method Mesh.Export", "sdk/grac:func New",
+        })

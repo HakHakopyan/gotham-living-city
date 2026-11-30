@@ -190,3 +190,5 @@ Owner approved practical coarse-grained reusable modules instead of compulsory d
 
 ### DOC-05 — versioned compatibility enforcement (30.11.2026)
 DOC-04 confirmed on efc6bd2: SDK 46496231723, import-boundary artifact 15414501746, 35 Go / 18 Python / 25 Godot files PASS; all four PR checks green. Owner approved DOC-05. Added ADR-0033, pinned verified baseline and previous-head comparison, Go AST declaration scanner, conservative JSON schema and actual task IO comparison, exact migration declarations and version/dependent pin rules, tests and SDK CI report. No runtime/component lock change. Scope bounded static structure, not full semantic compatibility. New CI pending; next CP03/CP04 and EC17–EC19, no open-ended validator expansion.
+
+DOC-05a: fixed confirmed Go API helper compiler failure in SDK 46498687192; added executable smoke regression (see BUILD_TROUBLESHOOTING). Corrected local equivalent scanner tested; actual CI pending. CP03/CP04 remain next after successful validation.
