@@ -5,6 +5,7 @@ const WARMUP_FRAMES := 24
 const STABILITY_LIMIT := 0.5
 const PBR = preload("res://city/pbr_materials.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
+const SurfaceState = preload("res://engine/materials/surface_state.gd")
 const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
 
 func _initialize() -> void:
@@ -58,7 +59,7 @@ func _capture() -> void:
 	stage.add_child(building)
 	var entry_practical: SpotLight3D = HeroPractical.create(stage)
 	var glazing: Dictionary = HeroMaterials.bind(building)
-	var surfaces: Dictionary = HeroMaterials.bind_surfaces(building)
+	var surfaces: Dictionary = SurfaceState.bind(building, HeroMaterials.surface_bindings())
 	if surfaces.size() != 2:
 		_fail("Incomplete stone/metal surface bindings")
 		return
@@ -147,7 +148,7 @@ func _capture() -> void:
 		rim.light_energy = 0.28 if day else 0.42
 		# Only the primary directional light casts directional shadows.
 		rim.shadow_enabled = false
-		HeroMaterials.set_surface_wetness(surfaces, 0.0 if diagnostic else HeroMaterials.REFERENCE_WETNESS)
+		SurfaceState.set_wetness(surfaces, 0.0 if diagnostic else HeroMaterials.REFERENCE_WETNESS)
 		for node: Variant in overrides:
 			var mesh := node as MeshInstance3D
 			mesh.material_override = clay if mode == "a_geometry" else overrides[node]
@@ -238,7 +239,7 @@ func _capture() -> void:
 				var surface_evidence: Dictionary = {}
 				for surface_sample: String in ["surface_dry", "surface_recheck"]:
 					var sample_wetness: float = 0.0 if surface_sample == "surface_dry" else HeroMaterials.REFERENCE_WETNESS
-					HeroMaterials.set_surface_wetness(surfaces, sample_wetness)
+					SurfaceState.set_wetness(surfaces, sample_wetness)
 					for frame: int in range(WARMUP_FRAMES):
 						await process_frame
 						await RenderingServer.frame_post_draw

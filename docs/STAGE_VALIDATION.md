@@ -249,3 +249,8 @@
 ### 30.11.2026 — N04a first CI failure / bounded corrective test patch
 - Exact SHA e29dd3ffde5a6786f604300db262afa0e456807c: Godot #148 (141651040452) and Android #99 (141650489550) fail the same `rain does not invent metallic stone` assertion. Artwork, SDK #38 and Lighting #34 pass; no actual surface-ab.png exists from #99 because engine_tests stopped before capture. See [BUILD_TROUBLESHOOTING](BUILD_TROUBLESHOOTING.md).
 - Corrective patch does not change rendering, geometry, material catalog or wetness. Use approximate tests for Godot PBR floats, including original coefficient preservation and saturating roughness. New result STATUS: CODE PATCH PREPARED; CI / clean repeat / physical images PENDING; S01 REWORK.
+
+### 30.11.2026 — ADR-0009 / source migration, independent branch
+- Base `e15f6e520eab06c4645bf1f98fb3dae2b5f8546f`, branch `feature/s01-universal-material-system`. #100 in_progress on feature/s01-cinematic-facade at branch creation. No changes to that branch, feature/component-integration or prod.
+- Common material ID → profile mapping and per-object runtime binding implemented; old_01 intended to remain numerically identical, needs actual Godot screenshots to confirm. Synthetic vehicle/kiosk mesh labels verify abstraction only; no new objects modelled.
+- Checks: profile schema/unknown IDs, Godot stone/metal and independent per-object wetness, central lock/registry pins. STATUS: CODE IMPLEMENTED / CI NOT_RUN / ACTUAL PNG NOT_INSPECTED / DEVICE NOT_RUN / S01 REWORK. Complete PR checks, clean repeat and visual/device acceptance before merge.
