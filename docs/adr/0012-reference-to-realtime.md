@@ -14,3 +14,6 @@
 Нужна фактическая визуальная оценка нейтрального и ночного Cycles кадра, проверка карты причин и отдельные mobile A/B эксперименты. Не создавать общий фреймворк вместо изображения. Сохранить A–E (ADR-0008), существующие бюджеты, gates, stable IDs и read-only координацию PR #13, #15–17. D/E только по факту реализации. Никаких новых production assets/компонентов в этом документационном изменении.
 ## Ссылки
 [ART_DIRECTION](../ART_DIRECTION.md), [ART_PIPELINE](../ART_PIPELINE.md), [COMPONENT_BOUNDARIES](../COMPONENT_BOUNDARIES.md), [DEVELOPMENT_LOG](../DEVELOPMENT_LOG.md), [PR #14](https://github.com/HakHakopyan/gotham-living-city/pull/14), [Performance by Design](https://github.com/HakHakopyan/gotham-living-city/pull/14#issuecomment-7271188090).
+
+## Owner clarification — architectural realism at city scale (30.11.2026)
+ART_DIRECTION §11 is the normative art/scale rule. Target 100–500k persistent building definitions, bounded visible resources, shared components and offline LOD. Numerical LOD ranges are hypotheses, not acceptance thresholds; no stage advancement, runtime streaming implementation or new component authorized. Validate cost and actual matched images independently. World Definition ADR-0013 remains the data contract.

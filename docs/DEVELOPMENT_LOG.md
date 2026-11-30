@@ -134,3 +134,6 @@
 
 ### R2R05 — public ground-floor commercial joinery
 30.11.2026 / PR #14 / base e22ee77dbdaa3dcc83a12edc3313ef1389e39974. After #116 actual visual review, prioritize human-scale geometry over another lighting experiment. Add reusable commercial_joinery for existing public bays, retain material groups and shell. Architecture 0.1.5 and downstream dependency pins updated; test bounds and group membership. Candidate CI, actual A/B/C comparison and repeat pending. S01 REWORK.
+
+### S01-25 — Architectural Realism and city-scale design
+30.11.2026 / PR #14 / base 51031f26470a8c672ed70530af44d81570d9c144. Owner explicitly rejects toy-like decorative overload and approves long-term city scale of hundreds of thousands of buildings. Extend ART_DIRECTION §11, AGENTS and ADR-0012; prefer restrained architecture, shared resources, offline LOD and bounded active zones. No changes to geometry, component pins, CI, existing budgets or gates. #118 artwork/engine evidence available; APK blocked by Maven HTTP 429 (see BUILD_TROUBLESHOOTING). Next S01 art iteration: compare matched day/night facade, simplify repetitive decorative accents where warranted; no S02 or streaming implementation. New doc SHA CI pending.

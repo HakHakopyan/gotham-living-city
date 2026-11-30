@@ -47,3 +47,6 @@ Before each art iteration follow the owner-approved [coordination rules in COMPO
 
 ## Reference-to-Realtime / Performance by Design
 Follow [ADR-0012](docs/adr/0012-reference-to-realtime.md) and ART_DIRECTION before art work. Build actual Cycles reference on the real asset, diagnose each visual gap, then transfer economical effects to Godot Mobile with matched evidence. Generalize algorithms, not individual recipes; no object-ID special cases in shared mechanisms. Preserve dynamic time/weather and existing budgets/gates; distinguish measured device cost from CI metrics. Coordinate material/geometry/weather work through current public contracts. Do not introduce a new registered component or infrastructure without separate integration approval.
+
+## Architectural Realism and city-scale design
+Follow ART_DIRECTION §11 on every art change: restrained, physically credible architecture; reusable components, LOD-compatible geometry, shared resources and measured cost. Long-term city size is not a device capacity claim. Preserve current S01 scope and budgets; do not implement later-stage streaming or duplicate World Definition/Weather Studio in PR #14.
