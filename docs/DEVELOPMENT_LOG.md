@@ -145,3 +145,6 @@ Base ee63fa3cbf82c73c429b07c2dda4edc198426076; PR #13. Immutable indexed pack, s
 
 ### EC07-U — centimetre contract
 Base c848727a570240854de28be3b43bc156e169e722; owner chose centimetres for city architecture. Migrated 87 draft definitions, dimensions, transforms, repeat vectors, primitive IDs and Mesh IR to cm; explicit units=cm, Mesh IR v2, recipe schema 2; retain fractional cm for exact legacy geometry and metres at export boundary. Core 0.1.19, World Definition 0.1.3. Tests updated, no production geometry changes; CI pending.
+
+### EC09 — separated Blender export and rendering
+Base 347ebcaeb5d2e936008cccadcc4e2acfa4e3bf99; PR #13. Shared legacy Blender adapter refactored into preparation, export, reference rendering and manifest functions, preserving its default production entry point and settings. New diagnostic bridge consumes GRAC Mesh IR centimetres, converts to metres at binding/export, saves separate model.blend and runs reference render independently. Render 0.1.5, quality 0.1.3, Core 0.1.20. No production GRAC promotion; actual legacy and new adapter equivalence pending.

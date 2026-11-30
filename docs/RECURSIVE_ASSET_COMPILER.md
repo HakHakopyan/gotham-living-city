@@ -102,3 +102,5 @@ AC02 is existing task-level diagnostic transport for materials/lab_blender/hero_
 
 ### EC07 unit decision (owner, 30.11.2026)
 Centimetres throughout new GRAC definitions, transforms, primitive dimensions and Mesh IR v2. No separate millimetre/micrometre offset. Catalog units=cm required; old draft schema without units is rejected, old mesh cache keys are invalidated by schema and generator source changes. Legacy Python and Godot remain in metres. Fractional centimetres preserve existing geometry; precision of the comparison oracle is not a new city unit. No change to world scale or appearance.
+
+EC09 adapter boundary: existing S01 Blender normal/UV/material/export and reference code shared by legacy entry and diagnostic grac_bridge.py. Diagnostic output isolated under build/grac-blender; export produces GLB + model.blend, render consumes model.blend. No Blender geometry generator invoked on diagnostic path. Do not promote until actual equivalence.

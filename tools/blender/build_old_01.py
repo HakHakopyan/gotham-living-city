@@ -1,4 +1,4 @@
-"""Build the first original architecture asset and its reference renders in Blender."""
+"""Shared S01 Blender export and reference-render adapter; legacy entry retained."""
 import bpy
 import bmesh
 import math
@@ -6,29 +6,15 @@ import json
 import hashlib
 from pathlib import Path
 from mathutils import Vector
-
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets" / "generated"
-ART = ROOT / "build" / "artwork"
-OUT.mkdir(parents=True, exist_ok=True)
-ART.mkdir(parents=True, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-scene.unit_settings.system = "METRIC"
-W, D, H = 23.0, 25.0, 29.0  # old_01 canonical dimensions; checked in Godot CI
-groups = {}
-model = []
-
 import sys
+ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
-
-mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
-
-from old_01_geometry import build_geometry
-groups=build_geometry(W,D,H)
+W,D,H=23.0,25.0,29.0
+VIEWS=[((46,-62,21),(0,0,21)),((0,-34,5),(0,-10,11)),((-48,53,35),(0,0,22))]
 
 def mesh_object(name, verts, faces, mat):
+    scene=bpy.context.scene
     tile_u,tile_v=catalog["materials"][catalog["bindings"][name]]["tile_m"]
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
@@ -57,89 +43,118 @@ def mesh_object(name, verts, faces, mat):
     mesh.materials.append(mat)
     return obj
 
-for name,(verts,faces) in groups.items():
-    model.append(mesh_object(name,verts,faces,mats[name]))
 
-# Export only the mobile asset (no render camera/lights/ground).
-bpy.ops.object.select_all(action="DESELECT")
-for obj in model:
-    obj.select_set(True)
-bpy.context.view_layer.objects.active=model[0]
-target=OUT/"old_01.glb"
-bpy.ops.export_scene.gltf(filepath=str(target),export_format="GLB",use_selection=True,export_yup=True,export_apply=True,export_cameras=False,export_lights=False)
-if not target.is_file():
-    raise RuntimeError("GLB export missing")
+def prepare_model(groups):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.unit_settings.system="METRIC"
+    mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
+    model=[]
+    for name,(verts,faces) in groups.items():
+        model.append(mesh_object(name,verts,faces,mats[name]))
+    return model,mats
 
-# Reference art: the same model, with offline lights and a ground plane.
-ground_mat=catalog_material("asphalt_reference_01")
-bpy.ops.mesh.primitive_plane_add(size=150,location=(0,0,0))
-ground=bpy.context.object
-ground.data.materials.append(ground_mat)
-for face in ground.data.polygons:
-    for li in face.loop_indices:
-        v=ground.data.vertices[ground.data.loops[li].vertex_index].co
-        ground.data.uv_layers.active.data[li].uv=(v.x/3.0,v.y/3.0)
-def aim(obj,target):
-    obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
-def area(name,loc,watts,color,size,target):
-    data=bpy.data.lights.new(name,"AREA")
-    data.energy=watts
-    data.color=color
-    data.shape="DISK"
-    data.size=size
-    obj=bpy.data.objects.new(name,data)
-    scene.collection.objects.link(obj)
-    obj.location=loc
-    aim(obj,target)
-    return obj
-key=area("Moon key",(25,-30,45),28000,(0.50,0.65,1.0),22,(0,0,14))
-fill=area("Warm street",(-10,-19,8),3500,(1.0,0.56,0.30),5,(0,0,7))
-rim=area("Rim",(-28,15,28),16000,(0.42,0.62,1.0),12,(0,0,17))
-world=bpy.data.worlds.new("Overcast")
-scene.world=world
-world.use_nodes=True
-world.node_tree.nodes["Background"].inputs[0].default_value=(0.10,0.14,0.22,1)
-world.node_tree.nodes["Background"].inputs[1].default_value=0.25
-cam_data=bpy.data.cameras.new("Reference camera")
-cam=bpy.data.objects.new("Reference camera",cam_data)
-scene.collection.objects.link(cam)
-VIEWS=[((46,-62,21),(0,0,21)),((0,-34,5),(0,-10,11)),((-48,53,35),(0,0,22))]
-cam.location=VIEWS[0][0]
-aim(cam,VIEWS[0][1])
-cam_data.sensor_fit="VERTICAL"
-cam_data.sensor_height=32
-cam_data.lens=35
-scene.camera=cam
-scene.render.engine="CYCLES"
-scene.cycles.device="CPU"
-scene.cycles.samples=24
-scene.cycles.seed=19
-scene.cycles.use_denoising=True
-scene.render.resolution_x=720
-scene.render.resolution_y=960
-scene.render.resolution_percentage=100
-scene.render.image_settings.file_format="PNG"
-scene.render.filepath=str(ART/"night.png")
-scene.view_settings.view_transform="AgX"
-bpy.ops.wm.save_as_mainfile(filepath=str(ART/"old_01.blend"))
-for i,(position,look) in enumerate(VIEWS):
-    cam.location=position
-    aim(cam,look)
-    scene.render.filepath=str(ART/("night.png" if i==0 else f"night_{i+1}.png"))
-    bpy.ops.render.render(write_still=True)
-key.data.color=(0.90,0.95,1.0)
-key.data.energy=65000
-fill.data.energy=0
-rim.data.energy=10000
-world.node_tree.nodes["Background"].inputs[1].default_value=0.8
-for name in ["WarmWindows","CoolWindows"]:
-    mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=0.0
-for i,(position,look) in enumerate(VIEWS):
-    cam.location=position
-    aim(cam,look)
-    scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
-    bpy.ops.render.render(write_still=True)
+def export_model(model,target):
+    # Export only the mobile asset (no render camera/lights/ground).
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in model:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active=model[0]
+    target=Path(target)
+    bpy.ops.export_scene.gltf(filepath=str(target),export_format="GLB",use_selection=True,export_yup=True,export_apply=True,export_cameras=False,export_lights=False)
+    if not target.is_file():
+        raise RuntimeError("GLB export missing")
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r4","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
-(OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
-print("S01 asset and six reference renders completed")
+def reference_render(art,mats):
+    scene=bpy.context.scene
+    art=Path(art)
+    art.mkdir(parents=True,exist_ok=True)
+    # Reference art: the same model, with offline lights and a ground plane.
+    ground_mat=catalog_material("asphalt_reference_01")
+    bpy.ops.mesh.primitive_plane_add(size=150,location=(0,0,0))
+    ground=bpy.context.object
+    ground.data.materials.append(ground_mat)
+    for face in ground.data.polygons:
+        for li in face.loop_indices:
+            v=ground.data.vertices[ground.data.loops[li].vertex_index].co
+            ground.data.uv_layers.active.data[li].uv=(v.x/3.0,v.y/3.0)
+    def aim(obj,target):
+        obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
+    def area(name,loc,watts,color,size,target):
+        data=bpy.data.lights.new(name,"AREA")
+        data.energy=watts
+        data.color=color
+        data.shape="DISK"
+        data.size=size
+        obj=bpy.data.objects.new(name,data)
+        scene.collection.objects.link(obj)
+        obj.location=loc
+        aim(obj,target)
+        return obj
+    key=area("Moon key",(25,-30,45),28000,(0.50,0.65,1.0),22,(0,0,14))
+    fill=area("Warm street",(-10,-19,8),3500,(1.0,0.56,0.30),5,(0,0,7))
+    rim=area("Rim",(-28,15,28),16000,(0.42,0.62,1.0),12,(0,0,17))
+    world=bpy.data.worlds.new("Overcast")
+    scene.world=world
+    world.use_nodes=True
+    world.node_tree.nodes["Background"].inputs[0].default_value=(0.10,0.14,0.22,1)
+    world.node_tree.nodes["Background"].inputs[1].default_value=0.25
+    cam_data=bpy.data.cameras.new("Reference camera")
+    cam=bpy.data.objects.new("Reference camera",cam_data)
+    scene.collection.objects.link(cam)
+    cam.location=VIEWS[0][0]
+    aim(cam,VIEWS[0][1])
+    cam_data.sensor_fit="VERTICAL"
+    cam_data.sensor_height=32
+    cam_data.lens=35
+    scene.camera=cam
+    scene.render.engine="CYCLES"
+    scene.cycles.device="CPU"
+    scene.cycles.samples=24
+    scene.cycles.seed=19
+    scene.cycles.use_denoising=True
+    scene.render.resolution_x=720
+    scene.render.resolution_y=960
+    scene.render.resolution_percentage=100
+    scene.render.image_settings.file_format="PNG"
+    scene.render.filepath=str(art/"night.png")
+    scene.view_settings.view_transform="AgX"
+    bpy.ops.wm.save_as_mainfile(filepath=str(art/"old_01.blend"))
+    for i,(position,look) in enumerate(VIEWS):
+        cam.location=position
+        aim(cam,look)
+        scene.render.filepath=str(art/("night.png" if i==0 else f"night_{i+1}.png"))
+        bpy.ops.render.render(write_still=True)
+    key.data.color=(0.90,0.95,1.0)
+    key.data.energy=65000
+    fill.data.energy=0
+    rim.data.energy=10000
+    world.node_tree.nodes["Background"].inputs[1].default_value=0.8
+    for name in ["WarmWindows","CoolWindows"]:
+        mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=0.0
+    for i,(position,look) in enumerate(VIEWS):
+        cam.location=position
+        aim(cam,look)
+        scene.render.filepath=str(art/("day.png" if i==0 else f"day_{i+1}.png"))
+        bpy.ops.render.render(write_still=True)
+
+def write_manifest(out,target,source):
+    out=Path(out)
+    target=Path(target)
+    manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":source,"catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((ROOT/"assets/generated/material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r4","views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+    (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+
+def main():
+    from old_01_geometry import build_geometry
+    out=ROOT/"assets/generated"
+    art=ROOT/"build/artwork"
+    out.mkdir(parents=True,exist_ok=True)
+    art.mkdir(parents=True,exist_ok=True)
+    model,mats=prepare_model(build_geometry(W,D,H))
+    target=out/"old_01.glb"
+    export_model(model,target)
+    reference_render(art,mats)
+    write_manifest(out,target,"tools/blender/build_old_01.py")
+    print("S01 asset and six reference renders completed")
+
+if __name__=="__main__":
+    main()
