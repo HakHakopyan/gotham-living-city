@@ -56,7 +56,7 @@ jobs:
           godot=Godot_v4.5.1-stable_linux.x86_64
           "$godot" --version
           "$godot" --headless --path weather-studio --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/weather-evidence/import.log"
-          for test in test_weather test_component_sdk test_weather_surface test_surface_memory test_contact_grid; do
+          for test in test_weather test_component_sdk test_weather_surface test_surface_memory test_contact_grid test_cinematic_snow; do
             timeout 90 "$godot" --headless --path weather-studio --script "res://tests/$test.gd" 2>&1 | tee "$RUNNER_TEMP/weather-evidence/$test.log"
           done
           grep -q 'Weather reference tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather.log"
@@ -65,6 +65,7 @@ jobs:
           /usr/bin/python3 weather-studio/tests/test_surface_aggregation.py
           /usr/bin/python3 weather-studio/tests/test_asset_surface_handoff.py
           grep -q 'Weather contact grid tests PASS' "$RUNNER_TEMP/weather-evidence/test_contact_grid.log"
+          grep -q 'Cinematic snow budget tests PASS' "$RUNNER_TEMP/weather-evidence/test_cinematic_snow.log"
           grep -q 'Weather surface memory tests PASS' "$RUNNER_TEMP/weather-evidence/test_surface_memory.log"
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$RUNNER_TEMP/weather-evidence/"*.log; then exit 1; fi
       - name: Blender GLB surface roundtrip

@@ -1,8 +1,9 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 uniform float clock_seconds = 0.0;
-uniform float intensity : hint_range(0.0,1.0) = 0.75;
-uniform vec3 wind_mps = vec3(0.35,0.0,0.12);
+uniform vec2 wind_offset_m = vec2(0.0);
+uniform vec3 volume_origin = vec3(0.0);
+uniform vec3 phase_origin = vec3(0.0);
 uniform vec3 lamp_position = vec3(1.7,4.0,-2.0);
 uniform vec3 lamp_color : source_color = vec3(1.0,0.74,0.42);
 uniform float layer_index = 1.0;
@@ -12,14 +13,14 @@ varying float selected;
 void vertex() {
     vec4 r = INSTANCE_CUSTOM;
     float t = clock_seconds;
-    vec3 origin = MODEL_MATRIX[3].xyz;
+    vec3 origin = MODEL_MATRIX[3].xyz - volume_origin + phase_origin;
     float speed = mix(0.42,1.15,r.y);
-    vec3 p = origin + vec3(wind_mps.x*t + 0.42*sin(t*1.1+r.x*31.4), -speed*t, wind_mps.z*t+0.28*cos(t*0.9+r.z*31.4));
-    p.x = mod(p.x+8.0,16.0)-8.0;
-    p.y = mod(p.y,9.0);
+    vec3 p = origin + vec3(wind_offset_m.x + 0.42*sin(t*1.1+r.x*31.4), -speed*t, wind_offset_m.y+0.28*cos(t*0.9+r.z*31.4));
+    p.x = volume_origin.x + mod(p.x-volume_origin.x+8.0,16.0)-8.0;
+    p.y = volume_origin.y + mod(p.y-volume_origin.y,9.0);
     float zmin = mix(-3.0,-24.0,layer_index*0.5);
     float span = mix(9.0,19.0,layer_index*0.5);
-    p.z = zmin + mod(p.z-zmin,span);
+    p.z = volume_origin.z + zmin + mod(p.z-volume_origin.z-zmin,span);
     vec3 center = (VIEW_MATRIX*vec4(p,1.0)).xyz;
     float size = mix(0.045,0.12,r.z);
     if (layer_index < 0.5) { size *= 2.4; }
@@ -31,7 +32,10 @@ void vertex() {
     VERTEX = center + vec3(q,0.0);
     flake_seed = r.x;
     light_factor = 1.0/(1.0+0.19*dot(p-lamp_position,p-lamp_position));
-    selected = step(r.w,intensity) * smoothstep(0.3,1.0,-center.z);
+    vec3 local_p = p-volume_origin;
+    float edge_fade = smoothstep(0.0,0.65,8.0-abs(local_p.x)) * smoothstep(0.0,0.65,min(local_p.y,9.0-local_p.y));
+    edge_fade *= smoothstep(0.0,0.65,min(local_p.z-zmin,zmin+span-local_p.z));
+    selected = edge_fade * smoothstep(0.3,1.0,-center.z);
 }
 void fragment() {
     vec2 p = (UV-0.5)*2.0;
