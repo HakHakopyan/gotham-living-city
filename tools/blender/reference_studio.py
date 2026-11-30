@@ -338,3 +338,55 @@ def apply_reference_finishes(batches):
         raise ValueError("no reference finish batches")
     return {"seed": FINISH_SEED, "span_limit_m": FINISH_SPAN_LIMIT_M,
             "profiles": FINISHES, "batches": reports}
+
+
+# R2R10: ground-contact soiling is a spatial reference derivative, not a catalog change.
+def ground_soiling_profile(ground_z, height_m, min_factor, noise_scale):
+    """Bounded world-space splash/capillary zone on explicitly supplied materials."""
+    if not all(isfinite(x) for x in (ground_z, height_m, min_factor, noise_scale)):
+        raise ValueError("nonfinite ground soiling parameters")
+    if not 0.1 <= height_m <= 3.0 or not 0.5 <= min_factor <= 1.0 or not 0.1 <= noise_scale <= 5.0:
+        raise ValueError("ground soiling outside candidate range")
+    return {"ground_z": ground_z, "height_m": height_m,
+            "min_factor": min_factor, "noise_scale_per_m": noise_scale}
+
+
+def apply_ground_soiling(materials, ground_z, height_m, min_factor, noise_scale):
+    """Multiply existing PBR color near grade; retain roughness, normals and UVs.
+
+    Must run after GLB export and finish variants. The world-position ramp is
+    continuous across masonry/stone elements; noise only modulates its strength.
+    Above the splash zone the multiplier is exactly one.
+    """
+    p = ground_soiling_profile(ground_z, height_m, min_factor, noise_scale)
+    unique = {mat.name: mat for mat in materials}
+    if not unique:
+        raise ValueError("no ground soiling materials")
+    for mat in unique.values():
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        color = nodes["Principled BSDF"].inputs["Base Color"]
+        if len(color.links) != 1:
+            raise ValueError("ground soiling needs an existing PBR color source")
+        source = color.links[0].from_socket
+        geometry = nodes.new("ShaderNodeNewGeometry")
+        split = nodes.new("ShaderNodeSeparateXYZ")
+        height = nodes.new("ShaderNodeMapRange")
+        height.clamp = True
+        height.interpolation_type = "SMOOTHSTEP"
+        height.inputs["From Min"].default_value = ground_z
+        height.inputs["From Max"].default_value = ground_z + height_m
+        height.inputs["To Min"].default_value = min_factor
+        height.inputs["To Max"].default_value = 1.0
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = noise_scale
+        noise.inputs["Detail"].default_value = 1.5
+        blend = nodes.new("ShaderNodeMixRGB")
+        blend.blend_type = "MULTIPLY"
+        links.new(geometry.outputs["Position"], split.inputs["Vector"])
+        links.new(split.outputs["Z"], height.inputs["Value"])
+        links.new(geometry.outputs["Position"], noise.inputs["Vector"])
+        links.new(noise.outputs["Fac"], blend.inputs[0])
+        links.new(source, blend.inputs[1])
+        links.new(height.outputs["Result"], blend.inputs[2])
+        links.new(blend.outputs[0], color)
+    return {**p, "materials": sorted(unique), "offline_only": True}

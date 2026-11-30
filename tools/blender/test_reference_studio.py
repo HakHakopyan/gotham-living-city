@@ -159,3 +159,24 @@ class ReferenceDepthTests(unittest.TestCase):
                     self.assertAlmostEqual(a,b)
             with self.assertRaises(ValueError):
                 inset_face(points,normal,depth,.27)
+
+
+class GroundSoilingTests(unittest.TestCase):
+    def test_bounded_spatial_profile(self):
+        from reference_studio import ground_soiling_profile
+        p = ground_soiling_profile(0.0, 1.8, .65, .8)
+        self.assertEqual(p, {"ground_z": 0.0, "height_m": 1.8,
+                             "min_factor": .65, "noise_scale_per_m": .8})
+        shifted = ground_soiling_profile(12.0, 1.8, .65, .8)
+        self.assertEqual(shifted["ground_z"], 12.0)
+        self.assertEqual(shifted["height_m"], p["height_m"])
+
+    def test_rejects_nonphysical_or_nonfinite_profile(self):
+        from reference_studio import ground_soiling_profile, apply_ground_soiling
+        for args in ((0,0,.65,.8),(0,4,.65,.8),(0,1.8,.49,.8),
+                     (0,1.8,1.1,.8),(0,1.8,.65,0),
+                     (float("nan"),1.8,.65,.8),(0,1.8,.65,float("inf"))):
+            with self.assertRaises(ValueError):
+                ground_soiling_profile(*args)
+        with self.assertRaises(ValueError):
+            apply_ground_soiling([],0,1.8,.65,.8)
