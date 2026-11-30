@@ -590,8 +590,11 @@ jobs:
           assert (root/"source-commit.txt").read_text().strip()==request["source_sha"]
           assert hashlib.sha256((root/"old_01.glb").read_bytes()).hexdigest()==request["glb_sha256"]
           PY
+          # GITHUB_PATH takes effect only at the next Actions step; use the verified executable now.
+          blender_bin="$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64/blender"
+          test -x "$blender_bin"
           # Existing materials have already been restored or produced and verified.
-          blender --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/build_rq_reference.py 2>&1 | tee "$RUNNER_TEMP/rq-blender.log"
+          "$blender_bin" --background --factory-startup --threads 4 --python-exit-code 1 --python tools/blender/build_rq_reference.py 2>&1 | tee "$RUNNER_TEMP/rq-blender.log"
           test -s build/rq-reference/manifest.json
           test -s build/rq-reference/reference.glb
           echo "run=true" >> "$GITHUB_OUTPUT"

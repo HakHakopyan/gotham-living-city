@@ -212,3 +212,6 @@ Owner explicitly authorized implementation, no EC20/load tests. DOC-05a SDK 4650
 
 ### RQ01–03 — first large graphics experiment
 01.12.2026 / PR #13 / base 1b607eff1791f86c88cdf9e24d6a615972cc9735. Owner approved combining RQ01–03. Reuse exact art GLB from PR14 (source db7f0d5, artifact 15420005961, SHA 8fa76545…), no old castle geometry. Actual street surface UV2, wet roughness map, localized entrance glass and motivated light, Cycles indirect/AO bakes for two surfaces; Mobile/Forward+ shared GLB with independent effects and frame hashes. Licensed car candidate may be unavailable; no fake primitive replacement or production asset promotion. Existing workflow opt-in diagnostic only, normal engine checks retained. No actual new renders, confirmed bakes, device metrics or art acceptance yet. S01 REWORK.
+
+### RQ01–03a — same-step Blender invocation repair
+01.12.2026 / PR #13 / base 3c925acdcb7f3f8fea9a8ef3f2c95c8e45a12c05. SDK #113, Godot #230 and packages #25 PASS; RQ artwork #181 failed before rendering with exit 127 after successful provisioning. Use absolute verified Blender binary; no scene or architecture changes. Preserve active Lighting CI before publication. New frames pending.

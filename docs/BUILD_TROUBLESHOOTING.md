@@ -191,3 +191,6 @@ SDK run 46447683012 job 141949369545 and integration run 46447683076 job 1419493
 
 ### 01.12.2026 — SDK #107 World Lab import boundary
 [SDK #107](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46512913509/job/142180723956), head 293ea035d52711eb88b929221bc1c2a66ff1b67c. Exact error: `undeclared component dependency render -> world_definition (world-definition/world-lab.json)` at tools/visual/capture_world_lab.gd:75. The diagnostic reads the fixture to record its SHA. Declare direct component and unit dependencies and update dependent versions; preserve validator. Verification pending fresh CI.
+
+### 01.12.2026 — RQ01–03 producer #181
+[Run 46526484756](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46526484756/job/142228906373), head 3c925acdcb7f3f8fea9a8ef3f2c95c8e45a12c05. Blender cache verification/extraction and pinned art input checks passed; same step then failed with `blender: command not found` (127). Provisioning appends to GITHUB_PATH, which is applied only to subsequent steps. Invoke the exact verified executable under RUNNER_TEMP after checking executable bit. No asset, lighting, renderer, or validation changes. No frames produced on failed run; next CI verification pending.
