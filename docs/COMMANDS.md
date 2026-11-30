@@ -74,3 +74,16 @@ build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-impor
 `gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
 
 Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup. Only the approved cache-only scope can skip graphics after exact baseline proof. Prepared consumer blocks on missing/invalid package; ordinary mixed PR and APK still use fresh art. See [CURRENT_STATE](CURRENT_STATE.md).
+
+## Documentation validation
+
+From the repository root, after building the Go SDK:
+
+```sh
+mkdir -p build
+build/gotham-sdk ci profiles > build/ci-profiles.json
+python3 tools/integration/validate_docs.py --profiles build/ci-profiles.json --output build/documentation-validation.json
+python3 -m unittest discover -s tools/integration -p 'test_validate_docs.py'
+```
+
+No network, Blender or Godot. Stage newly added documents in Git before local validation; the CI checks the committed tracked inventory. The report lists each broken link/contract with a source path and, where applicable, a line number.

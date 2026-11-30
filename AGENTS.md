@@ -78,15 +78,20 @@ Go SDK owns profile selection before installing Blender/Godot. Asset Build only 
 
 Choose the smallest sufficient profile before provisioning tools:
 
+<!-- ci-profile-contract:start -->
 | Profile | When to use | Tools |
 | --- | --- | --- |
-| Asset Build | Definition, GRAC compiler/cache/assembly or GLB work; use for local compiler tests. Auto-skip heavy CI only for approved cache-only scope with unchanged geometry and cold/warm/import proof. | Go |
-| Art Production | Explicitly create or revise complex authored assets, bake textures or render new reference evidence. Outputs are candidates until integration passes. | Go + Blender |
-| Engine Integration | Runtime, GDScript, camera, lighting, weather, or changed prepared assets; validate real import and frames. Require verified prepared resources; missing dependency = BLOCKED_ASSET. | Go + Godot |
-| APK Release | Explicit APK/device/release request; retain all current clean acceptance and signing gates. Transitional fresh art gate remains until approved migration. | Go + Godot + Android SDK (+ Blender only for the current fresh art gate) |
-| FULL | Unknown/mixed impact, changed shared contracts, failed asset-only proof, mandatory acceptance or uncertain dependency closure. | Current full integration toolchain |
+| Asset Build (`asset-build`) | Definition, GRAC compiler/cache/assembly or GLB work; use for local compiler tests. Auto-skip heavy CI only for approved cache-only scope with unchanged geometry and cold/warm/import proof. | `go` |
+| Art Production (`art-production`) | Explicitly create or revise complex authored assets, bake textures or render new reference evidence. Outputs are candidates until integration passes. | `go`, `blender` |
+| Engine Integration (`engine-integration`) | Runtime, GDScript, camera, lighting, weather, or changed prepared assets; validate real import and frames. Require verified prepared resources; missing dependency = BLOCKED_ASSET. | `go`, `godot` |
+| APK Release (`apk-release`) | Explicit APK/device/release request; retain all current clean acceptance and signing gates. Transitional fresh art gate remains until approved migration. | `go`, `blender`, `godot`, `android-sdk` |
+| FULL (`full`) | Unknown/mixed impact, changed shared contracts, failed asset-only proof, mandatory acceptance or uncertain dependency closure. | `go`, `blender`, `godot` |
+<!-- ci-profile-contract:end -->
 
 - Inspect exact committed diff and dependencies first; use `gotham ci route auto EXACT_BASE_SHA`. Do not bypass its conservative result: automatic narrowing currently covers approved cache-only changes, not all Go changes.
 - Do not install Blender or Godot for Asset Build. Never invoke Blender implicitly on a prepared-resource cache miss.
 - Do not build APK without an explicit request. Do not equate skipped checks with PASS.
 - Record chosen profile, reason, actual tool usage, validation and timing in the CI evidence; perform full clean/repeat validation before release.
+
+### Documentation validation (mandatory)
+Keep local Markdown links and the central ADR index valid; register every new ADR with its actual number/status. Update the marked CI profile table whenever the Go profile/tool contract changes. SDK CI checks these against the real CLI and workflow choices, without Blender/Godot. Use immutable commit links for retired files in historical records; retain chronological prose. See [documentation validation](docs/README.md#automatic-validation).

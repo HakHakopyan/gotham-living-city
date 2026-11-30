@@ -2,6 +2,8 @@ name: Gotham SDK checks
 on:
   pull_request:
     paths:
+      - '*.md'
+      - '**/*.md'
       - 'sdk/**'
       - 'world-definition/**'
       - 'docs/examples/world-definition-s01.json'
@@ -115,6 +117,18 @@ jobs:
           set -euo pipefail
           ./gotham ci profiles > ../build/grac-evidence/profiles.json
           ./gotham ci verify-asset | tee ../build/grac-evidence/asset-profile.json
+      - name: Validate documentation and live CI profile contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ../tools/integration/validate_docs.py --profiles ../build/grac-evidence/profiles.json --output ../build/documentation-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-documentation-validation
+          path: build/documentation-validation.json
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-sdk-plan-${{ matrix.os }}
