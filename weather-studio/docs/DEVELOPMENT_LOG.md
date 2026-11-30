@@ -1,2 +1,4 @@
 # Development log
 2026-11-30 W00/W01: owner approved independent weather research; base 27ea10b4cfd3e299de2c8aaf1ee0c04a79878ec7. Added standalone project and seeded bounded snow reference, neutral lamp scene and contract/repeat test. ADR 0001 records boundary. Validation PENDING; no engine run or rendered video claimed. Next: run Godot tests, capture actual frames/video, review flake shape and depth; then GPU implementation and compare mobile costs. No city or central changes.
+
+2026-11-30 W00-SDK01: base 8dbadc006f871a076ba9352662fb4a2cd906e0b9; SDK API major 1, explicit host lifecycle, visibility, time, quality fraction, event envelope, Weather adapter, duplicate/restart/pause tests. ADR 0002. Engine validation PENDING. No central changes; next run both tests and capture scene. Persistence, dependency DAG, GPU budget and subscriber isolation deferred.
