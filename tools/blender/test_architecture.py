@@ -149,5 +149,23 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             commercial_joinery(Architecture(23,25,{}),0,0,.3,1.0,3.8)
 
+    def test_restrained_piers(self):
+        from old_01_geometry import restrained_piers
+        for side in range(4):
+            groups={}
+            restrained_piers(Architecture(23,25,groups),side,[-3,0,3],public=side in (0,3))
+            if side in (0,3):
+                self.assertEqual(set(groups),{"Masonry"})
+                verts,faces=groups["Masonry"]
+                self.assertEqual(len(faces),12)
+                for x,y,z in verts:
+                    depth=-y-12.5 if side==0 else x-11.5
+                    self.assertLessEqual(depth,.131)
+                    self.assertGreaterEqual(depth,-.051)
+            else:
+                self.assertFalse(groups)
+        with self.assertRaises(ValueError):
+            restrained_piers(Architecture(23,25,{}),0,[1,0],public=True)
+
 if __name__=="__main__":
     unittest.main()

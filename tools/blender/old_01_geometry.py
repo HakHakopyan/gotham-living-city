@@ -110,6 +110,16 @@ def commercial_joinery(arch, side, u, bottom, width, height, entrance=False):
         fb("Stone", side, u, bottom + .045, width - .18, .09, .22, -.36)
 
 
+def restrained_piers(arch, side, columns, public=False):
+    """Shallow structural rhythm on public elevations; no applied capital ornaments."""
+    if side not in range(4) or any(b <= a for a,b in zip(columns,columns[1:])):
+        raise ValueError("invalid pier layout")
+    if not public:
+        return
+    for left,right in zip(columns,columns[1:]):
+        arch.facade_box("Masonry",side,(left+right)/2,15.28,.42,20.06,.18,.04)
+
+
 def build_geometry(W=23.0,D=25.0,H=29.0):
     groups={}
     arch=Architecture(W,D,groups)
@@ -153,10 +163,7 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             rectangular_row(arch,side,low,low+3.34,openings)
         # Narrower top-floor windows, vertical termination and shallow stone caps.
         rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
-        for left,right in zip(cols,cols[1:]):
-            u=(left+right)/2
-            fb("Masonry",side,u,15.28,.42,20.06,.30,.09)
-            fb("Stone",side,u,25.24,.57,.45,.43,.13)
+        restrained_piers(arch, side, cols, public=side in (0,3))
         # Flat parapet with stepped public-side center, no spires or pitched roof.
         length=(W if side<2 else D)-.90
         fb("Stone",side,0,28.76,length,.48,.36,-.18)

@@ -4,17 +4,17 @@
   "components": [
     {
       "id": "architecture",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e22ee77dbdaa3dcc83a12edc3313ef1389e39974"
+        "base_commit": "7fcabdded7b2408b455e6c0307b41816777c36c5"
       },
       "dependencies": {},
       "files": {
         "tools/blender/architecture.py": "6d397cb28696fafaa4f8b44ddca6c727265878c5",
-        "tools/blender/old_01_geometry.py": "75198b09fc90148012fb380892552f0f00831221",
-        "tools/blender/test_architecture.py": "0331ddea4fab47200657f5cc39a198032453f9de"
+        "tools/blender/old_01_geometry.py": "09a182b7215f34ed84e4369a0e92a9ad156d0b69",
+        "tools/blender/test_architecture.py": "9b493b005afd58051f4749ee2e3da58b737c2943"
       }
     },
     {
@@ -39,16 +39,16 @@
     },
     {
       "id": "render",
-      "version": "0.1.18",
+      "version": "0.1.19",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e22ee77dbdaa3dcc83a12edc3313ef1389e39974"
+        "base_commit": "7fcabdded7b2408b455e6c0307b41816777c36c5"
       },
       "dependencies": {
-        "architecture": "0.1.5",
+        "architecture": "0.1.6",
         "materials": "0.1.1",
-        "runtime": "0.1.7"
+        "runtime": "0.1.8"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -67,16 +67,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e22ee77dbdaa3dcc83a12edc3313ef1389e39974"
+        "base_commit": "7fcabdded7b2408b455e6c0307b41816777c36c5"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.18",
-        "runtime": "0.1.7"
+        "render": "0.1.19",
+        "runtime": "0.1.8"
       },
       "files": {
         "tests/preview_checks.gd": "88e666df37150c00064997c0aa050b6599f1d610",
@@ -90,18 +90,18 @@
     },
     {
       "id": "core",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e22ee77dbdaa3dcc83a12edc3313ef1389e39974"
+        "base_commit": "7fcabdded7b2408b455e6c0307b41816777c36c5"
       },
       "dependencies": {
-        "architecture": "0.1.5",
+        "architecture": "0.1.6",
         "materials": "0.1.1",
-        "render": "0.1.18",
-        "quality": "0.1.15",
-        "runtime": "0.1.7"
+        "render": "0.1.19",
+        "quality": "0.1.16",
+        "runtime": "0.1.8"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
@@ -116,15 +116,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e22ee77dbdaa3dcc83a12edc3313ef1389e39974"
+        "base_commit": "7fcabdded7b2408b455e6c0307b41816777c36c5"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "architecture": "0.1.5"
+        "architecture": "0.1.6"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",

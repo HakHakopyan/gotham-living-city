@@ -140,3 +140,6 @@
 
 ### S01-26 — propagate city-scale design to architecture and ownership
 30.11.2026 / PR #14 / base e323796cec83e63fc7443beaff7dd74fb9060a71. Owner requests architecture rules in addition to art direction. Add target flow and component boundaries to ARCHITECTURE/COMPONENT_BOUNDARIES; distinguish target from active ICD, preserve lock, geometry, runtime, gates and other branches. #120 active; prepare detached only until CI completes. Next: restrained facade candidate with matched A/B/C and measured geometry delta. No implementation or tests claimed.
+
+### S01-27 / R2R06 — restrained public piers
+30.11.2026 / PR #14 / base 7fcabdded7b2408b455e6c0307b41816777c36c5. Owner prioritizes architectural realism over ornament. Candidate removes repeated applied stone capitals and secondary-elevation piers, reduces public pier relief from 0.24 m to 0.13 m outward, preserves public ground-floor joinery, glazing, dimensions, material groups and roof silhouette. Reusable helper and regression test. Source triangle delta expected -384 (32 boxes removed ×12); actual GLB and matched A/B/C pending. Architecture 0.1.6, Runtime 0.1.8, Render 0.1.19, Quality 0.1.16, Core 0.1.18; dependency versions and changed blob pins updated. No new materials, runtime effects, workflow changes or stage advance. #120 active: detached preparation only; publish after CI and review, no S02.
