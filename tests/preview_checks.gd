@@ -7,6 +7,7 @@ const PBR = preload("res://city/pbr_materials.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
 const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
+const SurfaceState = preload("res://engine/materials/surface_state.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -70,7 +71,7 @@ func _initialize() -> void:
 		box.material = baseline
 		node.mesh = box
 		surface_root.add_child(node)
-	var surfaces: Dictionary = HeroMaterials.bind_surfaces(surface_root)
+	var surfaces: Dictionary = SurfaceState.bind(surface_root, HeroMaterials.surface_bindings())
 	_check(surfaces.size() == 2, "stone and metal retain separate material IDs")
 	if surfaces.size() == 2:
 		var stone: StandardMaterial3D = surfaces["Stone"]
@@ -79,18 +80,46 @@ func _initialize() -> void:
 		var dry_metal: float = metal.roughness
 		var stone_metallic_before: float = stone.metallic
 		var metal_metallic_before: float = metal.metallic
-		HeroMaterials.set_surface_wetness(surfaces, HeroMaterials.REFERENCE_WETNESS)
+		SurfaceState.set_wetness(surfaces, HeroMaterials.REFERENCE_WETNESS)
 		_check(stone.roughness < dry_stone and metal.roughness < dry_metal, "rain changes roughness separately")
 		# StandardMaterial3D stores PBR scalars with limited precision. Compare floats
 		# approximately, but require both original material coefficients to survive rain.
 		_check(is_zero_approx(stone.metallic) and is_equal_approx(metal.metallic, 0.6) and is_equal_approx(stone.metallic, stone_metallic_before) and is_equal_approx(metal.metallic, metal_metallic_before), "rain does not invent metallic stone")
 		_check(stone.albedo_color.r < 1.0 and metal.albedo_color.r < 1.0, "wet surfaces darken without a tint")
-		HeroMaterials.set_surface_wetness(surfaces, 0.0)
+		SurfaceState.set_wetness(surfaces, 0.0)
 		_check(is_equal_approx(stone.roughness, dry_stone) and is_equal_approx(metal.roughness, dry_metal), "dry material restoration")
 		_check(stone.albedo_color.is_equal_approx(Color.WHITE) and metal.albedo_color.is_equal_approx(Color.WHITE), "dry albedo restoration")
-		HeroMaterials.set_surface_wetness(surfaces, 2.0)
+		SurfaceState.set_wetness(surfaces, 2.0)
 		_check(is_equal_approx(stone.roughness, 0.55) and is_equal_approx(metal.roughness, 0.27), "bounded wetness")
 	surface_root.free()
+	# Same registered response reused by unrelated mesh names/objects:
+	# a vehicle panel and a kiosk frame, without creating either city object.
+	var sample_roots: Array[Node3D] = []
+	var sample_bindings: Array[Dictionary] = []
+	for mesh_name: String in ["VehicleBody", "KioskFrame"]:
+		var sample_root := Node3D.new()
+		var sample_mesh := MeshInstance3D.new()
+		sample_mesh.name = mesh_name
+		var sample_box := BoxMesh.new()
+		var sample_material := StandardMaterial3D.new()
+		sample_material.roughness = 0.48
+		sample_material.metallic = 0.6
+		sample_box.material = sample_material
+		sample_mesh.mesh = sample_box
+		sample_root.add_child(sample_mesh)
+		sample_roots.append(sample_root)
+		sample_bindings.append(SurfaceState.bind(sample_root, {mesh_name:"bronze_patinated_01"}))
+	_check(sample_bindings[0].size()==1 and sample_bindings[1].size()==1, "generic surface binding for unrelated objects")
+	if sample_bindings[0].size()==1 and sample_bindings[1].size()==1:
+		var vehicle_mat: StandardMaterial3D = sample_bindings[0]["VehicleBody"]
+		var kiosk_mat: StandardMaterial3D = sample_bindings[1]["KioskFrame"]
+		SurfaceState.set_wetness(sample_bindings[0], HeroMaterials.REFERENCE_WETNESS)
+		_check(vehicle_mat != kiosk_mat and vehicle_mat.roughness < kiosk_mat.roughness, "independent object wetness state")
+		_check(is_equal_approx(kiosk_mat.roughness,0.48) and is_equal_approx(kiosk_mat.metallic,0.6), "unmodified kiosk material")
+		SurfaceState.set_wetness(sample_bindings[0],0.0)
+		_check(is_equal_approx(vehicle_mat.roughness,kiosk_mat.roughness), "generic object dry restoration")
+	for sample_root: Node3D in sample_roots:
+		sample_root.free()
 	for b: Dictionary in second:
 		_check(not Profiles.profile(String(b["id"])).is_empty(), "stable architectural identity")
 	var skyline: Array[Dictionary] = Profiles.skyline()

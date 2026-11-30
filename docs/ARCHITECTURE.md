@@ -49,3 +49,15 @@ flowchart LR
     Q --> CI[Existing CI artifacts and manifest]
 ```
 Render управляет параметрами в одной импортированной сцене; Core декларирует файлы и порядок; Quality проверяет идентичность GLB/камер/нейтрального света, PNG, хеши, стабильность и формирует лист; Central CI публикует доказательства. A–C — первая реализация; D/E ещё не реализованы. Отдельные сервисы, режимы CLI и компоненты не нужны. Существующий runtime и продуктовые gates не меняются. [ADR-0008](adr/0008-layered-visual-evidence.md).
+
+## Universal Material State (ADR-0009)
+```mermaid
+flowchart TD
+    C[Materials catalog IDs] --> P[Material-specific wetness profiles]
+    P --> B[Runtime SurfaceState: explicit mesh-name binding]
+    B --> F[old_01 facade]
+    B --> V[Future vehicle or kiosk: registered materials]
+    B --> R[Godot renderer: existing PBR]
+    R --> Q[Quality: same-view dry/wet evidence]
+```
+Material IDs, source maps, profiles and licenses принадлежат materials; instance binding и влажность — runtime; сравнимые кадры — render/quality. Одна реализация для всех типов объектов; сейчас только S01 hero использует её в продукте. [ADR-0009](adr/0009-object-agnostic-material-state.md). Без новой географии и переноса на prod.

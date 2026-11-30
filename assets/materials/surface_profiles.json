@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "description": "Uniform S01 wet optical response by stable catalog material ID; no simulated flow, droplets, reflections or approval.",
+  "profiles": {
+    "limestone_neutral_01": {
+      "wet_albedo_factor": 0.78,
+      "wet_roughness": 0.55,
+      "wet_normal_factor": 0.72
+    },
+    "bronze_patinated_01": {
+      "wet_albedo_factor": 0.88,
+      "wet_roughness": 0.27,
+      "wet_normal_factor": 1
+    }
+  }
+}

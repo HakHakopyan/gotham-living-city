@@ -4,6 +4,7 @@ const Profiles = preload("res://city/architecture_profiles.gd")
 const Roofs = preload("res://city/landmark_roofs.gd")
 const PBR = preload("res://city/pbr_materials.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
+const SurfaceState = preload("res://engine/materials/surface_state.gd")
 const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
 const BLENDER_ASSET: String = "res://assets/generated/old_01.glb"
 
@@ -106,9 +107,11 @@ func _add_blender_building(parent: Node3D) -> void:
 	asset.name = "BlenderArchitecture"
 	parent.add_child(asset)
 	hero_glazing = HeroMaterials.bind(asset)
-	hero_surfaces = HeroMaterials.bind_surfaces(asset)
-	# Preview rain is always enabled; this is a fixed optical state, not weather simulation.
-	HeroMaterials.set_surface_wetness(hero_surfaces, HeroMaterials.REFERENCE_WETNESS)
+	hero_surfaces = SurfaceState.bind(asset, HeroMaterials.surface_bindings())
+	if hero_surfaces.size() != HeroMaterials.SURFACES.size():
+		push_error("Incomplete generic facade surface binding")
+	# Same fixed S01 rain reference as before; no city-wide weather simulation.
+	SurfaceState.set_wetness(hero_surfaces, HeroMaterials.REFERENCE_WETNESS)
 	hero_practical = HeroPractical.create(parent)
 
 func _register_pbr(target: MeshInstance3D, material: Material) -> void:

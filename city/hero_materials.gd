@@ -3,11 +3,10 @@ extends RefCounted
 const HERO_MANIFEST = "res://assets/generated/manifest.json"
 const CATALOG = "res://assets/materials/catalog.json"
 const LABELS: Array[String] = ["WarmWindows","CoolWindows","UnlitWindows"]
-# Local S01 rain/dry experiment: existing source texture maps and metalness stay intact.
+# Only the S01 asset-group mapping and capture reference live here.
+# General wetness coefficients/logic are in material profiles + SurfaceState.
 const SURFACES: Array[String] = ["Stone", "Metal"]
 const REFERENCE_WETNESS := 0.65
-const WET_ROUGHNESS := {"Stone": 0.55, "Metal": 0.27}
-const WET_DARKEN := {"Stone": 0.78, "Metal": 0.88}
 
 static func read_catalog() -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
@@ -53,47 +52,17 @@ static func bind(building: Node3D) -> Dictionary:
 		materials[label] = m
 	return materials
 
-static func bind_surfaces(building: Node3D) -> Dictionary:
-	var surfaces: Dictionary = {}
+static func surface_bindings() -> Dictionary:
 	var catalog: Dictionary = read_catalog()
-	if catalog.is_empty():
-		return surfaces
+	if catalog.is_empty() or not catalog.has("bindings"):
+		return {}
+	var bindings: Dictionary = {}
 	for label: String in SURFACES:
-		var mesh := building.find_child(label, true, false) as MeshInstance3D
-		if mesh == null:
-			push_error("Missing hero surface group: " + label)
-			continue
-		var original := mesh.get_active_material(0) as StandardMaterial3D
-		if original == null:
-			push_error("Unsupported hero surface material: " + label)
-			continue
-		var mat := original.duplicate() as StandardMaterial3D
-		mat.set_meta("gotham_material_id", String(catalog["bindings"][label]))
-		mat.set_meta("gotham_dry_albedo", mat.albedo_color)
-		mat.set_meta("gotham_dry_roughness", mat.roughness)
-		mat.set_meta("gotham_dry_normal", mat.normal_scale)
-		mesh.material_override = mat
-		surfaces[label] = mat
-	set_surface_wetness(surfaces, 0.0)
-	return surfaces
-
-static func set_surface_wetness(surfaces: Dictionary, wetness: float) -> void:
-	if not is_finite(wetness):
-		push_error("Invalid surface wetness")
-		return
-	var amount: float = clampf(wetness, 0.0, 1.0)
-	for label: String in SURFACES:
-		if not surfaces.has(label):
-			continue
-		var mat: StandardMaterial3D = surfaces[label]
-		var dry_color: Color = mat.get_meta("gotham_dry_albedo")
-		var darkening: float = float(WET_DARKEN[label])
-		var wet_color := Color(dry_color.r * darkening, dry_color.g * darkening, dry_color.b * darkening, dry_color.a)
-		mat.albedo_color = dry_color.lerp(wet_color, amount)
-		mat.roughness = lerpf(float(mat.get_meta("gotham_dry_roughness")), float(WET_ROUGHNESS[label]), amount)
-		var dry_normal: float = float(mat.get_meta("gotham_dry_normal"))
-		# Water fills fine stone pores; it cannot turn limestone into a metal.
-		mat.normal_scale = lerpf(dry_normal, dry_normal * (0.72 if label == "Stone" else 1.0), amount)
+		if not catalog["bindings"].has(label):
+			push_error("Missing facade material binding: " + label)
+			return {}
+		bindings[label] = String(catalog["bindings"][label])
+	return bindings
 
 static func set_daylight(materials: Dictionary, daylight: float) -> void:
 	for label: String in LABELS:

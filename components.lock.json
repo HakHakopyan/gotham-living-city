@@ -19,11 +19,11 @@
     },
     {
       "id": "materials",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b9ad51cb236353632de3bb848a40fad6b72c6950"
+        "base_commit": "e15f6e520eab06c4645bf1f98fb3dae2b5f8546f"
       },
       "dependencies": {},
       "files": {
@@ -33,22 +33,24 @@
         "tools/materials/recipe.json": "3cf714c9e7ec7c5b159784bfbeb8a1bc891da270",
         "tools/materials/studio.py": "360512b79b4ea904c0ed8069910718a5c4a4f43e",
         "tools/materials/test_studio.py": "acc6ed14be6528ddc902a5705f69a39ea52f5375",
-        "tools/materials/validate_catalog.py": "b8fd8bba1fe4ac8626d3f32fdd9f7272cffbb1bf",
-        "tools/materials/test_source_seed.py": "1d6fbb702e976eec7633a685f901dbe4d5cc8c61"
+        "tools/materials/validate_catalog.py": "10624f8b724113956d8852f8336bfb3df32e6ed0",
+        "tools/materials/test_source_seed.py": "1d6fbb702e976eec7633a685f901dbe4d5cc8c61",
+        "assets/materials/surface_profiles.json": "5f2089d30e262a94cb30d8439dd7c96c7aa09c81",
+        "tools/materials/test_surface_profiles.py": "5d595f96f0dd522289c7681f3f5a69b70c238423"
       }
     },
     {
       "id": "render",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "d6914889d52a346d0c7d5b9cc134d1196c49e8c2"
+        "base_commit": "e15f6e520eab06c4645bf1f98fb3dae2b5f8546f"
       },
       "dependencies": {
         "architecture": "0.1.3",
-        "materials": "0.1.1",
-        "runtime": "0.1.5"
+        "materials": "0.1.2",
+        "runtime": "0.1.6"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -57,7 +59,7 @@
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "d966e82cf4b23e06a760e95489373d7aa61ffc38",
-        "tools/visual/capture_hero.gd": "3fb21da174c32f7fb9f8fc5abc7e2836bf6fae4d",
+        "tools/visual/capture_hero.gd": "08d8922fe7675dcba92edfc254ef885135620941",
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993"
@@ -65,19 +67,19 @@
     },
     {
       "id": "quality",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e29dd3ffde5a6786f604300db262afa0e456807c"
+        "base_commit": "e15f6e520eab06c4645bf1f98fb3dae2b5f8546f"
       },
       "dependencies": {
-        "materials": "0.1.1",
-        "render": "0.1.12",
-        "runtime": "0.1.5"
+        "materials": "0.1.2",
+        "render": "0.1.13",
+        "runtime": "0.1.6"
       },
       "files": {
-        "tests/preview_checks.gd": "88e666df37150c00064997c0aa050b6599f1d610",
+        "tests/preview_checks.gd": "29218287dc331e5208dd8d8d75b443c543fcf7e8",
         "tools/blender/validate_asset.py": "d3c9ea404fe067e4d00fe952b75a4c33ccb64f91",
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
@@ -88,18 +90,18 @@
     },
     {
       "id": "core",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "e29dd3ffde5a6786f604300db262afa0e456807c"
+        "base_commit": "e15f6e520eab06c4645bf1f98fb3dae2b5f8546f"
       },
       "dependencies": {
         "architecture": "0.1.3",
-        "materials": "0.1.1",
-        "render": "0.1.12",
-        "quality": "0.1.9",
-        "runtime": "0.1.5"
+        "materials": "0.1.2",
+        "render": "0.1.13",
+        "quality": "0.1.10",
+        "runtime": "0.1.6"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
@@ -109,19 +111,19 @@
         "sdk/cmd/gotham/pipeline_core.go": "a780d3f9e03c571bd3f1d7bf5a7b7d6dd6ffad1b",
         "sdk/cmd/gotham/pipeline_core_test.go": "37a1e785871750985bef8c67c3e7ab3b3905b934",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
-        "sdk/registry.json": "0f89c336b511502a512cd94b8e2fbc11f4c9a508"
+        "sdk/registry.json": "edbf824de19399743b9886eb332e6906b84f823f"
       }
     },
     {
       "id": "runtime",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "5b60243313355e037b540173b55d41b859a0a55b"
+        "base_commit": "e15f6e520eab06c4645bf1f98fb3dae2b5f8546f"
       },
       "dependencies": {
-        "materials": "0.1.1",
+        "materials": "0.1.2",
         "architecture": "0.1.3"
       },
       "files": {
@@ -129,9 +131,9 @@
         "city/arched_entrances.gd": "f9446545895317482ab2096cba24c2783139695e",
         "city/architecture_profiles.gd": "ed322e4668af4ad8533311e99bd421cad866da10",
         "city/district_layout.gd": "6cf5cfc3ee9450315ba8a784b989b3dedb56f76e",
-        "city/district_preview.gd": "8378e92647666f9ec0f2b3f381c2f225a4259c89",
+        "city/district_preview.gd": "9d1350fdcbe22188ffd64087a0c235b435ee247a",
         "city/graphics_details.gd": "dd6cd978b65175d50c653c24725f572b8984a5da",
-        "city/hero_materials.gd": "ad5f243ef850e249a3671935b2893d172815b3f9",
+        "city/hero_materials.gd": "e26aecb4d25237432ab403a52a790161acfe5def",
         "city/horizon.gd": "ac999651571f7e41dbbe17f9237f331aa5d37b55",
         "city/landmark_roofs.gd": "940e61ed34a1cde1d16560474eb9846f80702fee",
         "city/pbr_materials.gd": "8877c7d0bb6a4a162aebcc2ef3791b3d1516ed51",
@@ -148,7 +150,8 @@
         "shaders/storm_rain.gdshader": "b749e3c7a566cb69d6d2c0f1960d7e7a4855246b",
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e",
-        "engine/lighting/hero_practical.gd": "602e25ef27ba43e6a752068f85bf8b2cdaf599e6"
+        "engine/lighting/hero_practical.gd": "602e25ef27ba43e6a752068f85bf8b2cdaf599e6",
+        "engine/materials/surface_state.gd": "46cdd10dec0c1317e12d531dbf37567ab1834f54"
       }
     }
   ]

@@ -52,5 +52,21 @@ def validate(catalog, recipe):
 def load():
     return (json.loads((ROOT/"assets/materials/catalog.json").read_text()),json.loads((ROOT/"tools/materials/recipe.json").read_text()))
 
+def load_surface_profiles():
+    return json.loads((ROOT/"assets/materials/surface_profiles.json").read_text())
+
+def validate_surface_profiles(catalog, doc):
+    require(type(doc) is dict and doc.get("schema")==1, "invalid response schema")
+    profiles=doc.get("profiles")
+    require(type(profiles) is dict and bool(profiles), "empty material responses")
+    for mid, profile in profiles.items():
+        require(ID.fullmatch(mid) is not None and mid in catalog["materials"], f"unknown response material: {mid}")
+        require(type(profile) is dict and set(profile)=={"wet_albedo_factor","wet_roughness","wet_normal_factor"}, f"invalid response fields: {mid}")
+        require(all(number(value,0,1) for value in profile.values()), f"invalid response range: {mid}")
+    return len(profiles)
+
 if __name__=="__main__":
-    print(f"Validated {validate(*load())} material definitions")
+    catalog,recipe=load()
+    count=validate(catalog,recipe)
+    profiles=validate_surface_profiles(catalog,load_surface_profiles())
+    print(f"Validated {count} material definitions and {profiles} optical responses")
