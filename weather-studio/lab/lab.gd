@@ -45,4 +45,7 @@ func _ready() -> void:
 	lamp.material_override = glow
 	lamp.position = light.position
 	add_child(lamp)
-	add_child(WeatherSnow.new())
+	var host := RuntimeComponentHost.new()
+	add_child(host)
+	if not host.register_component(WeatherRuntimeComponent.new()) or not host.start():
+		push_error("Weather component startup failed")
