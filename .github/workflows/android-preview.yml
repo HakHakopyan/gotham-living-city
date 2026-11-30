@@ -41,14 +41,50 @@ on:
         options: ["1", "2"]
         default: "1"
 
+  workflow_call:
+    inputs:
+      benchmark_phase:
+        type: string
+        required: true
+      asset_layers:
+        type: boolean
+        default: false
+      asset_task_publish:
+        type: boolean
+        default: false
+      package_apk:
+        type: boolean
+        default: false
+      art_workers:
+        type: string
+        default: '1'
+      asset_reuse:
+        type: boolean
+        default: false
+      artwork_digest:
+        type: string
+        default: ''
+      core_auto:
+        type: boolean
+        default: false
+      core_digest:
+        type: string
+        default: ''
+      extracted_cache:
+        type: boolean
+        default: false
+
 permissions:
   contents: read
   actions: read
   packages: read
 
+env:
+  GOTHAM_ASSET_BENCHMARK: ${{ inputs.benchmark_phase || '' }}
+  GOTHAM_ASSET_BENCHMARK_CALLER: ${{ github.workflow_ref }}
 concurrency:
-  group: art-pipeline-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: art-pipeline-${{ github.workflow }}-${{ github.ref }}-${{ inputs.benchmark_phase || 'normal' }}
+  cancel-in-progress: ${{ !inputs.benchmark_phase }}
 
 jobs:
   artwork:
@@ -69,7 +105,7 @@ jobs:
           persist-credentials: false
           fetch-depth: ${{ inputs.asset_layers && '0' || '1' }}
       - name: Validate Asset Compiler diagnostic inputs
-        if: inputs.asset_layers || inputs.asset_task_publish
+        if: inputs.asset_layers || inputs.asset_task_publish || inputs.benchmark_phase
         env:
           LAYER_MODE: ${{ inputs.asset_layers }}
           PUBLISH_TASKS: ${{ inputs.asset_task_publish }}
@@ -80,7 +116,17 @@ jobs:
           REQUESTED_ART: ${{ inputs.artwork_digest }}
         run: |
           set -euo pipefail
-          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          if [[ -n "$GOTHAM_ASSET_BENCHMARK" ]]; then
+            test "$GITHUB_EVENT_NAME" = push
+            test "$GOTHAM_ASSET_BENCHMARK_CALLER" = 'HakHakopyan/gotham-living-city/.github/workflows/component-packages.yml@refs/heads/feature/component-integration'
+            case "$GOTHAM_ASSET_BENCHMARK" in
+              fresh) test "$PUBLISH_TASKS" = true; test "$LAYER_MODE" = false ;;
+              reuse) test "$PUBLISH_TASKS" = false; test "$LAYER_MODE" = true ;;
+              *) exit 1 ;;
+            esac
+          else
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          fi
           test "$GITHUB_REPOSITORY" = HakHakopyan/gotham-living-city
           test "$GITHUB_REF" = refs/heads/feature/component-integration
           test "$APK" = false
@@ -94,7 +140,7 @@ jobs:
           python3 tools/integration/verify_components.py --output build/components-resolved.json
           python3 -m unittest discover -s tools/integration -p 'test_*.py'
       - name: Install ORAS for artwork diagnostic
-        if: github.event_name == 'workflow_dispatch' && (inputs.artwork_digest != '' || inputs.asset_layers)
+        if: (github.event_name == 'workflow_dispatch' || inputs.benchmark_phase == 'reuse') && (inputs.artwork_digest != '' || inputs.asset_layers)
         uses: oras-project/setup-oras@v1
         with:
           version: 1.2.3
@@ -134,7 +180,7 @@ jobs:
         run: bash tools/integration/resolve_core.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-run-core
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-run-core
           path: build/core-package/
           if-no-files-found: error
           retention-days: 14
@@ -232,6 +278,7 @@ jobs:
               echo "task_packages=true" >> "$GITHUB_OUTPUT"
             elif [[ "$PUBLISH_TASKS" == true ]]; then
               echo "Asset task publication deferred: source seed or environment missing" >> "$GITHUB_STEP_SUMMARY"
+              if [[ "$GOTHAM_ASSET_BENCHMARK" == fresh ]]; then exit 1; fi
             fi
           fi
           cp build/components-resolved.json build/artwork/components-resolved.json
@@ -259,14 +306,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && steps.asset_restore.outputs.hit != 'true' && steps.art_run.outputs.task_mode != 'true'
         with:
-          name: gotham-pipeline-art-journal
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/old_01-art.json
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gotham-art-timing
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-art-timing
           path: |
             build/art-timing.json
             build/art-restore-comparison.json
@@ -276,7 +323,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.art_run.outputs.task_mode == 'true'
         with:
-          name: gotham-asset-task-diagnostic
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-task-diagnostic
           path: |
             build/pipeline/old_01-art-assets.json
             build/asset-task-receipts/
@@ -285,13 +332,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.art_run.outputs.task_packages == 'true'
         with:
-          name: gotham-asset-task-packages
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-task-packages
           path: build/asset-task-packages/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: steps.asset_restore.outputs.hit == 'true'
         with:
-          name: gotham-asset-reuse-receipt
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-reuse-receipt
           path: |
             build/asset-reuse-receipt.json
             build/asset-compiler-plan.json
@@ -299,13 +346,13 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-blender-review
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-blender-review
           path: build/artwork/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-runtime-assets
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-runtime-assets
           path: |
             assets/pbr_downloaded/
             assets/generated/
@@ -406,7 +453,7 @@ jobs:
           EOF
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-runtime-assets
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-runtime-assets
           path: assets/
       - uses: actions/setup-go@v5
         with:
@@ -417,7 +464,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: gotham-run-core
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-run-core
           path: build/core-package/
       - name: Build SDK and verify registry geometry budget
         shell: bash
@@ -445,17 +492,17 @@ jobs:
           printf 'VK_DRIVER_FILES=%s\nXDG_RUNTIME_DIR=%s\n' "$icd" "$runtime" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-blender-review
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-blender-review
           path: build/artwork/
       - uses: actions/download-artifact@v4
         if: needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
         with:
-          name: gotham-pipeline-art-journal
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/
       - uses: actions/download-artifact@v4
         if: needs.artwork.outputs.asset_reused == 'true'
         with:
-          name: gotham-asset-reuse-receipt
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-reuse-receipt
           path: build/asset-receipt/
       - name: Verify reused asset handoff before fresh Godot tests
         if: needs.artwork.outputs.asset_reused == 'true'
@@ -466,7 +513,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: needs.artwork.outputs.task_mode == 'true'
         with:
-          name: gotham-asset-task-diagnostic
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-task-diagnostic
           path: build/asset-task-diagnostic/
       - name: Verify task-level reused asset handoff
         if: needs.artwork.outputs.task_mode == 'true'
@@ -495,19 +542,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gotham-engine-timing
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-engine-timing
           path: build/engine-timing.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gotham-pipeline-engine-journal
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-engine-journal
           path: build/pipeline/old_01-engine.json
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-material-lab
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-material-lab
           path: |
             build/artwork/material-lab/
             build/material-lab-godot/
@@ -516,13 +563,13 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-godot-review
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-godot-review
           path: build/godot-review/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-visual-review
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-visual-review
           path: build/visual-review/
           if-no-files-found: error
           retention-days: 14
@@ -583,7 +630,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'workflow_dispatch' && inputs.package_apk
         with:
-          name: gotham-android-profile
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-android-profile
           path: |
             ${{ runner.temp }}/gotham-gradle-timings.tsv
             ${{ runner.temp }}/gotham-gradle-cache-sizes.tsv
@@ -592,7 +639,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && inputs.package_apk
         with:
-          name: gotham-artpipeline-arm64
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-artpipeline-arm64
           path: |
             build/gotham-v*.apk
             build/sdk-plan.json
@@ -617,7 +664,7 @@ jobs:
     concurrency:
       group: gotham-trusted-art-publication
       cancel-in-progress: false
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
+    if: (github.event_name == 'workflow_dispatch' || inputs.benchmark_phase == 'fresh') && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && needs.artwork.outputs.asset_reused != 'true' && needs.artwork.outputs.task_mode != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -629,24 +676,24 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-runtime-assets
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-runtime-assets
           path: assets/
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-blender-review
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-blender-review
           path: build/artwork/
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-pipeline-art-journal
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-pipeline-art-journal
           path: build/pipeline/
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-art-timing
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-art-timing
           path: build/
       - uses: actions/download-artifact@v4
         if: needs.artwork.outputs.task_packages == 'true'
         with:
-          name: gotham-asset-task-packages
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}gotham-asset-task-packages
           path: build/asset-task-packages/
       - name: Restore declared calibrated material outputs
         run: |
@@ -716,7 +763,7 @@ jobs:
           python3 tools/integration/asset_tasks.py publish build/asset-compiler-plan.json build/asset-task-packages | tee "$RUNNER_TEMP/asset-task-references.json" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: artwork-package-reference
+          name: ${{ inputs.benchmark_phase && format('ac02-{0}-', inputs.benchmark_phase) || '' }}artwork-package-reference
           path: |
             ${{ runner.temp }}/artwork-reference.txt
             ${{ runner.temp }}/art-package/manifest.json

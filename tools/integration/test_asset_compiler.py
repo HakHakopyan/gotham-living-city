@@ -104,3 +104,11 @@ class AssetCompilerTests(unittest.TestCase):
             (root/"assets/generated/old_01.glb").write_bytes(b"tampered")
             with self.assertRaises(ValueError):
                 verify_handoff(root,p,receipt)
+
+    def test_benchmark_provenance(self):
+        p={"repository":"HakHakopyan/gotham-living-city","ref":"refs/heads/feature/component-integration",
+           "event":"push","checkout":"a"*40,"run":"12","attempt":"1",
+           "benchmark_caller":"HakHakopyan/gotham-living-city/.github/workflows/component-packages.yml@refs/heads/feature/component-integration"}
+        check_producer(p,"a"*40)
+        p["benchmark_caller"]="other"
+        with self.assertRaises(ValueError): check_producer(p,"a"*40)

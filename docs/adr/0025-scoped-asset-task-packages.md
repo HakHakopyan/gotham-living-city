@@ -11,3 +11,6 @@ Version-only/global SHA keys rejected; separate executor/workflow rejected. Spli
 
 ## Validation
 Go eligibility/diagnostic-state tests, Python scoped key/negative archive/history tests, normal CI. Manual fresh publication then same-SHA and cross-commit diagnostic restore, compare actual hashes and frame metrics; record task and job times, misses and restored digest provenance. Clean repeat and FULL acceptance remain mandatory. No acceleration claim until measured. S01 REWORK; S02 blocked; no prod/PR14 changes.
+
+## A/B execution mechanism
+Because the connected GitHub interface has no parameterized workflow_dispatch, run a one-time trusted integration-branch push marker via the existing component-packages workflow. Its two sequential reusable calls to android-preview share checkout SHA but use namespaced evidence. Explicit trusted push-caller provenance accepted only for that benchmark producer. Fresh producer publishes candidates, diagnostic consumer uses read-only active jobs, compare actual downloaded runtime/artwork bytes, journal outputs, receipts and elapsed task/job seconds. No automatic future benchmark or promotion.

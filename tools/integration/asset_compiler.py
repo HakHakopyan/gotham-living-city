@@ -65,17 +65,25 @@ def producer(root):
          "checkout": checkout(root),
          "run": os.environ.get("GITHUB_RUN_ID"),
          "attempt": os.environ.get("GITHUB_RUN_ATTEMPT")}
+    if p["event"]=="push" and os.environ.get("GOTHAM_ASSET_BENCHMARK")=="fresh":
+        p["benchmark_caller"]=os.environ.get("GOTHAM_ASSET_BENCHMARK_CALLER")
     check_producer(p, p["checkout"])
     if p["checkout"] != os.environ.get("GITHUB_SHA"):
         raise ValueError("checkout does not match workflow source")
     return p
 
 def check_producer(p, expected_checkout):
-    if not isinstance(p, dict) or set(p) != {"repository","ref","event","checkout","run","attempt"}:
+    fields={"repository","ref","event","checkout","run","attempt"}
+    if not isinstance(p,dict):
         raise ValueError("missing producer metadata")
+    if p.get("event")=="push":
+        fields.add("benchmark_caller")
+    if set(p)!=fields:
+        raise ValueError("missing producer metadata")
+    trusted_event=(p["event"]=="workflow_dispatch" or (p["event"]=="push" and p.get("benchmark_caller")=="HakHakopyan/gotham-living-city/.github/workflows/component-packages.yml@refs/heads/feature/component-integration"))
     if (p["repository"] != "HakHakopyan/gotham-living-city" or
         p["ref"] != "refs/heads/feature/component-integration" or
-        p["event"] != "workflow_dispatch" or
+        not trusted_event or
         not COMMIT.fullmatch(p["checkout"]) or p["checkout"] != expected_checkout or
         any(not isinstance(p[k], str) or not re.fullmatch(r"[1-9][0-9]*", p[k]) for k in ("run","attempt"))):
         raise ValueError("unapproved producer or mismatched checkout")

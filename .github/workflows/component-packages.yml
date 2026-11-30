@@ -135,3 +135,99 @@ jobs:
           (cd "$RUNNER_TEMP/definition-pull" && sha256sum -c SHA256SUMS.txt)
           cmp resolved.json "$RUNNER_TEMP/definition-pull/resolved.json"
           printf '%s@%s\n' "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  ac02-fresh:
+    if: github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/android-preview.yml
+    with:
+      benchmark_phase: fresh
+      asset_task_publish: true
+      package_apk: false
+      art_workers: '1'
+
+  ac02-reuse:
+    needs: ac02-fresh
+    if: github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
+    permissions:
+      contents: read
+      actions: read
+      # Reusable workflow declares a publisher job; active reuse jobs retain read-only token.
+      packages: write
+    uses: ./.github/workflows/android-preview.yml
+    with:
+      benchmark_phase: reuse
+      asset_layers: true
+      package_apk: false
+      art_workers: '1'
+
+  ac02-report:
+    needs: [ac02-fresh, ac02-reuse]
+    if: github.event_name == 'push' && github.event.head_commit.message == 'CI: run AC02 controlled benchmark'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-fresh-gotham-pipeline-art-journal
+          path: build/ab/fresh-art
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-reuse-gotham-asset-task-diagnostic
+          path: build/ab/reuse-art
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-fresh-gotham-pipeline-engine-journal
+          path: build/ab/fresh-engine
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-reuse-gotham-pipeline-engine-journal
+          path: build/ab/reuse-engine
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-fresh-artwork-package-reference
+          path: build/ab/published
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-fresh-gotham-art-timing
+          path: build/ab/fresh-timing
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-reuse-gotham-art-timing
+          path: build/ab/reuse-timing
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-fresh-gotham-runtime-assets
+          path: build/ab/fresh-runtime
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-reuse-gotham-runtime-assets
+          path: build/ab/reuse-runtime
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-fresh-gotham-blender-review
+          path: build/ab/fresh-blender
+      - uses: actions/download-artifact@v4
+        with:
+          name: ac02-reuse-gotham-blender-review
+          path: build/ab/reuse-blender
+      - name: Compare actual journals and hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > build/ab/jobs.json
+          python3 tools/integration/asset_ab_report.py build/ab "$GITHUB_SHA" | tee build/ab-report.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ac02-comparison-report
+          path: build/ab-report.json
+          if-no-files-found: error

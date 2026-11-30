@@ -119,3 +119,6 @@ Base d97d5c3837efa91eb1006b361eb3b119aaf59a99, PR #13, ADR-0024. Prior four PR w
 
 ### AC02 — scoped asset task packages (30.11.2026)
 Base 3dc1001fe962e1cb4a76ca97770f18a8e58f5162, PR #13, ADR-0025, Core 0.1.13/core.sdk 0.1.1 with exact new pins. AC01 four PR checks PASS; fresh inventory 39 files, manual no-Blender path not exercised. AC02 adds task-level candidate package identities, GHCR publication/discovery, existing Go runner diagnostic restore/rebuild and fresh validators, independent handoff/receipts. Actual CI and A/B pending; no domain changes or default gate changes. S01 REWORK, S02 blocked.
+
+### AC02-AB — controlled benchmark trigger
+Base 3cb07981a7f1df7fa21119c022174c06ddc6422d; owner requested real A/B. Existing Component packages invokes existing Android integration workflow twice on exact one-time push marker, fresh publication then diagnostic reuse at identical checkout; report actual journal/file hashes, task/job seconds and package provenance. No APK, no domain changes, no normal PR gate change. Pending CI.
