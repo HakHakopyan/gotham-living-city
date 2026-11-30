@@ -2,8 +2,14 @@ name: Weather Studio
 on:
   push:
     branches: [feature/weather-studio, feature/component-integration]
-    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py']
+    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py', 'tools/integration/verify_weather_evidence.py', 'tools/integration/test_verify_weather_evidence.py']
   workflow_dispatch:
+    inputs:
+      diagnostic_profile:
+        description: 'Additional view of full validated evidence (no gate skipped)'
+        type: choice
+        options: [none, snapshot, motion, comparison]
+        default: none
 permissions:
   contents: read
 jobs:
@@ -15,6 +21,9 @@ jobs:
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
       - name: Restore Blender vendor archive cache
         uses: actions/cache@v4
         with:
@@ -107,3 +116,33 @@ jobs:
             ${{ runner.temp }}/weather-evidence/source-commit.txt
           if-no-files-found: error
           compression-level: 0
+  verify-evidence:
+    needs: weather
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Test evidence verifier
+        run: python3 -m unittest discover -s tools/integration -p 'test_verify_weather_evidence.py'
+      - uses: actions/download-artifact@v4
+        with:
+          name: weather-lab-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full
+      - uses: actions/download-artifact@v4
+        with:
+          name: weather-review-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compact
+      - name: Verify actual downloaded artifact bytes and optional diagnostic profile
+        env:
+          DIAGNOSTIC_PROFILE: ${{ inputs.diagnostic_profile || 'comparison' }}
+        run: |
+          set -euo pipefail
+          time python3 tools/integration/verify_weather_evidence.py "$RUNNER_TEMP/full" "$RUNNER_TEMP/compact" "$RUNNER_TEMP/evidence-report" "$GITHUB_SHA" "$DIAGNOSTIC_PROFILE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weather-evidence-verification-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence-report/
+          if-no-files-found: error

@@ -107,3 +107,6 @@ Base 0ed64013bf4dc4c4f6b7398c70e5bcd7850121dd. Same-run verified Core package ha
 
 ### C23b — independent artwork package layers
 Base 44d1920c664d25a580c2e520da7580aa212a016a. ADR-0022, three package layers, upstream content keys, exact inventory, digest pull/verify. No source owner/pin or graphics changes. Tests/CI pending; automatic reuse not yet enabled.
+
+### C11/O1/C12/C13 — scoped CI-only implementation (30.11.2026)
+Base 9f6fb7b3ad02440686b7a38dc9751837ded249b0; PR #13. Port prepared a5a8189 CI/evidence changes without replacing newer work. O1 independent actual artifact download and checksum verification; C11 comparison/snapshot/motion diagnostic projections and negative tests; C12 bounded neutral probe (restore manual-only after measurement), preserve backend checks; C13 deferred (dependency closure unproven). C09a/b original Linux/macOS success; current Linux race checks success, C10 cache hit/cold-warm recorded in CI_OPTIMIZATION. No other changes. Actual new CI and repeat pending.

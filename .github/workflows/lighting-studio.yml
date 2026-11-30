@@ -14,6 +14,11 @@ on:
       - 'tools/visual/capture_lighting_sweep.gd'
       - '.github/workflows/lighting-studio.yml'
   workflow_dispatch:
+    inputs:
+      probe_preinstalled_vulkan:
+        description: 'C12: neutral profile only; use preinstalled packages if complete'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -73,11 +78,27 @@ jobs:
         shell: bash
         run: bash tools/integration/provision_godot.sh
       - name: Install and verify software Vulkan
+        env:
+          C12_PROBE: ${{ inputs.probe_preinstalled_vulkan || (github.event_name == 'pull_request' && github.event.pull_request.number == 13 && github.head_ref == 'feature/component-integration') }}
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
+          started=$SECONDS
+          packages=(xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools)
+          complete=1
+          for package in "${packages[@]}"; do
+            if ! dpkg-query -W -f='${Status}\n' "$package" 2>/dev/null | grep -Fxq 'install ok installed'; then complete=0; fi
+          done
+          mode=install
+          if [[ "$C12_PROBE" == true && "$GOTHAM_LIGHTING_PROFILE" == neutral && "$complete" == 1 ]]; then
+            mode=preinstalled
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          fi
+          printf 'C12 provisioning mode=%s elapsed=%ss complete_before=%s\n' "$mode" "$((SECONDS-started))" "$complete" | tee -a "$GITHUB_STEP_SUMMARY"
+          dpkg-query -W -f='${Package} ${Version}\n' "${packages[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          verify_started=$SECONDS
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
           runtime="$RUNNER_TEMP/xdg-runtime"
@@ -88,6 +109,7 @@ jobs:
           grep -F 'VK_KHR_surface' "$RUNNER_TEMP/vulkan.log"
           grep -Ei 'llvmpipe|lavapipe' "$RUNNER_TEMP/vulkan.log"
           printf 'VK_DRIVER_FILES=%s\nXDG_RUNTIME_DIR=%s\n' "$icd" "$runtime" >> "$GITHUB_ENV"
+          printf 'C12 backend verification elapsed=%ss\n' "$((SECONDS-verify_started))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pipeline Core — lighting diagnostics
         env:
           GOTHAM_CAPTURE_XVFB: '1'

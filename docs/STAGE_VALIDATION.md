@@ -211,3 +211,5 @@
 - Неизмеренные параметры, ограничения, открытые дефекты:
 - Решение о переходе и следующий разрешенный этап:
 
+
+30.11.2026 CI-only: base 9f6fb7b3ad02440686b7a38dc9751837ded249b0, PR13, all four current workflows successful. C09a/b historical Linux/macOS 46434379641, C10 Weather 46431936073 cold/warm measurements recorded. O1/C11/C12 implementation pending first and clean repeat evidence; S01 REWORK, S02 blocked, no art/device acceptance.

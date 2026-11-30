@@ -113,3 +113,6 @@ Central owns declarative CI metadata and workflow inventory; Core 0.1.9 consumes
 Root AGENTS.md CI-01…CI-09 is normative for component ownership, build identity, immutable GHCR artifact transport, restore/rebuild and complete assembly. Current lock remains local_snapshot; Core transport verified, artwork package pilot pending, cross-run production reuse not yet authorized. Ordinary integration CI does not require APK; packaging/device/release acceptance retains all signature, ABI, manifest and clean-repeat gates. See ADR-0015–0018 and COMPONENT_CI.md.
 
 World Definition 0.1.0 owns sdk/worlddefinition and world-definition catalog/schema; Core consumes it through definition profile. No runtime, render or geometry dependency until approved migration. Definition keys are content diagnostics, not artifact reuse authority. ADR-0019.
+
+## C11/O1/C12 CI evidence boundary
+Central integration owns verify_weather_evidence.py and the verification job; inputs are full/compact run artifacts and exact source SHA. Output verification.json schema 1 reports diagnostic-only status, manifest hash, file counts and selected file hashes. Invalid/missing inventory, hash or source mismatch fails; no weather simulation, image or runtime change. Lighting C12 changes provisioning only; required backend checks unchanged. C13 deferred. See ADR-0015 and COMPONENT_CI.
