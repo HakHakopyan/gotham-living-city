@@ -79,6 +79,37 @@ def rectangular_row(arch, side, low, high, openings, wall="Masonry"):
         arch.facade_box(wall,side,(edge+end)/2,(low+high)/2,end-edge,high-low,.9,-.45)
 
 
+def commercial_joinery(arch, side, u, bottom, width, height, entrance=False):
+    """Public ground floor: bronze/steel shop base and paired entrance leaves.
+
+    Add only opaque joinery in front of recessed glazing. Keep the existing
+    window groups, shell cutouts and material contract. Dimensions in meters.
+    """
+    if width < 2.0 or height < 3.0:
+        raise ValueError("commercial bay too small")
+    fb = arch.facade_box
+    # Inset panels avoid the existing perimeter and centre mullion.
+    for sign in (-1, 1):
+        centre = u + sign * width / 4
+        panel_width = width / 2 - .16
+        panel_height = .48 if entrance else .62
+        fb("Metal", side, centre, bottom + .12 + panel_height / 2,
+           panel_width, panel_height, .075, -.39)
+        # A shallow raised rail: visible metalwork, not an emissive stripe.
+        fb("Metal", side, centre, bottom + .12 + panel_height + .045,
+           panel_width, .09, .11, -.365)
+        if entrance:
+            # Pair of vertical pull handles near the meeting stile.
+            fb("Metal", side, u + sign * .17, bottom + .91,
+               .052, .33, .11, -.28)
+        else:
+            # Slender secondary mullion makes each shop display a readable bay.
+            fb("Metal", side, centre, bottom + (height + .84) / 2 - .28,
+               .052, height - 1.40, .10, -.43)
+    if entrance:
+        fb("Stone", side, u, bottom + .045, width - .18, .09, .22, -.36)
+
+
 def build_geometry(W=23.0,D=25.0,H=29.0):
     groups={}
     arch=Architecture(W,D,groups)
@@ -105,6 +136,9 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             ground=[(-8,.30,2.45,3.10,"UnlitWindows"),(-3.2,1.2,1.45,2.10,"UnlitWindows"),(0,1.2,1.45,2.10,"UnlitWindows"),(3.2,1.2,1.45,2.10,PANE_STATES["r"]),(8,1.2,1.45,2.10,"UnlitWindows")]
             cols=[-8,-4.8,-1.6,1.6,4.8,8]
         rectangular_row(arch,side,.30,4.68,ground,"Stone")
+        if side in (0,3):
+            for u, bottom, width, height, _ in ground:
+                commercial_joinery(arch,side,u,bottom,width,height,entrance=(side==0 and u==0))
         # Mid-rise office floors: regular vertical rhythm with real spandrels.
         for floor in range(6):
             low=5.25+floor*3.34

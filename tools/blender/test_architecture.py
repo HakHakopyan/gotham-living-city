@@ -131,5 +131,23 @@ class ArchitectureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 glazing_faces(Architecture(23,25,{}),0,-1,1,1,3,("WarmWindows","WarmWindows",.5,lower))
 
+    def test_commercial_joinery(self):
+        from old_01_geometry import commercial_joinery
+        for side in (0,3):
+            for entrance in (False,True):
+                groups={}
+                commercial_joinery(Architecture(23,25,groups),side,0,.3,2.65,3.8,entrance)
+                self.assertEqual(set(groups),{"Metal","Stone"} if entrance else {"Metal"})
+                self.assertEqual(len(groups["Metal"][1]),36)
+                for verts,faces in groups.values():
+                    for x,y,z in verts:
+                        u,dep=(-x,-y-12.5) if side==0 else (-y,x-11.5)
+                        self.assertLessEqual(abs(u),2.65/2)
+                        self.assertTrue(-.56<dep<0)
+                        self.assertTrue(.3-1e-8<=z<=4.1)
+                    self.assertTrue(all(0<=idx<len(verts) for face in faces for idx in face))
+        with self.assertRaises(ValueError):
+            commercial_joinery(Architecture(23,25,{}),0,0,.3,1.0,3.8)
+
 if __name__=="__main__":
     unittest.main()
