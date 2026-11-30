@@ -113,3 +113,5 @@ Owner approved removal of old_01_geometry.py and architecture.py after actual EC
 
 ### EC12–EC16 — Blender-free assembly target
 ADR-0028 supersedes mandatory Blender export for supported prepared static surfaces. Go exporter supports explicit triangles, normals, UV and static PBR including embedded textures. Does not infer material/normal/UV from raw polygons, support rigs or replace reference production. Separate trusted producer from normal consumer; no implicit Blender fallback. Promotion needs real verification.
+
+EC14 pilot packages prepared S01 materials, model GLBs and reference evidence as three independently hashed archives under a single immutable OCI manifest. Current producer source closure is conservative, not global Git SHA. Reference closure is tied to actual model/material hashes. No legacy .blend transferred to ordinary consumer; missing/incompatible package blocks. No historical journal copied.

@@ -160,3 +160,6 @@ Base e7a4792e2b10e950e79e5146c8ef39f368bd3d0d; owner approved replacement and re
 
 ### EC12–EC13 — prepared static surface and Go GLB exporter
 Owner approved Blender-free ordinary pipeline. ADR-0028 and CI-13 define separation. Added typed prepared static triangle/normal/UV/PBR/texture contract, Go deterministic GLB exporter and tests; CLI grac export-compiled. No raw S01 binding, rig support or equivalence claim yet. EC14–EC16 registry producer/consumer integration next; existing FULL retained. CI pending.
+
+### EC14 — compiled resource registry contract
+Scoped producer source key, immutable archive facets materials/models/references with verified dependency keys, exact inventory, source closure, producer provenance and hash checks; explicit consumer receipt, independent handoff checks. No Blender fallback. First S01 package transport groups three facets into one OCI digest; independent transport and arbitrary asset catalog still follow. CI/real registry verification pending.
