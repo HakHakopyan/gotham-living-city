@@ -44,3 +44,6 @@ Use the A–E layered evidence sequence in ART_DIRECTION/ART_PIPELINE. Capture t
 
 ## Parallel workstream coordination
 Before each art iteration follow the owner-approved [coordination rules in COMPONENT_BOUNDARIES](docs/COMPONENT_BOUNDARIES.md#координация-параллельных-потоков-s01-30112026). Inspect current parallel PRs and shared-file diffs read-only; preserve both implementations, avoid duplicate render mechanisms, and never modify or merge another workstream. Keep the existing stage gates and active-CI protection.
+
+## Reference-to-Realtime / Performance by Design
+Follow [ADR-0012](docs/adr/0012-reference-to-realtime.md) and ART_DIRECTION before art work. Build actual Cycles reference on the real asset, diagnose each visual gap, then transfer economical effects to Godot Mobile with matched evidence. Generalize algorithms, not individual recipes; no object-ID special cases in shared mechanisms. Preserve dynamic time/weather and existing budgets/gates; distinguish measured device cost from CI metrics. Coordinate material/geometry/weather work through current public contracts. Do not introduce a new registered component or infrastructure without separate integration approval.

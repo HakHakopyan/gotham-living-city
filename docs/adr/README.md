@@ -14,6 +14,8 @@
 
 | [ADR-0008](0008-layered-visual-evidence.md) | Послойные визуальные кадры A–E в существующем Core | Accepted; A–C CI pending, D/E planned |
 
+| [ADR-0012](0012-reference-to-realtime.md) | Reference-to-Realtime и Performance by Design | Accepted; implementation pending |
+
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.
 
 ## Правила

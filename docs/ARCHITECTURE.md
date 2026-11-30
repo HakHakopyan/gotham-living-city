@@ -49,3 +49,6 @@ flowchart LR
     Q --> CI[Existing CI artifacts and manifest]
 ```
 Render управляет параметрами в одной импортированной сцене; Core декларирует файлы и порядок; Quality проверяет идентичность GLB/камер/нейтрального света, PNG, хеши, стабильность и формирует лист; Central CI публикует доказательства. A–C — первая реализация; D/E ещё не реализованы. Отдельные сервисы, режимы CLI и компоненты не нужны. Существующий runtime и продуктовые gates не меняются. [ADR-0008](adr/0008-layered-visual-evidence.md).
+
+## Reference-to-Realtime (целевое функциональное разделение)
+Content Authoring (architecture/materials) → Reference Studio (render/Cycles) → Bake & Transfer (render/materials) → Godot Mobile (runtime) → Cinematic Studio (логическая постановка runtime/render) → Quality evidence. Это распределение обязанностей, не новый граф импортов и не заявление о реализованном bake pipeline. Общие механизмы не зависят от ID здания; индивидуальность задаётся рецептами. Cinematic Studio не реализует материалы, погоду или физику света. Центральный Core остаётся оркестратором. [ADR-0012](adr/0012-reference-to-realtime.md).
