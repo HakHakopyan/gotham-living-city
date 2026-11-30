@@ -23,6 +23,7 @@ model = []
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
+from reference_studio import apply_world, apply_glazing, apply_quality, profile, GLASS, QUALITY
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
@@ -98,9 +99,9 @@ fill=area("Warm street",(-10,-19,8),7500,(1.0,0.59,0.34),7,(0,0,8))
 rim=area("Rim",(-28,15,28),24000,(0.40,0.61,1.0),10,(0,0,17))
 world=bpy.data.worlds.new("Overcast")
 scene.world=world
-world.use_nodes=True
-world.node_tree.nodes["Background"].inputs[0].default_value=(0.10,0.14,0.22,1)
-world.node_tree.nodes["Background"].inputs[1].default_value=0.25
+apply_world(world, "night")
+# Reference optics are deliberately offline-only, applied AFTER GLB export.
+apply_glazing(mats[name] for name in ("WarmWindows","CoolWindows","UnlitWindows"))
 cam_data=bpy.data.cameras.new("Reference camera")
 cam=bpy.data.objects.new("Reference camera",cam_data)
 scene.collection.objects.link(cam)
@@ -113,15 +114,12 @@ cam_data.lens=35
 scene.camera=cam
 scene.render.engine="CYCLES"
 scene.cycles.device="CPU"
-scene.cycles.samples=24
-scene.cycles.seed=19
-scene.cycles.use_denoising=True
+apply_quality(scene)
 scene.render.resolution_x=720
 scene.render.resolution_y=960
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"
 scene.render.filepath=str(ART/"night.png")
-scene.view_settings.view_transform="AgX"
 for name in ("WarmWindows","CoolWindows"):
     socket=mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
     socket.default_value *= NIGHT_WINDOW_SCALE
@@ -135,7 +133,7 @@ key.data.color=(0.90,0.95,1.0)
 key.data.energy=65000
 fill.data.energy=0
 rim.data.energy=10000
-world.node_tree.nodes["Background"].inputs[1].default_value=0.8
+apply_world(world, "day")
 for name in ["WarmWindows","CoolWindows"]:
     mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=0.0
 for i,(position,look) in enumerate(VIEWS):
@@ -144,6 +142,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")
