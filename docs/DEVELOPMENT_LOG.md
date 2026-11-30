@@ -62,3 +62,6 @@ C04b isolated serial verified, parallel opt-in, C05b/C03b deferred; C04/C05/C07 
 ```
 
 Статус изменения: PLANNED, IMPLEMENTED, VERIFIED, REWORK, BLOCKED, REVERTED; неизвестный результат — PENDING. Приемка этапа отдельно по регламенту. Не дублировать длинные логи, метрики и хеши — ссылаться на evidence. Историю не переписывать; уточнение — новой записью. При активном CI подготовить запись для следующего разрешённого коммита.
+
+### W-INT01 — staged Weather Studio integration (30.11.2026)
+Owner authorized merge into feature/component-integration, PR #18, base 27ea10b4, weather 38db0f0d (CI #8 success). No source conflicts: weather-only additions. Isolate nested Godot project via .gdignore and enable its independent CI on integration branch; no production activation, no APK inclusion intended. ADR-0014. Combined CI, artifact inspection, clean repeat and device checks pending; S01 gate unchanged.
