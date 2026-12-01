@@ -8,7 +8,7 @@
 
 ## Актуальный статус
 
-S01 old_01 — REWORK; S02–S07 заблокированы по прежним gates. Техническое именование APK подтверждено историческими clean runs. GRAC заменил старый генератор; EC16 подтверждает подготовленный consumer без Blender, но не изменяет продуктовые этапы. [Актуальное состояние](CURRENT_STATE.md), [проверки](STAGE_VALIDATION.md). Ниже исходная база на 29.11.2026 и действующие критерии; исторические проблемы не считать текущими без проверки.
+S01 — REWORK; активная художественная работа — style kit и World Lab согласно [Product Direction](PRODUCT_DIRECTION.md), а старая модель old_01 — только регрессионный эталон. S02–S07 заблокированы по прежним gates. Техническое именование APK подтверждено историческими clean runs. GRAC заменил старый генератор; EC16 подтверждает подготовленный consumer без Blender, но не изменяет продуктовые этапы. [Актуальное состояние](CURRENT_STATE.md), [проверки](STAGE_VALIDATION.md). Ниже исходная база на 29.11.2026 и действующие критерии; исторические проблемы не считать текущими без проверки.
 
 ## Исходное состояние — не художественная приемка (29.11.2026)
 
@@ -91,7 +91,7 @@ S01 old_01 — REWORK; S02–S07 заблокированы по прежним 
 
 Хранить в docs/STAGE_VALIDATION.md. Для каждого этапа указывать ID, дату, статус, ветку/PR, проверяемый SHA, критерии и фактический результат первой и повторной проверки, ссылки на CI/артефакты, устройство/методику, дефекты и ограничения, подтверждение владельца и следующий разрешенный этап. Отсутствие результата обозначать явно. Технические сбои CI дополнительно записывать в docs/BUILD_TROUBLESHOOTING.md.
 
-Текущая задача: S01, эталонное здание; до выдачи новой версии закрыть именование APK из S00. Не начинать S02–S07 заранее.
+Текущую задачу внутри S01 определяет [CURRENT_STATE](CURRENT_STATE.md) по [Product Direction](PRODUCT_DIRECTION.md). Не начинать S02–S07 заранее. Именование APK и прежние результаты S00 остаются историческими проверками.
 
 ## Связь с журналом решений
 
@@ -102,3 +102,6 @@ One isolated [World Lab](WORLD_LAB.md) with one building, road, sidewalk, one ve
 
 ## Artistic target clarification — 01.12.2026
 Owner selected [Stylized Noir](STYLIZED_NOIR_ART_BIBLE.md) and preview-first authoring (ADR-0037). SN01–03 are large working increments inside S01, not new release gates. Replace the photographic-fidelity objective with expressive consistent stylization; preserve fixed geography, technical checks, owner approval and phone acceptance. S01 REWORK, S02 blocked.
+
+## ADR-0049 — interpretation of S01
+The historical wording selecting old_01 and three views identifies the frozen regression fixture/placement, not the artistic work target. Use approved reusable complete 3D candidates in the existing World Lab; arbitrary valid external viewpoints and continuous motion are required for new art evidence. Existing S01 release, technical, artistic, owner and physical-device gates remain mandatory. No production expansion.

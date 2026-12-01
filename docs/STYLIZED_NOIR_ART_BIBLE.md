@@ -1,7 +1,7 @@
 # Stylized Noir — Art Bible v1.0
 
 01.12.2026 · направление утверждено владельцем · S01 / World Lab.
-Нормативный художественный профиль для следующего эксперимента. Численные значения ниже — стартовые ориентиры, не измеренные оптимумы и не новый критерий технической приемки.
+Нормативный художественный профиль Gotham, не только для следующего эксперимента. [Product Direction / ADR-0049](PRODUCT_DIRECTION.md) уточняет обязательную независимость от камеры и активный порядок работ. Численные значения ниже — стартовые ориентиры, не измеренные оптимумы и не новый критерий технической приемки.
 
 ## 1. Художественная цель
 
@@ -33,7 +33,7 @@ HEX — референсные sRGB цвета, не готовые физиче
 
 ## 3. Язык форм и масштаба
 
-Сохраняются канонические ID, координаты и основная оболочка old_01 (23 × 25 × 29 м), дорожная география. Стилизация изменяет визуальную грамматику, не топологию города. Три уровня чтения: силуэт и масса; крупный ритм; выборочная функциональная детализация. Ориентир — сначала 70% внимания крупным формам, затем средним и лишь потом мелким. Размеры Definition/GRAC в сантиметрах, экспорт/runtime в метрах.
+Сохраняются канонические ID, координаты, дорожная география и замороженная регрессионная оболочка old_01 (23 × 25 × 29 м). Старая модель не является художественной целью; новые полные 3D-кандидаты и общие модули проверяются отдельно в существующем World Lab. Стилизация изменяет визуальную грамматику, не топологию города. Три уровня чтения: силуэт и масса; крупный ритм; выборочная функциональная детализация. Ориентир — сначала 70% внимания крупным формам, затем средним и лишь потом мелким. Размеры Definition/GRAC в сантиметрах, экспорт/runtime в метрах.
 
 | Объект | Обязательная форма | Материалы и детали | Не допускается |
 |---|---|---|---|
@@ -116,3 +116,6 @@ Versioned draft v0.2.0 in `world-definition/stylized-noir-b.assets.json` preserv
 
 ### Asset Library v1 candidate
 Use `world-definition/library-v1.assets.json` (entrance v0.4.0 and office window v0.1.0) with separate pinned appearance files and [art passports](examples/asset-art-passports.json). R1 dark teal/aged stone/bronze, R2 directed scratches, coating chips and runoff; same existing opening dimensions and versioned GRAC recipes. Existing Material Studio caches outputs; larger diagnostic context combines one door and two windows without rebaking. Four context frames plus matched door comparison planned. All candidates REWORK; visual and phone evidence pending.
+
+### ADR-0049 — active artistic direction
+Complete view-independent illustrated 3D art. Fixed hero views are regression only; visual approval requires actual multi-angle and motion evidence. Use the current AD01–03 plan in Product Direction/CURRENT_STATE instead of restarting old SN/RQ experiments. Coarse deliberate graphic wear and material masses outrank photographic micro-detail. No legacy facade tuning by default.

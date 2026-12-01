@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = {
-    "README.md", "AGENTS.md", "ROADMAP.md", "docs/README.md",
+    "README.md", "AGENTS.md", "ROADMAP.md", "docs/README.md", "docs/PRODUCT_DIRECTION.md",
     "docs/CURRENT_STATE.md", "docs/ARCHITECTURE.md", "docs/COMMANDS.md",
     "docs/DEVELOPMENT_STAGES.md", "docs/DEVELOPMENT_LOG.md",
     "docs/STAGE_VALIDATION.md", "docs/BUILD_TROUBLESHOOTING.md",
@@ -218,6 +218,36 @@ def check_profiles(agents, profiles, workflow):
     return len(actual), errors
 
 
+def check_direction(documents):
+    """Narrow structured lock; never infer semantic or visual correctness."""
+    errors = []
+    state = documents.get("docs/CURRENT_STATE.md", "")
+    start, end = "<!-- active-direction:start -->", "<!-- active-direction:end -->"
+    if state.count(start) != 1 or state.count(end) != 1 or state.index(start) > state.index(end):
+        return ["CURRENT_STATE.md: expected exactly one active-direction block"]
+    fields = {}
+    for line in state.split(start, 1)[1].split(end, 1)[0].strip().splitlines():
+        key, sep, value = line.partition(": ")
+        if not sep or key in fields:
+            errors.append("CURRENT_STATE.md: malformed or duplicate active-direction field")
+        else:
+            fields[key] = value
+    expected = {"art_direction": "stylized_noir", "camera_contract": "view_independent",
+                "legacy_asset": "regression_only"}
+    if set(fields) != set(expected) | {"active_task"}:
+        errors.append("CURRENT_STATE.md: unexpected direction fields")
+    for key, value in expected.items():
+        if fields.get(key) != value:
+            errors.append("CURRENT_STATE.md: direction lock mismatch: " + key)
+    if fields.get("active_task") not in {"AD01", "AD02", "AD03"}:
+        errors.append("CURRENT_STATE.md: unknown active task; reconcile Product Direction")
+    agents = documents.get("AGENTS.md", "")
+    first_section = agents.split("## Build troubleshooting", 1)[0]
+    if "docs/PRODUCT_DIRECTION.md" not in first_section or "docs/CURRENT_STATE.md" not in first_section:
+        errors.append("AGENTS.md: direction and active task must be first-read links")
+    return errors
+
+
 def validate(root, tracked, profiles):
     documents = {}
     errors = []
@@ -235,7 +265,7 @@ def validate(root, tracked, profiles):
     central_count, adr_count, adr_errors = check_adrs(documents)
     workflow = (root / ".github/workflows/android-preview.yml").read_text(encoding="utf-8")
     profile_count, profile_errors = check_profiles(documents.get("AGENTS.md", ""), profiles, workflow)
-    errors += link_errors + adr_errors + check_required(documents) + profile_errors
+    errors += link_errors + adr_errors + check_required(documents) + profile_errors + check_direction(documents)
     return {
         "schema": 1, "status": "FAIL" if errors else "PASS",
         "markdown_files": len(documents), "local_links_checked": local_count,

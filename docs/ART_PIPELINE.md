@@ -1,7 +1,7 @@
 # Gotham art production and engine integration
 
 ## Goal and ownership
-S01 only: old_01 canonical main envelope 23 × 25 × 29 m, ground center origin, unchanged placement and city geometry. World Definition + GRAC produce geometry; materials own licensed PBR; Blender offline adapter owns UV/material binding, complex authoring and reference renders; Godot consumes actual GLB. No per-building Python geometry generators.
+[Product Direction / ADR-0049](PRODUCT_DIRECTION.md): the legacy pipeline described below is preserved as required regression/technical evidence, not the default artistic work target. New art uses shared prepared candidate families and existing World Lab, independent of viewpoint. S01 only: old_01 canonical main envelope 23 × 25 × 29 m, ground center origin, unchanged placement and city geometry. World Definition + GRAC produce geometry; materials own licensed PBR; Blender offline adapter owns UV/material binding, complex authoring and reference renders; Godot consumes actual GLB. No per-building Python geometry generators.
 
 ## Workflow (current)
 [Android integration workflow](../.github/workflows/android-preview.yml) selects a profile before provisioning. See [CI policy](COMPONENT_CI.md), [commands](COMMANDS.md), [current state](CURRENT_STATE.md).

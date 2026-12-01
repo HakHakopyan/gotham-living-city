@@ -1,8 +1,8 @@
 # Gotham — актуальное состояние
-Срез подтверждённых результатов: 30.11.2026. Ветка feature/component-integration, [PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13). Это навигационный срез, а не новый gate. Точные исходники и версии — components.lock.json и submodules.lock.json; последние run/attempt проверять в Actions.
+Срез подтверждённых результатов: 01.12.2026. Ветка feature/component-integration, [PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13). Это навигационный срез, а не новый gate. Точные исходники и версии — components.lock.json и submodules.lock.json; последние run/attempt проверять в Actions.
 
 ## Продукт
-S01, old_01 — REWORK. S02 и дальнейшее расширение заблокированы до художественной/физической приемки. Технический Android APK ранее получен; WallpaperService, Glyph Matrix и батарея не подтверждены. Не запрашивать рутинный APK и не обещать приемку.
+S01 — REWORK; активный художественный объект — переиспользуемый Stylized Noir style kit в World Lab, а не старая модель old_01. Последняя сохраняется как технический регрессионный эталон. S02 и дальнейшее расширение заблокированы до художественной/физической приемки. Технический Android APK ранее получен; WallpaperService, Glyph Matrix и батарея не подтверждены. Не запрашивать рутинный APK и не обещать приемку.
 
 ## Что уже подтверждено
 | Контур | Доказательство | Граница результата |
@@ -21,8 +21,15 @@ EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c2
 - Consumer — явный Engine Integration / compiled_assets; при отсутствии совместимого пакета блокируется. Обычный смешанный PR пока FULL. Автоматический Asset Build — только узкие cache-only изменения с проверкой lock и идентичности выходов. Изменение Go компилятора не означает автоматически право пропустить Godot.
 - FULL / APK Release остаются свежими; выпуск требует повторной чистой проверки, искусства и устройства. Никаких изменений prod.
 
-## Следующий разрешённый инженерный шаг
-Проверить реальную маршрутизацию CP02 на узком cache-only изменении, стоимость селектора и clean repeat EC16; после этого отдельно согласовать продвижение Blender-free потребителя в штатный режим. Дальше — raw → prepared, независимые ресурсные зависимости и масштабирование, без изменения художественного scope.
+## Текущая задача (единственный активный указатель)
+<!-- active-direction:start -->
+art_direction: stylized_noir
+camera_contract: view_independent
+legacy_asset: regression_only
+active_task: AD01
+<!-- active-direction:end -->
+
+[Product Direction / ADR-0049](PRODUCT_DIRECTION.md) задаёт приоритет. AD01: явный художественный профиль и проверка уже подготовленных районных окон, входов, дорожных карт на соответствие Concept Lock. AD02: реальные сравнительные кадры и непрерывный обзор в существующем World Lab с пространственным светом/погодой. AD03: исправление наблюдаемых дефектов и приемка. Не начинать новые районы, не возвращаться к тюнингу old_01 и закрытым CP/EC/C/O1 экспериментам. Старые технические команды и CI сохраняются. Следующий указатель менять только с записью доказательств или явным решением владельца.
 
 ## Источники
 [Обязательные правила](../AGENTS.md) · [Архитектура](ARCHITECTURE.md) · [Команды](COMMANDS.md) · [GRAC ICD](RECURSIVE_ASSET_COMPILER.md) · [CI](COMPONENT_CI.md) · [ADR](adr/README.md) · [Доказательства](STAGE_VALIDATION.md) · [Замеры](CI_OPTIMIZATION.md).
@@ -38,3 +45,6 @@ Verified fresh FULL + independent repeat at 8ca866b2429e4a1d30a7bc0a5b5cd7957157
 
 ### District material adapter implementation
 ADR-0048 extends offline City Definition to six local prepared window/entry variants using shared geometry and native bake CAS; SDK comparison pending. Road policies produce three dry procedural candidate map sets, not production road rendering. Lighting, Weather, district GHCR transport and visual review remain pending; S01 REWORK.
+
+### ADR-0047/0048 technical evidence update
+All five workflows PASS at d7e99e5 and b2984a5; [district SDK 46634491756](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46634491756) completed successfully. These are offline diagnostic candidates, not approved artistic materials or a runtime city. Previous alternate family commit 489c908 is not integrated; reconcile it against active AD01 before publication. No actual district Godot frames reviewed here.

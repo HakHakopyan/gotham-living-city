@@ -4,7 +4,7 @@ from pathlib import Path
 
 from validate_docs import (
     ADR_INDEX, PROFILE_START, PROFILE_END, REQUIRED, check_adrs,
-    check_links, check_profiles, check_required, links, resolve_link,
+    check_links, check_profiles, check_required, check_direction, links, resolve_link,
 )
 
 
@@ -113,3 +113,28 @@ class ProfileTests(unittest.TestCase):
         errors = check_profiles(self.table.replace(line, line + "\n" + line),
                                 self.profiles, self.workflow)[1]
         self.assertTrue(any("duplicate CI profile" in e for e in errors))
+
+
+class DirectionTests(unittest.TestCase):
+    def setUp(self):
+        self.docs = {
+            "AGENTS.md": "# Agent instructions\n[Direction](docs/PRODUCT_DIRECTION.md) [Task](docs/CURRENT_STATE.md)\n## Build troubleshooting",
+            "docs/CURRENT_STATE.md": "<!-- active-direction:start -->\nart_direction: stylized_noir\ncamera_contract: view_independent\nlegacy_asset: regression_only\nactive_task: AD01\n<!-- active-direction:end -->",
+        }
+
+    def test_active_direction(self):
+        self.assertEqual(check_direction(self.docs), [])
+        self.docs["docs/CURRENT_STATE.md"] = self.docs["docs/CURRENT_STATE.md"].replace("AD01", "AD02")
+        self.assertEqual(check_direction(self.docs), [])
+
+    def test_reject_drift(self):
+        original = self.docs["docs/CURRENT_STATE.md"]
+        for before, after in (("stylized_noir", "photorealism"), ("view_independent", "fixed_camera"),
+                              ("regression_only", "active_art"), ("AD01", "old_01"),
+                              ("active_task: AD01", "active_task: AD01\nactive_task: AD02")):
+            with self.subTest(after=after):
+                self.docs["docs/CURRENT_STATE.md"] = original.replace(before, after)
+                self.assertTrue(check_direction(self.docs))
+        self.docs["docs/CURRENT_STATE.md"] = original
+        self.docs["AGENTS.md"] = "# Agent instructions\n## Build troubleshooting\n[Direction](docs/PRODUCT_DIRECTION.md)"
+        self.assertTrue(check_direction(self.docs))

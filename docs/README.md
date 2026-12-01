@@ -27,7 +27,7 @@
 
 ## Актуальность
 
-Начинать с CURRENT_STATE, AGENTS, DEVELOPMENT_STAGES, DEVELOPMENT_LOG, STAGE_VALIDATION и нужного ICD. Обновлять журнал при существенном изменении; крупное решение — отдельный ADR. Статус приемки определяется последними подтверждёнными evidence и обязательными gates, а не зелёным CI. При конфликте критериев обратиться к владельцу. Историю не стирать. Различать run/attempt, HEAD и фактический checkout SHA.
+Начинать с [Product Direction](PRODUCT_DIRECTION.md), CURRENT_STATE (активный указатель), AGENTS, DEVELOPMENT_STAGES, DEVELOPMENT_LOG, STAGE_VALIDATION и нужного ICD. Обновлять журнал при существенном изменении; крупное решение — отдельный ADR. Статус приемки определяется последними подтверждёнными evidence и обязательными gates, а не зелёным CI. При конфликте критериев обратиться к владельцу. Историю не стирать. Различать run/attempt, HEAD и фактический checkout SHA.
 
 Исторические записи и ранние ADR сохраняют контекст своего времени. При расхождении использовать текущий контракт и более позднее явно superseding решение. Weather Studio: [отдельный research](../weather-studio/README.md).
 
@@ -35,3 +35,5 @@
 SDK CI runs the offline documentation validator on Markdown changes. It checks tracked local links/images and reference definitions, required document inventory and index, central ADR number/status/index coverage, independent ADR namespaces, and the marked AGENTS.md profile table against the actual Go CLI output and Android dispatch choices. Broken links or contract mismatches fail the check. It ignores code examples, historical prose, external URLs and heading anchors; it cannot judge semantic accuracy of an ADR or artistic acceptance. Local command: see [COMMANDS.md](COMMANDS.md).
 
 - [City Definition and district policies](CITY_DEFINITION.md) — multi-city offline contract, diagnostic resolver and limits.
+
+The documentation validator also checks the structured active-direction block in CURRENT_STATE and the first-read Product Direction link in AGENTS. This prevents a silent reset of the declared target to legacy/photorealistic work; it does not assess arbitrary prose, code semantics or visual quality.

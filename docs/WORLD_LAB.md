@@ -54,3 +54,6 @@ The existing explicit World Lab capture additionally stages byte-identical Weath
 
 ## Current direction (01.12.2026)
 [Stylized Noir Art Bible v1.0](STYLIZED_NOIR_ART_BIBLE.md) / ADR-0037 supersedes the photorealistic artistic objective for the next candidate. Preserve the same eight object types, geography, view independence and acceptance gates. SN01 tool/style kit, SN02 scene/color script, SN03 mobile evaluation. Existing RQ evidence is historical. No claim of implementation or approval of actual art.
+
+### Active direction — ADR-0049
+The old imported model is retained as a technical fixture, not a visual task. New prepared candidate families may use the existing placement for diagnostic evidence without production replacement. [Product Direction](PRODUCT_DIRECTION.md) and CURRENT_STATE govern active work; fixed captures are regressions, free external camera movement and all-sided visual review are mandatory for new candidates.

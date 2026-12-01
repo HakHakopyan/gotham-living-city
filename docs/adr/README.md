@@ -63,6 +63,8 @@
 
 | [ADR-0048](0048-district-material-adapter.md) | District material adapter / local prepared diagnostic | Accepted scope; verification pending |
 
+| [ADR-0049](0049-view-independent-stylized-direction.md) | View-independent Stylized Noir / active task selection | Accepted; binding |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

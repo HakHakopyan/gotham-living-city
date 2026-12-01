@@ -45,3 +45,6 @@ EC11 заменил Python-рецепт геометрии на GRAC; стары
 
 ## Current artistic authoring direction
 [ADR-0037](adr/0037-stylized-noir-preview-first.md) / [Stylized Noir Art Bible](STYLIZED_NOIR_ART_BIBLE.md): existing GRAC mesh preview precedes artistic asset iteration; interactive selection and comparison are planned extensions of the same tool. No new compiler, renderer, pipeline or production scope.
+
+## Product direction (ADR-0049)
+[Product Direction](PRODUCT_DIRECTION.md) distinguishes generic multi-city engine, city-specific art direction, district policies and immutable reusable resources. Frozen legacy geometry/IDs remain regression evidence; no default old_01 art task. Camera observes world-space art, not drives it. No new dependency edge, renderer or release gate relaxation.
