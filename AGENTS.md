@@ -116,3 +116,6 @@ Follow [World Lab](docs/WORLD_LAB.md) and [ADR-0035](docs/adr/0035-world-lab-cin
 
 ### World Lab graphics quality first (ADR-0036)
 Follow [World Lab Art Standard v2](docs/WORLD_LAB_ART_STANDARD.md). Rejected castle-like facade and proxy props are technical baseline only. Style change or green CI is not graphics quality. Prioritize actual matched offline/Mobile renders, diagnose material vs renderer gaps, test indirect light, reflections, atmosphere and measured cost; no pipeline churn, no scene expansion, no renderer migration without owner approval. Report real before/after frames or explicit blocker.
+
+### Definition visual authoring
+For artistic Definition changes, use the actual GRAC preview command documented in [GRAC ICD](docs/RECURSIVE_ASSET_COMPILER.md) before expensive art/engine runs. Inspect geometry and material-slot assignments; fix early. The preview is not an art or device gate.

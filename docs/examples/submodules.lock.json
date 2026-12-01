@@ -172,7 +172,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -197,7 +197,9 @@
         "sdk/cmd/gotham/pipeline_workspace_test.go",
         "sdk/cmd/gotham/prepared_cli.go",
         "sdk/go.mod",
-        "sdk/registry.json"
+        "sdk/registry.json",
+        "sdk/cmd/gotham/grac_preview.go",
+        "sdk/cmd/gotham/grac_preview_test.go"
       ],
       "dependencies": {
         "world_definition.compiler": "0.1.4",

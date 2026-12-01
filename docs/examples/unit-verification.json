@@ -129,7 +129,8 @@
         "files": [
           "sdk/cmd/gotham/main_test.go",
           "sdk/cmd/gotham/pipeline_core_test.go",
-          "sdk/cmd/gotham/ci_profiles_test.go"
+          "sdk/cmd/gotham/ci_profiles_test.go",
+          "sdk/cmd/gotham/grac_preview_test.go"
         ]
       }
     ],
