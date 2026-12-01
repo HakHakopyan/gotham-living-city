@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from PIL import Image,ImageStat
 from studio import build,calibrate
-from architectural_surface import tile
+from architectural_surface import BINDINGS, periodic_noise, tile
 from validate_catalog import load,validate
 
 class StudioTests(unittest.TestCase):
@@ -46,6 +46,22 @@ class StudioTests(unittest.TestCase):
             self.assertGreater(ImageStat.Stat(maps["roughness"]).stddev[0],2)
         with self.assertRaises(ValueError):
             tile(Image.new("RGB",(8,8)),"fired_brick_v1")
+    def test_weathered_architectural_candidate(self):
+        im=Image.new("RGB",(256,128),(100,100,100))
+        self.assertEqual(BINDINGS,{"brick":"fired_brick_v2","stone":"cut_ashlar_v2"})
+        for profile in BINDINGS.values():
+            old=tile(im,profile.replace("_v2","_v1"))
+            new=tile(im,profile)
+            repeat=tile(im,profile)
+            for role in new:
+                self.assertEqual(new[role].size,old[role].size)
+                self.assertEqual(new[role].tobytes(),repeat[role].tobytes())
+                self.assertNotEqual(new[role].tobytes(),old[role].tobytes())
+            self.assertGreaterEqual(new["normal_gl"].getchannel("B").getextrema()[0],127)
+        for u,v in ((0,.2),(.123,.456),(-.21,.4),(.5,0)):
+            n=periodic_noise(u,v,13,7,23)
+            self.assertAlmostEqual(n,periodic_noise(u+1,v,13,7,23),places=12)
+            self.assertAlmostEqual(n,periodic_noise(u,v+1,13,7,23),places=12)
     def test_source_lock(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); source=root/"source";source.mkdir()

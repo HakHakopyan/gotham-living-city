@@ -68,7 +68,7 @@ for label,spec in recipe.items():
         assert all(0<=v<=255 for v in derived["mean_rgb"])
 # Older exact lighting references intentionally have no architectural candidate.
 if "architectural_candidate" in manifest:
-    assert manifest["architectural_candidate"]=={"brick":"fired_brick_v1","stone":"cut_ashlar_v1"}
+    assert manifest["architectural_candidate"]=={"brick":"fired_brick_v2","stone":"cut_ashlar_v2"}
     for label,profile in manifest["architectural_candidate"].items():
         candidate=studio["materials"][label]["architectural_candidate"]
         assert candidate["profile"]==profile and candidate["tile_m"]==[2.0,1.0]

@@ -164,3 +164,7 @@ Architecture owns a recessed upper storey with the existing facade geometry help
 
 ### R2R20 / S01 architectural PBR candidate
 Materials owns authored periodic running-bond generator and candidate output maps plus locked source verification. Render selects candidate explicitly only for S01 facade export; canonical catalog IDs, UV scale, historical Lab default maps/lighting lock remain unchanged. Candidate identity is additive manifest field and map SHA records in material-studio.json; no new runtime mechanism or implicit lab transfer. Quality validates candidate metadata and exported albedo/normal identities without relaxing old checks. Core declares/packages the six new candidate PNGs, not a workflow/cache change. Future approved catalog revision requires separately refreshed actual lab/lighting evidence. No new public contract or gate change.
+
+
+### R2R21 / S01 weathered architectural PBR candidate
+Materials retains v1 profiles and adds v2 wrapping deterministic material variation in the existing authored surface generator; same map roles, physical UV, source locks, stable material IDs, file paths and reporting schema. Render selects explicit v2 candidate identities; Quality requires those identities and existing evidence checks. Core and Runtime compatibility versions only; no new dependencies, runtime state mechanism, new component, or workflow change. R2R20 actual evidence and v2 matched render/clean repeat remain distinct; no lab-factor transfer or art/device approval.
