@@ -228,3 +228,6 @@ Final disposition: C09a/C09b verified contract and historical Linux/macOS race/n
 
 ### Definition preview — first increment
 01.12.2026 / PR #13 / base b0b16ad42dfe452f7cd701cc7559bdef440fd797. Owner identified blind Definition authoring as root workflow defect and suggested exploring stylized noir. Add Go-only preview CLI over exact resolved GRAC mesh with six clay/slot views, depth buffer, bounds, hashes and cache stats; tests for occlusion, deterministic output and invalid input. No new CI pipeline, no production mesh/style/gate changes. New tests and actual preview evidence pending.
+
+### SN — Stylized Noir art bible and preview-first direction
+01.12.2026 / PR #13 / base 66285bcdd29e8dbb525b244421280d8ac734e5df. Owner approved style bible after rejected photographic iterations. ADR-0037 supersedes photorealistic objective only, defines color palette, form grammar, eight object types, style kit, four color states, early actual Definition previews and SN01–03. Preview SDK #122 PASS, Godot #239 and Lighting #118 PASS; integration #190 failed at prepared package resolution, not demonstrated art failure. No runtime, asset, lock or workflow changes in this commit; art bible and current implementation clearly separated. Actual catalog preview evidence, interactive selection/comparison and stylized model/material work remain pending.

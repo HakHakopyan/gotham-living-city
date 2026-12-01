@@ -99,3 +99,6 @@ S01 old_01 — REWORK; S02–S07 заблокированы по прежним 
 
 ## S01 contextual diagnostic exception (owner authorized)
 One isolated [World Lab](WORLD_LAB.md) with one building, road, sidewalk, one vehicle, pedestrian, street lamp, traffic signal and tree. This is diagnostic S01 only; no production expansion or changes to existing stage gates.
+
+## Artistic target clarification — 01.12.2026
+Owner selected [Stylized Noir](STYLIZED_NOIR_ART_BIBLE.md) and preview-first authoring (ADR-0037). SN01–03 are large working increments inside S01, not new release gates. Replace the photographic-fidelity objective with expressive consistent stylization; preserve fixed geography, technical checks, owner approval and phone acceptance. S01 REWORK, S02 blocked.

@@ -41,6 +41,8 @@
 
 | [ADR-0036](0036-world-lab-art-standard.md) | Visual quality first; reject placeholder art | Accepted art standard; RQ experiments proposed |
 
+| [ADR-0037](0037-stylized-noir-preview-first.md) | Stylized Noir / preview-first authoring | Accepted; art bible, implementation pending |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

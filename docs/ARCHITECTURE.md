@@ -42,3 +42,6 @@ EC11 заменил Python-рецепт геометрии на GRAC; стары
 
 ## Cinematic World Lab (S01 diagnostic)
 [ADR-0035](adr/0035-world-lab-cinematic.md) and [World Lab](WORLD_LAB.md) define view-independent Urban Gothic Noir and CIN01–CIN06. Existing component responsibilities and production pipeline remain unchanged. Prototype implementation and evidence pending.
+
+## Current artistic authoring direction
+[ADR-0037](adr/0037-stylized-noir-preview-first.md) / [Stylized Noir Art Bible](STYLIZED_NOIR_ART_BIBLE.md): existing GRAC mesh preview precedes artistic asset iteration; interactive selection and comparison are planned extensions of the same tool. No new compiler, renderer, pipeline or production scope.

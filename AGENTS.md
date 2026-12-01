@@ -119,3 +119,6 @@ Follow [World Lab Art Standard v2](docs/WORLD_LAB_ART_STANDARD.md). Rejected cas
 
 ### Definition visual authoring
 For artistic Definition changes, use the actual GRAC preview command documented in [GRAC ICD](docs/RECURSIVE_ASSET_COMPILER.md) before expensive art/engine runs. Inspect geometry and material-slot assignments; fix early. The preview is not an art or device gate.
+
+### Current art direction — Stylized Noir (mandatory, ADR-0037)
+Follow [Stylized Noir Art Bible](docs/STYLIZED_NOIR_ART_BIBLE.md). Photographic fidelity is no longer the target for the next candidate; expressive shape, coherent illustrated materials, world-space color/light/weather and actual before/after geometry preview are mandatory. SN01–03 in large increments, existing scene scope and gates unchanged. Use actual GRAC preview before expensive CI; no new renderer/pipeline. Report images or explicit blockers. Preserve old RQ evidence as historical.

@@ -51,3 +51,6 @@ The existing explicit World Lab capture additionally stages byte-identical Weath
 
 ## Стандарт v2 и приоритет качества (01.12.2026)
 [World Lab Art Standard v2](WORLD_LAB_ART_STANDARD.md) / ADR-0036 уточняет требования после отклонения APK build178. Старый фасад и примитивы — исторический технический baseline; новая архитектура сама по себе не доказательство графического качества. RQ01–05: контролируемый offline/Mobile A/B, непрямой свет, материалы/отражения, оптика/погода, проверка визуального выигрыша и device cost. Существующие CIN01–06 и S01 gates сохраняются. Не создавать новый pipeline.
+
+## Current direction (01.12.2026)
+[Stylized Noir Art Bible v1.0](STYLIZED_NOIR_ART_BIBLE.md) / ADR-0037 supersedes the photorealistic artistic objective for the next candidate. Preserve the same eight object types, geography, view independence and acceptance gates. SN01 tool/style kit, SN02 scene/color script, SN03 mobile evaluation. Existing RQ evidence is historical. No claim of implementation or approval of actual art.
