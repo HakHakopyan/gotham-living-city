@@ -214,34 +214,44 @@ jobs:
           bin=build/author-v2/gotham
           catalog=world-definition/library-v1.assets.json
           ref=noir.storefront.entrance.authored@0.4.0
-          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/preview "$ref"
-          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-warm" "$ref"
-          cmp build/author-v2/preview/mesh.json "$RUNNER_TEMP/author-warm/mesh.json"
+          family=docs/examples/library-v1-family.json
+          python3 tools/integration/validate_art_direction.py
+          "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family" both 4
+          "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family-warm" both 1
+          mv "$RUNNER_TEMP/author-family/entry/preview" build/author-v2/preview
+          mv "$RUNNER_TEMP/author-family/entry/baked" build/author-v2/baked
+          mv "$RUNNER_TEMP/author-family/window" build/author-v2/window
+          cp "$RUNNER_TEMP/author-family/family.json" build/author-v2/batch-timing.json
+          cp "$RUNNER_TEMP/author-family-warm/family.json" build/author-v2/family-warm.json
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0
           python3 -m venv "$RUNNER_TEMP/author-venv"
           "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
-          mkdir -p build/author-v2/window
-          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/preview noir.window.office.authored@0.1.0
-          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0
-          # Two independent resources, one producer process each. No nested pool.
-          started=$SECONDS
-          "$bin" material-bake build/author-v2/preview/mesh.json world-definition/library-v1.entrance.appearance.json "$RUNNER_TEMP/author-native-bake-cas" build/author-v2/baked both 1 &
-          entry_pid=$!
-          "$bin" material-bake build/author-v2/window/preview/mesh.json world-definition/library-v1.window.appearance.json "$RUNNER_TEMP/author-native-bake-cas" build/author-v2/window/baked both 1 &
-          window_pid=$!
-          entry_status=0; window_status=0
-          wait "$entry_pid" || entry_status=$?
-          wait "$window_pid" || window_status=$?
-          test "$entry_status" = 0 && test "$window_status" = 0
-          printf '{"wall_seconds":%s,"worker_limit":2}\n' "$((SECONDS-started))" > build/author-v2/batch-timing.json
           python3 - <<'PY'
           import hashlib,json,pathlib,os
           p=pathlib.Path("build/author-v2")
           a=json.loads((p/"preview/author.json").read_text())
           b=json.loads((p/"baked/receipt.json").read_text())
-          warm=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"author-warm/author.json").read_text())
+          warm=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"author-family-warm/entry/preview/author.json").read_text())
           assert a["mesh_sha256"]==b["mesh_sha256"]==warm["mesh_sha256"]==hashlib.sha256((p/"preview/mesh.json").read_bytes()).hexdigest()
-          assert a["size_m"][0]==3.1 and a["size_m"][2]==4 and warm["stats"]["built"]==0
+          assert a["size_m"][0]==3.1 and a["size_m"][2]==4
+          batch=json.loads((p/"batch-timing.json").read_text())
+          warm_batch=json.loads((p/"family-warm.json").read_text())
+          assert batch["material_tasks"]==warm_batch["material_tasks"]==4
+          assert 1<=batch["material_peak"]<=batch["worker_limit"]<=4
+          assert warm_batch["material_peak"]==warm_batch["worker_limit"]==1
+          assert warm_batch["geometry_stats"]["built"]==0
+          # Actual cold/restore run and warm run have identical resources.
+          for src,dst in ((p/"baked","entry"),(p/"window/baked","window")):
+              other=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-family-warm"/dst/"baked"
+              first=json.loads((src/"receipt.json").read_text())
+              second=json.loads((other/"receipt.json").read_text())
+              assert first["variants"]==second["variants"]
+              for v in ("clean","aged"):
+                  assert second["cache"][v]["status"]=="HIT"
+                  assert first["cache"][v]["key"]==second["cache"][v]["key"]
+                  for n in ("albedo.png","normal.png","orm.png","weather_masks.png","prepared.json","catalog.json"):
+                      assert (src/v/n).read_bytes()==(other/v/n).read_bytes()
           variants=[json.loads((p/"baked"/v/"prepared.json").read_text()) for v in ("clean","aged")]
           for x in variants:
               for s in x["surfaces"]: s.pop("material")
@@ -264,11 +274,10 @@ jobs:
         run: |
           set -euo pipefail
           root=build/author-v2
-          "$root/gotham" material-bake "$root/preview/mesh.json" world-definition/library-v1.entrance.appearance.json "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-bake-warm" both 2
           python3 - <<'PY'
           import json,os,pathlib
           p=pathlib.Path("build/author-v2")
-          warm=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-bake-warm"
+          warm=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-family-warm/entry/baked"
           a=json.loads((p/"baked/receipt.json").read_text())
           b=json.loads((warm/"receipt.json").read_text())
           assert a["variants"]==b["variants"]
@@ -433,6 +442,7 @@ jobs:
             build/author-v2/metrics.json
             build/author-v2/bake-reuse.json
             build/author-v2/batch-timing.json
+            build/author-v2/family-warm.json
             build/author-v2/native-atlas-ab.json
             build/author-v2/native-entrance-ab.json
             build/author-v2/parent-reuse.json
@@ -480,22 +490,18 @@ jobs:
           (cd sdk && go build -trimpath -o ../build/author-draft/gotham ./cmd/gotham)
           bin=build/author-draft/gotham
           catalog=world-definition/library-v1.assets.json
-          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/entry noir.storefront.entrance.authored@0.4.0
-          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window noir.window.office.authored@0.1.0
+          mode=draft
+          if [[ "${{ inputs.author_mode }}" == material ]]; then mode=aged; fi
+          "$bin" author-family docs/examples/library-v1-family.json "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" build/author-draft/family "$mode" 4
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.0
-      - name: Material only — bake requested aged resources, no render
+      - name: Material only — assemble requested prepared resources, no render
         if: inputs.author_mode == 'material'
-        env:
-          GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
         shell: bash
         run: |
           set -euo pipefail
-          # Native material-only path has no Python/Pillow/Blender/Godot producer.
           for kind in entry window; do
-            appearance=world-definition/library-v1.window.appearance.json
-            if [[ "$kind" == entry ]]; then appearance=world-definition/library-v1.entrance.appearance.json; fi
-            build/author-draft/gotham material-bake "build/author-draft/$kind/mesh.json" "$appearance" "$RUNNER_TEMP/author-native-bake-cas" "build/author-draft/$kind-baked" aged 2
-            build/author-draft/gotham prepared build "build/author-draft/$kind-baked/aged/catalog.json" "$PWD/build/author-draft/$kind-baked/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "build/author-draft/$kind-prepared" > "build/author-draft/$kind-receipt.json"
+            folder="build/author-draft/family/$kind/baked"
+            build/author-draft/gotham prepared build "$folder/aged/catalog.json" "$PWD/$folder/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "build/author-draft/$kind-prepared" > "build/author-draft/$kind-receipt.json"
           done
       - uses: actions/upload-artifact@v4
         with:
