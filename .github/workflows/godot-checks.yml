@@ -33,6 +33,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Require current local visual preflight
+        run: python3 tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json gate
       - uses: actions/setup-go@v5
         if: env.REQUESTED_PROFILE != 'full'
         with:
