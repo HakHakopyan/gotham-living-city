@@ -50,7 +50,7 @@ jobs:
     needs: profile-plan
     if: needs.profile-plan.outputs.profile != 'asset-build'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       GODOT_VERSION: 4.5.1-stable
     steps:
@@ -179,17 +179,17 @@ jobs:
 
       # Explicit Asset Authoring v2 proof, no Android export or legacy art rebuild.
       - uses: actions/setup-go@v5
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/author-v2-request.json') != '' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         with:
           go-version: '1.23.12'
           cache: false
       - uses: actions/cache@v4
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/author-v2-request.json') != '' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         with:
           path: ${{ runner.temp }}/author-bake-cas
-          key: author-bake-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/author-v2.entrance.json', 'world-definition/author-v2.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'tools/materials/bake_author_weathering.py', 'tools/materials/author_bake_cache.py') }}
+          key: author-bake-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'world-definition/library-v1.entrance.appearance.json', 'world-definition/library-v1.window.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'tools/materials/bake_author_weathering.py', 'tools/materials/author_bake_cache.py') }}
       - name: Author v2 exact geometry and offline surface production
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/author-v2-request.json') != '' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         timeout-minutes: 8
         env:
           GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
@@ -199,15 +199,15 @@ jobs:
           mkdir -p build/author-v2
           (cd sdk && go build -trimpath -o ../build/author-v2/gotham ./cmd/gotham)
           bin=build/author-v2/gotham
-          catalog=world-definition/author-v2.entrance.json
-          ref=noir.storefront.entrance.authored@0.3.0
+          catalog=world-definition/library-v1.assets.json
+          ref=noir.storefront.entrance.authored@0.4.0
           "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/preview "$ref"
           "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-warm" "$ref"
           cmp build/author-v2/preview/mesh.json "$RUNNER_TEMP/author-warm/mesh.json"
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0
           python3 -m venv "$RUNNER_TEMP/author-venv"
           "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
-          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py build/author-v2/preview/mesh.json world-definition/author-v2.appearance.json build/author-v2/baked
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py build/author-v2/preview/mesh.json world-definition/library-v1.entrance.appearance.json build/author-v2/baked
           python3 - <<'PY'
           import hashlib,json,pathlib,os
           p=pathlib.Path("build/author-v2")
@@ -230,7 +230,7 @@ jobs:
             cp "${glbs[0]}" "build/author-v2/$variant.glb"
           done
       - name: Verify baked reuse and larger prepared assembly
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/author-v2-request.json') != '' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         timeout-minutes: 6
         env:
           GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
@@ -238,7 +238,7 @@ jobs:
         run: |
           set -euo pipefail
           root=build/author-v2
-          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py "$root/preview/mesh.json" world-definition/author-v2.appearance.json "$RUNNER_TEMP/author-bake-warm"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py "$root/preview/mesh.json" world-definition/library-v1.entrance.appearance.json "$RUNNER_TEMP/author-bake-warm"
           python3 - <<'PY'
           import json,os,pathlib
           p=pathlib.Path("build/author-v2")
@@ -287,8 +287,56 @@ jobs:
           report["unique_materials"]=len(parent["materials"])
           (p/"parent-reuse.json").write_text(json.dumps(report,indent=2))
           PY
+      - name: Library v1 window and prepared context assembly
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 8
+        env:
+          GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=build/author-v2
+          mkdir -p "$root/window"
+          "$root/gotham" author world-definition/library-v1.assets.json "$RUNNER_TEMP/author-cas" "$root/window/preview" noir.window.office.authored@0.1.0
+          "$root/gotham" grac inspect world-definition/library-v1.assets.json "$RUNNER_TEMP/author-cas" "$root/window/geometry-inspector.html" noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py "$root/window/preview/mesh.json" world-definition/library-v1.window.appearance.json "$root/window/baked"
+          "$root/gotham" prepared build "$root/window/baked/aged/catalog.json" "$PWD/$root/window/baked/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-window" > "$root/window/prepared-receipt.json"
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path("build/author-v2")
+          w=json.loads((p/"window/preview/author.json").read_text())
+          assert w["size_m"][0]==2.2 and w["size_m"][2]==2.5
+          assert w["mesh_sha256"]==hashlib.sha256((p/"window/preview/mesh.json").read_bytes()).hexdigest()
+          a=json.loads((p/"baked/aged/catalog.json").read_text())
+          b=json.loads((p/"window/baked/aged/catalog.json").read_text())
+          ref="noir.library.v1.context@0.1.0"
+          n={"id":"noir.library.v1.context","version":"0.1.0","kind":"facade","compiler":"prepared-assembly/v1","output":"prepared","parameters":{},"parts":[
+              {"role":"entry","ref":a["roots"][0],"transform":{"translation_cm":[0,0,0]}},
+              {"role":"window","ref":b["roots"][0],"transform":{"translation_cm":[-360,0,120]},"repeat":{"count":2,"step_cm":[720,0,0]}}]}
+          result={"schema":2,"units":"cm","nodes":a["nodes"]+b["nodes"]+[n],"roots":[ref]}
+          (p/"context-catalog.json").write_text(json.dumps(result))
+          PY
+          # The context must compose previously prepared children with no new leaf files.
+          "$root/gotham" prepared build "$root/context-catalog.json" "$RUNNER_TEMP/author-no-inputs" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-context" > "$root/context-receipt.json"
+          shopt -s nullglob
+          glbs=("$RUNNER_TEMP/author-context/"*.glb)
+          test "${#glbs[@]}" = 1
+          cp "${glbs[0]}" "$root/context.glb"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path("build/author-v2")
+          t=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-context"
+          a=json.loads((p/"baked/aged/prepared.json").read_text())
+          b=json.loads((p/"window/baked/aged/prepared.json").read_text())
+          c=json.loads(next(t.glob("*.prepared.json")).read_text())
+          assert c["textures"]==dict(a["textures"],**b["textures"])
+          assert c["materials"]==dict(a["materials"],**b["materials"])
+          assert len(c["surfaces"])==len(a["surfaces"])+2*len(b["surfaces"])
+          r=json.loads((p/"context-receipt.json").read_text())
+          assert r["stats"]["built"]==1 and r["stats"]["reused"]>=2
+          PY
       - name: Author v2 actual Godot Mobile wear comparison
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/author-v2-request.json') != '' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         timeout-minutes: 12
         shell: bash
         run: |
@@ -312,7 +360,8 @@ jobs:
               assert hashlib.sha256((root/(variant+".glb")).read_bytes()).hexdigest()==m[variant+"_glb_sha256"]
           groups=[("day","pbr"),("day","noir"),("dusk","noir")]
           views=("entry","detail")
-          expected={f"{a}_{b}_{v}_{c}.png" for a,b in groups for v in ("clean","aged") for c in views}
+          expected={f"{a}_{b}_{v}_{c}.png" for a,b in groups for v in ("clean","aged") for c in views}|{f"{p}_context_{v}.png" for p in ("day","dusk") for v in ("facade","window")}
+          assert hashlib.sha256((root/"context.glb").read_bytes()).hexdigest()==m["context_glb_sha256"]
           assert set(m["frames"])==expected
           for name,digest in m["frames"].items():
               f=p/name
@@ -334,9 +383,9 @@ jobs:
           (root/"metrics.json").write_text(json.dumps({"scope":"author_v2_diagnostic","mean_rgb_delta":results,"renderer":"mobile"},indent=2)+"\n")
           PY
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/author-v2-request.json') != '') }}
+        if: ${{ always() && (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '') }}
         with:
-          name: gotham-author-v2-review
+          name: gotham-library-v1-review
           path: |
             build/author-v2/preview/
             build/author-v2/geometry-inspector.html
@@ -354,6 +403,14 @@ jobs:
             build/author-v2/metrics.json
             build/author-v2/bake-reuse.json
             build/author-v2/parent-reuse.json
+            build/author-v2/window/preview/
+            build/author-v2/window/geometry-inspector.html
+            build/author-v2/window/baked/receipt.json
+            build/author-v2/window/baked/material-zones.png
+            build/author-v2/window/baked/surface-inspector.html
+            build/author-v2/window/prepared-receipt.json
+            build/author-v2/context.glb
+            build/author-v2/context-receipt.json
             ${{ runner.temp }}/author-v2.log
           if-no-files-found: warn
           retention-days: 14

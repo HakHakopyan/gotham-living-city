@@ -70,7 +70,37 @@ def noise(x,y,seed):
     # Coherent broad and narrow variation; all coordinates in cm.
     return .5+.25*math.sin(x*.071+y*.041+seed)+.25*math.sin(x*.019-y*.103+seed*.63)
 
-def pixel(u,v,poly,world,mat,edge_slot,seed,aged):
+def detail_fields(u,v,world,edge,mat,edge_slot,seed,vertical=True):
+    """Bounded centimetre-scale coating damage and runoff; no screen noise.
+    Return localized scratch, chipped coating and vertical stain intensities.
+    The existing atlas resolution limits fine scratches on large faces.
+    """
+    scratch_strength=mat.get("scratch",0.)
+    chip_strength=mat.get("chip",0.)
+    runoff_strength=mat.get("runoff",0.)
+    if not (scratch_strength or chip_strength or runoff_strength):
+        return 0.,0.,0.
+    x,y,z=world
+    # Short, interrupted, slightly diagonal marks in the local face plane.
+    a=u+.24*v
+    b=v-.24*u
+    band=math.floor(a/5.)
+    shift=2.*math.sin(band*9.137+seed)
+    line=abs((a+shift+2.5)%5.-2.5)
+    gate=clamp((noise(b*.55,band*17.,seed+31)-.47)*3.2)
+    scratch=scratch_strength*max(0.,1.-line/.85)*gate
+    # Broken paint along existing convex bevels and adjacent boundaries.
+    edge_gate=1. if edge_slot else math.exp(-edge/max(mat["edge_width_cm"],.1))
+    patch=clamp((noise(x*1.7+y*2.1,z*1.9,seed+43)-.53)*3.7)
+    chip=chip_strength*edge_gate*patch
+    # Gravity-oriented irregular vertical streaks on vertical surfaces only.
+    lateral=x+y*.37
+    narrow=clamp((noise(lateral*2.7,z*.035,seed+53)-.62)*4.0)
+    fade=clamp(noise(lateral*.12,z*.10,seed+63)*1.5)
+    runoff=runoff_strength*narrow*fade if vertical else 0.
+    return scratch,chip,runoff
+
+def pixel(u,v,poly,world,mat,edge_slot,seed,aged,vertical=True):
     distances=[]
     for i,a in enumerate(poly):
         b=poly[(i+1)%len(poly)]
@@ -88,16 +118,19 @@ def pixel(u,v,poly,world,mat,edge_slot,seed,aged):
     dirt=clamp(mat["dirt"]*(.6*math.exp(-max(z,0)/65)+.4*streak*streak))
     patina=clamp(mat["patina"]*broad*(.35+.65*streak)*(1-.7*wear))
     contact=clamp(mat["contact"]*near_edge*(1-wear))
+    scratch,chip,runoff=detail_fields(u,v,world,edge,mat,edge_slot,seed,vertical) if aged else (0.,0.,0.)
+    wear=clamp(wear+(1-wear)*max(scratch,chip))
+    dirt=clamp(dirt+(1-dirt)*runoff)
     if not aged:
         wear=dirt=patina=contact=0.
     color=rgb(mat["color"])
     worn=rgb(mat["worn_color"])
     oxide=rgb(mat["patina_color"])
     color=tuple(round(max(0,min(255,mix(mix(c,w,wear),p,patina)*(1-.38*dirt-.19*contact)*(1+.045*(grain-.5))))) for c,w,p in zip(color,worn,oxide))
-    rough=clamp(mat["roughness"]+.24*dirt+.17*patina-.25*wear)
+    rough=clamp(mat["roughness"]+.24*dirt+.17*patina-.25*wear+.12*chip-.08*scratch)
     metal=clamp(mat["metallic"]+(1-mat["metallic"])*wear*mat["expose_metal"])
     # Subtle tangent-space relief, not geometry damage or true AO.
-    strength=mat["relief"]*(1+.4*dirt)
+    strength=mat["relief"]*(1+.4*dirt)+.16*chip+.10*scratch
     nx=strength*(noise(x*5+y,z*5,seed)-.5)
     ny=strength*(noise(x*5+y+1,z*5+2,seed)-.5)
     normal=unit((nx,ny,1.))
@@ -126,8 +159,8 @@ def bake(mesh,appearance,out,aged):
         slot=f["slot"]
         mat=dict(materials[slot])
         age=clamp(appearance.get("age_years",35)/35.)
-        for coefficient in ("edge_wear","touch_wear","dirt","patina","contact"):
-            mat[coefficient]*=age
+        for coefficient in ("edge_wear","touch_wear","dirt","patina","contact","scratch","chip","runoff"):
+            mat[coefficient]=mat.get(coefficient,0.)*age
         seed=int(sha((str(appearance["seed"])+":"+slot+":"+str(i)).encode())[:8],16)%10000/99.
         ox,oy=i%cols*TILE,i//cols*TILE
         for py in range(TILE):
@@ -138,7 +171,7 @@ def bake(mesh,appearance,out,aged):
                 u=lo[0]+width*fu
                 v=hi[1]-height*fv
                 world=tuple(t[j]*u+b[j]*v+normal[j]*origin for j in range(3))
-                values=pixel(u,v,poly,world,mat,slot.endswith("_edge"),seed,aged)
+                values=pixel(u,v,poly,world,mat,slot.endswith("_edge"),seed,aged,abs(normal[2])<.7)
                 for target,value in zip(pixels,values):
                     target[ox+px,oy+py]=value
         s=surfaces.setdefault(slot,{"name":slot,"material":slot,"vertices":[],"indices":[]})
@@ -223,6 +256,9 @@ def main():
         for key in ("edge_wear","touch_wear","dirt","patina","contact","relief","roughness","metallic","expose_metal"):
             if not isinstance(m.get(key),(int,float)) or not 0<=m[key]<=1:
                 raise ValueError("invalid weathering coefficient "+slot+"/"+key)
+        for key in ("scratch","chip","runoff"):
+            if not isinstance(m.get(key,0),(int,float)) or not 0<=m.get(key,0)<=1:
+                raise ValueError("invalid detail coefficient "+slot+"/"+key)
         if not 0<m.get("edge_width_cm",0)<=20:
             raise ValueError("invalid edge width")
         for key in ("color","worn_color","patina_color"):
@@ -243,6 +279,9 @@ def main():
     # prevent different atlases from conflicting in a later recursive assembly.
     inputs=out/"prepared-input"
     inputs.mkdir()
+    kind=ap.get("kind","storefront")
+    if kind not in ("storefront","window"):
+        raise ValueError("unsupported prepared library kind")
     for mode in ("clean","aged"):
         raw=(out/mode/"prepared.json").read_bytes()
         digest=sha(raw)
@@ -250,8 +289,8 @@ def main():
         leaf="noir.author."+mode+".leaf."+digest
         assembly="noir.author."+mode+".assembly."+digest
         catalog={"schema":2,"units":"cm","nodes":[
-            {"id":leaf,"version":"1.0.0","kind":"storefront","compiler":"prepared/"+digest,"output":"prepared","parameters":{}},
-            {"id":assembly,"version":"1.0.0","kind":"storefront","compiler":"prepared-assembly/v1","output":"prepared","parameters":{},"parts":[{"role":"entry","ref":leaf+"@1.0.0","transform":{"translation_cm":[0,0,0]}}]}],
+            {"id":leaf,"version":"1.0.0","kind":kind,"compiler":"prepared/"+digest,"output":"prepared","parameters":{}},
+            {"id":assembly,"version":"1.0.0","kind":kind,"compiler":"prepared-assembly/v1","output":"prepared","parameters":{},"parts":[{"role":"entry","ref":leaf+"@1.0.0","transform":{"translation_cm":[0,0,0]}}]}],
             "roots":[assembly+"@1.0.0"]}
         (out/mode/"catalog.json").write_text(json.dumps(catalog,indent=2)+"\n")
         records[mode]["prepared_sha256"]=digest

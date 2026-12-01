@@ -85,6 +85,92 @@
         "evidence": [],
         "owner_approval": null
       }
+    },
+    {
+      "id": "noir.storefront.entrance.authored@0.4.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.storefront.entrance.authored@0.4.0",
+        "path": "world-definition/library-v1.assets.json",
+        "git_blob": "d4659bdcd1362b50862dd1159e55afd2a9eaf5ef"
+      },
+      "purpose": "Existing old_01 commercial entrance, with functional kickplates and localized wear",
+      "placement": "old_01",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.entrance.authored@0.3.0"
+        ],
+        "reason": "Keep existing opening and dimensions; reuse bevel/profile recipes and the existing stone/bronze appearance family."
+      },
+      "appearance": {
+        "path": "world-definition/library-v1.entrance.appearance.json",
+        "git_blob": "c6e9f290b7186e8d199a65b5b006cd36cf0979ac"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.window.office.authored@0.1.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.window.office.authored@0.1.0",
+        "path": "world-definition/library-v1.assets.json",
+        "git_blob": "d4659bdcd1362b50862dd1159e55afd2a9eaf5ef"
+      },
+      "purpose": "Replacement for the existing office window of old_01, with matching profiles and weathering",
+      "placement": "old_01",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.window.office@0.1.0"
+        ],
+        "reason": "Keep existing opening and dimensions; reuse bevel/profile recipes and the existing stone/bronze appearance family."
+      },
+      "appearance": {
+        "path": "world-definition/library-v1.window.appearance.json",
+        "git_blob": "90aedbd4c15efd61202e2a5f7bc1c73b69e73ef1"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
     }
   ],
   "note": "No artistic acceptance granted; cached drafts remain reusable for diagnostics. Admission registry does not enumerate every internal primitive."

@@ -4,6 +4,7 @@ extends SceneTree
 const SHADER = preload("res://shaders/stylized_noir.gdshader")
 const BASE = "res://build/author-v2"
 const OUTPUT = BASE+"/frames"
+var window_context: Node3D
 var stage: Node3D
 var vp: SubViewport
 var env: Environment
@@ -28,10 +29,10 @@ func _tex(path: String) -> ImageTexture:
 	# Face atlases have base-level gutters; diagnostic deliberately avoids mips.
 	return ImageTexture.create_from_image(im)
 
-func _materials(variant: String) -> Dictionary:
-	var albedo := _tex(BASE+"/baked/"+variant+"/albedo.png")
-	var normal := _tex(BASE+"/baked/"+variant+"/normal.png")
-	var orm := _tex(BASE+"/baked/"+variant+"/orm.png")
+func _materials(variant: String, folder: String = BASE+"/baked") -> Dictionary:
+	var albedo := _tex(folder+"/"+variant+"/albedo.png")
+	var normal := _tex(folder+"/"+variant+"/normal.png")
+	var orm := _tex(folder+"/"+variant+"/orm.png")
 	if albedo == null or normal == null or orm == null:
 		return {}
 	var pbr := StandardMaterial3D.new()
@@ -102,6 +103,61 @@ func _frame(name: String,detail: bool) -> bool:
 	if im.is_empty() or im.save_png(path)!=OK:
 		return false
 	frames[name+".png"] = FileAccess.get_sha256(path)
+	return true
+
+func _context_frame(name: String, detail: bool) -> bool:
+	if detail:
+		camera.position = Vector3(3.55,3.2,4.5)
+		camera.look_at(Vector3(3.5,2.55,-0.1),Vector3.UP)
+		camera.fov = 43.0
+	else:
+		camera.position = Vector3(6.7,3.0,12.5)
+		camera.look_at(Vector3(0,2.15,0),Vector3.UP)
+		camera.fov = 54.0
+	for i: int in range(18):
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var im := vp.get_texture().get_image()
+	var path: String = OUTPUT+"/"+name+".png"
+	if im.is_empty() or im.save_png(path)!=OK:
+		return false
+	frames[name+".png"] = FileAccess.get_sha256(path)
+	return true
+
+func _library_context() -> bool:
+	for k: String in models:
+		models[k].visible = false
+	# Remove the earlier neutral comparison surround, but retain world, camera
+	# and lights. Context panels are framing, not new library assets.
+	for child: Node in stage.get_children():
+		if child is MeshInstance3D:
+			child.queue_free()
+	await process_frame
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(BASE+"/context.glb",state)!=OK:
+		return false
+	window_context = doc.generate_scene(state) as Node3D
+	if window_context == null:
+		return false
+	stage.add_child(window_context)
+	# Exact prepared assembly: use embedded PBR maps. No remapping or rebake.
+	# Front face is at positive Godot Z. Backing lies behind the recesses.
+	_box(Vector3(0,-0.16,1.5),Vector3(24,0.28,12),Color("#565E63"))
+	_box(Vector3(0,2.35,-0.96),Vector3(11,4.7,0.10),Color("#15252E"))
+	_box(Vector3(0,4.42,-0.20),Vector3(11,0.84,0.75),Color("#52666C"))
+	for x: float in [-5.0,5.0]:
+		_box(Vector3(x,2,-0.20),Vector3(0.8,4,0.75),Color("#52666C"))
+	for x: float in [-2.08,2.08]:
+		_box(Vector3(x,2,-0.20),Vector3(1.02,4,0.75),Color("#52666C"))
+	for x: float in [-3.6,3.6]:
+		_box(Vector3(x,0.60,-0.20),Vector3(2.2,1.2,0.75),Color("#52666C"))
+		_box(Vector3(x,3.85,-0.20),Vector3(2.2,0.3,0.75),Color("#52666C"))
+	for dusk: bool in [false,true]:
+		_profile(dusk)
+		for detail: bool in [false,true]:
+			if not await _context_frame(("dusk" if dusk else "day")+"_context_"+("window" if detail else "facade"),detail):
+				return false
 	return true
 
 func _capture() -> void:
@@ -185,10 +241,14 @@ func _capture() -> void:
 					if not await _frame(profile+"_"+mode+"_"+variant+"_"+view,view=="detail"):
 						_fail("capture failed")
 						return
+	if FileAccess.file_exists(BASE+"/context.glb"):
+		if not await _library_context():
+			_fail("library context capture failed")
+			return
 	var f := FileAccess.open(OUTPUT+"/metadata.json",FileAccess.WRITE)
 	if f == null:
 		_fail("missing metadata")
 		return
-	f.store_string(JSON.stringify({"schema":1,"scope":"author_v2_diagnostic","renderer":RenderingServer.get_current_rendering_method(),"gpu":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info(),"resolution":[960,720],"clean_glb_sha256":FileAccess.get_sha256(BASE+"/clean.glb"),"aged_glb_sha256":FileAccess.get_sha256(BASE+"/aged.glb"),"frames":frames,"note":"Fixed same geometry and lights; baked surface comparison, not device performance or approved art."},"\t"))
+	f.store_string(JSON.stringify({"schema":1,"scope":"author_v2_diagnostic","renderer":RenderingServer.get_current_rendering_method(),"gpu":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info(),"resolution":[960,720],"clean_glb_sha256":FileAccess.get_sha256(BASE+"/clean.glb"),"aged_glb_sha256":FileAccess.get_sha256(BASE+"/aged.glb"),"frames":frames,"context_glb_sha256":FileAccess.get_sha256(BASE+"/context.glb") if FileAccess.file_exists(BASE+"/context.glb") else "","note":"Fixed same geometry and lights; baked surface comparison, not device performance or approved art."},"\t"))
 	f.close()
 	quit(0)

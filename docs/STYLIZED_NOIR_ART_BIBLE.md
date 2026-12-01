@@ -113,3 +113,6 @@ Versioned draft v0.2.0 in `world-definition/stylized-noir-b.assets.json` preserv
 
 ### Locked reference hierarchy
 [Concept Lock v1](CONCEPT_LOCK.md) / ADR-0040 is the owner-approved reference selection: R1 primary architecture and wet-night language; R2 wear/snow/depth; R3 twilight color/light only. The art passport registry tracks declared independent candidates. Technical checks cannot replace actual visual review. Existing S01 scope remains fixed.
+
+### Asset Library v1 candidate
+Use `world-definition/library-v1.assets.json` (entrance v0.4.0 and office window v0.1.0) with separate pinned appearance files and [art passports](examples/asset-art-passports.json). R1 dark teal/aged stone/bronze, R2 directed scratches, coating chips and runoff; same existing opening dimensions and versioned GRAC recipes. Existing Material Studio caches outputs; larger diagnostic context combines one door and two windows without rebaking. Four context frames plus matched door comparison planned. All candidates REWORK; visual and phone evidence pending.

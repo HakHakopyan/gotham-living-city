@@ -5,7 +5,7 @@ from unittest.mock import Mock
 from author_bake_cache import cached_bake
 from pathlib import Path
 from PIL import Image
-from bake_author_weathering import bake, basis, pixel
+from bake_author_weathering import bake, basis, pixel, detail_fields
 
 class AuthorWeatheringTest(unittest.TestCase):
     def setUp(self):
@@ -62,3 +62,15 @@ class AuthorWeatheringTest(unittest.TestCase):
                 cached_bake(mesh,appearance,root/"d",True,root/"cas",producer)
             self.assertEqual(producer.call_count,2)
             self.assertFalse((root/"d").exists())
+
+    def test_localized_detail(self):
+        mat=dict(self.mat,scratch=.7,chip=.6,runoff=.8)
+        marks=[detail_fields(float(x),float(y),(float(x),0.,float(y)),.4,mat,True,7.) for x in range(40) for y in range(40)]
+        for idx in range(3):
+            values=[m[idx] for m in marks]
+            self.assertEqual(min(values),0.)
+            self.assertGreater(max(values),.08)
+        self.assertEqual(detail_fields(5.,8.,(5.,0.,8.),.4,mat,True,7.,False)[2],0.)
+        poly=[(0,0),(20,0),(20,30),(0,30)]
+        self.assertEqual(pixel(5,8,poly,(5,0,8),mat,True,7,False),pixel(5,8,poly,(5,0,8),self.mat,True,7,False))
+        self.assertTrue(any(pixel(x,y,poly,(x,0,y),mat,True,7,True)!=pixel(x,y,poly,(x,0,y),self.mat,True,7,True) for x in range(1,19) for y in range(1,29)))

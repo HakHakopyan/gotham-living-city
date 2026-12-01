@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "scope": "library_v1_candidate_diagnostic",
+  "concept": "gotham-stylized-noir@1.0.0",
+  "asset_refs": [
+    "noir.storefront.entrance.authored@0.4.0",
+    "noir.window.office.authored@0.1.0"
+  ],
+  "note": "Use existing S01 openings; compare actual frames and context. Not approved art or production promotion."
+}
