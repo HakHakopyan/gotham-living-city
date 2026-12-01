@@ -35,3 +35,6 @@ Verified fresh FULL + independent repeat at 8ca866b2429e4a1d30a7bc0a5b5cd7957157
 
 ### AF05 verified / District Definition introduced
 01.12.2026: all five workflows PASS on f78c1fd; [Component packages 46629947606](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46629947606) producer/consumer restored four actual prepared variants, eight nodes and eight output file SHA checks, zero compilations. Prepared transport only; raw/bake remote CAS and art approval not proven. District Definition ADR-0047 introduces city-agnostic offline candidate policies and six Gotham profiles, CI pending. No new geography or runtime city loading. S01 REWORK.
+
+### District material adapter implementation
+ADR-0048 extends offline City Definition to six local prepared window/entry variants using shared geometry and native bake CAS; SDK comparison pending. Road policies produce three dry procedural candidate map sets, not production road rendering. Lighting, Weather, district GHCR transport and visual review remain pending; S01 REWORK.

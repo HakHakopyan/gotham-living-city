@@ -124,6 +124,46 @@ jobs:
           name: gotham-city-definition-diagnostic
           path: build/city-resolution.json
           if-no-files-found: error
+      - name: Bake district appearances with shared geometry
+        run: |
+          set -euo pipefail
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" ../build/district-first 4
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" "$RUNNER_TEMP/district-repeat" 1
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          a=pathlib.Path("../build/district-first")
+          b=pathlib.Path(os.environ["RUNNER_TEMP"])/"district-repeat"
+          first=json.loads((a/"district.json").read_text())
+          repeat=json.loads((b/"district.json").read_text())
+          assert first["geometry_roots"]==repeat["geometry_roots"]==2
+          assert repeat["geometry_stats"]["built"]==0 and len(first["rows"])==len(repeat["rows"])==6
+          for x,y in zip(first["rows"],repeat["rows"]):
+              assert y["cache"]=="HIT"
+              assert dict(x,cache="HIT")==y
+              name=x["request"]["id"]
+              for file,key in (("appearance.json","appearance_sha256"),("prepared.json","prepared_sha256"),("asset.glb","glb_sha256")):
+                  raw=(a/name/file).read_bytes()
+                  assert raw==(b/name/file).read_bytes() and hashlib.sha256(raw).hexdigest()==x[key]
+          assert len(first["roads"])==3 and first["roads"]==repeat["roads"]
+          for key,record in first["roads"].items():
+              for file,digest in record["files"].items():
+                  raw=(a/"roads"/key/file).read_bytes()
+                  assert raw==(b/"roads"/key/file).read_bytes() and hashlib.sha256(raw).hexdigest()==digest
+          assert all(r["road_key"] in first["roads"] for r in first["rows"])
+          for kind in ("window","storefront"):
+              rows=[r for r in first["rows"] if r["request"]["kind"]==kind]
+              assert len({r["mesh_sha256"] for r in rows})==1
+              assert len({r["prepared_sha256"] for r in rows})==3
+              prepared=[json.loads((a/r["request"]["id"]/"prepared.json").read_text()) for r in rows]
+              for p in prepared:
+                  for s in p["surfaces"]: s.pop("material")
+              assert all(p["surfaces"]==prepared[0]["surfaces"] for p in prepared)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-district-material-diagnostic
+          path: build/district-first/
+          if-no-files-found: error
       - name: Verify architecture unit contracts
         run: |
           python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json

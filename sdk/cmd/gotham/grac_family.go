@@ -62,13 +62,16 @@ func familyBlob(raw []byte)string{
 }
 func familyRead(root,rel string,limit int64)([]byte,error){p,e:=inside(root,rel);if e!=nil{return nil,e};return nativeRead(p,limit)}
 func familyLoad(root,path string)(familyRequest,error){
+ return familyLoadWithRegistry(root,path,"docs/examples/concept-lock-v1.json","docs/examples/asset-art-passports.json")
+}
+func familyLoadWithRegistry(root,path,conceptPath,registryPath string)(familyRequest,error){
  var q familyRequest
  raw,e:=familyRead(root,path,1<<20);if e!=nil{return q,e}
  if e=json.Unmarshal(raw,&q);e!=nil{return q,e};if e=familyValidate(q);e!=nil{return q,e}
- c,e:=familyRead(root,"docs/examples/concept-lock-v1.json",1<<20);if e!=nil{return q,e}
+ c,e:=familyRead(root,conceptPath,1<<20);if e!=nil{return q,e}
  var concept struct{ID string `json:"id"`}
  if e=json.Unmarshal(c,&concept);e!=nil||concept.ID!=q.Concept{return q,fmt.Errorf("wrong family concept")}
- r,e:=familyRead(root,"docs/examples/asset-art-passports.json",2<<20);if e!=nil{return q,e}
+ r,e:=familyRead(root,registryPath,2<<20);if e!=nil{return q,e}
  var registry struct{Concept string `json:"concept"`;Assets []familyPassport `json:"assets"`}
  if e=json.Unmarshal(r,&registry);e!=nil||registry.Concept!=q.Concept{return q,fmt.Errorf("wrong passport concept")}
  catalog,e:=familyRead(root,q.Catalog,8<<20);if e!=nil{return q,e};catalogHash:=familyBlob(catalog)

@@ -149,3 +149,6 @@ Use existing GRAC node registry for prepared family resources. Trusted explicit 
 
 ### Multi-city definition (ADR-0047)
 Keep city-specific identities, geography, concept, climate and district policy in versioned city data. Generic engine must not switch on city name. Reuse existing inheritance, exact candidate asset refs and immutable GRAC resources; resolve offline, preserve geography/IDs, keep weather state separate. Validate synthetic second package without adding a playable city. No S02 or production migration before gates.
+
+### District material adapter (ADR-0048)
+Use explicit city/family/concept/passport inputs; recompute resolved choices rather than trust external receipts. Share raw GRAC geometry, transform only static authored appearance via bounded versioned policy, use native bake CAS. No runtime weather in baked maps, no social-class-derived physics. Verify actual prepared/GLB bytes and distinguish generated dry road candidate maps from calibrated/approved runtime materials. No new stage or production migration.

@@ -161,3 +161,6 @@ Core GRAC validates exact plan-to-OCI digest closure; Core SDK `prepared registr
 
 ### City Definition (ADR-0047)
 World Definition owns versioned city/profile/street/candidate declarations and offline deterministic resolution. Core SDK exposes the command and passes explicit catalogs. No dependency on render/material/runtime implementation, no new edge. Asset choice identity distinct from immutable geometry definition identity; surface indices are design intent, not physical coefficients or runtime wetness. City package references concept/climate/geography; these references are not yet runtime loaders. See [City Definition](CITY_DEFINITION.md).
+
+### District material adapter (ADR-0048)
+Core SDK diagnostic adapter consumes resolved City Definition and explicit pinned family catalog, concept/passport and policy; reuses existing Go GRAC/material producer. Emits content-pinned appearance, maps, prepared JSON, GLB and receipt. Road base ID/revision and indices drive diagnostic dry procedural maps with content hashes; no approved source-map mutation, physical weather or runtime state. No new component edge or public schema migration.

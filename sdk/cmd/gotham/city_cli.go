@@ -6,6 +6,7 @@ import(
  "gotham/sdk/worlddefinition"
 )
 func cityCLI(root string,args []string)error{
+ if len(args)>0&&args[0]=="bake"{return cityBakeCLI(root,args[1:])}
  if len(args)!=3||args[0]!="resolve"{return fmt.Errorf("usage: gotham city resolve CITY_DEFINITION ASSET_CATALOG")}
  p,e:=inside(root,args[1]);if e!=nil{return e}
  raw,e:=nativeRead(p,2<<20);if e!=nil{return e}

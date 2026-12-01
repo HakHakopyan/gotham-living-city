@@ -98,11 +98,11 @@
     },
     {
       "id": "core",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f"
+        "base_commit": "d7e99e5039e6c73d2bd0a3e699d6432ace4ad1c8"
       },
       "dependencies": {
         "architecture": "0.1.1",
@@ -161,9 +161,13 @@
         "sdk/cmd/gotham/grac_bake_atlas_test.go": "3bae43c4aab2afd27dcfb58d26ae106e820d2c32",
         "sdk/cmd/gotham/grac_material_bake.go": "da09dcb11e0987e068bc8846bf12175ddcf56bcb",
         "sdk/cmd/gotham/grac_material_bake_test.go": "11d2e9559b57e5bb714e00f5286576daddb13d87",
-        "sdk/cmd/gotham/grac_family.go": "c7f1e5fce27faf4962fd7b077e85337ab9dbe20e",
+        "sdk/cmd/gotham/grac_family.go": "d8e4e788b5ff712c1e5924af40b1571a0b38f38c",
         "sdk/cmd/gotham/grac_family_test.go": "3340daa1d327ed133848e6678c26f78eb8a60ea1",
-        "sdk/cmd/gotham/city_cli.go": "9bc3f859ccb33f55215680aab95aefb8a4e639a0"
+        "sdk/cmd/gotham/city_cli.go": "ee879b57dc11b6fc6f9685bd022465aaf1c5d8e9",
+        "sdk/cmd/gotham/city_bake.go": "6e1738079de0b5b4a45db169a4d8f0fd16d82e4c",
+        "sdk/cmd/gotham/city_bake_test.go": "b8f8435d8c095eb498f9bc5a69369a3cc859db56",
+        "sdk/cmd/gotham/city_road.go": "f05662883b41456c6e1f05500e4d57f9f3cfcdc0",
+        "sdk/cmd/gotham/city_road_test.go": "63a2d7b65692246b6ddba2f5b914c41d3892fd76"
       }
     },
     {
