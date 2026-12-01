@@ -264,3 +264,6 @@ PR #13 / base f9f6e43ade2d89dc46effe38ec4e1b91f0b40488. Used actual verified Lin
 
 ### AF — Asset Factory v2 initial increment
 01.12.2026 / PR #13 / base a85039e49b6091bb333864efa04d14a9799f2498. Owner approved AF01–AF10. ADR-0043 actual CI #251 PASS: restored-cache family wall 194 ms (4 workers) vs 302 ms (1), 0 geometry builds, 4 material tasks. ADR-0044 implements selected roots and deterministic byte-pinned inventory, existing scheduler and cache retained. CI now compares full/warm/subset and checks reuse. New CI pending. GHCR family publication, wider admitted variations, memory-aware scheduling, weather integration and new visual quality evidence remain open. No stage, production or release changes.
+
+### AF05 — immutable family transport implementation
+01.12.2026 / PR #13 / base fe81134c98097d3b0ebff8c18db5f2b7207e467a. Reuse GRAC GHCR node transport, add exact OCI closure validation and strict restore into new CAS with no sources/compiler; explicit trusted producer and read-only independent restore for four real admitted prepared leaves. Record catalog, digest and model checksums; require byte equality and zero builds. ADR-0045, ICD and locks updated. CI pending. No broader bake/raw remote restore, automatic publication, art acceptance, EC20 or prod changes.

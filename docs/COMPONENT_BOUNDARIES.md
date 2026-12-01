@@ -155,3 +155,6 @@ Final disposition: C09a/C09b verified contract and historical Linux/macOS race/n
 
 ### Asset Factory inventory (ADR-0044)
 Core SDK owns optional author-family name selection and resources.json schema 1: candidate scope, concept/catalog, per-name exact ref, appearance path, recipe key, mesh SHA-256, per-mode prepared SHA-256 and actual file SHA-256 map. Exclude timing/cache state from identity. Reject missing or mismatching resource bytes. Inventory is evidence only, not a package key or release authorization. No new dependency edge.
+
+### AF05 pinned registry restore (ADR-0045)
+Core GRAC validates exact plan-to-OCI digest closure; Core SDK `prepared registry-restore CATALOG ABSENT_INPUT_DIR NEW_CAS OUTPUT_DIR PINS_JSON` consumes a trusted map of recipe key to immutable sha256 digest, rejects missing/extra/invalid keys and existing CAS/source, does not compile or publish. Existing provenance and dependency checks remain mandatory. Producer evidence binds catalog and GLB/prepared hashes; consumer checks actual bytes. No new dependency edge.

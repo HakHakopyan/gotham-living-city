@@ -29,11 +29,22 @@ func preparedPlan(root,catalog,dir string)(grac.Plan,map[string]grac.Compiler,er
  p,e=grac.MakePlan(g,ids);return p,compilers,e
 }
 func preparedCLI(root string,args []string)error{
- if len(args)!=5||args[0]!="build"&&args[0]!="registry-build"&&args[0]!="registry-publish"{return fmt.Errorf("usage: gotham prepared build|registry-build|registry-publish CATALOG INPUT_DIR CAS OUTPUT_DIR")}
+ if len(args)==0{return fmt.Errorf("missing prepared operation")}
+ strict:=args[0]=="registry-restore"
+ if (!strict&&(len(args)!=5||args[0]!="build"&&args[0]!="registry-build"&&args[0]!="registry-publish"))||(strict&&len(args)!=6){return fmt.Errorf("usage: gotham prepared build|registry-build|registry-publish CATALOG INPUT_DIR CAS OUTPUT_DIR; registry-restore CATALOG ABSENT_INPUT_DIR NEW_CAS OUTPUT_DIR PINS_JSON")}
  p,c,e:=preparedPlan(root,args[1],args[2]);if e!=nil{return e}
+ var pins map[grac.Key]string
+ if strict{
+  raw,e:=nativeRead(args[5],1<<20);if e!=nil{return e}
+  if e=json.Unmarshal(raw,&pins);e!=nil{return e}
+  if e=grac.ValidateRegistryPins(p,pins);e!=nil{return e}
+  if _,e=os.Lstat(args[2]);!os.IsNotExist(e){return fmt.Errorf("strict registry restore requires absent source directory")}
+  if e=os.Mkdir(args[3],0700);e!=nil{return fmt.Errorf("strict registry restore requires new CAS: %w",e)}
+  c=nil // no compiler fallback for any missing pinned resource
+ }
  s,e:=grac.OpenCAS(args[3]);if e!=nil{return e}
  var store grac.Store=s
- if args[0]=="registry-build"{store=grac.NewRegistryStore(s,p,grac.OCIRegistry{})}
+ if args[0]=="registry-build"||strict{store=grac.NewRegistryStore(s,p,grac.OCIRegistry{Pinned:pins})}
  b:=grac.NewBuilder(p,store,c,4)
  if e=os.MkdirAll(args[4],0700);e!=nil{return e}
  hashes:=map[grac.Key]string{}

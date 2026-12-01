@@ -143,3 +143,6 @@ Use explicit demanded versioned family refs with Concept Lock passports, never e
 
 ### Asset Factory v2 (ADR-0044)
 Select admitted names explicitly when only a subset is required. Keep canonical full/warm/subset resource inventories identical for common resources. Do not treat inventory as trusted package identity, GHCR proof or art acceptance. Expand only needed slots with exact passports and shared recipes; no EC20, load tests or prod changes.
+
+### AF05 registry (ADR-0045)
+Use existing GRAC node registry for prepared family resources. Trusted explicit producer records exact digest closure; independent read-only restore uses registry-restore with new CAS, absent sources and no fallback. Never use a tag as trusted identity or claim remote reuse before independent evidence. No routine publication or production promotion.

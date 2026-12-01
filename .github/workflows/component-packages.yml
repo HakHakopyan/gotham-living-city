@@ -516,3 +516,116 @@ jobs:
       benchmark_phase: ci-acceptance-repeat
       package_apk: false
       art_workers: '1'
+
+
+  # AF05: explicit one-shot real author-family transport proof; no routine PR publish.
+  af-family-producer:
+    if: github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: verify AF05 immutable family transport'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: grac-node-trusted-publication
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish actual admitted family leaves
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          python3 tools/integration/validate_art_direction.py
+          (cd sdk && go test -count=1 -race ./... && go vet ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          bin="$RUNNER_TEMP/gotham"
+          "$bin" author-family docs/examples/library-v1-family.json "$RUNNER_TEMP/raw-cas" "$RUNNER_TEMP/bake-cas" "$RUNNER_TEMP/af-family" both 4
+          evidence=build/af-registry-producer
+          mkdir -p "$evidence"
+          cp "$RUNNER_TEMP/af-family/resources.json" "$evidence/"
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/af-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-grac"
+          for name in entry window; do
+            for mode in clean aged; do
+              source="$RUNNER_TEMP/af-family/$name/baked"
+              dst="$evidence/$name-$mode"
+              mkdir -p "$dst"
+              cp "$source/$mode/catalog.json" "$dst/catalog.json"
+              "$bin" prepared registry-publish "$dst/catalog.json" "$source/prepared-input" "$RUNNER_TEMP/cas-$name-$mode" "$RUNNER_TEMP/models-$name-$mode" > "$dst/producer.json"
+              key="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["recipes"]==1 and d["stats"]["built"]==1 and len(d["roots"])==1; print(next(iter(d["roots"])))' "$dst/producer.json")"
+              [[ "$key" =~ ^[0-9a-f]{64}$ ]]
+              digest="$(oras resolve "$package:key-$key")"
+              [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+              python3 -c 'import json,sys; print(json.dumps({sys.argv[1]:sys.argv[2]},sort_keys=True))' "$key" "$digest" > "$dst/pins.json"
+              (cd "$RUNNER_TEMP/models-$name-$mode" && sha256sum *.glb *.prepared.json) > "$dst/SHA256SUMS.txt"
+              printf '%s %s@%s\n' "$name-$mode" "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: af-family-registry-pins
+          path: build/af-registry-producer/
+          if-no-files-found: error
+  af-family-consumer:
+    needs: af-family-producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: af-family-registry-pins
+          path: build/af-registry-pins/
+      - name: Restore four actual leaves from pinned digests without source or bake
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/af-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          mkdir -p build/af-registry-consumer
+          for name in entry window; do
+            for mode in clean aged; do
+              src="build/af-registry-pins/$name-$mode"
+              dst="build/af-registry-consumer/$name-$mode"
+              mkdir -p "$dst"
+              test ! -e "$RUNNER_TEMP/af-no-source"
+              "$RUNNER_TEMP/gotham" prepared registry-restore "$src/catalog.json" "$RUNNER_TEMP/af-no-source" "$RUNNER_TEMP/af-restore-$name-$mode" "$dst/models" "$src/pins.json" > "$dst/restore.json"
+              (cd "$dst/models" && sha256sum -c "$GITHUB_WORKSPACE/$src/SHA256SUMS.txt")
+              python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a["roots"]==b["roots"] and b["stats"]["built"]==0 and b["stats"]["reused"]==1' "$src/producer.json" "$dst/restore.json"
+              cp "$src/pins.json" "$src/SHA256SUMS.txt" "$dst/"
+              cat "$dst/restore.json" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: af-family-registry-restore
+          path: build/af-registry-consumer/
+          if-no-files-found: error

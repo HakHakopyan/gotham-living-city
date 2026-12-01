@@ -98,11 +98,11 @@
     },
     {
       "id": "core",
-      "version": "0.1.39",
+      "version": "0.1.40",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "a85039e49b6091bb333864efa04d14a9799f2498"
+        "base_commit": "fe81134c98097d3b0ebff8c18db5f2b7207e467a"
       },
       "dependencies": {
         "architecture": "0.1.1",
@@ -146,11 +146,11 @@
         "sdk/cmd/gotham/grac/compiled_test.go": "3a10f220859df22bb6f7c67cbb9157ed8a529f6d",
         "sdk/cmd/gotham/ci_profiles.go": "7a54b114a9637fad9879cba0b2fe7540346c89b1",
         "sdk/cmd/gotham/ci_profiles_test.go": "ce5011696344b23d1ca6189b6faea6d502e99000",
-        "sdk/cmd/gotham/grac/node_registry.go": "fedcd7673b8057df381fc04ebd42dde3997ff36a",
-        "sdk/cmd/gotham/grac/node_registry_test.go": "9779b4fc49ce624bd2acb06b98bd9afb520d7c25",
+        "sdk/cmd/gotham/grac/node_registry.go": "ccd959d77447c398b306e4843739aa7add0b335e",
+        "sdk/cmd/gotham/grac/node_registry_test.go": "7807b3ba96a79f69dde26c339aa9ae812f21dfa8",
         "sdk/cmd/gotham/grac/prepared.go": "280951cb224d169ce372ca67014af10421b15bcd",
         "sdk/cmd/gotham/grac/prepared_test.go": "1e31e59143608b064e184d8a69aef18a8dda2290",
-        "sdk/cmd/gotham/prepared_cli.go": "29205ded2a56de645a17f6b83d7d3a4119cc0008",
+        "sdk/cmd/gotham/prepared_cli.go": "8199881847cb980293ba374456dbabf616320cda",
         "sdk/cmd/gotham/grac_preview.go": "415994a6b46bcfed7cffebaf4fecd37e77c094bb",
         "sdk/cmd/gotham/grac_preview_test.go": "db750ebf6e98dd49e47d536161b9ece92a5f81b0",
         "sdk/cmd/gotham/grac_inspect.go": "6fc3afdd8fb43f35a118cc168ab3f7d5e9f2ed2f",
