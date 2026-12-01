@@ -92,11 +92,13 @@ func districtReadPolicy(root,path string)(districtBakePolicy,error){
  return p,nil
 }
 func cityBakeCLI(root string,args []string)error{
- if len(args)!=10{return fmt.Errorf("usage: gotham city bake CITY FAMILY CONCEPT PASSPORTS POLICY MATERIAL_CATALOG RAW_CAS BAKE_CAS NEW_OUT WORKERS")}
+ if len(args)!=10&&len(args)!=11{return fmt.Errorf("usage: gotham city bake CITY FAMILY CONCEPT PASSPORTS POLICY MATERIAL_CATALOG RAW_CAS BAKE_CAS NEW_OUT WORKERS [ART_PROFILE]")}
  req,e:=familyLoadWithRegistry(root,args[1],args[2],args[3]);if e!=nil{return e}
  raw,e:=familyRead(root,args[0],2<<20);if e!=nil{return e}
  city,e:=worlddefinition.DecodeCity(raw);if e!=nil{return e}
  if string(city.Concept)!=req.Concept{return fmt.Errorf("city/family concept mismatch")}
+ var art *cityArtProfile;var artSHA string
+ if len(args)==11{p,h,e:=readCityArt(root,args[10],req.Concept);if e!=nil{return e};art=&p;artSHA=h}
  catalog,e:=familyRead(root,req.Catalog,8<<20);if e!=nil{return e}
  cat,e:=worlddefinition.DecodeAssets(catalog);if e!=nil{return e}
  graph,e:=worlddefinition.ResolveAssets(cat);if e!=nil{return e}
@@ -139,7 +141,8 @@ func cityBakeCLI(root string,args []string)error{
  if e=os.Mkdir(filepath.Join(out,"roads"),0700);e!=nil{return e}
  for _,q:=range res.Choices{
   if _,ok:=roadKeys[q.Surface];ok{continue}
-  files,r,e:=districtRoad(q.Surface,roadRef);if e!=nil{return e}
+  var files map[string][]byte;var r districtRoadRecord;var e error
+  if art==nil{files,r,e=districtRoad(q.Surface,roadRef)}else{files,r,e=districtArtRoad(q.Surface,roadRef,*art)};if e!=nil{return e}
   if _,ok:=roadRecords[r.Key];!ok{
    dir:=filepath.Join(out,"roads",r.Key);if e=os.Mkdir(dir,0700);e!=nil{return e}
    for name,data:=range files{if e=os.WriteFile(filepath.Join(dir,name),data,0600);e!=nil{return e}}
@@ -155,6 +158,7 @@ func cityBakeCLI(root string,args []string)error{
   age,ok:=p.Properties["age_years"].(float64);if !ok{return fmt.Errorf("invalid resolved age")}
   raw,e:=familyRead(root,admitted[q.Ref].Appearance,1<<20);if e!=nil{return e}
   ap,a,e:=districtAppearance(raw,q.Ref,q.Request.Kind,age,q.Maintenance,pol);if e!=nil{return e}
+  if art!=nil{ap,a,e=districtApplyArt(ap,a,*art);if e!=nil{return e}}
   if _,e=atlasPlan(g.mesh,a);e!=nil{return e}
   key,e:=nativeBakeKey(root,g.data,ap,"aged");if e!=nil{return e}
   files,r,status,e:=nativeCached(bakeCAS,key,"aged",g.mesh,a,1);if e!=nil{return e}
@@ -169,6 +173,7 @@ func cityBakeCLI(root string,args []string)error{
  peak,e:=familyPool(context.Background(),workers,jobs);if e!=nil{return e}
  sort.Slice(rows,func(i,j int)bool{return rows[i].Request.ID<rows[j].Request.ID})
  receipt:=map[string]any{"schema":1,"scope":"district_prepared_diagnostic","city":res.City,"concept":res.Concept,"climate":res.Climate,"geography":res.Geography,"policy":pol.ID,"rows":rows,"geometry_roots":len(meshes),"geometry_stats":builder.Stats(),"material_peak":peak,"release_authorized":false,"weather_state":"not_baked","road_status":"dry_procedural_candidate","roads":roadRecords,"registry_status":"local_prepared_only"}
+ if art!=nil{receipt["art_profile"]=art.ID;receipt["art_profile_sha256"]=artSHA;receipt["road_status"]="illustrated_dry_candidate";receipt["lighting_intent"]=art.LightingIntent;receipt["atmosphere_intent"]=art.AtmosphereIntent}
  data,e:=nativeJSON(receipt);if e!=nil{return e};if e=os.WriteFile(filepath.Join(out,"district.json"),data,0600);e!=nil{return e}
  success=true;_,e=os.Stdout.Write(data);return e
 }

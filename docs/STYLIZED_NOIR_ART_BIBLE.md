@@ -119,3 +119,6 @@ Use `world-definition/library-v1.assets.json` (entrance v0.4.0 and office window
 
 ### ADR-0049 — active artistic direction
 Complete view-independent illustrated 3D art. Fixed hero views are regression only; visual approval requires actual multi-angle and motion evidence. Use the current AD01–03 plan in Product Direction/CURRENT_STATE instead of restarting old SN/RQ experiments. Coarse deliberate graphic wear and material masses outrank photographic micro-detail. No legacy facade tuning by default.
+
+### AD01 data-driven art profile
+[Illustrated profile](examples/gotham-art-direction-v1.json), ADR-0050, applies semantic palette blending, reduced micro-relief/scratches and wider edge accents to the existing native producer; separate dry road candidate favors broad tone, irregular repairs and interrupted cracks. It does not impose a new geometry style, light rig or weather yet; those are intent fields. Old maps are A/B comparison only, not active artistic direction. Inspect actual outputs before advancing AD01. No artistic acceptance from technical PASS.

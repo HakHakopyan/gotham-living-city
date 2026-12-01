@@ -156,3 +156,6 @@ Keep city-specific identities, geography, concept, climate and district policy i
 
 ### District material adapter (ADR-0048)
 Use explicit city/family/concept/passport inputs; recompute resolved choices rather than trust external receipts. Share raw GRAC geometry, transform only static authored appearance via bounded versioned policy, use native bake CAS. No runtime weather in baked maps, no social-class-derived physics. Verify actual prepared/GLB bytes and distinguish generated dry road candidate maps from calibrated/approved runtime materials. No new stage or production migration.
+
+### Illustrated city policy (ADR-0050)
+For AD01 use the explicit [Gotham art profile](docs/examples/gotham-art-direction-v1.json) with city bake; unprofiled outputs are A/B baseline only. Verify identical geometry and actual candidate maps; keep Concept Lock, static wear and runtime weather separate. No art acceptance or AD02 advancement before inspecting actual evidence. Never convert profile intent into a camera-dependent renderer.

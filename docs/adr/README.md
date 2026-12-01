@@ -65,6 +65,8 @@
 
 | [ADR-0049](0049-view-independent-stylized-direction.md) | View-independent Stylized Noir / active task selection | Accepted; binding |
 
+| [ADR-0050](0050-illustrated-material-policy.md) | AD01 illustrated material profile and dry road candidates | Accepted scope; verification pending |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

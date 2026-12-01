@@ -48,3 +48,6 @@ ADR-0048 extends offline City Definition to six local prepared window/entry vari
 
 ### ADR-0047/0048 technical evidence update
 All five workflows PASS at d7e99e5 and b2984a5; [district SDK 46634491756](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46634491756) completed successfully. These are offline diagnostic candidates, not approved artistic materials or a runtime city. Previous alternate family commit 489c908 is not integrated; reconcile it against active AD01 before publication. No actual district Godot frames reviewed here.
+
+### AD01 baseline review and illustrated profile implementation
+All four triggered checks on 6c5f296 PASS. Actual district/material and library/Godot archives on b2984a5 downloaded and hashes verified; observed regular road stone-grid/square patch artifacts and flat context facade, REWORK. ADR-0050 adds explicit concept-bound art profile and actual offline material/road production A/B, not a new renderer. New checks and visual inspection pending; keep AD01 pointer, no old_01 tuning. See [Art Bible](STYLIZED_NOIR_ART_BIBLE.md) and [ADR-0050](adr/0050-illustrated-material-policy.md).

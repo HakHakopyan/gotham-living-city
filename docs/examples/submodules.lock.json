@@ -191,7 +191,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -233,7 +233,10 @@
         "sdk/cmd/gotham/city_bake.go",
         "sdk/cmd/gotham/city_bake_test.go",
         "sdk/cmd/gotham/city_road.go",
-        "sdk/cmd/gotham/city_road_test.go"
+        "sdk/cmd/gotham/city_road_test.go",
+        "sdk/cmd/gotham/city_art.go",
+        "sdk/cmd/gotham/city_art_road.go",
+        "sdk/cmd/gotham/city_art_test.go"
       ],
       "dependencies": {
         "world_definition.compiler": "0.2.0",

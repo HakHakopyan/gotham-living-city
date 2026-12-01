@@ -139,7 +139,8 @@
           "sdk/cmd/gotham/grac_material_bake_test.go",
           "sdk/cmd/gotham/grac_family_test.go",
           "sdk/cmd/gotham/city_bake_test.go",
-          "sdk/cmd/gotham/city_road_test.go"
+          "sdk/cmd/gotham/city_road_test.go",
+          "sdk/cmd/gotham/city_art_test.go"
         ]
       }
     ],

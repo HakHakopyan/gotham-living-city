@@ -164,6 +164,42 @@ jobs:
           name: gotham-district-material-diagnostic
           path: build/district-first/
           if-no-files-found: error
+      - name: AD01 illustrated district candidates with identical geometry
+        run: |
+          set -euo pipefail
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" ../build/district-art 4 docs/examples/gotham-art-direction-v1.json
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" "$RUNNER_TEMP/district-art-repeat" 1 docs/examples/gotham-art-direction-v1.json
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          a=pathlib.Path("../build/district-first")
+          b=pathlib.Path("../build/district-art")
+          c=pathlib.Path(os.environ["RUNNER_TEMP"])/"district-art-repeat"
+          old,new,repeat=[json.loads((p/"district.json").read_text()) for p in (a,b,c)]
+          assert new["art_profile"]=="art.stylized_noir@1.0.0" and new["art_profile_sha256"]==hashlib.sha256(pathlib.Path("../docs/examples/gotham-art-direction-v1.json").read_bytes()).hexdigest()
+          assert len(new["rows"])==len(old["rows"])==len(repeat["rows"])==6 and new["geometry_stats"]["built"]==repeat["geometry_stats"]["built"]==0
+          for x,y,z in zip(old["rows"],new["rows"],repeat["rows"]):
+              assert x["request"]==y["request"]==z["request"] and x["mesh_sha256"]==y["mesh_sha256"]==z["mesh_sha256"]
+              assert x["prepared_sha256"]!=y["prepared_sha256"] and dict(y,cache="HIT")==z
+              name=y["request"]["id"]
+              for file,k in (("appearance.json","appearance_sha256"),("prepared.json","prepared_sha256"),("asset.glb","glb_sha256")):
+                  raw=(b/name/file).read_bytes()
+                  assert raw==(c/name/file).read_bytes() and hashlib.sha256(raw).hexdigest()==y[k]
+              geom=[json.loads((p/name/"prepared.json").read_text()) for p in (a,b)]
+              for g in geom:
+                  for s in g["surfaces"]: s.pop("material")
+              assert geom[0]["surfaces"]==geom[1]["surfaces"]
+              assert x["road_key"]!=y["road_key"]
+          assert len(new["roads"])==3 and new["roads"]==repeat["roads"]
+          for key,row in new["roads"].items():
+              for file,digest in row["files"].items():
+                  raw=(b/"roads"/key/file).read_bytes()
+                  assert raw==(c/"roads"/key/file).read_bytes() and hashlib.sha256(raw).hexdigest()==digest
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-ad01-illustrated-candidates
+          path: build/district-art/
+          if-no-files-found: error
       - name: Verify architecture unit contracts
         run: |
           python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json
