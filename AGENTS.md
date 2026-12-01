@@ -146,3 +146,6 @@ Select admitted names explicitly when only a subset is required. Keep canonical 
 
 ### AF05 registry (ADR-0045)
 Use existing GRAC node registry for prepared family resources. Trusted explicit producer records exact digest closure; independent read-only restore uses registry-restore with new CAS, absent sources and no fallback. Never use a tag as trusted identity or claim remote reuse before independent evidence. No routine publication or production promotion.
+
+### Multi-city definition (ADR-0047)
+Keep city-specific identities, geography, concept, climate and district policy in versioned city data. Generic engine must not switch on city name. Reuse existing inheritance, exact candidate asset refs and immutable GRAC resources; resolve offline, preserve geography/IDs, keep weather state separate. Validate synthetic second package without adding a playable city. No S02 or production migration before gates.

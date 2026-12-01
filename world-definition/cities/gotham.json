@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "city": "city.gotham@1.0.0",
+  "concept": "gotham-stylized-noir@1.0.0",
+  "climate": "climate.temperate@1.0.0",
+  "geography": "geography.gotham.diagnostic@1.0.0",
+  "seed": 127,
+  "profiles": {
+    "schema": 1,
+    "presets": [
+      {
+        "id": "district.base",
+        "kind": "district",
+        "properties": {
+          "land_use": "residential",
+          "wealth": 55,
+          "maintenance": 65,
+          "density": 50,
+          "age_years": 45,
+          "floors_min": 4,
+          "floors_max": 9,
+          "verticality": 55,
+          "facade_quality": 65,
+          "ornament_level": 45,
+          "asphalt_quality": 65,
+          "sidewalk_quality": 65,
+          "crack_density": 30,
+          "patch_density": 25,
+          "streetlight_level": 60
+        }
+      },
+      {
+        "id": "district.working_class",
+        "kind": "district",
+        "parent": "district.base",
+        "properties": {
+          "land_use": "mixed",
+          "wealth": 25,
+          "maintenance": 30,
+          "density": 75,
+          "age_years": 80,
+          "floors_min": 3,
+          "floors_max": 7,
+          "verticality": 45,
+          "facade_quality": 30,
+          "ornament_level": 25,
+          "asphalt_quality": 30,
+          "sidewalk_quality": 35,
+          "crack_density": 70,
+          "patch_density": 65,
+          "streetlight_level": 35
+        }
+      },
+      {
+        "id": "district.residential",
+        "kind": "district",
+        "parent": "district.base",
+        "properties": {
+          "land_use": "residential"
+        }
+      },
+      {
+        "id": "district.business_core",
+        "kind": "district",
+        "parent": "district.base",
+        "properties": {
+          "land_use": "commercial",
+          "wealth": 85,
+          "maintenance": 90,
+          "density": 90,
+          "age_years": 35,
+          "floors_min": 12,
+          "floors_max": 60,
+          "verticality": 95,
+          "facade_quality": 92,
+          "ornament_level": 65,
+          "asphalt_quality": 92,
+          "sidewalk_quality": 90,
+          "crack_density": 6,
+          "patch_density": 4,
+          "streetlight_level": 85
+        }
+      },
+      {
+        "id": "district.prestige",
+        "kind": "district",
+        "parent": "district.base",
+        "properties": {
+          "land_use": "residential",
+          "wealth": 95,
+          "maintenance": 95,
+          "density": 35,
+          "age_years": 60,
+          "floors_min": 2,
+          "floors_max": 8,
+          "verticality": 45,
+          "facade_quality": 95,
+          "ornament_level": 85,
+          "asphalt_quality": 90,
+          "sidewalk_quality": 95,
+          "crack_density": 5,
+          "patch_density": 5,
+          "streetlight_level": 70
+        }
+      },
+      {
+        "id": "district.industrial",
+        "kind": "district",
+        "parent": "district.base",
+        "properties": {
+          "land_use": "industrial",
+          "wealth": 45,
+          "maintenance": 45,
+          "density": 40,
+          "age_years": 65,
+          "floors_min": 1,
+          "floors_max": 5,
+          "verticality": 20,
+          "facade_quality": 35,
+          "ornament_level": 10,
+          "asphalt_quality": 40,
+          "sidewalk_quality": 35,
+          "crack_density": 55,
+          "patch_density": 45,
+          "streetlight_level": 45
+        }
+      },
+      {
+        "id": "district.entertainment",
+        "kind": "district",
+        "parent": "district.base",
+        "properties": {
+          "land_use": "entertainment",
+          "wealth": 65,
+          "maintenance": 60,
+          "density": 85,
+          "age_years": 50,
+          "floors_min": 3,
+          "floors_max": 12,
+          "verticality": 65,
+          "facade_quality": 65,
+          "ornament_level": 70,
+          "asphalt_quality": 60,
+          "sidewalk_quality": 65,
+          "crack_density": 35,
+          "patch_density": 30,
+          "streetlight_level": 90
+        }
+      }
+    ],
+    "models": [
+      {
+        "id": "district.working_class",
+        "kind": "district",
+        "family": "district",
+        "preset": "district.working_class"
+      },
+      {
+        "id": "district.residential",
+        "kind": "district",
+        "family": "district",
+        "preset": "district.residential"
+      },
+      {
+        "id": "district.business_core",
+        "kind": "district",
+        "family": "district",
+        "preset": "district.business_core"
+      },
+      {
+        "id": "district.prestige",
+        "kind": "district",
+        "family": "district",
+        "preset": "district.prestige"
+      },
+      {
+        "id": "district.industrial",
+        "kind": "district",
+        "family": "district",
+        "preset": "district.industrial"
+      },
+      {
+        "id": "district.entertainment",
+        "kind": "district",
+        "family": "district",
+        "preset": "district.entertainment"
+      }
+    ]
+  },
+  "streets": [
+    {
+      "id": "arterial",
+      "quality_delta": 10,
+      "maintenance_delta": 10
+    },
+    {
+      "id": "local",
+      "quality_delta": 0,
+      "maintenance_delta": 0
+    },
+    {
+      "id": "service",
+      "quality_delta": -15,
+      "maintenance_delta": -10
+    },
+    {
+      "id": "alley",
+      "quality_delta": -20,
+      "maintenance_delta": -20
+    }
+  ],
+  "candidates": [
+    {
+      "ref": "noir.storefront.entrance.authored@0.4.0",
+      "kind": "storefront",
+      "land_uses": [
+        "mixed",
+        "residential",
+        "commercial",
+        "industrial",
+        "entertainment"
+      ],
+      "wealth_range": [
+        0,
+        100
+      ],
+      "weight": 1
+    },
+    {
+      "ref": "noir.window.office.authored@0.1.0",
+      "kind": "window",
+      "land_uses": [
+        "mixed",
+        "residential",
+        "commercial",
+        "industrial",
+        "entertainment"
+      ],
+      "wealth_range": [
+        0,
+        100
+      ],
+      "weight": 1
+    }
+  ],
+  "requests": [
+    {
+      "id": "review.working_class.storefront",
+      "entity": "old_01",
+      "slot": "storefront",
+      "kind": "storefront",
+      "profile": "district.working_class",
+      "street": "local"
+    },
+    {
+      "id": "review.working_class.window",
+      "entity": "old_01",
+      "slot": "window",
+      "kind": "window",
+      "profile": "district.working_class",
+      "street": "local"
+    },
+    {
+      "id": "review.residential.storefront",
+      "entity": "old_01",
+      "slot": "storefront",
+      "kind": "storefront",
+      "profile": "district.residential",
+      "street": "local"
+    },
+    {
+      "id": "review.residential.window",
+      "entity": "old_01",
+      "slot": "window",
+      "kind": "window",
+      "profile": "district.residential",
+      "street": "local"
+    },
+    {
+      "id": "review.business_core.storefront",
+      "entity": "old_01",
+      "slot": "storefront",
+      "kind": "storefront",
+      "profile": "district.business_core",
+      "street": "local"
+    },
+    {
+      "id": "review.business_core.window",
+      "entity": "old_01",
+      "slot": "window",
+      "kind": "window",
+      "profile": "district.business_core",
+      "street": "local"
+    }
+  ]
+}

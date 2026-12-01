@@ -33,3 +33,5 @@
 
 ## Automatic validation
 SDK CI runs the offline documentation validator on Markdown changes. It checks tracked local links/images and reference definitions, required document inventory and index, central ADR number/status/index coverage, independent ADR namespaces, and the marked AGENTS.md profile table against the actual Go CLI output and Android dispatch choices. Broken links or contract mismatches fail the check. It ignores code examples, historical prose, external URLs and heading anchors; it cannot judge semantic accuracy of an ADR or artistic acceptance. Local command: see [COMMANDS.md](COMMANDS.md).
+
+- [City Definition and district policies](CITY_DEFINITION.md) — multi-city offline contract, diagnostic resolver and limits.

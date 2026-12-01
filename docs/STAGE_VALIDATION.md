@@ -255,3 +255,6 @@ All five workflows on bb76fb4c085ef7dede300f8d59a57bb68280f50c passed: SDK #126,
 
 ### Concept Lock and library v1 candidate
 0548c114: all five checks PASS, Godot #244 proved material bake reuse and prepared parent assembly (artifact 15466514172). Concept Lock SDK #128 PASS at 6ad7b2b. New two-asset candidate and context proof pending. Do not equate metadata with style match; owner visual approval and device gates unchanged.
+
+### AF05 prepared family GHCR transport — technical PASS
+Exact head f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f; [run 46629947606](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46629947606), producer job 142581515842 and independent consumer 142582407038 success. Consumer logs show eight immutable OCI pulls, four GLB and four prepared JSON SHA-256 OK, zero builds required by step. Artifacts 15478157752 and 15478817628 listed; not independently downloaded in this audit. All five workflows success. No artistic/device acceptance or raw/bake CAS remote restore.

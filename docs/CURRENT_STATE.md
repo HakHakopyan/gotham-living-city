@@ -32,3 +32,6 @@ DOC-05a SDK 46500309673 PASS. New ordinary integration PR path chooses verified 
 
 ### C09–C13 / O1 — closed 01.12.2026
 Verified fresh FULL + independent repeat at 8ca866b2429e4a1d30a7bc0a5b5cd7957157f7c6, run 46530727951. All 5 current workflows PASS; 18 actual archives verified, 136 file checks, both art 6/6 and engine 7/7 PASS. C13 deferred, no proven cache/Vulkan acceleration, review size -98.94%. See CI_OPTIMIZATION for precise evidence and limitations. CI optimization scope complete; no S01 acceptance, no S02, no APK/device gate change. Separate CP/EC or artistic tracks not included in this closure.
+
+### AF05 verified / District Definition introduced
+01.12.2026: all five workflows PASS on f78c1fd; [Component packages 46629947606](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46629947606) producer/consumer restored four actual prepared variants, eight nodes and eight output file SHA checks, zero compilations. Prepared transport only; raw/bake remote CAS and art approval not proven. District Definition ADR-0047 introduces city-agnostic offline candidate policies and six Gotham profiles, CI pending. No new geography or runtime city loading. S01 REWORK.

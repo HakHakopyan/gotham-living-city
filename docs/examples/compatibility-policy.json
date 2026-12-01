@@ -10,6 +10,15 @@
       "tests": [
         "sdk/cmd/gotham/grac/node_registry_test.go"
       ]
+    },
+    {
+      "contract": "schema:world-definition/cities/city.schema.json",
+      "before": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "after": "2937e95eb0ea0e8f89e0acc48904a88aec46dfe90cb0d4dd0777062473103d19",
+      "adr": "docs/adr/0047-multi-city-district-definition.md",
+      "tests": [
+        "sdk/worlddefinition/city_test.go"
+      ]
     }
   ]
 }

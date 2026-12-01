@@ -112,6 +112,18 @@ jobs:
           cp ../build/world-definition/resolved.json "$RUNNER_TEMP/definition-first.json"
           GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 definition
           cmp "$RUNNER_TEMP/definition-first.json" ../build/world-definition/resolved.json
+      - name: Resolve multi-city district fixture without rendering
+        run: |
+          set -euo pipefail
+          ./gotham city resolve world-definition/cities/gotham.json world-definition/library-v1.assets.json > ../build/city-resolution.json
+          ./gotham city resolve world-definition/cities/gotham.json world-definition/library-v1.assets.json > "$RUNNER_TEMP/city-repeat.json"
+          cmp ../build/city-resolution.json "$RUNNER_TEMP/city-repeat.json"
+          python3 -c 'import json; d=json.load(open("../build/city-resolution.json")); assert len(d["profiles"])==6 and len(d["choices"])==6 and not d["release_authorized"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-city-definition-diagnostic
+          path: build/city-resolution.json
+          if-no-files-found: error
       - name: Verify architecture unit contracts
         run: |
           python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json

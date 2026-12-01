@@ -158,3 +158,6 @@ Core SDK owns optional author-family name selection and resources.json schema 1:
 
 ### AF05 pinned registry restore (ADR-0045)
 Core GRAC validates exact plan-to-OCI digest closure; Core SDK `prepared registry-restore CATALOG ABSENT_INPUT_DIR NEW_CAS OUTPUT_DIR PINS_JSON` consumes a trusted map of recipe key to immutable sha256 digest, rejects missing/extra/invalid keys and existing CAS/source, does not compile or publish. Existing provenance and dependency checks remain mandatory. Producer evidence binds catalog and GLB/prepared hashes; consumer checks actual bytes. No new dependency edge.
+
+### City Definition (ADR-0047)
+World Definition owns versioned city/profile/street/candidate declarations and offline deterministic resolution. Core SDK exposes the command and passes explicit catalogs. No dependency on render/material/runtime implementation, no new edge. Asset choice identity distinct from immutable geometry definition identity; surface indices are design intent, not physical coefficients or runtime wetness. City package references concept/climate/geography; these references are not yet runtime loaders. See [City Definition](CITY_DEFINITION.md).

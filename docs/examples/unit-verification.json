@@ -118,7 +118,8 @@
         "step": "Test SDK",
         "files": [
           "sdk/worlddefinition/assets_test.go",
-          "sdk/worlddefinition/resolver_test.go"
+          "sdk/worlddefinition/resolver_test.go",
+          "sdk/worlddefinition/city_test.go"
         ]
       }
     ],
