@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: quick-checks-${{ github.ref }}
@@ -72,6 +73,31 @@ jobs:
       - name: Install pinned Godot
         shell: bash
         run: bash tools/integration/provision_godot.sh
+      # Bootstrap offline local authoring with the same verified vendor archive.
+      # Publish only when the exact immutable archive has no live artifact.
+      - name: Check offline Godot bootstrap archive
+        id: local-godot
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$(python3 tools/integration/toolchain.py godot "$GODOT_VERSION" "$RUNNER_TEMP/gotham-toolchain/godot")"
+          digest="$(sha256sum "$archive" | cut -d' ' -f1)"
+          name="gotham-local-godot-$digest"
+          found="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" --jq '[.artifacts[] | select(.expired == false)] | length')"
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "publish=$([[ "$found" == 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.local-godot.outputs.publish == 'true'
+        with:
+          name: ${{ steps.local-godot.outputs.name }}
+          path: ${{ steps.local-godot.outputs.path }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
       - name: Validate portable weather contracts without city content
         run: python3 tools/integration/content_free_weather.py --godot godot --output "$RUNNER_TEMP/content-free-weather"
       - uses: actions/upload-artifact@v4
