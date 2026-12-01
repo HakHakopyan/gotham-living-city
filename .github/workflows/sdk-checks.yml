@@ -6,7 +6,11 @@ on:
       - '**/*.md'
       - 'sdk/**'
       - 'world-definition/**'
-      - 'docs/examples/world-definition-s01.json'
+      - 'cities/**'
+      - 'content/**'
+      - 'products/**'
+      - 'weather-studio/**'
+      - 'docs/examples/**'
       - 'docs/examples/ci-module-inventory.json'
       - 'docs/examples/submodules.lock.json'
       - 'docs/examples/unit-verification.json'
@@ -52,9 +56,12 @@ jobs:
           python3 -m unittest discover -s ../tools/integration -p 'test_*.py'
       - name: Validate static architecture import boundaries
         shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          python3 ../tools/integration/validate_import_boundaries.py --output ../build/import-boundary-validation.json
+          previous="$(git rev-parse --verify "${PR_HEAD:-HEAD}^1")"
+          python3 ../tools/integration/validate_import_boundaries.py --previous "$previous" --output ../build/import-boundary-validation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -314,5 +321,26 @@ jobs:
             build/world-definition/resolved.json
             build/pipeline/old_01-definition.json
             build/grac-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  content-free:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Build and test SDK without product content
+        run: python3 tools/integration/content_free_build.py --output build/content-free
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-content-free-build
+          path: build/content-free/
           if-no-files-found: error
           retention-days: 14

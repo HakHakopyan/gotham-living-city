@@ -70,6 +70,15 @@ jobs:
       - name: Install pinned Godot
         shell: bash
         run: bash tools/integration/provision_godot.sh
+      - name: Validate portable weather contracts without city content
+        run: python3 tools/integration/content_free_weather.py --godot godot --output "$RUNNER_TEMP/content-free-weather"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-content-free-weather
+          path: ${{ runner.temp }}/content-free-weather/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Import project
         shell: bash
         run: |

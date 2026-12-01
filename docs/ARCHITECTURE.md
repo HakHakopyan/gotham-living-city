@@ -48,3 +48,6 @@ EC11 заменил Python-рецепт геометрии на GRAC; стары
 
 ## Product direction (ADR-0049)
 [Product Direction](PRODUCT_DIRECTION.md) distinguishes generic multi-city engine, city-specific art direction, district policies and immutable reusable resources. Frozen legacy geometry/IDs remain regression evidence; no default old_01 art task. Camera observes world-space art, not drives it. No new dependency edge, renderer or release gate relaxation.
+
+## Definition Independence (ADR-0053)
+[DI-01–DI-10](DEFINITION_INDEPENDENCE.md): concrete city and asset Definitions are inputs at the composition boundary, not engine dependencies. Static source ratchet plus actual isolated SDK and Weather contract tests enforce a growing independent scope. Existing legacy dependencies remain reported migration debt, not a new permitted architecture.

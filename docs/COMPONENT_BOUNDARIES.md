@@ -170,3 +170,6 @@ Engine contract tests belong to their owning units and use small synthetic Defin
 
 ### Pipeline job contract (ADR-0052)
 Core owns explicit job declarations and adapter dispatch, World Definition/GRAC own mesh resolution, existing prepared exporter owns GLB. No new component edge, product registry or fixed asset identity in the new job path. CI validators derive target identity from explicit plans and preserve exact historic task IO checks. Product selection remains separate from generic engine contracts. Generic tests use synthetic inputs; current legacy adapter remains isolated migration work.
+
+### Definition Independence gate (ADR-0053)
+The existing import validator additionally reports concrete content paths/IDs and rejects newly detected dependencies. Generic code/test ownership does not confer permission to depend on a product instance. See [DI rules](DEFINITION_INDEPENDENCE.md). SDK and portable Weather have actual isolated test jobs; other service isolation remains pending.

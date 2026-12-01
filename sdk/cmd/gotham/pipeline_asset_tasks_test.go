@@ -8,9 +8,9 @@ func TestAssetTaskEligibility(t *testing.T){
 func TestAssetModeKeepsFreshValidators(t *testing.T){
  root:=t.TempDir();called:=false
  task:=pipelineTask{ID:"art_validate",Outputs:[]string{"build/result"},Action:func()error{called=true;return os.WriteFile(filepath.Join(root,"build/result"),[]byte("fresh"),0600)}}
- if e:=runPipelineWithAssetTasks(root,"old_01","art-assets","fixture",[]pipelineTask{task},false,"","",true);e!=nil{t.Fatal(e)}
+ if e:=runPipelineWithAssetTasks(root,"fixture_job","art-assets","fixture",[]pipelineTask{task},false,"","",true);e!=nil{t.Fatal(e)}
  if !called{t.Fatal("validator skipped")}
  var j pipelineJournal
- if e:=readJSON(filepath.Join(root,"build/pipeline/old_01-art-assets.json"),&j);e!=nil{t.Fatal(e)}
+ if e:=readJSON(filepath.Join(root,"build/pipeline/fixture_job-art-assets.json"),&j);e!=nil{t.Fatal(e)}
  if j.State!="DIAGNOSTIC_PASS"||j.Tasks["art_validate"].Status!="PASS"{t.Fatalf("%+v",j)}
 }

@@ -2,7 +2,7 @@ name: Weather Studio
 on:
   push:
     branches: [feature/weather-studio, feature/component-integration, feature/weather-optimization-validation]
-    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py', 'tools/integration/verify_weather_evidence.py', 'tools/integration/test_verify_weather_evidence.py']
+    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py', 'tools/integration/verify_weather_evidence.py', 'tools/integration/test_verify_weather_evidence.py', 'tools/integration/content_free_weather.py']
   workflow_dispatch:
     inputs:
       diagnostic_profile:
@@ -51,23 +51,18 @@ jobs:
       - name: Import and run contract tests
         run: |
           set -euxo pipefail
-          mkdir -p "$RUNNER_TEMP/weather-evidence"
-          git rev-parse HEAD > "$RUNNER_TEMP/weather-evidence/source-commit.txt"
+          evidence="$RUNNER_TEMP/weather-evidence"
+          mkdir -p "$evidence"
+          git rev-parse HEAD > "$evidence/source-commit.txt"
           godot=Godot_v4.5.1-stable_linux.x86_64
           "$godot" --version
-          "$godot" --headless --path weather-studio --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/weather-evidence/import.log"
+          /usr/bin/python3 tools/integration/content_free_weather.py --godot "$godot" --output "$evidence/content-free"
+          # Preserve legacy evidence filenames for the existing verifier.
           for test in test_weather test_component_sdk test_weather_surface test_surface_memory test_contact_grid test_cinematic_snow; do
-            timeout 90 "$godot" --headless --path weather-studio --script "res://tests/$test.gd" 2>&1 | tee "$RUNNER_TEMP/weather-evidence/$test.log"
+            cp "$evidence/content-free/$test.log" "$evidence/$test.log"
           done
-          grep -q 'Weather reference tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather.log"
-          grep -q 'SDK contract tests PASS' "$RUNNER_TEMP/weather-evidence/test_component_sdk.log"
-          grep -q 'Weather surface tests PASS' "$RUNNER_TEMP/weather-evidence/test_weather_surface.log"
-          /usr/bin/python3 weather-studio/tests/test_surface_aggregation.py
-          /usr/bin/python3 weather-studio/tests/test_asset_surface_handoff.py
-          grep -q 'Weather contact grid tests PASS' "$RUNNER_TEMP/weather-evidence/test_contact_grid.log"
-          grep -q 'Cinematic snow budget tests PASS' "$RUNNER_TEMP/weather-evidence/test_cinematic_snow.log"
-          grep -q 'Weather surface memory tests PASS' "$RUNNER_TEMP/weather-evidence/test_surface_memory.log"
-          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$RUNNER_TEMP/weather-evidence/"*.log; then exit 1; fi
+          "$godot" --headless --path weather-studio --editor --import --quit 2>&1 | tee "$evidence/import.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/"*.log; then exit 1; fi
       - name: Blender GLB surface roundtrip
         run: |
           set -euxo pipefail

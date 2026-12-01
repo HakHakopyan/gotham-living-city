@@ -17,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 from verify_components import ROOT, read_file, resolve
+from definition_independence import validate_independence
 
 PY_EXTERNAL = {"bpy", "bmesh", "mathutils", "PIL"}
 SOURCE_SUFFIXES = (".gd", ".gdshader", ".gdshaderinc", ".tscn", ".tres", ".py", ".go")
@@ -266,10 +267,15 @@ def validate(root, lock, sublock):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--previous", help="exact previous candidate commit for independence ratchet")
     args = parser.parse_args()
     try:
         report = validate(ROOT, json.loads(read_file(ROOT, "components.lock.json")),
                           json.loads(read_file(ROOT, "docs/examples/submodules.lock.json")))
+        report["definition_independence"] = validate_independence(ROOT, args.previous)
+        if report["definition_independence"]["status"] != "PASS":
+            report["status"] = "FAIL"
+            report["errors"].append("new concrete product dependencies; see definition_independence")
     except (ValueError, KeyError, TypeError, OSError, SyntaxError, AttributeError, subprocess.CalledProcessError) as exc:
         report = {"schema": 1, "status": "FAIL", "errors": [str(exc)]}
     output = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"

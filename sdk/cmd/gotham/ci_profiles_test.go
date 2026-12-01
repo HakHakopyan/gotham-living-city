@@ -9,7 +9,7 @@ func TestCIProfiles(t *testing.T){
 func TestCacheOnlyDiff(t *testing.T){
  p:="sdk/cmd/gotham/grac/store.go"
  if !cacheOnlyDiff([]string{p,"components.lock.json","docs/examples/submodules.lock.json","docs/DEVELOPMENT_LOG.md"}){t.Fatal("cache scope rejected")}
- for _,x:=range []string{"world-definition/old_01.assets.json","sdk/cmd/gotham/grac/mesh.go","sdk/cmd/gotham/grac/compiled.go","city/preview.gd","tools/integration/compiled_assets.py",".github/workflows/android-preview.yml","unknown"}{if cacheOnlyDiff([]string{p,x}){t.Fatal("unsafe skip",x)}}
+ for _,x:=range []string{"testdata/other.assets.json","sdk/cmd/gotham/grac/mesh.go","sdk/cmd/gotham/grac/compiled.go","city/preview.gd","tools/integration/compiled_assets.py",".github/workflows/android-preview.yml","unknown"}{if cacheOnlyDiff([]string{p,x}){t.Fatal("unsafe skip",x)}}
  if cacheOnlyDiff(nil)||cacheOnlyDiff([]string{"components.lock.json"}){t.Fatal("empty scope")}
 }
 func TestCacheLockScope(t *testing.T){

@@ -25,3 +25,6 @@ Owner subsequently requested removal of old_01 and its active dependencies, rath
 
 ### ADR-0052 — content independence
 The generic engine is tested on independent fixtures and receives all object references and input/output contracts explicitly. No product asset ID or default city registry/palette may be a required input of generic planning or tests. Existing legacy adapter and content-specific checks are temporary migration scope only. The new job adapter is part of Pipeline Core, not a second pipeline. Keep actual art/device and release checks as distinct product gates.
+
+### ADR-0053 — prevent repeated dependency drift
+[Definition Independence](DEFINITION_INDEPENDENCE.md) is mandatory. New product-bound generic code and test dependencies must be rejected. Product composition is explicit; existing legacy debt must shrink. Content-free SDK and portable Weather verification do not replace actual visual/device acceptance or authorize expansion.

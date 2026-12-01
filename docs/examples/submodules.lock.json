@@ -46,7 +46,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -78,7 +78,7 @@
       "dependencies": {
         "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.6",
-        "world_definition.compiler": "0.2.1"
+        "world_definition.compiler": "0.2.2"
       },
       "task": "engine_import"
     },
@@ -114,7 +114,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "files": [
         "tools/materials/fit_lighting.py",
         "tools/materials/lighting_policy.json",
@@ -131,15 +131,15 @@
       "dependencies": {
         "render.lab": "0.1.6",
         "render.hero": "0.1.9",
-        "runtime.project": "0.1.12",
-        "world_definition.compiler": "0.2.1"
+        "runtime.project": "0.1.13",
+        "world_definition.compiler": "0.2.2"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "files": [
         "tests/preview_checks.gd",
         "tools/blender/validate_asset.py",
@@ -152,16 +152,16 @@
       "dependencies": {
         "render.lab": "0.1.6",
         "render.hero": "0.1.9",
-        "render.lighting": "0.1.15",
+        "render.lighting": "0.1.16",
         "materials.studio": "0.1.6",
-        "runtime.project": "0.1.12"
+        "runtime.project": "0.1.13"
       },
       "task": "art_validate"
     },
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "files": [
         "sdk/worlddefinition/assets.go",
         "sdk/worlddefinition/assets_test.go",
@@ -191,7 +191,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -243,19 +243,19 @@
         "sdk/cmd/gotham/testdata/pipeline-contract.job.json"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.1",
-        "quality.validators": "0.1.15",
-        "runtime.project": "0.1.12",
+        "world_definition.compiler": "0.2.2",
+        "quality.validators": "0.1.16",
+        "runtime.project": "0.1.13",
         "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.6",
-        "render.lighting": "0.1.15",
-        "core.grac": "0.2.2"
+        "render.lighting": "0.1.16",
+        "core.grac": "0.2.3"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -273,7 +273,7 @@
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.1"
+        "world_definition.compiler": "0.2.2"
       }
     }
   ]

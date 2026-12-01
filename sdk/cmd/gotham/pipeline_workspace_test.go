@@ -87,8 +87,8 @@ func TestPipelineParallelDispatchAndGate(t *testing.T){
   }}
   a,b:=artPairFixture(root,action(arrivedA,arrivedB,"build/lab",false),action(arrivedB,arrivedA,"build/hero",fail))
   checked:=false;tasks:=[]pipelineTask{{ID:"materials",Action:func()error{return nil}},a,b,{ID:"art_validate",Deps:[]string{a.ID,b.ID},Inputs:[]string{"build/lab","build/hero"},Action:func()error{checked=true;return nil}}}
-  err:=runPipeline(root,"old_01","art","fixture",tasks,false)
-  var j pipelineJournal;if e:=readJSON(filepath.Join(root,"build/pipeline/old_01-art.json"),&j);e!=nil{t.Fatal(e)}
+  err:=runPipeline(root,"fixture_job","art","fixture",tasks,false)
+  var j pipelineJournal;if e:=readJSON(filepath.Join(root,"build/pipeline/fixture_job-art.json"),&j);e!=nil{t.Fatal(e)}
   if fail{if err==nil||checked||j.State!="BLOCKED"||j.Tasks[b.ID].Status!="FAIL"{t.Fatal(j,err)}}else{if err!=nil||!checked||j.State!="TECHNICAL_PASS"||j.Review!="AWAITING_VISUAL_AND_REPEAT_VALIDATION"||len(j.Tasks)!=4{t.Fatal(j,err)}}
  })}
 }

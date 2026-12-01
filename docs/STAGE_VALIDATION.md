@@ -261,3 +261,6 @@ Exact head f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f; [run 46629947606](https://g
 
 ### AD01 baseline visual review — REWORK
 Prior exact HEAD b2984a5322b2a6b7e9b62582581ad5fbb0ca244a: [district material artifact](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46634491756/artifacts/15480862605) and [library review](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46634491198/artifacts/15482005604) downloaded, CRC OK, 18 row file hashes, 12 road map hashes and 16 Godot PNG hashes OK. Actual inspected clay sheets show functional 3D recesses and volumes; dusk context facade is a flat panel with limited depth and dark glazing. Road albedo and masks show regular Voronoi grid and square repair repetition. No district contextual Godot frames in these artifacts. New illustrated policy ADR-0050 is a candidate, visual/CI evidence pending. No owner or device acceptance.
+
+### AD01-R2 technical PASS / AD01-R3 pending
+Exact 1e20de80e59b97083b3297651105b1ab6acf7727: five triggered workflows PASS. [SDK 46643257907](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46643257907) confirms Test SDK, independent job, architecture-unit and compatibility steps success; artifact 15486546187 listed, not downloaded here. ADR-0053 new content-free checks pending. No artistic/device acceptance.

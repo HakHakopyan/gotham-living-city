@@ -57,3 +57,6 @@ Owner explicitly requested retiring the rejected building and its active depende
 
 ### AD01-R2 — content-independent job/validation contract
 Previous a2a1a89 five workflows PASS. ADR-0052 introduces independent Pipeline Core job manifests, explicit GRAC/Prepared operations, synthetic city/material/author tests, generic palette roles, selected CI proof and target-independent validators. New CI pending. Legacy production Blender/Android and Godot placement/capture contracts still require migration before full removal of the rejected object. No new building or art work. AD01 remains active; legacy cleanup is owner-authorized prerequisite, not a new city expansion.
+
+### AD01-R3 — Definition Independence gate
+All five triggered workflows on 1e20de8 PASS, SDK independent job step confirmed in [run 46643257907](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46643257907). ADR-0053 adds binding DI-01–10, static no-new-debt checks against original and previous commits, SDK content-free all-package tests/build and two interchangeable synthetic jobs, portable Weather tests without lab/city, neutral synthetic IDs. New CI pending. Remaining legacy producer/scene/content deletion and independent Material/Lighting/runtime coverage remain open. No stage or art acceptance.

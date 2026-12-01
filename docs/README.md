@@ -37,3 +37,5 @@ SDK CI runs the offline documentation validator on Markdown changes. It checks t
 - [City Definition and district policies](CITY_DEFINITION.md) — multi-city offline contract, diagnostic resolver and limits.
 
 The documentation validator also checks the structured active-direction block in CURRENT_STATE and the first-read Product Direction link in AGENTS. This prevents a silent reset of the declared target to legacy/photorealistic work; it does not assess arbitrary prose, code semantics or visual quality.
+
+- [Definition Independence](DEFINITION_INDEPENDENCE.md) — binding DI-01–DI-10, source ratchet, content-free checks and remaining migration scope.

@@ -12,8 +12,8 @@ import (
 func impactFixture() []pipelineTask {
  never:=func()error{panic("diagnostic must not execute a task")}
  return []pipelineTask{
-  {ID:"materials",Inputs:[]string{"assets/materials/catalog.json"},Outputs:[]string{"build/maps"},Action:never},
-  {ID:"hero_blender",Deps:[]string{"materials"},Inputs:[]string{"build/maps"},Outputs:[]string{"build/hero"},Action:never},
+  {ID:"materials",Inputs:[]string{"testdata/materials.json"},Outputs:[]string{"build/maps"},Action:never},
+  {ID:"hero_blender",Deps:[]string{"materials"},Inputs:[]string{"build/maps","testdata/geometry.json"},Outputs:[]string{"build/hero"},Action:never},
   {ID:"hero_godot",Deps:[]string{"hero_blender"},Inputs:[]string{"build/hero"},Outputs:[]string{"build/frames"},Action:never},
   {ID:"hero_compare",Deps:[]string{"hero_godot"},Inputs:[]string{"build/frames"},Action:never},
   {ID:"lighting_reference",Action:never},
@@ -21,12 +21,12 @@ func impactFixture() []pipelineTask {
 }
 func impactIDs(rows []impactTask)[]string{ids:=[]string{};for _,r:=range rows{ids=append(ids,r.ID)};return ids}
 func TestImpactSourceAndDownstream(t *testing.T){
- r,err:=makeImpactReport(impactFixture(),[]string{"world-definition/old_01.assets.json"});if err!=nil{t.Fatal(err)}
+ r,err:=makeImpactReport(impactFixture(),[]string{"testdata/geometry.json"});if err!=nil{t.Fatal(err)}
  if !reflect.DeepEqual(impactIDs(r.Affected),[]string{"hero_blender","hero_godot","hero_compare"}){t.Fatalf("affected: %+v",r)}
  if !reflect.DeepEqual(r.Prerequisites,[]string{"materials"})||r.ExecutionAuthorized||!r.FullCleanRequired||len(r.FullTasks)!=5{t.Fatalf("unsafe plan: %+v",r)}
 }
 func TestImpactDeclaredInputsAndOutputs(t *testing.T){
- for _,p:=range []string{"assets/materials/catalog.json","build/maps"}{
+ for _,p:=range []string{"testdata/materials.json","build/maps"}{
   r,err:=makeImpactReport(impactFixture(),[]string{p,p});if err!=nil{t.Fatal(err)}
   if len(r.Affected)!=4||len(r.ChangedPaths)!=1{t.Fatalf("missing dependent: %+v",r)}
  }
@@ -57,7 +57,7 @@ func TestImpactGitSnapshots(t *testing.T){
  gitFixture(t,root,"add","-A");gitFixture(t,root,"commit","-qm","change");want:=gitFixture(t,root,"rev-parse","HEAD")
  head,paths,reasons,err:=changedForImpact(root,base);if err!=nil||head!=want||len(reasons)!=0||!reflect.DeepEqual(paths,[]string{"file with spaces","new file"}){t.Fatalf("%q %v %v %v",head,paths,reasons,err)}
  if err:=os.WriteFile(filepath.Join(root,"dirty"),[]byte("dirty"),0600);err!=nil{t.Fatal(err)}
- r,err:=affectedFromGit(root,base,"old_01","review",impactFixture());if err!=nil||r.ExecutionAuthorized||!r.FullCleanRequired||!strings.Contains(strings.Join(r.Reasons," "),"dirty"){t.Fatalf("%+v %v",r,err)}
- r,err=affectedFromGit(root,strings.Repeat("0",40),"old_01","review",impactFixture());if err!=nil||!strings.Contains(strings.Join(r.Reasons," "),"unavailable")||r.ExecutionAuthorized{t.Fatalf("%+v %v",r,err)}
+ r,err:=affectedFromGit(root,base,"fixture_job","review",impactFixture());if err!=nil||r.ExecutionAuthorized||!r.FullCleanRequired||!strings.Contains(strings.Join(r.Reasons," "),"dirty"){t.Fatalf("%+v %v",r,err)}
+ r,err=affectedFromGit(root,strings.Repeat("0",40),"fixture_job","review",impactFixture());if err!=nil||!strings.Contains(strings.Join(r.Reasons," "),"unavailable")||r.ExecutionAuthorized{t.Fatalf("%+v %v",r,err)}
  if _,_,_,err:=changedForImpact(root,"--help");err==nil{t.Fatal("invalid base accepted")}
 }
