@@ -14,6 +14,7 @@ var materials: Dictionary = {}
 var meshes: Array[MeshInstance3D] = []
 var frames: Dictionary = {}
 var geometry: Dictionary = {}
+var entity_counts: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -128,6 +129,8 @@ func _capture() -> void:
 		packed[asset]=model
 		geometry[asset]=FileAccess.get_sha256(path)
 	for e: Dictionary in layout["entities"]:
+		var kind: String = e["kind"]
+		entity_counts[kind] = int(entity_counts.get(kind,0))+1
 		var source: Node3D = packed[e["asset"]]
 		var model := source.duplicate() as Node3D
 		model.name=StringName(e["id"])
@@ -149,7 +152,9 @@ func _capture() -> void:
 	var paint := _mat(Color("#A9A69A"),5,0.88)
 	var lamp_glass := _mat(Color("#FFD0A0"),3,0.4)
 	materials["lamp_glass"]=lamp_glass
-	_box(Vector3(0,-0.27,0),Vector3(length+8,0.30,74),pavement)
+	_box(Vector3(0,-0.27,0),Vector3(length+8,0.30,116),pavement)
+	for side: float in [-1.0,1.0]:
+		_box(Vector3(0,-0.02,side*(width/2+sidewalk+24.0)),Vector3(length+8,0.28,48.0),pavement)
 	_box(Vector3(0,-0.15,0),Vector3(length,0.30,width),road)
 	for sign_value: float in [-1.0,1.0]:
 		_box(Vector3(0,0.06,sign_value*(width/2+sidewalk/2)),Vector3(length,0.12,sidewalk),pavement)
@@ -214,6 +219,6 @@ func _capture() -> void:
 	if metadata==null:
 		_fail("cannot write metadata")
 		return
-	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":geometry,"building_count":layout["entities"].size(),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":layout["views"],"conditions":layout["conditions"]},"\t"))
+	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":geometry,"building_count":entity_counts.get("building",0),"entity_counts":entity_counts,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":layout["views"],"conditions":layout["conditions"]},"\t"))
 	metadata.close()
 	quit(0)

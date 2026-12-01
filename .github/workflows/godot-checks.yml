@@ -57,7 +57,7 @@ jobs:
     needs: profile-plan
     if: needs.profile-plan.outputs.profile != 'asset-build'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 50
     env:
       GODOT_VERSION: 4.5.1-stable
     steps:
@@ -392,7 +392,7 @@ jobs:
 
       - name: First fixed street — native assembly and real Godot views
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
-        timeout-minutes: 10
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
@@ -404,11 +404,19 @@ jobs:
           kit=json.loads((p/"stylized-noir.assets.json").read_text())
           street=json.loads((p/"first-street.json").read_text())
           rows=street["entities"]
-          assert street["length_m"]==150 and len(rows)==12 and len({r["id"] for r in rows})==12
-          assert len(street["roots"])==3 and {r["asset"] for r in rows}==set(street["roots"])
-          for z in (-21,21):
-              xs=sorted(r["position"][0] for r in rows if r["position"][2]==z)
-              assert len(xs)==6 and all(b-a>=24 for a,b in zip(xs,xs[1:]))
+          assert street["length_m"]==150 and len({r["id"] for r in rows})==len(rows)
+          assert {r["asset"] for r in rows}==set(street["roots"])
+          buildings=[r for r in rows if r["kind"]=="building"]
+          assert len(buildings)==10 and len([r for r in rows if r["kind"]=="fire_escape"])>=6
+          for sign in (-1,1):
+              spans=sorted((r["position"][0]-r["footprint_m"][0]/2,r["position"][0]+r["footprint_m"][0]/2) for r in buildings if r["position"][2]*sign>0)
+              assert len(spans)==5 and all(b[0]-a[1]>=4 for a,b in zip(spans,spans[1:]))
+          for alley in street["alleyways"]:
+              assert alley["width_m"]>=4
+              left=alley["center_x"]-alley["width_m"]/2
+              right=alley["center_x"]+alley["width_m"]/2
+              sign=-1 if alley["side"]=="north" else 1
+              assert all(r["position"][0]+r["footprint_m"][0]/2<=left+1e-8 or r["position"][0]-r["footprint_m"][0]/2>=right-1e-8 for r in buildings if r["position"][2]*sign>0)
           kit["nodes"]+=street["nodes"]
           kit["roots"]=street["roots"]
           pathlib.Path("build/first-street/catalog.json").write_text(json.dumps(kit))
@@ -422,7 +430,7 @@ jobs:
           plan=json.loads((p/"plan.json").read_text())
           catalog=json.loads((p/"catalog.json").read_text())
           receipt=json.loads((p/"build.json").read_text())
-          assert receipt["warm"]["built"]==0 and len(receipt["roots"])==3
+          assert receipt["warm"]["built"]==0 and len(receipt["roots"])==len(catalog["roots"])
           for ref in catalog["roots"]:
               key=plan["refs"][ref]
               subprocess.run(["build/author-v2/gotham","grac","export-slots",str(p/"meshes"/(key+".mesh.json")),"world-definition/stylized-noir.style.json",str(p/(ref+".glb"))],check=True)
@@ -431,7 +439,7 @@ jobs:
           test -n "$icd"
           export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
           mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
-          timeout 420 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- res://world-definition/first-street.json res://world-definition/stylized-noir.style.json res://build/first-street 2>&1 | tee "$RUNNER_TEMP/first-street.log"
+          timeout 660 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- res://world-definition/first-street.json res://world-definition/stylized-noir.style.json res://build/first-street 2>&1 | tee "$RUNNER_TEMP/first-street.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/first-street.log"; then exit 1; fi
           "$RUNNER_TEMP/author-venv/bin/python" - <<'PY'
           import json,hashlib,pathlib
@@ -439,14 +447,14 @@ jobs:
           root=pathlib.Path("build/first-street")
           p=root/"frames"
           m=json.loads((p/"metadata.json").read_text())
-          assert m["renderer"]=="mobile" and m["building_count"]==12
+          assert m["renderer"]=="mobile" and m["building_count"]==10 and m["entity_counts"]["fire_escape"]>=6
           assert m["definition_sha256"]==hashlib.sha256(pathlib.Path("world-definition/first-street.json").read_bytes()).hexdigest()
-          assert len(m["assets"])==3 and len(m["geometry_signature"])==64
+          assert len(m["assets"])==len(json.loads((root/"catalog.json").read_text())["roots"]) and len(m["geometry_signature"])==64
           for ref,digest in m["assets"].items():
               assert hashlib.sha256((root/(ref+".glb")).read_bytes()).hexdigest()==digest
           expected={f'{c["id"]}_{v["id"]}.png' for c in m["conditions"] for v in m["views"]}
-          assert len(expected)==9 and set(m["frames"])==expected
-          sheet=Image.new("RGB",(1440,864),"#18243b"); draw=ImageDraw.Draw(sheet)
+          assert len(expected)==15 and set(m["frames"])==expected
+          sheet=Image.new("RGB",(480*len(m["views"]),288*len(m["conditions"])),"#18243b"); draw=ImageDraw.Draw(sheet)
           for y,c in enumerate(m["conditions"]):
               for x,v in enumerate(m["views"]):
                   name=f'{c["id"]}_{v["id"]}.png'

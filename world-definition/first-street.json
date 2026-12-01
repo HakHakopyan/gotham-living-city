@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "scope": "isolated_s01_diagnostic",
-  "id": "street.noir-first@1.0.0",
+  "id": "street.noir-first@2.0.0",
   "units": "m",
   "length_m": 150,
   "road_width_m": 12,
@@ -12,9 +12,18 @@
     "S3"
   ],
   "roots": [
-    "street.building.residential@1.0.0",
     "street.building.commercial@1.0.0",
-    "street.building.office@1.0.0"
+    "street.building.residential@1.0.0",
+    "street.building.residential.compact@1.0.0",
+    "street.building.office@1.0.0",
+    "street.service.fire_escape.6floor@1.0.0",
+    "street.service.facade.drainpipe@1.0.0",
+    "street.service.facade.canopy@1.0.0",
+    "street.service.fire_escape.4floor@1.0.0",
+    "street.service.yard.utility@1.0.0",
+    "street.service.yard.bin@1.0.0",
+    "street.service.yard.wall@1.0.0",
+    "street.service.yard.fence@1.0.0"
   ],
   "nodes": [
     {
@@ -2189,6 +2198,4757 @@
           }
         }
       ]
+    },
+    {
+      "id": "street.service.box.255_115_8",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 255,
+        "depth_cm": 115,
+        "height_cm": 8
+      }
+    },
+    {
+      "id": "street.service.box.255_5_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 255,
+        "depth_cm": 5,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.box.5_115_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 5,
+        "depth_cm": 115,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.box.8_110_14",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 8,
+        "depth_cm": 110,
+        "height_cm": 14
+      }
+    },
+    {
+      "id": "street.service.box.5_5_102",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 5,
+        "depth_cm": 5,
+        "height_cm": 102
+      }
+    },
+    {
+      "id": "street.service.fire_escape.landing",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "deck",
+          "ref": "street.service.box.440_130_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -75,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "front_rail",
+          "ref": "street.service.box.265_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -137,
+              105
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "end_rail.0",
+          "ref": "street.service.box.5_130_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -217,
+              -75,
+              105
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "support.0",
+          "ref": "street.service.box.8_125_14@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -217,
+              -75,
+              -11
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "end_rail.1",
+          "ref": "street.service.box.5_130_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              217,
+              -75,
+              105
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "support.1",
+          "ref": "street.service.box.8_125_14@1.0.0",
+          "transform": {
+            "translation_cm": [
+              217,
+              -75,
+              -11
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "balusters",
+          "ref": "street.service.box.5_5_102@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -120,
+              -137,
+              53
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 9,
+            "step_cm": [
+              30,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "role": "side_balusters.0",
+          "ref": "street.service.box.5_5_102@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -217,
+              -15,
+              53
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 4,
+            "step_cm": [
+              0,
+              -38,
+              0
+            ]
+          }
+        },
+        {
+          "role": "side_balusters.1",
+          "ref": "street.service.box.5_5_102@1.0.0",
+          "transform": {
+            "translation_cm": [
+              217,
+              -15,
+              53
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 4,
+            "step_cm": [
+              0,
+              -38,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.25_88_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 25,
+        "depth_cm": 88,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.box.5_5_100",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 5,
+        "depth_cm": 5,
+        "height_cm": 100
+      }
+    },
+    {
+      "id": "street.service.box.26_5_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 26,
+        "depth_cm": 5,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.fire_escape.flight",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "tread.0",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -185,
+              -179,
+              18.3333333333
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.0.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -185,
+              -221,
+              68.3333333333
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.0.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -185,
+              -221,
+              120.3333333333
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.1",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -163.25,
+              -179,
+              36.6666666666
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.1.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -163.25,
+              -221,
+              86.66666666660001
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.1.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -163.25,
+              -221,
+              138.6666666666
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.2",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -141.5,
+              -179,
+              54.9999999999
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.2.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -141.5,
+              -221,
+              104.9999999999
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.2.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -141.5,
+              -221,
+              156.9999999999
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.2.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -141.5,
+              -137,
+              104.9999999999
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.2.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -141.5,
+              -137,
+              156.9999999999
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.3",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -119.75,
+              -179,
+              73.3333333332
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.3.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -119.75,
+              -221,
+              123.3333333332
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.3.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -119.75,
+              -221,
+              175.33333333320002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.3.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -119.75,
+              -137,
+              123.3333333332
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.3.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -119.75,
+              -137,
+              175.33333333320002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.4",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -98,
+              -179,
+              91.6666666665
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.4.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -98,
+              -221,
+              141.66666666650002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.4.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -98,
+              -221,
+              193.66666666650002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.4.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -98,
+              -137,
+              141.66666666650002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.4.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -98,
+              -137,
+              193.66666666650002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.5",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -76.25,
+              -179,
+              109.9999999998
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.5.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -76.25,
+              -221,
+              159.9999999998
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.5.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -76.25,
+              -221,
+              211.9999999998
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.5.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -76.25,
+              -137,
+              159.9999999998
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.5.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -76.25,
+              -137,
+              211.9999999998
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.6",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -54.5,
+              -179,
+              128.3333333331
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.6.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -54.5,
+              -221,
+              178.3333333331
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.6.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -54.5,
+              -221,
+              230.3333333331
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.6.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -54.5,
+              -137,
+              178.3333333331
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.6.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -54.5,
+              -137,
+              230.3333333331
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.7",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -32.75,
+              -179,
+              146.6666666664
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.7.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -32.75,
+              -221,
+              196.6666666664
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.7.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -32.75,
+              -221,
+              248.6666666664
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.7.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -32.75,
+              -137,
+              196.6666666664
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.7.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -32.75,
+              -137,
+              248.6666666664
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.8",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -11,
+              -179,
+              164.9999999997
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.8.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -11,
+              -221,
+              214.9999999997
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.8.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -11,
+              -221,
+              266.9999999997
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.8.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -11,
+              -137,
+              214.9999999997
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.8.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -11,
+              -137,
+              266.9999999997
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.9",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10.75,
+              -179,
+              183.333333333
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.9.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10.75,
+              -221,
+              233.333333333
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.9.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10.75,
+              -221,
+              285.33333333300004
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.9.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10.75,
+              -137,
+              233.333333333
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.9.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10.75,
+              -137,
+              285.33333333300004
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.10",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              32.5,
+              -179,
+              201.66666666630002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.10.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              32.5,
+              -221,
+              251.66666666630002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.10.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              32.5,
+              -221,
+              303.6666666663
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.10.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              32.5,
+              -137,
+              251.66666666630002
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.10.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              32.5,
+              -137,
+              303.6666666663
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.11",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              54.25,
+              -179,
+              219.9999999996
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.11.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              54.25,
+              -221,
+              269.9999999996
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.11.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              54.25,
+              -221,
+              321.9999999996
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.11.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              54.25,
+              -137,
+              269.9999999996
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.11.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              54.25,
+              -137,
+              321.9999999996
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.12",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              76,
+              -179,
+              238.3333333329
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.12.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              76,
+              -221,
+              288.3333333329
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.12.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              76,
+              -221,
+              340.3333333329
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.12.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              76,
+              -137,
+              288.3333333329
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.12.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              76,
+              -137,
+              340.3333333329
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.13",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              97.75,
+              -179,
+              256.6666666662
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.13.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              97.75,
+              -221,
+              306.6666666662
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.13.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              97.75,
+              -221,
+              358.6666666662
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.13.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              97.75,
+              -137,
+              306.6666666662
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.13.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              97.75,
+              -137,
+              358.6666666662
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.14",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              119.5,
+              -179,
+              274.9999999995
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.14.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              119.5,
+              -221,
+              324.9999999995
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.14.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              119.5,
+              -221,
+              376.9999999995
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.14.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              119.5,
+              -137,
+              324.9999999995
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.14.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              119.5,
+              -137,
+              376.9999999995
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.15",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              141.25,
+              -179,
+              293.3333333328
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.15.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              141.25,
+              -221,
+              343.3333333328
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.15.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              141.25,
+              -221,
+              395.3333333328
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.15.1",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              141.25,
+              -137,
+              343.3333333328
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.15.1",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              141.25,
+              -137,
+              395.3333333328
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.16",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              163,
+              -179,
+              311.6666666661
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.16.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              163,
+              -221,
+              361.6666666661
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.16.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              163,
+              -221,
+              413.6666666661
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "tread.17",
+          "ref": "street.service.box.25_94_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              184.75,
+              -179,
+              329.9999999994
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.17.0",
+          "ref": "street.service.box.5_5_100@1.0.0",
+          "transform": {
+            "translation_cm": [
+              184.75,
+              -221,
+              379.9999999994
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rail.17.0",
+          "ref": "street.service.box.26_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              184.75,
+              -221,
+              431.9999999994
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.5_5_330",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 5,
+        "depth_cm": 5,
+        "height_cm": 330
+      }
+    },
+    {
+      "id": "street.service.box.55_5_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 55,
+        "depth_cm": 5,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.fire_escape.ladder",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "left",
+          "ref": "street.service.box.5_5_330@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -25,
+              -130,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "right",
+          "ref": "street.service.box.5_5_330@1.0.0",
+          "transform": {
+            "translation_cm": [
+              25,
+              -130,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "rung",
+          "ref": "street.service.box.55_5_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -130,
+              20
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 11,
+            "step_cm": [
+              0,
+              0,
+              29
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.fire_escape.4floor",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "landing.0",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              480
+            ]
+          }
+        },
+        {
+          "role": "flight.0",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              480
+            ]
+          }
+        },
+        {
+          "role": "landing.1",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              810
+            ]
+          }
+        },
+        {
+          "role": "flight.1",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              810
+            ]
+          }
+        },
+        {
+          "role": "landing.2",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1140
+            ]
+          }
+        },
+        {
+          "role": "flight.2",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1140
+            ]
+          }
+        },
+        {
+          "role": "landing.3",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1470
+            ]
+          }
+        },
+        {
+          "role": "access_ladder",
+          "ref": "street.service.fire_escape.ladder@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              150
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.fire_escape.6floor",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "landing.0",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              480
+            ]
+          }
+        },
+        {
+          "role": "flight.0",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              480
+            ]
+          }
+        },
+        {
+          "role": "landing.1",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              810
+            ]
+          }
+        },
+        {
+          "role": "flight.1",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              810
+            ]
+          }
+        },
+        {
+          "role": "landing.2",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1140
+            ]
+          }
+        },
+        {
+          "role": "flight.2",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1140
+            ]
+          }
+        },
+        {
+          "role": "landing.3",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1470
+            ]
+          }
+        },
+        {
+          "role": "flight.3",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1470
+            ]
+          }
+        },
+        {
+          "role": "landing.4",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1800
+            ]
+          }
+        },
+        {
+          "role": "flight.4",
+          "ref": "street.service.fire_escape.flight@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1800
+            ]
+          }
+        },
+        {
+          "role": "landing.5",
+          "ref": "street.service.fire_escape.landing@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              2130
+            ]
+          }
+        },
+        {
+          "role": "access_ladder",
+          "ref": "street.service.fire_escape.ladder@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              150
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.400_24_30",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 400,
+        "depth_cm": 24,
+        "height_cm": 30
+      }
+    },
+    {
+      "id": "street.service.box.400_7_8",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 400,
+        "depth_cm": 7,
+        "height_cm": 8
+      }
+    },
+    {
+      "id": "street.service.box.4_4_162",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 4,
+        "depth_cm": 4,
+        "height_cm": 162
+      }
+    },
+    {
+      "id": "street.service.box.12_12_220",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 12,
+        "depth_cm": 12,
+        "height_cm": 220
+      }
+    },
+    {
+      "id": "street.service.yard.fence",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "plinth",
+          "ref": "street.service.box.400_24_30@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "top",
+          "ref": "street.service.box.400_7_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              205
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bottom",
+          "ref": "street.service.box.400_7_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bar",
+          "ref": "street.service.box.4_4_162@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -190,
+              0,
+              125
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 20,
+            "step_cm": [
+              20,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "role": "post.0",
+          "ref": "street.service.box.12_12_220@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -198,
+              0,
+              110
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "post.1",
+          "ref": "street.service.box.12_12_220@1.0.0",
+          "transform": {
+            "translation_cm": [
+              198,
+              0,
+              110
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.600_32_220",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 600,
+        "depth_cm": 32,
+        "height_cm": 220
+      }
+    },
+    {
+      "id": "street.service.box.610_42_14",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 610,
+        "depth_cm": 42,
+        "height_cm": 14
+      }
+    },
+    {
+      "id": "street.service.box.40_44_240",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 40,
+        "depth_cm": 44,
+        "height_cm": 240
+      }
+    },
+    {
+      "id": "street.service.yard.wall",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "brick",
+          "ref": "street.service.box.600_32_220@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              110
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "street.service.box.610_42_14@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              227
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "pier.0",
+          "ref": "street.service.box.40_44_240@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -280,
+              0,
+              120
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "pier.1",
+          "ref": "street.service.box.40_44_240@1.0.0",
+          "transform": {
+            "translation_cm": [
+              280,
+              0,
+              120
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.320_220_270",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 320,
+        "depth_cm": 220,
+        "height_cm": 270
+      }
+    },
+    {
+      "id": "street.service.box.350_250_20",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 350,
+        "depth_cm": 250,
+        "height_cm": 20
+      }
+    },
+    {
+      "id": "street.service.box.90_8_205",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 90,
+        "depth_cm": 8,
+        "height_cm": 205
+      }
+    },
+    {
+      "id": "street.service.box.8_15_212",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 8,
+        "depth_cm": 15,
+        "height_cm": 212
+      }
+    },
+    {
+      "id": "street.service.box.110_15_10",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 110,
+        "depth_cm": 15,
+        "height_cm": 10
+      }
+    },
+    {
+      "id": "street.service.box.92_10_75",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 92,
+        "depth_cm": 10,
+        "height_cm": 75
+      }
+    },
+    {
+      "id": "street.service.box.86_8_4",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 86,
+        "depth_cm": 8,
+        "height_cm": 4
+      }
+    },
+    {
+      "id": "street.service.box.125_65_10",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 125,
+        "depth_cm": 65,
+        "height_cm": 10
+      }
+    },
+    {
+      "id": "street.service.yard.utility",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "body",
+          "ref": "street.service.box.320_220_270@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              135
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "roof",
+          "ref": "street.service.box.350_250_20@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              280
+            ]
+          },
+          "slots": {
+            "surface": "roof"
+          }
+        },
+        {
+          "role": "door",
+          "ref": "street.service.box.90_8_205@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -70,
+              -114,
+              103
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "frame_l",
+          "ref": "street.service.box.8_15_212@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -119,
+              -119,
+              106
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "frame_r",
+          "ref": "street.service.box.8_15_212@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -21,
+              -119,
+              106
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "lintel",
+          "ref": "street.service.box.110_15_10@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -70,
+              -119,
+              215
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "vent",
+          "ref": "street.service.box.92_10_75@1.0.0",
+          "transform": {
+            "translation_cm": [
+              85,
+              -115,
+              175
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "louver",
+          "ref": "street.service.box.86_8_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              85,
+              -122,
+              145
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 8,
+            "step_cm": [
+              0,
+              0,
+              8
+            ]
+          }
+        },
+        {
+          "role": "awning",
+          "ref": "street.service.box.125_65_10@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -70,
+              -140,
+              225
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.145_85_110",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 145,
+        "depth_cm": 85,
+        "height_cm": 110
+      }
+    },
+    {
+      "id": "street.service.box.153_93_9",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 153,
+        "depth_cm": 93,
+        "height_cm": 9
+      }
+    },
+    {
+      "id": "street.service.box.12_73_12",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 12,
+        "depth_cm": 73,
+        "height_cm": 12
+      }
+    },
+    {
+      "id": "street.service.box.70_12_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 70,
+        "depth_cm": 12,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.yard.bin",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "body",
+          "ref": "street.service.box.145_85_110@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              65
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "lid",
+          "ref": "street.service.box.153_93_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              124
+            ]
+          },
+          "slots": {
+            "surface": "roof"
+          }
+        },
+        {
+          "role": "foot.0",
+          "ref": "street.service.box.12_73_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -62,
+              0,
+              6
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "foot.1",
+          "ref": "street.service.box.12_73_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              62,
+              0,
+              6
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "handle",
+          "ref": "street.service.box.70_12_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -48,
+              107
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.12_12_1650",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 12,
+        "depth_cm": 12,
+        "height_cm": 1650
+      }
+    },
+    {
+      "id": "street.service.box.24_24_7",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 24,
+        "depth_cm": 24,
+        "height_cm": 7
+      }
+    },
+    {
+      "id": "street.service.box.12_45_12",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 12,
+        "depth_cm": 45,
+        "height_cm": 12
+      }
+    },
+    {
+      "id": "street.service.facade.drainpipe",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "pipe",
+          "ref": "street.service.box.12_12_1650@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              825
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket",
+          "ref": "street.service.box.24_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -8,
+              45
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          },
+          "repeat": {
+            "count": 6,
+            "step_cm": [
+              0,
+              0,
+              300
+            ]
+          }
+        },
+        {
+          "role": "outlet",
+          "ref": "street.service.box.12_45_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -27,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.320_155_12",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 320,
+        "depth_cm": 155,
+        "height_cm": 12
+      }
+    },
+    {
+      "id": "street.service.box.320_8_34",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 320,
+        "depth_cm": 8,
+        "height_cm": 34
+      }
+    },
+    {
+      "id": "street.service.box.10_155_10",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 10,
+        "depth_cm": 155,
+        "height_cm": 10
+      }
+    },
+    {
+      "id": "street.service.facade.canopy",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "roof",
+          "ref": "street.service.box.320_155_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -82,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "valance",
+          "ref": "street.service.box.320_8_34@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -155,
+              -14
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "support.0",
+          "ref": "street.service.box.10_155_10@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -145,
+              -82,
+              -30
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "support.1",
+          "ref": "street.service.box.10_155_10@1.0.0",
+          "transform": {
+            "translation_cm": [
+              145,
+              -82,
+              -30
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.front.ground.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              30
+            ]
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.90_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.310_70_80@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              440
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.storefront.entrance@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "unlit_windows": "warm_windows"
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.90_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              30
+            ]
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.195_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -652.5,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.195_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              652.5,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.1500_18_12",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1500,
+        "depth_cm": 18,
+        "height_cm": 12
+      }
+    },
+    {
+      "id": "noir.floor.front.office.dark.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.band",
+          "ref": "street.service.box.1500_18_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              6,
+              324
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.front.office.lit.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "unlit_windows": "warm_windows"
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "unlit_windows": "cool_windows"
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.band",
+          "ref": "street.service.box.1500_18_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              6,
+              324
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.rear.ground.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              30
+            ]
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.90_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              30
+            ]
+          },
+          "slots": {
+            "unlit_windows": "warm_windows"
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.90_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              30
+            ]
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.195_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -652.5,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.195_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              652.5,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.rear.office.dark.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.band",
+          "ref": "street.service.box.1500_18_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              6,
+              324
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.rear.office.lit.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "unlit_windows": "warm_windows"
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "unlit_windows": "cool_windows"
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.band",
+          "ref": "street.service.box.1500_18_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              6,
+              324
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.side.ground.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              30
+            ]
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.90_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              30
+            ]
+          },
+          "slots": {
+            "unlit_windows": "warm_windows"
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.90_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.310_70_30@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              15
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.310_70_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              430
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.storefront.display@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              30
+            ]
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.195_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -652.5,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.195_70_480@0.1.0",
+          "transform": {
+            "translation_cm": [
+              652.5,
+              35,
+              240
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.side.office.dark.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.band",
+          "ref": "street.service.box.1500_18_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              6,
+              324
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noir.floor.side.office.lit.compact",
+      "version": "1.0.0",
+      "kind": "floor",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "under_1",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_1",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_1",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "unlit_windows": "warm_windows"
+          }
+        },
+        {
+          "role": "pier_2",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_2",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_2",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_2",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              48
+            ]
+          }
+        },
+        {
+          "role": "pier_3",
+          "ref": "noir.box.180_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              200,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "under_3",
+          "ref": "noir.box.220_70_48@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "over_3",
+          "ref": "noir.box.220_70_32@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              35,
+              314
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "opening_3",
+          "ref": "noir.window.office@0.1.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              0,
+              48
+            ]
+          },
+          "slots": {
+            "unlit_windows": "cool_windows"
+          }
+        },
+        {
+          "role": "compact.edge.l",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.edge.r",
+          "ref": "noir.box.240_70_330@0.1.0",
+          "transform": {
+            "translation_cm": [
+              630,
+              35,
+              165
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "compact.band",
+          "ref": "street.service.box.1500_18_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              6,
+              324
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.1540_1540_22",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1540,
+        "depth_cm": 1540,
+        "height_cm": 22
+      }
+    },
+    {
+      "id": "street.service.box.1560_80_30",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1560,
+        "depth_cm": 80,
+        "height_cm": 30
+      }
+    },
+    {
+      "id": "street.service.box.1500_80_30",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1500,
+        "depth_cm": 80,
+        "height_cm": 30
+      }
+    },
+    {
+      "id": "street.service.box.280_250_150",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 280,
+        "depth_cm": 250,
+        "height_cm": 150
+      }
+    },
+    {
+      "id": "street.building.residential.compact",
+      "version": "1.0.0",
+      "kind": "building",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "front.ground",
+          "ref": "noir.floor.front.ground.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -750,
+              0
+            ]
+          }
+        },
+        {
+          "role": "front.floor.0",
+          "ref": "noir.floor.front.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -750,
+              480
+            ]
+          }
+        },
+        {
+          "role": "front.floor.1",
+          "ref": "noir.floor.front.office.lit.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -750,
+              810
+            ]
+          }
+        },
+        {
+          "role": "front.floor.2",
+          "ref": "noir.floor.front.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -750,
+              1140
+            ]
+          }
+        },
+        {
+          "role": "front.floor.3",
+          "ref": "noir.floor.front.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -750,
+              1470
+            ]
+          }
+        },
+        {
+          "role": "rear.ground",
+          "ref": "noir.floor.rear.ground.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              750,
+              0
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.0",
+          "ref": "noir.floor.rear.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              750,
+              480
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.1",
+          "ref": "noir.floor.rear.office.lit.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              750,
+              810
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.2",
+          "ref": "noir.floor.rear.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              750,
+              1140
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.3",
+          "ref": "noir.floor.rear.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              750,
+              1470
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "right.ground",
+          "ref": "noir.floor.side.ground.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              750,
+              0,
+              0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.0",
+          "ref": "noir.floor.side.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              750,
+              0,
+              480
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.1",
+          "ref": "noir.floor.side.office.lit.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              750,
+              0,
+              810
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.2",
+          "ref": "noir.floor.side.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              750,
+              0,
+              1140
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.3",
+          "ref": "noir.floor.side.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              750,
+              0,
+              1470
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "left.ground",
+          "ref": "noir.floor.side.ground.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -750,
+              0,
+              0
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.0",
+          "ref": "noir.floor.side.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -750,
+              0,
+              480
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.1",
+          "ref": "noir.floor.side.office.lit.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -750,
+              0,
+              810
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.2",
+          "ref": "noir.floor.side.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -750,
+              0,
+              1140
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.3",
+          "ref": "noir.floor.side.office.dark.compact@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -750,
+              0,
+              1470
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "roof",
+          "ref": "street.service.box.1540_1540_22@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1811
+            ]
+          },
+          "slots": {
+            "surface": "roof"
+          }
+        },
+        {
+          "role": "cornice.front",
+          "ref": "street.service.box.1560_80_30@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -750,
+              1817
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "cornice.rear",
+          "ref": "street.service.box.1560_80_30@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              750,
+              1817
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "cornice.left",
+          "ref": "street.service.box.1500_80_30@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -750,
+              0,
+              1817
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "cornice.right",
+          "ref": "street.service.box.1500_80_30@1.0.0",
+          "transform": {
+            "translation_cm": [
+              750,
+              0,
+              1817
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "service",
+          "ref": "street.service.box.280_250_150@1.0.0",
+          "transform": {
+            "translation_cm": [
+              240,
+              240,
+              1897
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.service.box.440_130_8",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 440,
+        "depth_cm": 130,
+        "height_cm": 8
+      }
+    },
+    {
+      "id": "street.service.box.265_5_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 265,
+        "depth_cm": 5,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.box.5_130_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 5,
+        "depth_cm": 130,
+        "height_cm": 5
+      }
+    },
+    {
+      "id": "street.service.box.8_125_14",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 8,
+        "depth_cm": 125,
+        "height_cm": 14
+      }
+    },
+    {
+      "id": "street.service.box.25_94_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 25,
+        "depth_cm": 94,
+        "height_cm": 5
+      }
     }
   ],
   "entities": [
@@ -2197,192 +6957,695 @@
       "kind": "building",
       "asset": "street.building.commercial@1.0.0",
       "position": [
-        -62.5,
+        -60,
         0.12,
-        -21
+        -22
       ],
-      "quarter_turns": 0
+      "quarter_turns": 0,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_north_02",
       "kind": "building",
       "asset": "street.building.residential@1.0.0",
       "position": [
-        -37.5,
+        -32,
         0.12,
-        -21
+        -22
       ],
-      "quarter_turns": 0
+      "quarter_turns": 0,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_north_03",
       "kind": "building",
-      "asset": "street.building.commercial@1.0.0",
+      "asset": "street.building.residential.compact@1.0.0",
       "position": [
-        -12.5,
+        0,
         0.12,
-        -21
+        -19
       ],
-      "quarter_turns": 0
+      "quarter_turns": 0,
+      "footprint_m": [
+        15.6,
+        15.6
+      ]
     },
     {
       "id": "first_north_04",
       "kind": "building",
-      "asset": "street.building.residential@1.0.0",
+      "asset": "street.building.office@1.0.0",
       "position": [
-        12.5,
+        29,
         0.12,
-        -21
+        -23
       ],
-      "quarter_turns": 0
+      "quarter_turns": 0,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_north_05",
       "kind": "building",
-      "asset": "street.building.office@1.0.0",
-      "position": [
-        37.5,
-        0.12,
-        -21
-      ],
-      "quarter_turns": 0
-    },
-    {
-      "id": "first_north_06",
-      "kind": "building",
       "asset": "street.building.residential@1.0.0",
       "position": [
-        62.5,
+        59,
         0.12,
-        -21
+        -23
       ],
-      "quarter_turns": 0
+      "quarter_turns": 0,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_south_01",
       "kind": "building",
       "asset": "street.building.residential@1.0.0",
       "position": [
-        -62.5,
+        -60,
         0.12,
-        21
+        23
       ],
-      "quarter_turns": 2
+      "quarter_turns": 2,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_south_02",
       "kind": "building",
-      "asset": "street.building.commercial@1.0.0",
+      "asset": "street.building.residential.compact@1.0.0",
       "position": [
-        -37.5,
+        -28,
         0.12,
-        21
+        19
       ],
-      "quarter_turns": 2
+      "quarter_turns": 2,
+      "footprint_m": [
+        15.6,
+        15.6
+      ]
     },
     {
       "id": "first_south_03",
       "kind": "building",
-      "asset": "street.building.residential@1.0.0",
+      "asset": "street.building.commercial@1.0.0",
       "position": [
-        -12.5,
+        -1,
         0.12,
-        21
+        22
       ],
-      "quarter_turns": 2
+      "quarter_turns": 2,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_south_04",
       "kind": "building",
-      "asset": "street.building.office@1.0.0",
+      "asset": "street.building.residential@1.0.0",
       "position": [
-        12.5,
+        28,
         0.12,
-        21
+        24
       ],
-      "quarter_turns": 2
+      "quarter_turns": 2,
+      "footprint_m": [
+        24,
+        24
+      ]
     },
     {
       "id": "first_south_05",
       "kind": "building",
-      "asset": "street.building.commercial@1.0.0",
+      "asset": "street.building.office@1.0.0",
       "position": [
-        37.5,
+        59,
         0.12,
-        21
+        23
+      ],
+      "quarter_turns": 2,
+      "footprint_m": [
+        24,
+        24
+      ]
+    },
+    {
+      "id": "escape_rear_0",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.6floor@1.0.0",
+      "position": [
+        -63,
+        0.12,
+        -33
       ],
       "quarter_turns": 2
     },
     {
-      "id": "first_south_06",
-      "kind": "building",
-      "asset": "street.building.residential@1.0.0",
+      "id": "drain_0",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
       "position": [
-        62.5,
+        -49,
         0.12,
-        21
+        -33
       ],
       "quarter_turns": 2
+    },
+    {
+      "id": "canopy_0",
+      "kind": "canopy",
+      "asset": "street.service.facade.canopy@1.0.0",
+      "position": [
+        -60,
+        3.8,
+        -11
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_rear_1",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        -35,
+        0.12,
+        -33
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "escape_alley_1",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        -20.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 1
+    },
+    {
+      "id": "drain_1",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        -21,
+        0.12,
+        -33
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_utility_1",
+      "kind": "utility",
+      "asset": "street.service.yard.utility@1.0.0",
+      "position": [
+        -28,
+        0.12,
+        -40.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_bin_1",
+      "kind": "yard_bin",
+      "asset": "street.service.yard.bin@1.0.0",
+      "position": [
+        -36,
+        0.12,
+        -40.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_wall_1",
+      "kind": "yard_wall",
+      "asset": "street.service.yard.wall@1.0.0",
+      "position": [
+        -30,
+        0.12,
+        -43.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_fence_1",
+      "kind": "yard_fence",
+      "asset": "street.service.yard.fence@1.0.0",
+      "position": [
+        -36,
+        0.12,
+        -43.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_rear_2",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        -3,
+        0.12,
+        -26.5
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "escape_alley_2",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        7.5,
+        0.12,
+        -18
+      ],
+      "quarter_turns": 1
+    },
+    {
+      "id": "drain_2",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        6.8,
+        0.12,
+        -26.5
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_utility_2",
+      "kind": "utility",
+      "asset": "street.service.yard.utility@1.0.0",
+      "position": [
+        4,
+        0.12,
+        -33.3
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_bin_2",
+      "kind": "yard_bin",
+      "asset": "street.service.yard.bin@1.0.0",
+      "position": [
+        -4,
+        0.12,
+        -33.3
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_wall_2",
+      "kind": "yard_wall",
+      "asset": "street.service.yard.wall@1.0.0",
+      "position": [
+        2,
+        0.12,
+        -36.3
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_fence_2",
+      "kind": "yard_fence",
+      "asset": "street.service.yard.fence@1.0.0",
+      "position": [
+        -4,
+        0.12,
+        -36.3
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "drain_3",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        40,
+        0.12,
+        -34
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "escape_rear_4",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        56,
+        0.12,
+        -34
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "drain_4",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        70,
+        0.12,
+        -34
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_utility_4",
+      "kind": "utility",
+      "asset": "street.service.yard.utility@1.0.0",
+      "position": [
+        63,
+        0.12,
+        -41.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_bin_4",
+      "kind": "yard_bin",
+      "asset": "street.service.yard.bin@1.0.0",
+      "position": [
+        55,
+        0.12,
+        -41.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_wall_4",
+      "kind": "yard_wall",
+      "asset": "street.service.yard.wall@1.0.0",
+      "position": [
+        61,
+        0.12,
+        -44.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_fence_4",
+      "kind": "yard_fence",
+      "asset": "street.service.yard.fence@1.0.0",
+      "position": [
+        55,
+        0.12,
+        -44.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_rear_5",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        -63,
+        0.12,
+        34
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "drain_5",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        -49,
+        0.12,
+        34
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_rear_6",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        -31,
+        0.12,
+        26.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_alley_6",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        -20.5,
+        0.12,
+        20
+      ],
+      "quarter_turns": 1
+    },
+    {
+      "id": "drain_6",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        -21.2,
+        0.12,
+        26.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_utility_6",
+      "kind": "utility",
+      "asset": "street.service.yard.utility@1.0.0",
+      "position": [
+        -24,
+        0.12,
+        33.3
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_bin_6",
+      "kind": "yard_bin",
+      "asset": "street.service.yard.bin@1.0.0",
+      "position": [
+        -32,
+        0.12,
+        33.3
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_wall_6",
+      "kind": "yard_wall",
+      "asset": "street.service.yard.wall@1.0.0",
+      "position": [
+        -26,
+        0.12,
+        36.3
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_fence_6",
+      "kind": "yard_fence",
+      "asset": "street.service.yard.fence@1.0.0",
+      "position": [
+        -32,
+        0.12,
+        36.3
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_rear_7",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.6floor@1.0.0",
+      "position": [
+        -4,
+        0.12,
+        33
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "escape_alley_7",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.6floor@1.0.0",
+      "position": [
+        10.5,
+        0.12,
+        23
+      ],
+      "quarter_turns": 1
+    },
+    {
+      "id": "drain_7",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        10,
+        0.12,
+        33
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "canopy_7",
+      "kind": "canopy",
+      "asset": "street.service.facade.canopy@1.0.0",
+      "position": [
+        -1,
+        3.8,
+        11
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "escape_rear_8",
+      "kind": "fire_escape",
+      "asset": "street.service.fire_escape.4floor@1.0.0",
+      "position": [
+        25,
+        0.12,
+        35
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "drain_8",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        39,
+        0.12,
+        35
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_utility_8",
+      "kind": "utility",
+      "asset": "street.service.yard.utility@1.0.0",
+      "position": [
+        32,
+        0.12,
+        42.5
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_bin_8",
+      "kind": "yard_bin",
+      "asset": "street.service.yard.bin@1.0.0",
+      "position": [
+        24,
+        0.12,
+        42.5
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "yard_wall_8",
+      "kind": "yard_wall",
+      "asset": "street.service.yard.wall@1.0.0",
+      "position": [
+        30,
+        0.12,
+        45.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "yard_fence_8",
+      "kind": "yard_fence",
+      "asset": "street.service.yard.fence@1.0.0",
+      "position": [
+        24,
+        0.12,
+        45.5
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "drain_9",
+      "kind": "drainpipe",
+      "asset": "street.service.facade.drainpipe@1.0.0",
+      "position": [
+        70,
+        0.12,
+        34
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "service_pocket_gate",
+      "kind": "yard_fence",
+      "asset": "street.service.yard.fence@1.0.0",
+      "position": [
+        44.5,
+        0.12,
+        -41
+      ],
+      "quarter_turns": 0
     }
   ],
   "lights": [
     [
-      -62.5,
+      -60,
       0.12,
       -7.7
     ],
     [
-      -37.5,
+      -32,
       0.12,
       -7.7
     ],
     [
-      -12.5,
+      0,
       0.12,
       -7.7
     ],
     [
-      12.5,
+      29,
       0.12,
       -7.7
     ],
     [
-      37.5,
+      59,
       0.12,
       -7.7
     ],
     [
-      62.5,
-      0.12,
-      -7.7
-    ],
-    [
-      -62.5,
+      -60,
       0.12,
       7.7
     ],
     [
-      -37.5,
+      -28,
       0.12,
       7.7
     ],
     [
-      -12.5,
+      -1,
       0.12,
       7.7
     ],
     [
-      12.5,
+      28,
       0.12,
       7.7
     ],
     [
-      37.5,
-      0.12,
-      7.7
-    ],
-    [
-      62.5,
+      59,
       0.12,
       7.7
     ]
@@ -2429,6 +7692,34 @@
         0
       ],
       "fov": 60
+    },
+    {
+      "id": "alley",
+      "position": [
+        -13.9,
+        2.1,
+        -8.5
+      ],
+      "target": [
+        -15.9,
+        7,
+        -42
+      ],
+      "fov": 67
+    },
+    {
+      "id": "rear_yards",
+      "position": [
+        -46,
+        14,
+        -56
+      ],
+      "target": [
+        -9,
+        8,
+        -32
+      ],
+      "fov": 65
     }
   ],
   "conditions": [
@@ -2446,6 +7737,29 @@
       "id": "wet_night",
       "hour": 0,
       "wetness": 1
+    }
+  ],
+  "alleyways": [
+    {
+      "id": "north_through",
+      "side": "north",
+      "center_x": -13.9,
+      "width_m": 12.2,
+      "through": true
+    },
+    {
+      "id": "south_through",
+      "side": "south",
+      "center_x": -41.9,
+      "width_m": 12.200000000000003,
+      "through": true
+    },
+    {
+      "id": "north_service",
+      "side": "north",
+      "center_x": 44,
+      "width_m": 6,
+      "through": false
     }
   ]
 }
