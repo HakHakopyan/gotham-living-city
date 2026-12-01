@@ -140,3 +140,6 @@ New standalone build/resource/orchestration tools default to Go when it gives us
 
 ### Family production (ADR-0043)
 Use explicit demanded versioned family refs with Concept Lock passports, never eagerly bake Cartesian combinations. `author-family` shares the existing GRAC plan/futures/CAS and schedules independent material variants with one global bounded worker budget (no nested unbounded pools). Preserve validated immutable resources on failure; measure actual peaks, wall/cold/warm timings and cache hits. Keep artistic acceptance separate. No stage or production expansion.
+
+### Asset Factory v2 (ADR-0044)
+Select admitted names explicitly when only a subset is required. Keep canonical full/warm/subset resource inventories identical for common resources. Do not treat inventory as trusted package identity, GHCR proof or art acceptance. Expand only needed slots with exact passports and shared recipes; no EC20, load tests or prod changes.

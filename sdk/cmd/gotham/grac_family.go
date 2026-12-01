@@ -148,11 +148,12 @@ func familyMaterialJob(ctx context.Context,root,exe,cache,dir,ap,mode string)(fa
  result.WallMS=time.Since(started).Milliseconds();result.Record=v;result.Cache=r.Cache[mode];return result,nil
 }
 func familyCLI(root string,args []string)error{
- if len(args)!=6{return fmt.Errorf("usage: gotham author-family REQUEST RAW_CAS BAKE_CAS NEW_OUT draft|aged|both WORKERS")}
+ if len(args)!=6&&len(args)!=7{return fmt.Errorf("usage: gotham author-family REQUEST RAW_CAS BAKE_CAS NEW_OUT draft|aged|both WORKERS [NAME,NAME]")}
  requested,e:=strconv.Atoi(args[5]);if e!=nil||requested<1||requested>8{return fmt.Errorf("family workers must be 1–8")}
  mode:=args[4];modes:=[]string{};switch mode{case "draft":case "aged":modes=[]string{"aged"};case "both":modes=[]string{"aged","clean"};default:return fmt.Errorf("invalid family mode")}
  workers:=requested;if workers>runtime.GOMAXPROCS(0){workers=runtime.GOMAXPROCS(0)};if workers>4{workers=4} // memory bound for full-size atlases
  q,e:=familyLoad(root,args[0]);if e!=nil{return e}
+ if len(args)==7{q,e=familySelect(q,args[6]);if e!=nil{return e}}
  plan,e:=authorPlan(root,q.Catalog);if e!=nil{return e};for _,a:=range q.Assets{if _,ok:=plan.Refs[worlddefinition.AssetRef(a.Ref)];!ok{return fmt.Errorf("unknown family root %s",a.Ref)}}
  rawCAS,e:=filepath.Abs(args[1]);if e!=nil{return e};store,e:=grac.OpenCAS(rawCAS);if e!=nil{return e}
  cache,e:=filepath.Abs(args[2]);if e!=nil{return e}
@@ -202,6 +203,48 @@ func familyCLI(root string,args []string)error{
    b,e:=nativeJSON(rec);if e!=nil{return e};if e=os.WriteFile(filepath.Join(out,a.Name,"baked","receipt.json"),b,0600);e!=nil{return e}
   }
  }
+ inventory,e:=familyInventory(out,q,geometry,modes,results);if e!=nil{return e}
+ if e=os.WriteFile(filepath.Join(out,"resources.json"),inventory,0600);e!=nil{return e}
  receipt:=map[string]any{"schema":1,"scope":"family_candidate_batch","mode":mode,"assets":q.Assets,"material_tasks":len(q.Assets)*len(modes),"requested_workers":requested,"worker_limit":workers,"geometry_peak":geometryPeak,"material_peak":materialPeak,"geometry_ms":geometryMS,"material_ms":materialMS,"wall_ms":time.Since(started).Milliseconds(),"geometry_stats":builder.Stats(),"release_authorized":false}
  b,e:=nativeJSON(receipt);if e!=nil{return e};if e=os.WriteFile(filepath.Join(out,"family.json"),b,0600);e!=nil{return e};success=true;_,e=os.Stdout.Write(b);return e
+}
+
+ // Select only explicitly requested admitted assets, retaining canonical order.
+func familySelect(q familyRequest, selection string)(familyRequest,error){
+ wanted:=map[string]bool{}
+ for _,name:=range strings.Split(selection,","){
+  if !familyName.MatchString(name)||wanted[name]{return q,fmt.Errorf("invalid or duplicate family selection %q",name)}
+  wanted[name]=true
+ }
+ selected:=[]familyItem{}
+ for _,a:=range q.Assets{if wanted[a.Name]{selected=append(selected,a);delete(wanted,a.Name)}}
+ if len(wanted)!=0||len(selected)==0{return q,fmt.Errorf("unknown or empty family selection")}
+ q.Assets=selected
+ return q,nil
+}
+
+// Stable resource inventory excludes timing, cache hit status and absolute paths.
+// Each resource is pinned by actual bytes; no acceptance or transport claim.
+func familyInventory(out string,q familyRequest,geometry []familyGeometry,modes []string,results [][]familyVariant)([]byte,error){
+ assets:=map[string]any{}
+ for i,a:=range q.Assets{
+  dir:=filepath.Join(out,a.Name)
+  mesh,e:=nativeRead(filepath.Join(dir,"preview","mesh.json"),nativeBakeLimit)
+  if e!=nil||nativeSHA(mesh)!=geometry[i].Digest{return nil,fmt.Errorf("family mesh digest mismatch: %s",a.Name)}
+  variants:=map[string]any{}
+  for j,mode:=range modes{
+   r:=results[i][j]
+   if r.Mode!=mode{return nil,fmt.Errorf("family variant mode mismatch")}
+   hashes:=map[string]string{}
+   for _,name:=range []string{"albedo.png","normal.png","orm.png","weather_masks.png","prepared.json","catalog.json"}{
+    raw,e:=nativeRead(filepath.Join(dir,"baked",mode,name),nativeBakeLimit)
+    if e!=nil{return nil,e}
+    hashes[name]=nativeSHA(raw)
+   }
+   if hashes["prepared.json"]!=r.Record.PreparedSHA{return nil,fmt.Errorf("family prepared digest mismatch")}
+   variants[mode]=map[string]any{"prepared_sha256":r.Record.PreparedSHA,"files":hashes}
+  }
+  assets[a.Name]=map[string]any{"ref":a.Ref,"appearance":a.Appearance,"recipe_key":geometry[i].Key,"mesh_sha256":geometry[i].Digest,"variants":variants}
+ }
+ return nativeJSON(map[string]any{"schema":1,"scope":"candidate_resources","concept":q.Concept,"catalog":q.Catalog,"assets":assets,"release_authorized":false})
 }

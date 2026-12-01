@@ -218,6 +218,22 @@ jobs:
           python3 tools/integration/validate_art_direction.py
           "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family" both 4
           "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family-warm" both 1
+          "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family-window" both 2 window
+          cmp "$RUNNER_TEMP/author-family/resources.json" "$RUNNER_TEMP/author-family-warm/resources.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          full=json.loads((root/"author-family/resources.json").read_text())
+          selected=json.loads((root/"author-family-window/resources.json").read_text())
+          assert set(selected["assets"])=={"window"}
+          assert selected["assets"]["window"]==full["assets"]["window"]
+          timing=json.loads((root/"author-family-window/family.json").read_text())
+          assert timing["geometry_stats"]["built"]==0 and timing["material_tasks"]==2
+          receipt=json.loads((root/"author-family-window/window/baked/receipt.json").read_text())
+          assert all(v["status"]=="HIT" for v in receipt["cache"].values())
+          PY
+          cp "$RUNNER_TEMP/author-family/resources.json" build/author-v2/resources.json
+          cp "$RUNNER_TEMP/author-family-window/resources.json" build/author-v2/window-resources.json
           mv "$RUNNER_TEMP/author-family/entry/preview" build/author-v2/preview
           mv "$RUNNER_TEMP/author-family/entry/baked" build/author-v2/baked
           mv "$RUNNER_TEMP/author-family/window" build/author-v2/window
@@ -443,6 +459,8 @@ jobs:
             build/author-v2/bake-reuse.json
             build/author-v2/batch-timing.json
             build/author-v2/family-warm.json
+            build/author-v2/resources.json
+            build/author-v2/window-resources.json
             build/author-v2/native-atlas-ab.json
             build/author-v2/native-entrance-ab.json
             build/author-v2/parent-reuse.json
