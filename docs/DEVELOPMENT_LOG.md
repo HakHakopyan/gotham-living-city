@@ -255,3 +255,6 @@ PR #13 / base f9f6e43ade2d89dc46effe38ec4e1b91f0b40488. Used actual verified Lin
 
 ### Author performance — initial CI correction
 01.12.2026 / base f55fcf8c5f299d5a55941b2f27476f433442377f. First native A/B unavailable: Godot #248 failed before jobs; probable job-env runner context error. SDK #131 failed isolated workspace due test subprocess pycache. Move env to the step, pass -B explicitly in test. No algorithm, contract or acceptance changes. Verification pending; no claim of Go parity or speedup.
+
+### Native material production and language policy
+01.12.2026 / PR #13 / base 8c40751ac1296f0ec2b97e0553a3144d0f67841d. All five previous workflows PASS. Godot #249 actual window (236 faces, 768²): Python raster+UV 5573/6435 ms; Go raw 1 worker 99/200 ms, 2 workers 64/130 ms; zero decoded differences across four maps and both variants. Owner approved Go-first measured migration and Rust where advantageous. ADR-0042 and AGENTS rule. Add native Go material-bake PNG/UV/prepared/cas command and corruption/worker tests; switch candidate and material-only producer to Go, retain independent Python A/B on both actual assets and visual inspection. Separate native content IDs, historical Python refs preserved. Full native producer CI pending; no full pipeline speedup claim, no production promotion.

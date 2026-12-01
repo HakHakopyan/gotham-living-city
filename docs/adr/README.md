@@ -51,6 +51,8 @@
 
 | [ADR-0041](0041-author-performance-native-kernel.md) | Author performance / Go pixel kernel | Accepted scope; benchmark pending |
 
+| [ADR-0042](0042-go-first-native-material-producer.md) | Go-first performance policy / native material production | Accepted; full producer validation pending |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

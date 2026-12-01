@@ -26,7 +26,7 @@
     {
       "id": "materials.studio",
       "owner": "materials",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "files": [
         "tools/blender/material_adapter.py",
         "tools/fetch_pbr_assets.py",
@@ -46,7 +46,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -77,7 +77,7 @@
       ],
       "dependencies": {
         "architecture.geometry": "0.1.1",
-        "materials.studio": "0.1.5",
+        "materials.studio": "0.1.6",
         "world_definition.compiler": "0.1.8"
       },
       "task": "engine_import"
@@ -85,20 +85,20 @@
     {
       "id": "render.lab",
       "owner": "render",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "files": [
         "tools/blender/build_material_lab.py",
         "tools/materials/lab_spec.json"
       ],
       "dependencies": {
-        "materials.studio": "0.1.5"
+        "materials.studio": "0.1.6"
       },
       "task": "lab_blender"
     },
     {
       "id": "render.hero",
       "owner": "render",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "files": [
         "tools/blender/build_old_01.py",
         "tools/blender/grac_bridge.py",
@@ -106,15 +106,15 @@
       ],
       "dependencies": {
         "architecture.geometry": "0.1.1",
-        "materials.studio": "0.1.5",
-        "render.lab": "0.1.5"
+        "materials.studio": "0.1.6",
+        "render.lab": "0.1.6"
       },
       "task": "hero_blender"
     },
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "files": [
         "tools/materials/fit_lighting.py",
         "tools/materials/lighting_policy.json",
@@ -129,9 +129,9 @@
         "tools/visual/capture_author_v2.gd"
       ],
       "dependencies": {
-        "render.lab": "0.1.5",
-        "render.hero": "0.1.8",
-        "runtime.project": "0.1.9",
+        "render.lab": "0.1.6",
+        "render.hero": "0.1.9",
+        "runtime.project": "0.1.10",
         "world_definition.compiler": "0.1.8"
       },
       "task": "lighting_actual"
@@ -139,7 +139,7 @@
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "files": [
         "tests/preview_checks.gd",
         "tools/blender/validate_asset.py",
@@ -150,11 +150,11 @@
         "tools/visual/test_hero_lighting_ab.py"
       ],
       "dependencies": {
-        "render.lab": "0.1.5",
-        "render.hero": "0.1.8",
-        "render.lighting": "0.1.12",
-        "materials.studio": "0.1.5",
-        "runtime.project": "0.1.9"
+        "render.lab": "0.1.6",
+        "render.hero": "0.1.9",
+        "render.lighting": "0.1.13",
+        "materials.studio": "0.1.6",
+        "runtime.project": "0.1.10"
       },
       "task": "art_validate"
     },
@@ -187,7 +187,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.24",
+      "version": "0.1.25",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -220,15 +220,17 @@
         "sdk/cmd/gotham/grac_author.go",
         "sdk/cmd/gotham/grac_author_test.go",
         "sdk/cmd/gotham/grac_bake_atlas.go",
-        "sdk/cmd/gotham/grac_bake_atlas_test.go"
+        "sdk/cmd/gotham/grac_bake_atlas_test.go",
+        "sdk/cmd/gotham/grac_material_bake.go",
+        "sdk/cmd/gotham/grac_material_bake_test.go"
       ],
       "dependencies": {
         "world_definition.compiler": "0.1.8",
-        "quality.validators": "0.1.12",
-        "runtime.project": "0.1.9",
+        "quality.validators": "0.1.13",
+        "runtime.project": "0.1.10",
         "architecture.geometry": "0.1.1",
-        "materials.studio": "0.1.5",
-        "render.lighting": "0.1.12",
+        "materials.studio": "0.1.6",
+        "render.lighting": "0.1.13",
         "core.grac": "0.1.12"
       }
     },

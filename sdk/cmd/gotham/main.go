@@ -220,6 +220,7 @@ func cli(args []string)error{
  root,err:=rootDir();if err!=nil{return err}
  if args[0]=="pipeline"{return pipelineCLI(root,args[1:])}
  if args[0]=="grac"{if len(args)>1&&args[1]=="preview"{return gracPreview(root,args[1:])};if len(args)>1&&args[1]=="inspect"{return gracInspect(root,args[1:])};return gracCLI(root,args[1:])}
+ if args[0]=="material-bake"{return nativeMaterialCLI(root,args[1:])}
  if args[0]=="bake-atlas"{return atlasCLI(root,args[1:])}
  if args[0]=="author"{return authorCLI(root,args[1:])}
  if args[0]=="prepared"{return preparedCLI(root,args[1:])}

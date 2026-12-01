@@ -18,11 +18,11 @@
     },
     {
       "id": "materials",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
+        "base_commit": "8c40751ac1296f0ec2b97e0553a3144d0f67841d"
       },
       "dependencies": {},
       "files": {
@@ -37,21 +37,21 @@
         "tools/materials/bake_author_weathering.py": "8e1df15749934a1882b61ae21ae10ad7d62ece5f",
         "tools/materials/test_author_weathering.py": "d63108b8a0ff7432709e19552c319a0706474a02",
         "tools/materials/author_bake_cache.py": "894a1a13fbec278d09cce0dc4cecd838180d739a",
-        "tools/materials/benchmark_author_atlas.py": "26d4b1a06401bda52d586e64d91b610828aefccd"
+        "tools/materials/benchmark_author_atlas.py": "7604cfed229f82738be9b2a9e5d96051004649aa"
       }
     },
     {
       "id": "render",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
+        "base_commit": "8c40751ac1296f0ec2b97e0553a3144d0f67841d"
       },
       "dependencies": {
         "architecture": "0.1.1",
-        "materials": "0.1.6",
-        "runtime": "0.1.10",
+        "materials": "0.1.7",
+        "runtime": "0.1.11",
         "world_definition": "0.1.8"
       },
       "files": {
@@ -75,16 +75,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
+        "base_commit": "8c40751ac1296f0ec2b97e0553a3144d0f67841d"
       },
       "dependencies": {
-        "materials": "0.1.6",
-        "render": "0.1.16",
-        "runtime": "0.1.10"
+        "materials": "0.1.7",
+        "render": "0.1.17",
+        "runtime": "0.1.11"
       },
       "files": {
         "tests/preview_checks.gd": "b79d8f4d270a83b5f38aa877e32ef59156d15b6b",
@@ -98,22 +98,22 @@
     },
     {
       "id": "core",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
+        "base_commit": "8c40751ac1296f0ec2b97e0553a3144d0f67841d"
       },
       "dependencies": {
         "architecture": "0.1.1",
-        "materials": "0.1.6",
-        "render": "0.1.16",
-        "quality": "0.1.14",
-        "runtime": "0.1.10",
+        "materials": "0.1.7",
+        "render": "0.1.17",
+        "quality": "0.1.15",
+        "runtime": "0.1.11",
         "world_definition": "0.1.8"
       },
       "files": {
-        "sdk/cmd/gotham/main.go": "e9cd7522808577c18872a655c1eeff0cb3d21a1c",
+        "sdk/cmd/gotham/main.go": "93afcb6c260e432e3e8a27c72f432bf2443605aa",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
         "sdk/cmd/gotham/pipeline_adapters.go": "4b6ea8243e1e785bd1eae25750dc7e00692cc41a",
         "sdk/cmd/gotham/pipeline_cli.go": "62519c3518f0a0614566405bbea1fa04b42848e4",
@@ -158,19 +158,21 @@
         "sdk/cmd/gotham/grac_author.go": "df922e627947800646cab4b00948b429321ae61f",
         "sdk/cmd/gotham/grac_author_test.go": "6f221c0405a0d01f0aa634a2d5f32db999d6399b",
         "sdk/cmd/gotham/grac_bake_atlas.go": "0cf915a249ef60f496fb05bd53e21320d51f6dbb",
-        "sdk/cmd/gotham/grac_bake_atlas_test.go": "3bae43c4aab2afd27dcfb58d26ae106e820d2c32"
+        "sdk/cmd/gotham/grac_bake_atlas_test.go": "3bae43c4aab2afd27dcfb58d26ae106e820d2c32",
+        "sdk/cmd/gotham/grac_material_bake.go": "da09dcb11e0987e068bc8846bf12175ddcf56bcb",
+        "sdk/cmd/gotham/grac_material_bake_test.go": "11d2e9559b57e5bb714e00f5286576daddb13d87"
       }
     },
     {
       "id": "runtime",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
+        "base_commit": "8c40751ac1296f0ec2b97e0553a3144d0f67841d"
       },
       "dependencies": {
-        "materials": "0.1.6",
+        "materials": "0.1.7",
         "architecture": "0.1.1",
         "world_definition": "0.1.8"
       },
