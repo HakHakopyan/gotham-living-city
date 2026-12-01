@@ -40,11 +40,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.34",
+      "version": "0.1.35",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "33a14758b32420892fa14429e97dd7075e653579"
+        "base_commit": "846be63a77f28ddad2db5fb478585d82be9e5785"
       },
       "dependencies": {
         "architecture": "0.1.11",
@@ -58,25 +58,27 @@
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "d966e82cf4b23e06a760e95489373d7aa61ffc38",
-        "tools/visual/capture_hero.gd": "5ed0c7beb136ef9fcc16ff4a6b84ff462cee2913",
+        "tools/visual/capture_hero.gd": "95e493da41357f888a14bd8d9b8861219b3dc3c1",
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
         "tools/blender/reference_studio.py": "cab918d9c76d86e153836932856c35b35a0d1d89",
-        "tools/blender/test_reference_studio.py": "bccc3f261f8685423138ef0f4a206e2a0717e07d"
+        "tools/blender/test_reference_studio.py": "bccc3f261f8685423138ef0f4a206e2a0717e07d",
+        "tools/visual/glazing_depth.gd": "645f1ae5b92f1e74fcad2030e04222efcf7e2814",
+        "tools/visual/glazing_depth.gdshader": "6b7c88639040ada16465caa397b4dcdbc6aa263b"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "33a14758b32420892fa14429e97dd7075e653579"
+        "base_commit": "846be63a77f28ddad2db5fb478585d82be9e5785"
       },
       "dependencies": {
         "materials": "0.1.3",
-        "render": "0.1.34",
+        "render": "0.1.35",
         "runtime": "0.1.15"
       },
       "files": {
@@ -85,34 +87,34 @@
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
         "tools/visual/check_frames.py": "0a17ccb04337dd009ab6e9aad3f9ef594e07960a",
-        "tools/visual/check_layers.py": "41f8769cb4bfbb3de85a29ac4af9f965a6a133ea",
-        "tools/visual/test_check_layers.py": "5dfbd920105c68c09c4edd4e1e88f975e7107a00"
+        "tools/visual/check_layers.py": "6016358ffef6e7c9b6ad0b1b4a9c64847f629e22",
+        "tools/visual/test_check_layers.py": "ba9a5b102d399a008c76bb95011274b98bc385f4"
       }
     },
     {
       "id": "core",
-      "version": "0.1.33",
+      "version": "0.1.34",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "33a14758b32420892fa14429e97dd7075e653579"
+        "base_commit": "846be63a77f28ddad2db5fb478585d82be9e5785"
       },
       "dependencies": {
         "architecture": "0.1.11",
         "materials": "0.1.3",
-        "render": "0.1.34",
-        "quality": "0.1.31",
+        "render": "0.1.35",
+        "quality": "0.1.32",
         "runtime": "0.1.15"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
-        "sdk/cmd/gotham/pipeline_adapters.go": "bba2d6073c0e22400a92b8a8a2586f527c38377f",
+        "sdk/cmd/gotham/pipeline_adapters.go": "4c6b363b2a32de224fd0235a90b75e71572fc4e5",
         "sdk/cmd/gotham/pipeline_cli.go": "c4cc0b6d13c53e1d82d69e5624972a37059bc84b",
         "sdk/cmd/gotham/pipeline_core.go": "a780d3f9e03c571bd3f1d7bf5a7b7d6dd6ffad1b",
         "sdk/cmd/gotham/pipeline_core_test.go": "ba57ac68f6a741eb36f7db2c53df437f63fccc9b",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
-        "sdk/registry.json": "35a1ad8d21704b0d267b33257a568fc3cc7731d3"
+        "sdk/registry.json": "3b3c83adb11330fc8170cf3a1d6be548f2f2afc2"
       }
     },
     {

@@ -45,7 +45,9 @@
         "city/storm_overlay.gd",
         "tools/visual/check_layers.py",
         "engine/lighting/hero_practical.gd",
-        "tools/blender/reference_studio.py"
+        "tools/blender/reference_studio.py",
+        "tools/visual/glazing_depth.gd",
+        "tools/visual/glazing_depth.gdshader"
       ],
       "builder": "tools/blender/build_old_01.py",
       "artifact": "assets/generated/old_01.glb",

@@ -18,6 +18,7 @@ class LayerTests(unittest.TestCase):
         views=[{"position":[i,1,2],"target":[0,0,0]} for i in range(3)]
         source="a"*40
         manifest={"glb_sha256":glb,"revision":"fixture","views":views,"vertical_fov_degrees":49}
+        manifest["reference_render"]={"backing_pane_counts":{"WarmWindows":2,"CoolWindows":1,"UnlitWindows":3}}
         (self.b/"manifest.json").write_text(json.dumps(manifest))
         (self.b/"source-commit.txt").write_text(source+"\n")
         self.meta={"layer_contract":CONTRACT.copy(),"renderer":"mobile","driver":"vulkan","tonemap":"filmic","resolution":[720,960],"views":views,"vertical_fov_degrees":49,"asset_sha256":glb,"actual_glb_sha256":glb,"manifest_sha256":sha(self.b/"manifest.json"),"asset_revision":"fixture","source_sha":source,"lighting":{m:{"key_energy":1,"emission_daylight":0.0 if m=="night" else 1.0} for m in MODES},"frame_hashes":{},"within_run_stability":{},"stability_limit_rgb_255":0.5}
@@ -56,7 +57,30 @@ class LayerTests(unittest.TestCase):
         candidate.save(self.g/"glazing_candidate.png")
         im.save(self.g/"glazing_recheck.png")
         self.meta["glazing_ab"]={"schema":1,"view":2,"mode":"night","baseline_sha256":self.meta["frame_hashes"]["night_2.png"],"mask_sha256":sha(self.g/"glazing_mask.png"),"mask_size":[64,64],"groups":["WarmWindows","CoolWindows"],"uv":"existing_metric_tiled","samples":{"glazing_candidate":{"sha256":sha(self.g/"glazing_candidate.png"),"mask_enabled":True,"stability":0.0},"glazing_recheck":{"sha256":sha(self.g/"glazing_recheck.png"),"mask_enabled":False,"stability":0.0},"restoration_drift":0.0}}
+        cases={}
+        for mode in ("day","night"):
+            a="depth_"+mode+"_candidate"; b="depth_"+mode+"_recheck"
+            candidate.save(self.g/(a+".png")); im.save(self.g/(b+".png"))
+            cases[mode]={"baseline_sha256":self.meta["frame_hashes"][mode+"_2.png"],"samples":{a:{"active":True,"stability":0.0,"sha256":sha(self.g/(a+".png"))},b:{"active":False,"stability":0.0,"sha256":sha(self.g/(b+".png"))},"restoration_drift":0.0}}
+        self.meta["depth_ab"]={"schema":1,"view":2,"method":"metric_pane_ray_box_sky","groups":manifest["reference_render"]["backing_pane_counts"],"cases":cases}
         self.save()
+    def test_depth_hash(self):
+        with (self.g/"depth_day_candidate.png").open("ab") as f: f.write(b"x")
+        with self.assertRaisesRegex(AssertionError,"Depth frame hash"): validate(self.b,self.g,self.o)
+    def test_depth_restore(self):
+        name="depth_night_recheck"
+        im=Image.new("RGB",(720,960),"#dddddd")
+        ImageDraw.Draw(im).rectangle((100,100,500,700),fill="#333333")
+        im.save(self.g/(name+".png"))
+        self.meta["depth_ab"]["cases"]["night"]["samples"][name]["sha256"]=sha(self.g/(name+".png"))
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Depth full-resolution restoration drift"): validate(self.b,self.g,self.o)
+    def test_depth_identical(self):
+        name="depth_day_candidate"
+        (self.g/(name+".png")).write_bytes((self.g/"day_2.png").read_bytes())
+        self.meta["depth_ab"]["cases"]["day"]["samples"][name]["sha256"]=sha(self.g/(name+".png"))
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Depth candidate identical"): validate(self.b,self.g,self.o)
     def save(self):
         (self.g/"metadata.json").write_text(json.dumps(self.meta))
     def test_complete(self):

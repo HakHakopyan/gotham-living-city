@@ -6,6 +6,7 @@ const STABILITY_LIMIT := 0.5
 const PBR = preload("res://city/pbr_materials.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
 const HeroPractical = preload("res://engine/lighting/hero_practical.gd")
+const GlazingDepth = preload("res://tools/visual/glazing_depth.gd")
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -77,6 +78,14 @@ func _capture() -> void:
 	if glazing.size()!=3:
 		_fail("Incomplete hero glazing")
 		return
+	var depth: Dictionary = GlazingDepth.prepare(building,glazing)
+	if depth.size() != 3:
+		_fail("Unsupported glazing quad layout")
+		return
+	var pane_counts: Dictionary = {}
+	for label: String in GlazingDepth.GROUPS:
+		pane_counts[label] = depth[label]["count"]
+	var depth_ab: Dictionary = {"schema":1,"view":2,"groups":pane_counts,"method":"metric_pane_ray_box_sky","cases":{}}
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -331,6 +340,40 @@ func _capture() -> void:
 						samples["restoration_drift"] = restored
 				info["glazing_ab"] = {"schema":1,"view":2,"mode":"night","baseline_sha256":frame_hashes["night_2.png"],"mask_sha256":FileAccess.get_sha256(mask_path),"mask_size":[64,64],"groups":["WarmWindows","CoolWindows"],"uv":"existing_metric_tiled","samples":samples}
 
+			# Additional independent day/night experiment. Preserve earlier diagnostics.
+			if (mode == "night" or mode == "day") and i == 1:
+				var depth_samples: Dictionary = {}
+				for active: bool in [true,false]:
+					GlazingDepth.set_active(depth, active, day)
+					var sample_name: String = "depth_"+mode+("_candidate" if active else "_recheck")
+					for frame: int in range(WARMUP_FRAMES):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var first := viewport.get_texture().get_image()
+					for frame: int in range(4):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var last := viewport.get_texture().get_image()
+					if first.is_empty() or last.is_empty():
+						_fail("Empty depth comparison")
+						return
+					var drift: float = _frame_difference(first,last)
+					if drift > STABILITY_LIMIT:
+						_fail("Unstable depth comparison "+sample_name)
+						return
+					var path: String = out+"/"+sample_name+".png"
+					if last.save_png(path) != OK:
+						_fail("Cannot save depth comparison")
+						return
+					depth_samples[sample_name] = {"sha256":FileAccess.get_sha256(path),"active":active,"stability":drift}
+					if not active:
+						var restored: float = _frame_difference(second,last)
+						if restored > STABILITY_LIMIT:
+							_fail("Depth baseline failed restoration: "+str(restored))
+							return
+						depth_samples["restoration_drift"] = restored
+				depth_ab["cases"][mode] = {"baseline_sha256":frame_hashes[mode+"_2.png"],"samples":depth_samples}
+	info["depth_ab"] = depth_ab
 	info["frame_hashes"] = frame_hashes
 	info["lighting"] = settings
 	info["within_run_stability"] = stability

@@ -141,6 +141,51 @@ def glazing_comparison(godot,meta,output):
             "baseline_candidate_rgb_mae":difference,"restored_full_rgb_mae":restored,
             "sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
 
+def depth_comparison(godot,meta,manifest,output):
+    """Fixed view 2 A/B. Independent of old mask and A/B/C gates."""
+    ab=meta["depth_ab"]
+    assert ab["schema"]==1 and ab["view"]==2 and ab["method"]=="metric_pane_ray_box_sky"
+    assert ab["groups"]==manifest["reference_render"]["backing_pane_counts"]
+    assert set(ab["groups"])=={"WarmWindows","CoolWindows","UnlitWindows"}
+    # Godot JSON stores integral numeric values as numbers.
+    assert all(type(v) in (int,float) and math.isfinite(v) and v>0 and int(v)==v for v in ab["groups"].values())
+    assert set(ab["cases"])=={"day","night"}
+    def bounded(v): return type(v) in (float,int) and math.isfinite(v) and 0<=v<=.5
+    def mae(a,b): return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+    sheet=Image.new("RGB",(1440,1988),"#20242a")
+    draw=ImageDraw.Draw(sheet)
+    cases={}
+    for row,mode in enumerate(("day","night")):
+        case=ab["cases"][mode]
+        assert case["baseline_sha256"]==meta["frame_hashes"][mode+"_2.png"]
+        names=("depth_"+mode+"_candidate","depth_"+mode+"_recheck")
+        samples=case["samples"]
+        assert set(samples)==set(names)|{"restoration_drift"}
+        assert bounded(samples["restoration_drift"])
+        images={}
+        for name,active in zip(names,(True,False)):
+            entry=samples[name]; path=godot/(name+".png")
+            assert entry["active"] is active and bounded(entry["stability"])
+            assert sha(path)==entry["sha256"], "Depth frame hash mismatch"
+            with Image.open(path) as im:
+                im.load()
+                assert im.format=="PNG" and im.size==(720,960)
+                images[name]=im.convert("RGB")
+                assert ImageStat.Stat(images[name].convert("L")).stddev[0]>3
+        with Image.open(godot/(mode+"_2.png")) as im:
+            baseline=im.convert("RGB")
+        drift=mae(baseline,images[names[1]])
+        difference=mae(baseline,images[names[0]])
+        assert drift<=1.0, "Depth full-resolution restoration drift"
+        assert difference>0, "Depth candidate identical frame"
+        y=row*994
+        draw.text((10,y+10),mode+" / baseline",fill="white")
+        draw.text((730,y+10),mode+" / virtual depth and sky",fill="white")
+        sheet.paste(baseline,(0,y+34));sheet.paste(images[names[0]],(720,y+34))
+        cases[mode]={"baseline_sha256":case["baseline_sha256"],"samples":samples,"rgb_mae":difference,"restored_full_rgb_mae":drift}
+    target=output/"depth-ab.png";sheet.save(target)
+    return {"schema":1,"groups":ab["groups"],"cases":cases,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
+
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())
     meta_path=godot/"metadata.json"
@@ -190,6 +235,7 @@ def validate(blender,godot,output):
     report["practical_ab"]=practical_comparison(godot,meta,output)
     report["surface_ab"]=surface_comparison(godot,meta,output)
     report["glazing_ab"]=glazing_comparison(godot,meta,output)
+    report["depth_ab"]=depth_comparison(godot,meta,manifest,output)
     (output/"layer-metrics.json").write_text(json.dumps(report,indent=2)+"\n")
     return report
 
