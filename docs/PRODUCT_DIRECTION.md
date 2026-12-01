@@ -28,3 +28,6 @@ The generic engine is tested on independent fixtures and receives all object ref
 
 ### ADR-0053 — prevent repeated dependency drift
 [Definition Independence](DEFINITION_INDEPENDENCE.md) is mandatory. New product-bound generic code and test dependencies must be rejected. Product composition is explicit; existing legacy debt must shrink. Content-free SDK and portable Weather verification do not replace actual visual/device acceptance or authorize expansion.
+
+## Owner clarification — direct delivery (01.12.2026)
+The [mandatory execution rule](../AGENTS.md) supersedes indefinite preservation of rejected pre-release implementations and obsolete compatibility checks. Deliver the requested outcome in coherent large increments, omit intermediate work that does not directly contribute, and remove rejected content and its exclusive dependencies instead of maintaining transitional adapters. Keep reusable components, Git history, actual supported consumers and current safety/art/device/release gates. Return to art after the direct retirement work; no new infrastructure project.
