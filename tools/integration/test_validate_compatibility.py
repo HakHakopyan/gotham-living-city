@@ -4,7 +4,7 @@ import os
 import subprocess
 import unittest
 from pathlib import Path
-from validate_compatibility import compare, breaking_bump, downstream, schema_shape, check_migration, sha, ROOT
+from validate_compatibility import compare, breaking_bump, downstream, schema_shape, check_migration, sha, ROOT, plan_target, historical_target, MODES
 
 
 class CompatibilityTests(unittest.TestCase):
@@ -74,3 +74,20 @@ class CompatibilityTests(unittest.TestCase):
             "sdk/grac:const Max", "sdk/grac:var Limit", "sdk/grac:type Mesh",
             "sdk/grac:method Mesh.Export", "sdk/grac:func New",
         })
+
+    def test_explicit_and_historical_targets(self):
+        plans = {mode: {"mode": mode, "asset": "fixture"} for mode in MODES}
+        self.assertEqual(plan_target(plans), "fixture")
+        plans["art"]["asset"] = "other"
+        with self.assertRaises(ValueError):
+            plan_target(plans)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sdk").mkdir()
+            path = root / "sdk/registry.json"
+            path.write_text(json.dumps({"assets": [{"id": "historical"}]}))
+            self.assertEqual(historical_target(root, "fixture"), "historical")
+            path.write_text(json.dumps({"assets": [{"id": "one"}, {"id": "two"}]}))
+            self.assertEqual(historical_target(root, "two"), "two")
+            with self.assertRaises(ValueError):
+                historical_target(root, "fixture")

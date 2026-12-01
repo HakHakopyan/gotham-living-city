@@ -69,6 +69,8 @@
 
 | [ADR-0051](0051-content-independent-engine-tests.md) | Content-independent tests / legacy retirement | Accepted scope; verification pending |
 
+| [ADR-0052](0052-content-independent-pipeline-contract.md) | Content-independent Pipeline Core and CI contracts | Accepted scope; verification pending |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

@@ -59,7 +59,7 @@ class UnitContractTests(unittest.TestCase):
             uid: dict(version=u["version"], dependencies=u["dependencies"], source_pins={p:"a"*40 for p in u["files"]}, **({"task":u["task"]} if "task" in u else {}))
             for uid, u in self.units.items()
         }}
-        plans = {m: {"mode": m, "asset": "old_01", "tasks": []} for m in MODES}
+        plans = {m: {"mode": m, "asset": "fixture", "tasks": []} for m in MODES}
         with patch("validate_unit_contract.resolve", return_value={"components": [{}]}):
             result = verify(self.root, module_plan, plans,
                             {"schema": 1, "scope": "production_build_units", "units": {"core.grac": [self.check]}},

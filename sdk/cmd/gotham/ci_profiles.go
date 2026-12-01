@@ -89,7 +89,8 @@ func autoCIRoute(root,base string)(CIRoute,error){
  after,e:=readRouteLock(root,"");if e!=nil{return full,e}
  if !safeCoreLockChange(before,after,paths){full.Reason="component lock change outside cache-only scope";return full,nil}
  _,assets,e:=loadRegistry(root);if e!=nil{return full,e}
- if _,e=modulePlan(root,assets["old_01"],base);e!=nil{full.Reason="module contract not proven: "+e.Error();return full,nil}
+ ids:=make([]string,0,len(assets));for id:=range assets{ids=append(ids,id)};sort.Strings(ids)
+ for _,id:=range ids{if _,e=modulePlan(root,assets[id],base);e!=nil{full.Reason="module contract not proven: "+e.Error();return full,nil}}
  r,_:=profileRoute("asset-build","bounded cache-only diff; current geometry proof required")
  r.Base=base;r.Head=head;r.Changed=paths;return r,nil
 }
@@ -107,12 +108,20 @@ type geometryBaseline struct{
  Groups []string `json:"material_groups"`
  Comparison json.RawMessage `json:"legacy_comparison"`
 }
-func verifyAssetProfile(root string)(map[string]any,error){
+func verifyContentProof(root,manifest string)(map[string]any,error){
+ var p struct{Schema int `json:"schema"`;Catalog string `json:"catalog"`;Baseline string `json:"baseline"`}
+ path,e:=inside(root,manifest);if e!=nil{return nil,e}
+ if e=readJSON(path,&p);e!=nil{return nil,e}
+ if p.Schema!=1||p.Catalog==""||p.Baseline==""{return nil,fmt.Errorf("invalid content proof declaration")}
+ return verifyAssetProfile(root,p.Catalog,p.Baseline)
+}
+func verifyAssetProfile(root,catalog,baselinePath string)(map[string]any,error){
  var baseline geometryBaseline
- if e:=readJSON(filepath.Join(root,"tools/blender/old_01.baseline.json"),&baseline);e!=nil{return nil,e}
- if baseline.Schema!=1||baseline.Asset!="old_01"||baseline.Units!="cm"||baseline.MeshSchema!=2{return nil,fmt.Errorf("invalid geometry baseline")}
- p,e:=gracPlan(root,"world-definition/old_01.assets.json");if e!=nil{return nil,e}
- if len(p.Roots)!=1{return nil,fmt.Errorf("expected one S01 root")}
+ path,e:=inside(root,baselinePath);if e!=nil{return nil,e}
+ if e=readJSON(path,&baseline);e!=nil{return nil,e}
+ if baseline.Schema!=1||!identifier.MatchString(baseline.Asset)||baseline.Units!="cm"||baseline.MeshSchema!=2||baseline.Faces<1||len(baseline.SHA)!=64{return nil,fmt.Errorf("invalid geometry baseline")}
+ p,e:=gracPlan(root,catalog);if e!=nil{return nil,e}
+ if len(p.Roots)!=1{return nil,fmt.Errorf("geometry proof requires one explicit root")}
  dir,e:=os.MkdirTemp("","gotham-ci-asset-");if e!=nil{return nil,e};defer os.RemoveAll(dir)
  // macOS /var is a symlink: normalize the temporary directory first.
  dir,e=filepath.EvalSymlinks(dir);if e!=nil{return nil,e}
@@ -136,8 +145,9 @@ func verifyAssetProfile(root string)(map[string]any,error){
 func ciProfileCLI(root string,args []string)error{
  enc:=json.NewEncoder(os.Stdout);enc.SetIndent("","  ")
  if len(args)==1&&args[0]=="profiles"{return enc.Encode(ciProfiles())}
- if len(args)==1&&args[0]=="verify-asset"{r,e:=verifyAssetProfile(root);if e!=nil{return e};return enc.Encode(r)}
+ if len(args)==2&&args[0]=="verify-asset"{r,e:=verifyContentProof(root,args[1]);if e!=nil{return e};return enc.Encode(r)}
+ if len(args)==3&&args[0]=="verify-asset"{r,e:=verifyAssetProfile(root,args[1],args[2]);if e!=nil{return e};return enc.Encode(r)}
  if len(args)==3&&args[0]=="route"&&args[1]=="auto"{r,e:=autoCIRoute(root,args[2]);if e!=nil{return e};return enc.Encode(r)}
  if len(args)==2&&args[0]=="route"{r,e:=profileRoute(args[1],"explicit profile");if e!=nil{return e};return enc.Encode(r)}
- return fmt.Errorf("usage: gotham ci profiles | route PROFILE [BASE_SHA] | verify-asset")
+ return fmt.Errorf("usage: gotham ci profiles | route PROFILE [BASE_SHA] | verify-asset PROOF_MANIFEST | verify-asset CATALOG BASELINE")
 }

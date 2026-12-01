@@ -9,7 +9,9 @@ import (
 )
 
 func pipelineCLI(root string,args []string)error{
- if len(args)<2{return fmt.Errorf("usage: gotham pipeline plan|run|incremental|assets|resume|status|diagnose|modules old_01 [fast|art|engine|review|lighting]; affected old_01 PROFILE BASE_SHA")}
+ if len(args)>0&&args[0]=="job"{return pipelineJobCLI(root,args[1:])}
+ // The remaining path is the explicitly retained S01 compatibility adapter.
+ if len(args)<2{return fmt.Errorf("usage: gotham pipeline job plan|run|resume MANIFEST; legacy pipeline plan|run|incremental|assets|resume|status|diagnose|modules ID [MODE]; affected ID PROFILE BASE_SHA")}
  op,id:=args[0],args[1];mode:="review"
  if op=="affected"||op=="modules"{if len(args)!=4{return fmt.Errorf("usage: gotham pipeline affected old_01 PROFILE BASE_SHA")}}else if len(args)>3{return fmt.Errorf("too many pipeline arguments")}
  if len(args)>=3{mode=args[2]}

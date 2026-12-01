@@ -54,3 +54,6 @@ All four triggered checks on 6c5f296 PASS. Actual district/material and library/
 
 ### AD01-R1 — legacy removal requested
 Owner explicitly requested retiring the rejected building and its active dependencies. ADR-0051 overrides indefinite retention as active fixture; structured direction remains regression_only temporarily, not an instruction to keep it forever. First step separates synthetic engine tests and actual reusable-content diagnostics; remaining legacy producer/registry/route/runtime/compatibility coupling must be migrated before deletion. No old art work. Current AD01 evidence and art profile preserved. New CI pending; full removal not yet accomplished.
+
+### AD01-R2 — content-independent job/validation contract
+Previous a2a1a89 five workflows PASS. ADR-0052 introduces independent Pipeline Core job manifests, explicit GRAC/Prepared operations, synthetic city/material/author tests, generic palette roles, selected CI proof and target-independent validators. New CI pending. Legacy production Blender/Android and Godot placement/capture contracts still require migration before full removal of the rejected object. No new building or art work. AD01 remains active; legacy cleanup is owner-authorized prerequisite, not a new city expansion.

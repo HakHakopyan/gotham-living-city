@@ -200,6 +200,23 @@ jobs:
           name: gotham-ad01-illustrated-candidates
           path: build/district-art/
           if-no-files-found: error
+      - name: Run independent Pipeline Core job contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          job=sdk/cmd/gotham/testdata/pipeline-contract.job.json
+          ./gotham pipeline job plan "$job" > ../build/engine-contract-plan.json
+          ./gotham pipeline job run "$job"
+          ./gotham pipeline job resume "$job"
+          python3 -c 'import json,pathlib,hashlib; p=pathlib.Path("../build/jobs/engine_contract"); r=json.loads((p/"report.json").read_text()); j=json.loads(pathlib.Path("../build/pipeline/engine_contract-job.json").read_text()); assert r["faces"]==18 and r["size_m"]==[3.5,2,7] and r["mesh_sha256"]==hashlib.sha256((p/"mesh.mesh.json").read_bytes()).hexdigest() and not r["release_authorized"] and j["state"]=="TECHNICAL_PASS" and all(t["attempts"]==1 for t in j["tasks"].values())'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-engine-contract-job
+          path: |
+            build/jobs/engine_contract/
+            build/engine-contract-plan.json
+            build/pipeline/engine_contract-job.json
+          if-no-files-found: error
       - name: Verify architecture unit contracts
         run: |
           python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json
@@ -264,12 +281,12 @@ jobs:
           ./gotham grac inspect "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/compare.html noir.storefront.entrance.authored@0.4.0 "$catalog" noir.window.office.authored@0.1.0 --style world-definition/stylized-noir.style.json
       - name: Verify Concept Lock and asset art passports
         run: python3 ../tools/integration/validate_art_direction.py
-      - name: Verify Go-only asset profile
+      - name: Validate explicitly selected content proof for Go-only profile
         shell: bash
         run: |
           set -euo pipefail
           ./gotham ci profiles > ../build/grac-evidence/profiles.json
-          ./gotham ci verify-asset | tee ../build/grac-evidence/asset-profile.json
+          ./gotham ci verify-asset docs/examples/ci-content-proof.json | tee ../build/grac-evidence/asset-profile.json
       - name: Validate documentation and live CI profile contract
         shell: bash
         run: |

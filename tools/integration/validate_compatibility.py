@@ -73,6 +73,27 @@ def schema_shape(value, in_properties=False):
     return value
 
 
+def plan_target(plans):
+    ids = {plans[mode]["asset"] for mode in MODES}
+    if len(ids) != 1:
+        raise ValueError("inconsistent explicit task plan targets")
+    target = next(iter(ids))
+    if not isinstance(target, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", target):
+        raise ValueError("invalid explicit task plan target")
+    return target
+
+
+def historical_target(root, current):
+    ids = [row["id"] for row in read(root, "sdk/registry.json")["assets"]]
+    if len(ids) != len(set(ids)) or not ids:
+        raise ValueError("invalid historical registry inventory")
+    if current in ids:
+        return current
+    if len(ids) == 1:
+        return ids[0]
+    raise ValueError("ambiguous historical task plan target; declare migration")
+
+
 def snapshots(root, plans):
     components, units, owners = locks(root)
     rows = {}
@@ -81,9 +102,10 @@ def snapshots(root, plans):
     for path, uid in sorted(owners.items()):
         if path.endswith(".schema.json") or path.endswith("/schema.json"):
             rows["schema:" + path] = {"unit": uid, "shape": schema_shape(read(root, path))}
+    target = plan_target(plans)
     for mode in MODES:
         plan = plans[mode]
-        if plan["mode"] != mode or plan["asset"] != "old_01":
+        if plan["mode"] != mode or plan["asset"] != target:
             raise ValueError("invalid task plan " + mode)
         for t in plan["tasks"]:
             key = "task:" + mode + ":" + t["id"]
@@ -183,7 +205,7 @@ def load_plans(folder):
     return {mode: read(folder, "pipeline-" + mode + ".json") for mode in MODES}
 
 
-def old_snapshot(ref):
+def old_snapshot(ref, current_target):
     # Extract the exact committed tree, not a mutable checkout or cached report.
     # Go planning does not execute rendering adapters or need generated assets.
     with tempfile.TemporaryDirectory(prefix="gotham-contract-") as tmp:
@@ -196,8 +218,9 @@ def old_snapshot(ref):
         binary = root / "gotham-compat"
         subprocess.run(["go", "build", "-trimpath", "-o", str(binary), "./cmd/gotham"],
                        cwd=root / "sdk", env=env, check=True)
+        target = historical_target(root, current_target)
         plans = {mode: json.loads(subprocess.check_output(
-            [str(binary), "pipeline", "plan", "old_01", mode], cwd=root, env=env))
+            [str(binary), "pipeline", "plan", target, mode], cwd=root, env=env))
                  for mode in MODES}
         return snapshots(root, plans)
 
@@ -214,7 +237,7 @@ def validate(policy, previous, plans):
               "head": head, "baselines": refs, "contracts": len(current),
               "changes": [], "errors": [], "semantic_equivalence_proven": False}
     for ref in refs:
-        old, old_c, old_u = old_snapshot(ref)
+        old, old_c, old_u = old_snapshot(ref, plan_target(plans))
         for change in compare(old, current):
             result = check_migration(change, policy["migrations"], old_c, new_c, old_u, new_u, ROOT)
             report["changes"].append(dict(change, baseline=ref, status="BLOCKED" if result else "DECLARED_MIGRATION"))

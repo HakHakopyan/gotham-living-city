@@ -45,8 +45,8 @@ func artBetween(v,lo,hi float64)bool{return !math.IsNaN(v)&&!math.IsInf(v,0)&&v>
 func cityArtValid(p cityArtProfile)error{
  if p.Schema!=1||!districtPolicyID.MatchString(p.ID)||!districtPolicyID.MatchString(p.Concept)||!p.ViewIndependent||strings.TrimSpace(p.ShapeLanguage)==""||strings.TrimSpace(p.LightingIntent)==""||strings.TrimSpace(p.AtmosphereIntent)==""||!artBetween(p.DetailScaleCM,1,1000){return fmt.Errorf("invalid art direction identity/intent")}
  m:=p.Material
- if len(m.Palette)!=5||!artBetween(m.Mix,0,1)||!artBetween(m.Relief,0,1)||!artBetween(m.Scratch,0,1)||!artBetween(m.Chip,0,1)||!artBetween(m.Runoff,0,2)||!artBetween(m.EdgeWidth,1,4){return fmt.Errorf("invalid art material policy")}
- for _,role:=range []string{"stone","stone_base","metal","touch","glass"}{if _,e:=atlasRGB(m.Palette[role]);e!=nil{return fmt.Errorf("missing/invalid art palette %s",role)}}
+ if (len(m.Palette)<1||len(m.Palette)>128)||!artBetween(m.Mix,0,1)||!artBetween(m.Relief,0,1)||!artBetween(m.Scratch,0,1)||!artBetween(m.Chip,0,1)||!artBetween(m.Runoff,0,2)||!artBetween(m.EdgeWidth,1,4){return fmt.Errorf("invalid art material policy")}
+ for role,color:=range m.Palette{if !districtSemanticName.MatchString(role){return fmt.Errorf("invalid palette role %s",role)};if _,e:=atlasRGB(color);e!=nil{return fmt.Errorf("invalid art palette %s",role)}}
  r:=p.Road
  if _,e:=atlasRGB(r.Color);e!=nil{return e}
  if (r.Cells!=4&&r.Cells!=8)||!artBetween(r.CrackWidth,.5,4)||!artBetween(r.Grain,0,4)||!artBetween(r.Tone,0,24)||!artBetween(r.PatchContrast,0,24){return fmt.Errorf("invalid art road policy")}
@@ -70,8 +70,9 @@ func districtApplyArt(raw []byte,a atlasAppearance,p cityArtProfile)([]byte,atla
  if e:=cityArtValid(p);e!=nil{return nil,a,e}
  materials:=map[string]atlasMaterial{}
  for slot,m:=range a.Materials{
-  role:=strings.TrimSuffix(slot,"_edge")
-  target,ok:=p.Material.Palette[role];if !ok{return nil,a,fmt.Errorf("no art palette for semantic slot %s",slot)}
+  target,ok:=p.Material.Palette[slot]
+  if !ok{target,ok=p.Material.Palette[strings.TrimSuffix(slot,"_edge")]}
+  if !ok{return nil,a,fmt.Errorf("no art palette for semantic slot %s",slot)}
   color,e:=artBlendColor(m.Color,target,p.Material.Mix);if e!=nil{return nil,a,e};m.Color=color
   // Keep the existing authored wear semantics, reduce tiny scratches/chips
   // and normal noise, broaden the existing edge band. No new pixel renderer.

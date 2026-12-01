@@ -13,7 +13,7 @@ python3 -m unittest discover -s tools/integration -p 'test_*.py'
 build/gotham-sdk check
 build/gotham-sdk stage
 build/gotham-sdk ci profiles
-build/gotham-sdk ci verify-asset
+build/gotham-sdk ci verify-asset docs/examples/ci-content-proof.json
 # fast: Python/Pillow validators, no graphics tools
 build/gotham-sdk pipeline run old_01 fast
 ```
@@ -71,7 +71,7 @@ build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-impor
 `grac pull` accepts a verified immutable GHCR digest; only trusted CI publication. GRAC geometry is active in the art producer since EC11; these commands are local/diagnostic, not release authorization. Prepared static GLB export: `build/gotham-sdk grac export-compiled INPUT_JSON OUTPUT_GLB` (new output path; explicit prepared triangles/normal/UV/PBR, not raw Mesh IR).
 
 ### CI profiles
-`gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
+`gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset PROOF_MANIFEST`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
 
 Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup. Only the approved cache-only scope can skip graphics after exact baseline proof. Prepared consumer blocks on missing/invalid package; ordinary mixed PR and APK still use fresh art. See [CURRENT_STATE](CURRENT_STATE.md).
 
@@ -99,3 +99,12 @@ The report verifies references and declarations; it is not evidence that the ref
 
 ### Prepared static DAG (EC18/EC19)
 `gotham prepared build CATALOG INPUT_DIR CAS OUTPUT_DIR` — existing Definition v2, output prepared, immutable source leaf JSON <SHA256>.json with compiler prepared/<SHA256>, composition prepared-assembly/v1. Output validated prepared JSON and GLB per root. `registry-build` restores individual compatible nodes via existing GHCR (ORAS authenticated read), rebuilds supported parents and blocks on missing offline leaf; `registry-publish` is trusted CI-only after local build. Use fresh output directory. No Blender/Godot or load test. Ordinary PR13 prepared whole-package consumer is separate until S01 node migration is validated.
+
+## Content-independent job (ADR-0052)
+From project root, after building SDK:
+```sh
+build/gotham-sdk pipeline job plan sdk/cmd/gotham/testdata/pipeline-contract.job.json
+build/gotham-sdk pipeline job run sdk/cmd/gotham/testdata/pipeline-contract.job.json
+build/gotham-sdk pipeline job resume sdk/cmd/gotham/testdata/pipeline-contract.job.json
+```
+Inputs are repository-relative explicit declarations; output is confined to `build/jobs/<id>/`. Supported operations: `compile_mesh`, `validate_mesh`, `export_prepared`. The job uses Pipeline Core's journal and does not read the city registry. The previous asset-ID-based commands are legacy content compatibility only. `ci verify-asset PROOF_MANIFEST` (or `ci verify-asset CATALOG BASELINE`) is actual content proof, not a generic fixture gate; the current product proof file is transitional.

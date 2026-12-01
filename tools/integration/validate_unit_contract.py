@@ -64,7 +64,7 @@ def task_depends(tasks, task, supplier):
     return False
 
 
-def check_check(root, uid, check, units, owners, plans, workflow_names):
+def check_check(root, uid, check, units, owners, plans, workflow_names, asset=None):
     kind = check["kind"]
     expected = {"kind", "workflow", "step", "files"}
     if kind == "pipeline-validation":
@@ -101,7 +101,8 @@ def check_check(root, uid, check, units, owners, plans, workflow_names):
                 raise ValueError(f"validator not invoked by declared CI step: {path}")
         else:
             mode = check["mode"]
-            if mode not in MODES or "pipeline run old_01 " + mode not in body:
+            if (mode not in MODES or not isinstance(asset, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", asset)
+                    or f"pipeline run {asset} {mode}" not in body):
                 raise ValueError("pipeline mode not invoked by declared CI step")
             tasks = plans[mode]
             supplier, verifier = units[uid].get("task"), check["verify_task"]
@@ -147,10 +148,14 @@ def verify(root, module_plan, plans, contract, lock, units_lock, ci_contract):
     for uid in sorted(set(rows) - set(units)):
         errors.append(f"{uid}: stale verification for unknown unit")
     task_plans = {}
+    targets = {plans[mode].get("asset") for mode in MODES}
+    asset = next(iter(targets)) if len(targets) == 1 else None
+    if not isinstance(asset, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", asset):
+        errors.append("missing/inconsistent explicit task plan target")
     for mode in MODES:
         p = plans[mode]
         tasks = {t["id"]: t for t in p["tasks"]}
-        if p.get("mode") != mode or p.get("asset") != "old_01" or len(tasks) != len(p["tasks"]):
+        if p.get("mode") != mode or p.get("asset") != asset or len(tasks) != len(p["tasks"]):
             errors.append(f"{mode}: invalid Go task plan")
         task_plans[mode] = tasks
     workflows = set(ci_contract["full_workflows"])
@@ -169,7 +174,7 @@ def verify(root, module_plan, plans, contract, lock, units_lock, ci_contract):
                 if key in seen:
                     raise ValueError("duplicate verification")
                 seen.add(key)
-                check_check(root, uid, check, units, owners, task_plans, workflows)
+                check_check(root, uid, check, units, owners, task_plans, workflows, asset)
                 check_count += 1
                 verified[uid].append(check["kind"])
             except (KeyError, ValueError, TypeError, OSError, UnicodeError) as exc:

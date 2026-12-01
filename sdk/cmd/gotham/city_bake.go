@@ -44,6 +44,7 @@ type districtBaked struct {
  RoadKey string `json:"road_key"`
 }
 var districtPolicyID=regexp.MustCompile("^[a-z][a-z0-9_.-]{0,80}@[0-9]+\\.[0-9]+\\.[0-9]+$")
+var districtSemanticName=regexp.MustCompile("^[a-z][a-z0-9_.-]{0,127}$")
 func districtPolicyOK(p districtBakePolicy)bool{
  finite:=func(v float64)bool{return !math.IsNaN(v)&&!math.IsInf(v,0)}
  return p.Schema==1&&districtPolicyID.MatchString(p.ID)&&finite(p.AgeCap)&&p.AgeCap>0&&p.AgeCap<=200&&finite(p.WearMin)&&finite(p.WearMax)&&p.WearMin>=0&&p.WearMax>=p.WearMin&&p.WearMax<=2&&finite(p.RoughnessDelta)&&p.RoughnessDelta>=0&&p.RoughnessDelta<=.4&&familyName.MatchString(p.RoadMaterial)
@@ -53,7 +54,7 @@ func districtAppearance(raw []byte,ref worlddefinition.AssetRef,kind string,age 
  if !districtPolicyOK(p)||maintenance<0||maintenance>100||math.IsNaN(age)||math.IsInf(age,0)||age<0||age>500{return nil,a,fmt.Errorf("invalid district appearance policy/input")}
  var meta struct{Ref string `json:"asset_ref"`;Kind string `json:"kind"`}
  if e:=json.Unmarshal(raw,&meta);e!=nil{return nil,a,e}
- if meta.Ref!=string(ref)||(meta.Kind!=""&&meta.Kind!=kind)||(kind!="window"&&kind!="storefront"){return nil,a,fmt.Errorf("appearance identity mismatch")}
+ if meta.Ref!=string(ref)||(meta.Kind!=""&&meta.Kind!=kind)||!districtSemanticName.MatchString(kind){return nil,a,fmt.Errorf("appearance identity mismatch")}
  if e:=json.Unmarshal(raw,&a);e!=nil{return nil,a,e}
  if a.Schema!=1||a.Seed<0||a.Seed>2147483647||len(a.Materials)==0{return nil,a,fmt.Errorf("invalid base appearance")}
  a.Age=math.Min(age,p.AgeCap)

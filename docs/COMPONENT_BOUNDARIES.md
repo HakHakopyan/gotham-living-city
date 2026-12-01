@@ -167,3 +167,6 @@ Core SDK diagnostic adapter consumes resolved City Definition and explicit pinne
 
 ### Test ownership (ADR-0051)
 Engine contract tests belong to their owning units and use small synthetic Definitions independent of any city package. Content validation and real visual acceptance consume explicitly selected city resources. Migration from asset-specific pipeline/registry/route/runtime contracts is open; do not create a new dependency on the retiring model.
+
+### Pipeline job contract (ADR-0052)
+Core owns explicit job declarations and adapter dispatch, World Definition/GRAC own mesh resolution, existing prepared exporter owns GLB. No new component edge, product registry or fixed asset identity in the new job path. CI validators derive target identity from explicit plans and preserve exact historic task IO checks. Product selection remains separate from generic engine contracts. Generic tests use synthetic inputs; current legacy adapter remains isolated migration work.

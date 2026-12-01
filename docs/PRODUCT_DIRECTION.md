@@ -22,3 +22,6 @@ AD01: validate the existing district window/entry and dry road candidates agains
 
 ## Retirement clarification — ADR-0051
 Owner subsequently requested removal of old_01 and its active dependencies, rather than indefinite preservation as a fixture. The historical freeze above is now only a temporary migration restriction: no new dependency or visual work on that model; preserve its history via Git, not the active product tree. Separate generic engine tests on synthetic fixtures from city content validation and visual acceptance. Existing production compatibility checks are temporary until replaced by equivalent independent contracts; no silent renaming of the failed building, no gate bypass and no edits to prod or PR14. See [ADR-0051](adr/0051-content-independent-engine-tests.md).
+
+### ADR-0052 — content independence
+The generic engine is tested on independent fixtures and receives all object references and input/output contracts explicitly. No product asset ID or default city registry/palette may be a required input of generic planning or tests. Existing legacy adapter and content-specific checks are temporary migration scope only. The new job adapter is part of Pipeline Core, not a second pipeline. Keep actual art/device and release checks as distinct product gates.

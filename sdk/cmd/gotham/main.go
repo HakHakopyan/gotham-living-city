@@ -213,7 +213,7 @@ func runAsset(root string,a Asset,mode string)error{
 func rootDir()(string,error){
  if r:=os.Getenv("GOTHAM_ROOT");r!=""{return filepath.Abs(r)}
  wd,err:=os.Getwd();if err!=nil{return "",err}
- for {if _,err:=os.Stat(filepath.Join(wd,"sdk/registry.json"));err==nil{return wd,nil};p:=filepath.Dir(wd);if p==wd{return "",errors.New("repository root not found")};wd=p}
+ for {if _,err:=os.Stat(filepath.Join(wd,"sdk/go.mod"));err==nil{return wd,nil};p:=filepath.Dir(wd);if p==wd{return "",errors.New("repository root not found")};wd=p}
 }
 func cli(args []string)error{
  if len(args)==0{return errors.New("usage: gotham pipeline | check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}

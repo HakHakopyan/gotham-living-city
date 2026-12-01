@@ -72,3 +72,6 @@ See [MATERIAL_LIBRARY.md](MATERIAL_LIBRARY.md). S01-r4 introduces pinned source 
 
 ## Pipeline Core v1
 See [PIPELINE_CORE.md](PIPELINE_CORE.md). Executable task profiles now centralize art, engine, review and lighting diagnostics; `run` compatibility commands delegate to the core. Local checkpoint resume validates bytes and does not replace clean acceptance. Full Android signing/export and human approval remain outside the core. CI integration is pending validation.
+
+### Content-independent job (ADR-0052)
+The generic `pipeline job plan|run|resume MANIFEST` command uses existing Core and explicit versioned task declarations without any city registry. The `ci verify-asset` command now takes an explicit proof manifest or catalog and baseline; the current product selection remains separate. Unit tests use independent synthetic data. See [commands](COMMANDS.md) and [ADR-0052](adr/0052-content-independent-pipeline-contract.md).

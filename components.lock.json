@@ -42,17 +42,17 @@
     },
     {
       "id": "render",
-      "version": "0.1.18",
+      "version": "0.1.19",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f"
+        "base_commit": "a2a1a89b213dbb9c219311bf2c38deaa38ee31c8"
       },
       "dependencies": {
         "architecture": "0.1.1",
         "materials": "0.1.7",
-        "runtime": "0.1.12",
-        "world_definition": "0.2.0"
+        "runtime": "0.1.13",
+        "world_definition": "0.2.1"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -75,16 +75,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f"
+        "base_commit": "a2a1a89b213dbb9c219311bf2c38deaa38ee31c8"
       },
       "dependencies": {
         "materials": "0.1.7",
-        "render": "0.1.18",
-        "runtime": "0.1.12"
+        "render": "0.1.19",
+        "runtime": "0.1.13"
       },
       "files": {
         "tests/preview_checks.gd": "b79d8f4d270a83b5f38aa877e32ef59156d15b6b",
@@ -98,25 +98,25 @@
     },
     {
       "id": "core",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b7bed1af56d3e046bfdfb8db3e8c5546df53e1af"
+        "base_commit": "a2a1a89b213dbb9c219311bf2c38deaa38ee31c8"
       },
       "dependencies": {
         "architecture": "0.1.1",
         "materials": "0.1.7",
-        "render": "0.1.18",
-        "quality": "0.1.16",
-        "runtime": "0.1.12",
-        "world_definition": "0.2.0"
+        "render": "0.1.19",
+        "quality": "0.1.17",
+        "runtime": "0.1.13",
+        "world_definition": "0.2.1"
       },
       "files": {
-        "sdk/cmd/gotham/main.go": "46f0dda0328611d9bf6221c99fc0d2432848a152",
+        "sdk/cmd/gotham/main.go": "124dc44d8388f28a9dc7c104facd65197f4b6ef6",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
         "sdk/cmd/gotham/pipeline_adapters.go": "4b6ea8243e1e785bd1eae25750dc7e00692cc41a",
-        "sdk/cmd/gotham/pipeline_cli.go": "62519c3518f0a0614566405bbea1fa04b42848e4",
+        "sdk/cmd/gotham/pipeline_cli.go": "55ccbbc5495b510b2e29e1dfaa1099b4a3c006de",
         "sdk/cmd/gotham/pipeline_core.go": "faaa9e74936f301efa2fec9dd64d18db56890ee9",
         "sdk/cmd/gotham/pipeline_core_test.go": "8192d13818929d40143f9c819369612d9ebbeccf",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
@@ -144,8 +144,8 @@
         "sdk/cmd/gotham/grac/pack_test.go": "f3bde331a9f6c2986b598f1b796c115e3c889a26",
         "sdk/cmd/gotham/grac/compiled.go": "3675443ad11b8cabf078cecf0c8537b1dfb0b2ff",
         "sdk/cmd/gotham/grac/compiled_test.go": "3a10f220859df22bb6f7c67cbb9157ed8a529f6d",
-        "sdk/cmd/gotham/ci_profiles.go": "7a54b114a9637fad9879cba0b2fe7540346c89b1",
-        "sdk/cmd/gotham/ci_profiles_test.go": "ce5011696344b23d1ca6189b6faea6d502e99000",
+        "sdk/cmd/gotham/ci_profiles.go": "68d842ca5c098ab741a626a59f9e8ebe0bc38d0b",
+        "sdk/cmd/gotham/ci_profiles_test.go": "89ed70372234c26c08f079772c0acd51d68bfa83",
         "sdk/cmd/gotham/grac/node_registry.go": "f874e3a37a9fffdb871276b5a43af8b391daa4aa",
         "sdk/cmd/gotham/grac/node_registry_test.go": "8e7e80a790b0a39dc7f24b106a33ccd007a584ab",
         "sdk/cmd/gotham/grac/prepared.go": "280951cb224d169ce372ca67014af10421b15bcd",
@@ -156,7 +156,7 @@
         "sdk/cmd/gotham/grac_inspect.go": "fc1c3ab1b3fe38468c28200c9e79069a6f76a08b",
         "sdk/cmd/gotham/grac_inspect_test.go": "2ea5bd5974ce578ed2ce9b9c2d3334977b90c4c8",
         "sdk/cmd/gotham/grac_author.go": "df922e627947800646cab4b00948b429321ae61f",
-        "sdk/cmd/gotham/grac_author_test.go": "6f221c0405a0d01f0aa634a2d5f32db999d6399b",
+        "sdk/cmd/gotham/grac_author_test.go": "66e9174b4e08fcc0875792051e360b97b5c3469b",
         "sdk/cmd/gotham/grac_bake_atlas.go": "0cf915a249ef60f496fb05bd53e21320d51f6dbb",
         "sdk/cmd/gotham/grac_bake_atlas_test.go": "3bae43c4aab2afd27dcfb58d26ae106e820d2c32",
         "sdk/cmd/gotham/grac_material_bake.go": "da09dcb11e0987e068bc8846bf12175ddcf56bcb",
@@ -164,28 +164,31 @@
         "sdk/cmd/gotham/grac_family.go": "d8e4e788b5ff712c1e5924af40b1571a0b38f38c",
         "sdk/cmd/gotham/grac_family_test.go": "3340daa1d327ed133848e6678c26f78eb8a60ea1",
         "sdk/cmd/gotham/city_cli.go": "ee879b57dc11b6fc6f9685bd022465aaf1c5d8e9",
-        "sdk/cmd/gotham/city_bake.go": "c51b942eede105eaedb7dab9dffefab6b198440b",
-        "sdk/cmd/gotham/city_bake_test.go": "b8f8435d8c095eb498f9bc5a69369a3cc859db56",
+        "sdk/cmd/gotham/city_bake.go": "d93e9be05713cb300a4d87df83b11f5ac971ba74",
+        "sdk/cmd/gotham/city_bake_test.go": "9288060b9f7a0f152fbdfce115b9952c7179d1b7",
         "sdk/cmd/gotham/city_road.go": "f05662883b41456c6e1f05500e4d57f9f3cfcdc0",
         "sdk/cmd/gotham/city_road_test.go": "63a2d7b65692246b6ddba2f5b914c41d3892fd76",
-        "sdk/cmd/gotham/city_art.go": "e99c7e216606655b5f4b4f73795b1145686f95e1",
+        "sdk/cmd/gotham/city_art.go": "72cec66f9da360cdaf12e45b7ba2e46c614369e0",
         "sdk/cmd/gotham/city_art_road.go": "2067f66ebc8075c1371b3b007e6b50f70f5e7673",
-        "sdk/cmd/gotham/city_art_test.go": "bb8e645872f6cbda8b81f0695d4fc2707ca858ac",
-        "sdk/cmd/gotham/testdata/grac-contract.assets.json": "69bc0135ce0916340a4b595e880648401b4f5d90"
+        "sdk/cmd/gotham/city_art_test.go": "31f575e965819b755047420cc4a7a02f7771246f",
+        "sdk/cmd/gotham/testdata/grac-contract.assets.json": "69bc0135ce0916340a4b595e880648401b4f5d90",
+        "sdk/cmd/gotham/pipeline_job.go": "00664c511e9856d40111990579bdc62948427bf8",
+        "sdk/cmd/gotham/pipeline_job_test.go": "be2265a60c688647c58e07335a80f29fa4020769",
+        "sdk/cmd/gotham/testdata/pipeline-contract.job.json": "60be66b8aa4f58b0602388b38832ba04bc400abd"
       }
     },
     {
       "id": "runtime",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f"
+        "base_commit": "a2a1a89b213dbb9c219311bf2c38deaa38ee31c8"
       },
       "dependencies": {
         "materials": "0.1.7",
         "architecture": "0.1.1",
-        "world_definition": "0.2.0"
+        "world_definition": "0.2.1"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -218,11 +221,11 @@
     },
     {
       "id": "world_definition",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f78c1fd1dcc905ea5c258cc7fb8ec002160fa90f"
+        "base_commit": "a2a1a89b213dbb9c219311bf2c38deaa38ee31c8"
       },
       "dependencies": {},
       "files": {
@@ -244,7 +247,7 @@
         "world-definition/library-v1.entrance.appearance.json": "c6e9f290b7186e8d199a65b5b006cd36cf0979ac",
         "world-definition/library-v1.window.appearance.json": "90aedbd4c15efd61202e2a5f7bc1c73b69e73ef1",
         "sdk/worlddefinition/city.go": "1e504c7c8fac6bd40fff671ee99f4dcfcea95e17",
-        "sdk/worlddefinition/city_test.go": "ed5677fcb69a52c6023b01bf85c556a68875d840",
+        "sdk/worlddefinition/city_test.go": "deaaddbf409143e029eab0b278b76c2a45772bc9",
         "world-definition/cities/city.schema.json": "5b5ec31eeea810a1bf96fb9039c02eed8848b21e",
         "world-definition/cities/gotham.json": "3bb8ac93d3342af538cec3420a4e2b7c3a0bbe2a"
       }
