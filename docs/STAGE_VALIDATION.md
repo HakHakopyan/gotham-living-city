@@ -249,3 +249,6 @@ Journal spans (first → repeat, seconds, excluding provisioning/queue): art 130
 
 ### SN01B and Author v2 evidence
 SN01B Godot #242 / 46602906451, 172bbda9f660e25f33cc6a8c5d9e9e29dafee1b5: actual Mobile comparison step passed, 12 frames published in artifact 15464961442; owner review identified sterile materials and need for better authoring. SDK #125, Lighting #121, packages #29 and ordinary integration #193 passed on same commit. This is diagnostic, not artwork/device acceptance. Asset Authoring v2 adds bounded geometric operations, offline mask bake and matched clean/aged Mobile capture. New checks, images and phone costs pending. S01 REWORK.
+
+### Author v2 initial verification
+All five workflows on bb76fb4c085ef7dede300f8d59a57bb68280f50c passed: SDK #126, Godot #243 (46606438001, artifact 15465862378), Lighting #122, packages #30, integration #194. Actual 12 Mobile clean/aged frames produced; initial geometry and wear diagnostic only, not artistic/device acceptance. ADR-0039 cache and parent proof pending.

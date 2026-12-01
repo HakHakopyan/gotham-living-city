@@ -7,9 +7,11 @@ import hashlib
 import io
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from author_bake_cache import cached_bake
 
 TILE=48
 PAD=2
@@ -209,8 +211,10 @@ def main():
     if len(sys.argv)!=4:
         raise SystemExit("usage: bake_author_weathering.py MESH_JSON APPEARANCE_JSON NEW_OUT")
     mesh_path,ap_path,out=map(Path,sys.argv[1:])
-    mesh=json.loads(mesh_path.read_text())
-    ap=json.loads(ap_path.read_text())
+    mesh_bytes=mesh_path.read_bytes()
+    appearance_bytes=ap_path.read_bytes()
+    mesh=json.loads(mesh_bytes)
+    ap=json.loads(appearance_bytes)
     if not isinstance(ap.get("seed"),int) or not 0<=ap["seed"]<=2147483647:
         raise ValueError("invalid seed")
     if not isinstance(ap.get("age_years"),(int,float)) or not 0<=ap["age_years"]<=200:
@@ -224,7 +228,15 @@ def main():
         for key in ("color","worn_color","patina_color"):
             rgb(m[key])
     out.mkdir(exist_ok=False,parents=True)
-    records={mode:bake(mesh,ap,out/mode,mode=="aged") for mode in ("clean","aged")}
+    cache=os.environ.get("GOTHAM_AUTHOR_BAKE_CAS")
+    records={}
+    cache_records={}
+    for mode in ("clean","aged"):
+        if cache:
+            records[mode],cache_records[mode]=cached_bake(mesh_bytes,appearance_bytes,out/mode,mode=="aged",cache,bake)
+        else:
+            records[mode]=bake(mesh,ap,out/mode,mode=="aged")
+            cache_records[mode]={"status":"UNCACHED"}
     if records["clean"]["maps"]["albedo"]==records["aged"]["maps"]["albedo"] and ap["age_years"]>0:
         raise ValueError("weathering did not change albedo")
     # Use the existing prepared GRAC leaf and assembly contract; content IDs
@@ -235,14 +247,15 @@ def main():
         raw=(out/mode/"prepared.json").read_bytes()
         digest=sha(raw)
         (inputs/(digest+".json")).write_bytes(raw)
-        leaf="noir.author."+mode+".leaf"
-        assembly="noir.author."+mode+".assembly"
+        leaf="noir.author."+mode+".leaf."+digest
+        assembly="noir.author."+mode+".assembly."+digest
         catalog={"schema":2,"units":"cm","nodes":[
             {"id":leaf,"version":"1.0.0","kind":"storefront","compiler":"prepared/"+digest,"output":"prepared","parameters":{}},
             {"id":assembly,"version":"1.0.0","kind":"storefront","compiler":"prepared-assembly/v1","output":"prepared","parameters":{},"parts":[{"role":"entry","ref":leaf+"@1.0.0","transform":{"translation_cm":[0,0,0]}}]}],
             "roots":[assembly+"@1.0.0"]}
         (out/mode/"catalog.json").write_text(json.dumps(catalog,indent=2)+"\n")
         records[mode]["prepared_sha256"]=digest
+        records[mode]["prepared_ref"]=assembly+"@1.0.0"
     # Actual baked atlas preview (not Godot render).
     sheet=Image.new("RGB",(1024,560),"#18243b")
     draw=ImageDraw.Draw(sheet)
@@ -253,6 +266,6 @@ def main():
         sheet.paste(im,(i*512+6,34))
     sheet.save(out/"baked-comparison.png")
     inspector(mesh,out,records)
-    (out/"receipt.json").write_text(json.dumps({"schema":1,"scope":"authoring_v2_offline","mesh_sha256":sha(mesh_path.read_bytes()),"appearance_sha256":sha(ap_path.read_bytes()),"variants":records,"limitations":"Convex planar faces, per-face atlas, baked contact proxy not ray-traced AO; mip gutters only at base level; not runtime adoption."},indent=2)+"\n")
+    (out/"receipt.json").write_text(json.dumps({"schema":1,"scope":"authoring_v2_offline","mesh_sha256":sha(mesh_bytes),"appearance_sha256":sha(appearance_bytes),"variants":records,"cache":cache_records,"limitations":"Convex planar faces, per-face atlas, baked contact proxy not ray-traced AO; mip gutters only at base level; not runtime adoption."},indent=2)+"\n")
 if __name__=="__main__":
     main()

@@ -1,6 +1,8 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import Mock
+from author_bake_cache import cached_bake
 from pathlib import Path
 from PIL import Image
 from bake_author_weathering import bake, basis, pixel
@@ -33,3 +35,30 @@ class AuthorWeatheringTest(unittest.TestCase):
         low=pixel(10,10,poly,(10,0,10),self.mat,True,7,True)[3]
         high=pixel(10,10,poly,(10,0,300),self.mat,True,7,True)[3]
         self.assertGreater(low[1],high[1])
+
+    def test_persistent_bake_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            mesh=json.dumps(self.mesh).encode()
+            appearance=json.dumps(self.ap).encode()
+            producer=Mock(wraps=bake)
+            a,first=cached_bake(mesh,appearance,root/"a",True,root/"cas",producer)
+            b,warm=cached_bake(mesh,appearance,root/"b",True,root/"cas",producer)
+            self.assertEqual(first["status"],"BUILT")
+            self.assertEqual(warm["status"],"HIT")
+            self.assertEqual(first["key"],warm["key"])
+            self.assertEqual(a,b)
+            self.assertEqual(producer.call_count,1)
+            for name in ("albedo.png","normal.png","orm.png","weather_masks.png","prepared.json"):
+                self.assertEqual((root/"a"/name).read_bytes(),(root/"b"/name).read_bytes())
+            altered=json.loads(appearance)
+            altered["materials"]["touch_edge"]["dirt"]=.9
+            _,changed=cached_bake(mesh,json.dumps(altered).encode(),root/"c",True,root/"cas",producer)
+            self.assertNotEqual(first["key"],changed["key"])
+            self.assertEqual(changed["status"],"BUILT")
+            self.assertEqual(producer.call_count,2)
+            (root/"cas"/first["key"]/"albedo.png").write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                cached_bake(mesh,appearance,root/"d",True,root/"cas",producer)
+            self.assertEqual(producer.call_count,2)
+            self.assertFalse((root/"d").exists())

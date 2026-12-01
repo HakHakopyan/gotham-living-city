@@ -125,3 +125,6 @@ Follow [Stylized Noir Art Bible](docs/STYLIZED_NOIR_ART_BIBLE.md). Photographic 
 
 ### Asset Authoring v2 (ADR-0038)
 Use versioned geometry recipes and semantic surface slots; use Material Studio offline wear maps tied to actual geometry, never uniform screen-space grunge. Reuse GRAC prepared resources and Inspector; no production contract migration or broad CSG promises. Inspect actual geometry/masks before art promotion; compare same geometry and lights; keep state separate from static baked wear. See GRAC ICD for commands and limits.
+
+### Authoring resource reuse (ADR-0039)
+All new authored resources must be immutable, versioned and reusable at the largest practical useful granularity. For material baking use the verified bake CAS; never bake again for a validated identical recipe. Separate geometry, appearance and runtime state. No silent generated version reuse for different bytes; prepared refs include content digest. Verify parent reuse and texture deduplication before claiming it. Existing GHCR trust and publication rules unchanged.

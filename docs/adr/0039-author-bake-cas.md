@@ -1,0 +1,8 @@
+# ADR-0039 — Immutable authoring bake reuse
+01.12.2026 / Accepted principle (owner confirmed reuse) / PR #13 / S01 REWORK.
+## Context
+Author v2 prepared outputs have content-addressed textures/materials, but direct Material Studio invocation regenerated identical maps and reused generated logical @1.0.0 IDs for different content.
+## Decision
+Add immutable local material bake CAS keyed by exact mesh bytes, appearance bytes, clean/aged variant, producer/helper source and Python/Pillow/codec/platform identity. Verify fixed inventory, size and digest of every entry; missing only permits bake, corrupt entry blocks. Atomic staging; concurrent publication must match bytes. Existing CI uses Actions cache for trusted same-input runner restores. Prepared leaf and assembly IDs include full prepared content digest; artist-facing geometry refs remain explicitly versioned. Reuse existing prepared GRAC DAG and exporter, deduplicate identical material/texture IDs inside parent assembly; use a different geometry or appearance ref only by explicit selection. Geometry CAS not invalidated by appearance edits.
+## Scope
+No new public schema, remote bake registry or automatic cross-build GHCR publishing. Local/runner cache is not authenticated against hostile publishers. CI cache eviction and different producer environment may require regeneration. Prepared leaf embeds maps; no independent texture-level remote fetching or device-memory claim. Proof: cold/warm/mutation/corruption tests and parent with two instances reuses already prepared child from CAS with empty input directory, unchanged normals/UV and shared texture inventory. Actual tests pending.
