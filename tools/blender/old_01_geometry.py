@@ -1,4 +1,4 @@
-"""S01 R2R17: articulated commercial facade, in meters; no Blender dependency."""
+"""S01 R2R18: articulated commercial facade with bronze spandrels, in meters; no Blender dependency."""
 from architecture import Architecture
 
 
@@ -167,6 +167,30 @@ def public_office_opening(floor, bay):
     return .55, 1.65, 2.24
 
 
+def public_spandrels(arch, side, columns):
+    """Opaque bronze cladding links the central office bays between floors.
+
+    The masonry shell remains intact. Panels are attached to the facade,
+    clear of both adjoining rectangular openings and the upper stone sill.
+    The public recipe uses the central three of its seven ordered bays.
+    """
+    if side not in (0, 3) or len(columns) != 7 or any(
+            b <= a for a, b in zip(columns, columns[1:])):
+        raise ValueError("invalid public spandrel layout")
+    for bay in (2, 3, 4):
+        for floor in range(5):
+            sill0, width0, height0 = public_office_opening(floor, bay)
+            sill1, width1, _ = public_office_opening(floor + 1, bay)
+            lower_top = 5.25 + floor * 3.34 + sill0 + height0
+            upper_bottom = 5.25 + (floor + 1) * 3.34 + sill1
+            low, high = lower_top + .08, upper_bottom - .15
+            width = min(width0, width1) - .14
+            if high <= low or width <= 0:
+                raise ValueError("invalid inter-floor spandrel clearance")
+            arch.facade_box("Metal", side, columns[bay], (low + high) / 2,
+                            width, high - low, .08, .02)
+
+
 def build_geometry(W=23.0,D=25.0,H=29.0):
     groups={}
     arch=Architecture(W,D,groups)
@@ -208,6 +232,8 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
                 sill,width,height = public_office_opening(floor,i) if side in (0,3) else (.55,1.45,2.24)
                 openings.append((u,low+sill,width,height,glass))
             rectangular_row(arch,side,low,low+3.34,openings)
+        if side in (0,3):
+            public_spandrels(arch, side, cols)
         # Narrower top-floor windows, vertical termination and shallow stone caps.
         rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
         # Only major breaks between grouped bays receive broad structural piers.

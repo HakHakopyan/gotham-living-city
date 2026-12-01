@@ -229,6 +229,38 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             entrance_steps(Architecture(23,25,{}),0,0,2.65,.50)
 
+    def test_public_bronze_spandrels(self):
+        from old_01_geometry import public_spandrels, public_office_columns, public_office_opening, build_geometry
+        for side in (0,3):
+            cols=public_office_columns(side)
+            groups={}
+            public_spandrels(Architecture(23,25,groups),side,cols)
+            self.assertEqual(set(groups),{"Metal"})
+            verts,faces=groups["Metal"]
+            self.assertEqual(len(verts),15*8)
+            self.assertEqual(len(faces),15*6)
+            for i in range(15):
+                bay,floor=2+i//5,i%5
+                points=verts[8*i:8*(i+1)]
+                us=[-x if side==0 else -y for x,y,z in points]
+                ds=[-y-12.5 if side==0 else x-11.5 for x,y,z in points]
+                zs=[z for x,y,z in points]
+                sill0,w0,h0=public_office_opening(floor,bay)
+                sill1,w1,_=public_office_opening(floor+1,bay)
+                self.assertAlmostEqual((min(us)+max(us))/2,cols[bay])
+                self.assertAlmostEqual(max(us)-min(us),min(w0,w1)-.14)
+                self.assertAlmostEqual(min(zs),5.25+floor*3.34+sill0+h0+.08)
+                self.assertAlmostEqual(max(zs),5.25+(floor+1)*3.34+sill1-.15)
+                self.assertAlmostEqual(min(ds),-.02)
+                self.assertAlmostEqual(max(ds),.06)
+                self.assertTrue(all(0<=idx<len(verts) for face in faces for idx in face))
+        with self.assertRaises(ValueError):
+            public_spandrels(Architecture(23,25,{}),1,public_office_columns(0))
+        with self.assertRaises(ValueError):
+            public_spandrels(Architecture(23,25,{}),0,[0]*7)
+        groups=build_geometry()
+        self.assertEqual(set(groups),{"Masonry","Stone","Roof","Metal","WarmWindows","CoolWindows","UnlitWindows"})
+
     def test_rectangular_row_corner_ownership(self):
         from old_01_geometry import rectangular_row
         for side in range(4):

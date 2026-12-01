@@ -152,3 +152,7 @@ Architecture owns public opening position/dimension profile, major-break pier se
 
 ## R2R17 — structural pier profile and entrance approach
 Architecture extends its existing pier helper with optional stepped profile (meters), adds a bounded two-riser entrance approach and existing cornice proportions. Same build_geometry contract, seven named material groups, dimensions/IDs, no new dependencies or component. Render changes only existing revision; Runtime compatibility pin only; Quality and Core dependencies updated. No new sockets, materials or independent kit. Parallel PR heads #13 803a8aed, #15 4a525179, #16 01fe5b0f, #17 f1059906 read-only; reconcile future shared recipe integration rather than duplicate mechanisms. Actual matched PNGs and clean repeat required, D/E unchanged.
+
+
+## R2R18 — public bronze spandrel recipe
+Architecture owns the central public bay cladding dimensions and attachment clearances, using the existing facade_box and Metal group; no new material ID, component, dependency edge, contract schema, geometry batch, or runtime mechanism. Existing masonry backing, window/pane ordering, canonical dimensions/IDs and seven material batches unchanged. Render updates existing revision only; Runtime compatibility pin only; Quality and Core dependencies updated. Future integration must preserve parallel kit/socket mechanisms rather than duplicate them. Matched actual evidence and clean repeat required; D/E unchanged.
