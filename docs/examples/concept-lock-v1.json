@@ -1,0 +1,123 @@
+{
+  "id": "gotham-stylized-noir@1.0.0",
+  "schema": 1,
+  "source": {
+    "kind": "owner_selected_chat_collage",
+    "sha256": "963bca6d4d518845a18b19efbe8d62f53a62fc8a28d4ea425040e38363693726",
+    "width": 1536,
+    "height": 1211,
+    "availability": "private_chat_reference_only",
+    "note": "Exact screenshot retained by owner in chat; not an original licensed asset, no public image reproduction or reuse as texture."
+  },
+  "references": [
+    {
+      "id": "R1",
+      "position": "large left",
+      "priority": 1,
+      "roles": [
+        "architecture",
+        "silhouette",
+        "vehicles",
+        "street_furniture",
+        "signage",
+        "night_light",
+        "wet_reflections"
+      ],
+      "description": "Tall vertically articulated dark masonry city, stepped tower crowns, rounded period automobiles, warm commercial storefronts, street lamps, wet reflective roadway, distant blue-green haze."
+    },
+    {
+      "id": "R2",
+      "position": "upper right",
+      "priority": 2,
+      "roles": [
+        "weathering",
+        "detail",
+        "snow",
+        "depth"
+      ],
+      "description": "Aged layered street facades, projecting signs, localized snow on ledges, warm entrance glow, cold distant haze. Do not copy its distinct architectural style."
+    },
+    {
+      "id": "R3",
+      "position": "lower right",
+      "priority": 3,
+      "roles": [
+        "dusk_palette",
+        "soft_light"
+      ],
+      "description": "Muted violet-pink twilight, warm local lighting, wet street, atmospheric separation. Do not adopt its vehicles or architecture as canonical."
+    }
+  ],
+  "palette": [
+    "#15252E",
+    "#26434D",
+    "#52666C",
+    "#B08042",
+    "#DDA151",
+    "#9E482E"
+  ],
+  "allowed_scope": {
+    "stage": "S01",
+    "slots": {
+      "old_01": [
+        "building",
+        "facade",
+        "window",
+        "storefront",
+        "door",
+        "cornice",
+        "roof",
+        "column",
+        "architectural_detail",
+        "surface"
+      ],
+      "road_demo_01": [
+        "road",
+        "surface"
+      ],
+      "sidewalk_demo_01": [
+        "sidewalk",
+        "curb",
+        "surface"
+      ],
+      "car_demo_01": [
+        "vehicle"
+      ],
+      "lamp_demo_01": [
+        "street_light"
+      ],
+      "traffic_demo_01": [
+        "traffic_light"
+      ],
+      "pedestrian_demo_01": [
+        "pedestrian"
+      ],
+      "tree_demo_01": [
+        "vegetation"
+      ]
+    }
+  },
+  "forbidden": [
+    "medieval_castle",
+    "futuristic_cyberpunk",
+    "modern_glass_tower",
+    "toy_low_poly",
+    "random_ornament",
+    "sterile_plastic"
+  ],
+  "review_modes": [
+    "geometry",
+    "material",
+    "lighting",
+    "context"
+  ],
+  "criteria": {
+    "style": 25,
+    "shape": 20,
+    "materials": 20,
+    "context": 15,
+    "detail_wear": 10,
+    "lighting": 10
+  },
+  "note": "Palette is an artistic target, not a mandatory flat albedo. Scores are expert aids, not an automated beauty verdict."
+}

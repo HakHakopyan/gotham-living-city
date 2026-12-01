@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "concept": "gotham-stylized-noir@1.0.0",
+  "scope": "declared_candidate_library_only",
+  "assets": [
+    {
+      "id": "building.old_01.stylized@0.2.0",
+      "kind": "building",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "building.old_01.stylized@0.2.0",
+        "path": "world-definition/stylized-noir-b.assets.json",
+        "git_blob": "a288cd8af5dc206a191dd05d080b58f80f35d6a9"
+      },
+      "purpose": "Hero commercial building for the fixed street",
+      "placement": "old_01",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R1",
+          "role": "silhouette"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "building.old_01.stylized@0.1.0"
+        ],
+        "reason": "Retain existing massing, improve entrance and facade."
+      },
+      "appearance": {},
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.entrance.authored@0.3.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.storefront.entrance.authored@0.3.0",
+        "path": "world-definition/author-v2.entrance.json",
+        "git_blob": "ca901a8f098abbbc4db27a0dec1d03b396dcaf9a"
+      },
+      "purpose": "Reusable main commercial entrance with readable wear",
+      "placement": "old_01",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.entrance@0.1.0"
+        ],
+        "reason": "Replace primitive form with bevels, profiles and semantic wear."
+      },
+      "appearance": {
+        "path": "world-definition/author-v2.appearance.json",
+        "git_blob": "8c9542bc44c233e795e34e6f9304e676f4b08ccf"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    }
+  ],
+  "note": "No artistic acceptance granted; cached drafts remain reusable for diagnostics. Admission registry does not enumerate every internal primitive."
+}

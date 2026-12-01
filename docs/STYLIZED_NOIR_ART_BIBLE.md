@@ -110,3 +110,6 @@ Versioned draft v0.2.0 in `world-definition/stylized-noir-b.assets.json` preserv
 
 ### Asset Authoring v2 — surface history and real geometry
 [ADR-0038](adr/0038-asset-authoring-v2.md) authorizes bounded new bevel/profile/lathe tools and semantic static wear. One commercial entrance v0.3.0: actual bevel planes, profile header and threshold, revolved handles with mounts, distinct plinth, frame and glass slots. Offline clean/aged PBR maps and mask inspection; optional common noir shader. Actual CI image review pending. Do not equate implementation with artistic acceptance; keep previous whole building v0.2.0 and fixed world unchanged.
+
+### Locked reference hierarchy
+[Concept Lock v1](CONCEPT_LOCK.md) / ADR-0040 is the owner-approved reference selection: R1 primary architecture and wet-night language; R2 wear/snow/depth; R3 twilight color/light only. The art passport registry tracks declared independent candidates. Technical checks cannot replace actual visual review. Existing S01 scope remains fixed.

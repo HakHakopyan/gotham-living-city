@@ -166,6 +166,8 @@ jobs:
           ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/window noir.window.office@0.1.0
           ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/entrance noir.storefront.entrance@0.1.0
           ./gotham grac inspect "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/compare.html "$ref" world-definition/old_01.assets.json building.old_01@1.0.0
+      - name: Verify Concept Lock and asset art passports
+        run: python3 ../tools/integration/validate_art_direction.py
       - name: Verify Go-only asset profile
         shell: bash
         run: |

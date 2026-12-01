@@ -128,3 +128,6 @@ Use versioned geometry recipes and semantic surface slots; use Material Studio o
 
 ### Authoring resource reuse (ADR-0039)
 All new authored resources must be immutable, versioned and reusable at the largest practical useful granularity. For material baking use the verified bake CAS; never bake again for a validated identical recipe. Separate geometry, appearance and runtime state. No silent generated version reuse for different bytes; prepared refs include content digest. Verify parent reuse and texture deduplication before claiming it. Existing GHCR trust and publication rules unchanged.
+
+### Concept Lock (ADR-0040)
+Before creating an independent library asset, consult [Concept Lock](docs/CONCEPT_LOCK.md). Keep the approved reference hierarchy fixed; declare purpose, existing placement, source version, reference role and reuse rationale in the art passport registry. Do not admit unrelated assets or mark visual acceptance from CI. Review actual geometry/material/light/context images and obtain owner approval. Internal reusable primitives follow adaptive granularity. Draft cache reuse is allowed, art-approved admission is separate. No new city scope.
