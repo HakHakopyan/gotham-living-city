@@ -88,9 +88,7 @@ func autoCIRoute(root,base string)(CIRoute,error){
  before,e:=readRouteLock(root,base);if e!=nil{full.Reason="prior lock unavailable";return full,nil}
  after,e:=readRouteLock(root,"");if e!=nil{return full,e}
  if !safeCoreLockChange(before,after,paths){full.Reason="component lock change outside cache-only scope";return full,nil}
- _,assets,e:=loadRegistry(root);if e!=nil{return full,e}
- ids:=make([]string,0,len(assets));for id:=range assets{ids=append(ids,id)};sort.Strings(ids)
- for _,id:=range ids{if _,e=modulePlan(root,assets[id],base);e!=nil{full.Reason="module contract not proven: "+e.Error();return full,nil}}
+ if _,e=modulePlan(root,Asset{},base);e!=nil{full.Reason="module contract not proven: "+e.Error();return full,nil}
  r,_:=profileRoute("asset-build","bounded cache-only diff; current geometry proof required")
  r.Base=base;r.Head=head;r.Changed=paths;return r,nil
 }

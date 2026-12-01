@@ -233,7 +233,7 @@ def check_direction(documents):
         else:
             fields[key] = value
     expected = {"art_direction": "stylized_noir", "camera_contract": "view_independent",
-                "legacy_asset": "regression_only"}
+                "legacy_asset": "retired"}
     if set(fields) != set(expected) | {"active_task"}:
         errors.append("CURRENT_STATE.md: unexpected direction fields")
     for key, value in expected.items():

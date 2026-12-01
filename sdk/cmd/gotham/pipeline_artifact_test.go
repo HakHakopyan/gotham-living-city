@@ -4,7 +4,7 @@ func TestDiagnosticArtifactRoundtrip(t *testing.T){
  root:=t.TempDir();store:=t.TempDir();p:="build/a.bin";f:=filepath.Join(root,p)
  if e:=os.MkdirAll(filepath.Dir(f),0700);e!=nil{t.Fatal(e)}
  if e:=os.WriteFile(f,[]byte("original"),0600);e!=nil{t.Fatal(e)}
- task:=pipelineTask{ID:"hero_blender",Inputs:[]string{"source"},Outputs:[]string{p}}
+ task:=pipelineTask{ID:"fixture_task",ResumeSafe:true,Inputs:[]string{"source"},Outputs:[]string{p}}
  inputs:=map[string]string{"source":strings.Repeat("a",64)}
  key,e:=diagnosticKey(task,inputs,"env1");if e!=nil{t.Fatal(e)}
  other,e:=diagnosticKey(task,inputs,"env2");if e!=nil||other==key{t.Fatal("environment not keyed")}

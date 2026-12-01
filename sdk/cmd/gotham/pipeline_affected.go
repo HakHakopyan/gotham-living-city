@@ -14,19 +14,6 @@ import (
 // input closure. The existing DAG is authoritative for ordering and propagation.
 // This diagnostic must never authorize cached outputs or skip acceptance checks.
 var impactSources = map[string][]string{
- "preflight": {"tools/blender/old_01.baseline.json", "tools/blender/test_architecture.py", "tools/fetch_pbr_assets.py", "tools/materials/studio.py", "tools/materials/validate_catalog.py", "tools/materials/test_studio.py", "tools/materials/test_source_seed.py", "tools/materials/fit_lighting.py", "tools/materials/lighting_policy.json", "tools/materials/test_fit_lighting.py"},
- "materials": {"tools/fetch_pbr_assets.py", "tools/materials/studio.py"},
- "lab_blender": {"tools/blender/build_material_lab.py", "tools/blender/material_adapter.py", "tools/materials/lab_spec.json"},
- "hero_blender": {"tools/blender/build_old_01.py", "tools/blender/grac_bridge.py", "world-definition/old_01.assets.json", "sdk/cmd/gotham/grac/mesh.go", "sdk/cmd/gotham/grac/graph.go", "sdk/worlddefinition/assets.go", "tools/blender/material_adapter.py"},
- "art_validate": {"tools/blender/validate_asset.py", "tools/materials/validate_lab.py"},
- "art_package": {},
- "handoff": {"tools/blender/validate_asset.py", "tools/materials/validate_lab.py"},
- "engine_import": {"project.godot"},
- "engine_tests": {"tests/preview_checks.gd", "city/preview.tscn", "city/preview.gd"},
- "lab_godot": {"tools/visual/capture_material_lab.gd", "tools/materials/lab_spec.json"},
- "lab_compare": {"tools/materials/validate_lab.py"},
- "hero_godot": {"tools/visual/capture_hero.gd"},
- "hero_compare": {"tools/visual/check_frames.py","tools/visual/check_hero_lighting_ab.py","tools/visual/test_hero_lighting_ab.py"},
  "lighting_reference": {"tools/materials/verify_lighting_reference.py", "tools/materials/validate_lab.py"},
  "lighting_import": {"project.godot"},
  "lighting_sweep": {"tools/visual/capture_lighting_sweep.gd", "tools/materials/lab_spec.json"},

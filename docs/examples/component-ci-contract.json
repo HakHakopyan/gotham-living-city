@@ -15,29 +15,13 @@
   ],
   "components": [
     {
-      "id": "architecture",
-      "workflows": [
-        "sdk-checks.yml",
-        "android-preview.yml"
-      ],
-      "tasks": [
-        "preflight",
-        "hero_blender"
-      ]
-    },
-    {
       "id": "materials",
       "workflows": [
         "sdk-checks.yml",
         "android-preview.yml",
         "lighting-studio.yml"
       ],
-      "tasks": [
-        "preflight",
-        "materials",
-        "lab_blender",
-        "hero_blender"
-      ]
+      "tasks": []
     },
     {
       "id": "render",
@@ -46,10 +30,6 @@
         "lighting-studio.yml"
       ],
       "tasks": [
-        "lab_blender",
-        "hero_blender",
-        "lab_godot",
-        "hero_godot",
         "lighting_sweep",
         "lighting_fit",
         "lighting_actual"
@@ -63,10 +43,6 @@
         "lighting-studio.yml"
       ],
       "tasks": [
-        "art_validate",
-        "handoff",
-        "lab_compare",
-        "hero_compare",
         "lighting_reference",
         "lighting_compare"
       ]
@@ -79,10 +55,6 @@
         "lighting-studio.yml"
       ],
       "tasks": [
-        "engine_import",
-        "engine_tests",
-        "lab_godot",
-        "hero_godot",
         "lighting_import",
         "lighting_sweep",
         "lighting_actual"
@@ -96,10 +68,7 @@
         "lighting-studio.yml",
         "component-packages.yml"
       ],
-      "tasks": [
-        "preflight",
-        "art_package"
-      ]
+      "tasks": []
     },
     {
       "id": "world_definition",
@@ -107,9 +76,7 @@
         "sdk-checks.yml",
         "component-packages.yml"
       ],
-      "tasks": [
-        "world_definition"
-      ]
+      "tasks": []
     }
   ],
   "research": {

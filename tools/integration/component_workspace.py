@@ -11,7 +11,6 @@ import tempfile
 from verify_components import ROOT, read_file, require, resolve
 
 CHECKS = {
-    "architecture": ["-m", "unittest", "discover", "-s", "tools/blender", "-p", "test_architecture.py"],
     "materials": ["-m", "unittest", "discover", "-s", "tools/materials", "-p", "test_*.py"],
 }
 

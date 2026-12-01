@@ -25,7 +25,7 @@ func lightingLabTasks(root,manifest string,spec lightingLabJob)([]pipelineTask,e
  if !seen[spec.Catalog]{return nil,fmt.Errorf("lighting catalog must be declared")}
  // Use only the shared laboratory tasks. Reference validation checks the
  // sample GLB, catalog, spec and image hashes against the selected lock.
- old,e:=pipelineTasks(root,"lighting",Asset{});if e!=nil{return nil,e}
+ old,e:=lightingTasks(root);if e!=nil{return nil,e}
  generated:=map[string]bool{}
  for _,t:=range old{if strings.HasPrefix(t.ID,"lighting_"){for _,p:=range t.Outputs{generated[p]=true}}}
  for _,p:=range spec.Inputs{if generated[p]{return nil,fmt.Errorf("lighting input overlaps output %s",p)}}

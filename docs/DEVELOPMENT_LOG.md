@@ -308,3 +308,6 @@ PR #13 / base 2938a6329da112e8b16ac913dd8a5fe803cdec22. Owner rejects repeated i
 ### AD01-R5 — native prepared runtime handoff
 
 The active integration path uses current native prepared candidates and independent Godot byte/import validation. Removed the retired placement from the active layout/catalog/lab; the empty site is intentional. Old CLI execution and producer/release jobs are blocked. Legacy static plans and pinned sources still exist; complete deletion is outstanding, not a supported compatibility requirement. APK release remains blocked. New CI verification pending.
+
+### AD01-R5 — direct retirement
+01.12.2026 / PR #13 / base c13fec955c1be91d4f071c57c2962bc3b02182c6. Removed original rejected model Definition, registry, Blender producer, fixed captures, obsolete artwork/compiled transports and exclusive tests; removed legacy workflow jobs and task compatibility plans. Current native prepared producer, independent Godot handoff, GRAC/CAS, material laboratory and portable lighting/weather remain. Unsupported pre-release task modes intentionally retired per owner instruction; public Go/schema checks retained. No replacement building, release approval or APK. New CI pending.

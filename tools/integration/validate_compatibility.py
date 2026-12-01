@@ -102,17 +102,7 @@ def snapshots(root, plans):
     for path, uid in sorted(owners.items()):
         if path.endswith(".schema.json") or path.endswith("/schema.json"):
             rows["schema:" + path] = {"unit": uid, "shape": schema_shape(read(root, path))}
-    target = plan_target(plans)
-    for mode in MODES:
-        plan = plans[mode]
-        if plan["mode"] != mode or plan["asset"] != target:
-            raise ValueError("invalid task plan " + mode)
-        for t in plan["tasks"]:
-            key = "task:" + mode + ":" + t["id"]
-            if key in rows:
-                raise ValueError("duplicate task " + key)
-            rows[key] = {"unit": "core.sdk", "shape": {
-                k: sorted(set(t.get(k) or [])) for k in ("inputs", "outputs", "dependencies")}}
+    # Rejected pre-release task plans are retired; public Go/schema contracts remain.
     return rows, components, units
 
 
@@ -212,17 +202,7 @@ def old_snapshot(ref, current_target):
         root = Path(tmp)
         with tarfile.open(fileobj=io.BytesIO(git(ROOT, "archive", "--format=tar", ref))) as tar:
             tar.extractall(root, filter="data")
-        env = dict(os.environ, GOTHAM_ROOT=str(root), GOPROXY="off", GOSUMDB="off",
-                   GOTOOLCHAIN="local", GOTHAM_ART_WORKERS="1",
-                   GOTHAM_MATERIAL_SOURCE_SEED="")
-        binary = root / "gotham-compat"
-        subprocess.run(["go", "build", "-trimpath", "-o", str(binary), "./cmd/gotham"],
-                       cwd=root / "sdk", env=env, check=True)
-        target = historical_target(root, current_target)
-        plans = {mode: json.loads(subprocess.check_output(
-            [str(binary), "pipeline", "plan", target, mode], cwd=root, env=env))
-                 for mode in MODES}
-        return snapshots(root, plans)
+        return snapshots(root, {})
 
 
 def validate(policy, previous, plans):
@@ -237,7 +217,7 @@ def validate(policy, previous, plans):
               "head": head, "baselines": refs, "contracts": len(current),
               "changes": [], "errors": [], "semantic_equivalence_proven": False}
     for ref in refs:
-        old, old_c, old_u = old_snapshot(ref, plan_target(plans))
+        old, old_c, old_u = old_snapshot(ref, None)
         for change in compare(old, current):
             result = check_migration(change, policy["migrations"], old_c, new_c, old_u, new_u, ROOT)
             report["changes"].append(dict(change, baseline=ref, status="BLOCKED" if result else "DECLARED_MIGRATION"))
@@ -254,7 +234,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        report = validate(read(ROOT, POLICY), args.previous, load_plans(args.plans))
+        report = validate(read(ROOT, POLICY), args.previous, {})
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError, tarfile.TarError) as exc:
         report = {"schema": 1, "status": "FAIL", "errors": [str(exc)]}
     args.output.parent.mkdir(parents=True, exist_ok=True)

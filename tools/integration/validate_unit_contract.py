@@ -14,7 +14,7 @@ from verify_components import ROOT, read_file, resolve
 
 CONTRACT = "docs/examples/unit-verification.json"
 MODES = ("fast", "art", "engine", "review", "lighting", "definition")
-KINDS = {"go-test", "python-test", "python-validator", "pipeline-validation", "historical-pipeline-contract", "godot-contract"}
+KINDS = {"go-test", "python-test", "python-validator", "pipeline-validation", "godot-contract"}
 STEP = re.compile(r"(?m)^      - name: ([^\n]+)\n")
 PY_DISCOVERY = re.compile(r"-m\s+unittest\s+discover\s+-s\s+(\S+)\s+-p\s+['\"]([^'\"]+)['\"]")
 SOURCE_TEST = re.compile(r"\bfunc\s+Test[A-Z]\w*\s*\(")
@@ -67,7 +67,7 @@ def task_depends(tasks, task, supplier):
 def check_check(root, uid, check, units, owners, plans, workflow_names, asset=None):
     kind = check["kind"]
     expected = {"kind", "workflow", "step", "files"}
-    if kind in ("pipeline-validation", "historical-pipeline-contract"):
+    if kind == "pipeline-validation":
         expected |= {"mode", "verify_task"}
     if kind not in KINDS or set(check) != expected:
         raise ValueError("invalid verification kind/fields")
@@ -83,8 +83,8 @@ def check_check(root, uid, check, units, owners, plans, workflow_names, asset=No
     jobs = list(re.finditer(r"(?m)^  [a-z][a-z0-9-]*:\s*$", prefix))
     header = prefix[jobs[-1].end():].split("    steps:", 1)[0] if jobs else ""
     disabled = "    if: ${{ false }}" in header
-    if (kind == "historical-pipeline-contract") != disabled:
-        raise ValueError("historical checks must be disabled and active checks must not be disabled")
+    if disabled:
+        raise ValueError("active checks must not be disabled")
     for path in files:
         owner = owners.get(path)
         if owner is None or not reaches(units, owner, uid):
@@ -161,16 +161,7 @@ def verify(root, module_plan, plans, contract, lock, units_lock, ci_contract):
     for uid in sorted(set(rows) - set(units)):
         errors.append(f"{uid}: stale verification for unknown unit")
     task_plans = {}
-    targets = {plans[mode].get("asset") for mode in MODES}
-    asset = next(iter(targets)) if len(targets) == 1 else None
-    if not isinstance(asset, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", asset):
-        errors.append("missing/inconsistent explicit task plan target")
-    for mode in MODES:
-        p = plans[mode]
-        tasks = {t["id"]: t for t in p["tasks"]}
-        if p.get("mode") != mode or p.get("asset") != asset or len(tasks) != len(p["tasks"]):
-            errors.append(f"{mode}: invalid Go task plan")
-        task_plans[mode] = tasks
+    asset = None
     if "lighting-lab" in plans:
         p = plans["lighting-lab"]
         tasks = {t["id"]: t for t in p["tasks"]}
@@ -206,7 +197,7 @@ def verify(root, module_plan, plans, contract, lock, units_lock, ci_contract):
             "components": len(resolved["components"]), "units": len(units),
             "checks_validated": check_count, "verification": verified,
             "errors": errors, "test_execution_proven": False,
-            "note": "Validates declarations against actual Go plans and CI step/source references; historical-pipeline-contract entries are disabled migration evidence; actual tests and gates remain mandatory."}
+            "note": "Validates declarations against actual Go plans and CI step/source references; actual tests and gates remain mandatory."}
 
 
 def main():
@@ -219,7 +210,7 @@ def main():
         return json.loads(p.read_text(encoding="utf-8"))
     try:
         report = verify(ROOT, read(args.module_plan),
-                        {mode: read(args.plans / ("pipeline-" + mode + ".json")) for mode in (*MODES, "lighting-lab")},
+                        {mode: read(args.plans / ("pipeline-" + mode + ".json")) for mode in ("lighting-lab",)},
                         load(ROOT, CONTRACT), load(ROOT, "components.lock.json"),
                         load(ROOT, "docs/examples/submodules.lock.json"),
                         load(ROOT, "docs/examples/component-ci-contract.json"))

@@ -2,16 +2,6 @@
   "schema": 1,
   "scope": "production_build_units",
   "units": {
-    "architecture.geometry": [
-      {
-        "kind": "python-test",
-        "workflow": "sdk-checks.yml",
-        "step": "Test architecture modules without Blender",
-        "files": [
-          "tools/blender/test_architecture.py"
-        ]
-      }
-    ],
     "materials.catalog": [
       {
         "kind": "python-validator",
@@ -36,16 +26,6 @@
     ],
     "runtime.project": [
       {
-        "kind": "historical-pipeline-contract",
-        "workflow": "android-preview.yml",
-        "step": "Pipeline Core — engine and visual evidence",
-        "files": [
-          "tests/preview_checks.gd"
-        ],
-        "mode": "engine",
-        "verify_task": "engine_tests"
-      },
-      {
         "kind": "godot-contract",
         "workflow": "android-preview.yml",
         "step": "Check existing preview layout and clock",
@@ -56,26 +36,14 @@
     ],
     "render.lab": [
       {
-        "kind": "historical-pipeline-contract",
-        "workflow": "android-preview.yml",
-        "step": "Pipeline Core — artwork",
+        "kind": "pipeline-validation",
+        "workflow": "lighting-studio.yml",
+        "step": "Pipeline Core — lighting diagnostics",
         "files": [
-          "tools/materials/validate_lab.py"
+          "tools/materials/verify_lighting_reference.py"
         ],
-        "mode": "art",
-        "verify_task": "art_validate"
-      }
-    ],
-    "render.hero": [
-      {
-        "kind": "historical-pipeline-contract",
-        "workflow": "android-preview.yml",
-        "step": "Pipeline Core — artwork",
-        "files": [
-          "tools/blender/validate_asset.py"
-        ],
-        "mode": "art",
-        "verify_task": "art_validate"
+        "mode": "lighting-lab",
+        "verify_task": "lighting_reference"
       }
     ],
     "render.lighting": [
@@ -99,25 +67,6 @@
       }
     ],
     "quality.validators": [
-      {
-        "kind": "python-test",
-        "workflow": "sdk-checks.yml",
-        "step": "Test hero lighting A/B validator",
-        "files": [
-          "tools/visual/test_hero_lighting_ab.py"
-        ]
-      },
-      {
-        "kind": "historical-pipeline-contract",
-        "workflow": "android-preview.yml",
-        "step": "Pipeline Core — artwork",
-        "files": [
-          "tools/blender/validate_asset.py",
-          "tools/materials/validate_lab.py"
-        ],
-        "mode": "art",
-        "verify_task": "art_validate"
-      },
       {
         "kind": "godot-contract",
         "workflow": "android-preview.yml",

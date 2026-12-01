@@ -71,21 +71,21 @@ class WorkspaceTests(unittest.TestCase):
             verify_snapshot(self.workspace, result["sha256"])
 
     def test_real_test_process_fails_on_hidden_import(self):
-        rel = "tools/blender/test_architecture.py"
+        rel = "tools/materials/test_fixture.py"
         path = self.root / rel
         path.write_text("import unittest\nimport hidden_dependency\nclass Test(unittest.TestCase):\n def test_ok(self): pass\n")
         (path.parent / "hidden_dependency.py").write_text("# intentionally not pinned")
-        self.report["components"][0]["sha256"][rel] = digest(path.read_bytes())
+        self.report["components"][1]["sha256"][rel] = digest(path.read_bytes())
         with self.assertRaises(__import__("subprocess").CalledProcessError):
-            probe(self.root, self.report, "architecture")
+            probe(self.root, self.report, "materials")
 
     def test_actual_test_process_succeeds(self):
-        rel = "tools/blender/test_architecture.py"
+        rel = "tools/materials/test_fixture.py"
         path = self.root / rel
-        path.write_text("import unittest\nimport architecture\nclass Test(unittest.TestCase):\n def test_ok(self): self.assertIsNotNone(architecture)\n")
-        self.report["components"][0]["sha256"][rel] = digest(path.read_bytes())
+        path.write_text("import unittest\nimport studio\nclass Test(unittest.TestCase):\n def test_ok(self): self.assertIsNotNone(studio)\n")
+        self.report["components"][1]["sha256"][rel] = digest(path.read_bytes())
         with patch.dict("os.environ", {"PYTHONPATH": str(path.parent)}):
-            result = probe(self.root, self.report, "architecture")
+            result = probe(self.root, self.report, "materials")
         self.assertEqual(result["status"], "SOURCE_TEST_PASS")
 
 

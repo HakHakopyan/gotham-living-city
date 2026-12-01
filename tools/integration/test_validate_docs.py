@@ -119,7 +119,7 @@ class DirectionTests(unittest.TestCase):
     def setUp(self):
         self.docs = {
             "AGENTS.md": "# Agent instructions\n[Direction](docs/PRODUCT_DIRECTION.md) [Task](docs/CURRENT_STATE.md)\n## Build troubleshooting",
-            "docs/CURRENT_STATE.md": "<!-- active-direction:start -->\nart_direction: stylized_noir\ncamera_contract: view_independent\nlegacy_asset: regression_only\nactive_task: AD01\n<!-- active-direction:end -->",
+            "docs/CURRENT_STATE.md": "<!-- active-direction:start -->\nart_direction: stylized_noir\ncamera_contract: view_independent\nlegacy_asset: retired\nactive_task: AD01\n<!-- active-direction:end -->",
         }
 
     def test_active_direction(self):
@@ -130,7 +130,7 @@ class DirectionTests(unittest.TestCase):
     def test_reject_drift(self):
         original = self.docs["docs/CURRENT_STATE.md"]
         for before, after in (("stylized_noir", "photorealism"), ("view_independent", "fixed_camera"),
-                              ("regression_only", "active_art"), ("AD01", "old_01"),
+                              ("retired", "active_art"), ("AD01", "old_01"),
                               ("active_task: AD01", "active_task: AD01\nactive_task: AD02")):
             with self.subTest(after=after):
                 self.docs["docs/CURRENT_STATE.md"] = original.replace(before, after)

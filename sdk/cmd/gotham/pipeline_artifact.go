@@ -28,7 +28,7 @@ func diagnosticKey(t pipelineTask, inputs map[string]string, environment string)
  if err!=nil{return "",err};h:=sha256.Sum256(b);return hex.EncodeToString(h[:]),nil
 }
 func diagnosticEligible(t pipelineTask)bool{
- return (t.ID=="lab_blender"||t.ID=="hero_blender")&&t.ParallelGroup==""&&os.Getenv("GOTHAM_ART_WORKERS")=="1"
+ return t.ResumeSafe&&t.ParallelGroup==""&&len(t.Outputs)>0
 }
 func artifactDirectory(store,key string)(string,error){
  if !artifactHex.MatchString(key){return "",fmt.Errorf("invalid artifact key")}

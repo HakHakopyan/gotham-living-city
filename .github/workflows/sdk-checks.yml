@@ -69,8 +69,6 @@ jobs:
           path: build/import-boundary-validation.json
           if-no-files-found: warn
           retention-days: 14
-      - name: Test architecture modules without Blender
-        run: python3 -m unittest discover -s ../tools/blender -p 'test_*.py'
       - name: Test material catalog and calibration
         run: |
           python3 -m venv "$RUNNER_TEMP/material-test-venv"
@@ -87,9 +85,6 @@ jobs:
           cp ../tools/fetch_pbr_assets.py "$isolated/tools/"
           test ! -e "$isolated/assets" && test ! -e "$isolated/world-definition"
           (cd "$isolated" && "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s tools/materials -p 'test_*.py')
-      - name: Test hero lighting A/B validator
-        run: |
-          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_hero_lighting_ab.py'
       - name: Verify isolated component source workspaces
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/integration/component_workspace.py --output ../build/component-source-probe.json
@@ -102,34 +97,18 @@ jobs:
         run: go test -count=1 -race ./...
       - name: Static checks
         run: go vet ./...
-      - name: Check historical plan compatibility and current layout
+      - name: Build current SDK and verify module contracts
         run: |
           set -eu
           go build -trimpath -o gotham ./cmd/gotham
-          ./gotham check
-          ./gotham stage
-          ./gotham plan old_01 full > plan.json
           ./gotham apk-name 61 2
           base="$(git rev-parse --verify HEAD^1)"
           if [[ "${{ github.event_name }}" == pull_request ]]; then
             head="${{ github.event.pull_request.head.sha }}"
-            base_unit="$(git rev-parse "$head^1")"
-          else
-            base_unit="$base"
+            base="$(git rev-parse "$head^1")"
           fi
-          ./gotham pipeline modules old_01 fast "$base_unit" > ../build/submodule-plan.json
-          for mode in fast art engine review lighting definition; do
-            ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
-            ./gotham pipeline affected old_01 "$mode" "$base" > "affected-$mode.json"
-            python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["schema"]==1 and p["scope"]=="diagnostic_only" and p["full_clean_required"] is True and p["execution_authorized"] is False and p["full_plan"] and p["component_impact"]["contract_valid"] is True and p["component_impact"]["recommendation"]=="FULL" and p["component_impact"]["full_workflows"]' "affected-$mode.json"
-          done
+          ./gotham pipeline modules "$base" > ../build/submodule-plan.json
           python3 ../tools/integration/verify_world_definition.py > ../build/current-layout-validation.json
-          for mode in fast art engine review lighting definition; do
-            if ./gotham pipeline run old_01 "$mode" > "$RUNNER_TEMP/retired-$mode.log" 2>&1; then
-              echo "Retired pipeline must not execute"; exit 1
-            fi
-            grep -q 'retired adapter execution blocked' "$RUNNER_TEMP/retired-$mode.log"
-          done
       - name: Resolve multi-city district fixture without rendering
         run: |
           set -euo pipefail
@@ -312,9 +291,7 @@ jobs:
         with:
           name: gotham-sdk-plan-${{ matrix.os }}
           path: |
-            sdk/plan.json
             sdk/pipeline-*.json
-            sdk/affected-*.json
             build/component-source-probe.json
             build/component-build-keys.json
             build/submodule-plan.json

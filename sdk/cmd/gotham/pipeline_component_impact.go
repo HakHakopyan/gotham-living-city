@@ -4,8 +4,6 @@ package main
 // executor, cache key, or authorization to skip any workflow.
 import (
  "fmt"
- "os"
- "path/filepath"
  "regexp"
  "sort"
  "strings"
@@ -151,31 +149,4 @@ func ciBuildImpact(lock ciLock,c ciContract,workflows map[string]bool,plans map[
  sort.Strings(r.UnknownPaths);sort.Strings(r.SharedPaths)
  r.ContractValid=true
  return r,nil
-}
-func componentImpact(root string,a Asset,profile string,changed []string) ciComponentImpact {
- r:=emptyCIImpact()
- // Enumerate the actual workflow files; a newly added workflow invalidates an
- // outdated contract instead of silently vanishing from the full inventory.
- dir:=filepath.Join(root,".github/workflows")
- entries,err:=os.ReadDir(dir);if err!=nil{r.Error=err.Error();return r}
- workflows:=map[string]bool{}
- for _,e:=range entries{
-  if strings.HasSuffix(e.Name(),".yml")||strings.HasSuffix(e.Name(),".yaml"){
-   if _,err:=inside(root,".github/workflows/"+e.Name());err!=nil{r.Error=err.Error();return r}
-   workflows[e.Name()]=true
-  }
- }
- r.FullWorkflows=ciSortedKeys(workflows)
- var lock ciLock;var c ciContract
- if err:=readJSON(filepath.Join(root,"components.lock.json"),&lock);err!=nil{r.Error=err.Error();return r}
- if err:=readJSON(filepath.Join(root,"docs/examples/component-ci-contract.json"),&c);err!=nil{r.Error=err.Error();return r}
- plans:=map[string][]pipelineTask{}
- for _,mode:=range []string{"fast","art","engine","review","lighting","definition"}{
-  ts,err:=pipelineTasks(root,mode,a);if err!=nil{r.Error=err.Error();return r}
-  ts,err=sortTasks(ts);if err!=nil{r.Error=err.Error();return r}
-  plans[mode]=ts
- }
- r,err=ciBuildImpact(lock,c,workflows,plans,profile,changed)
- if err!=nil{r.ContractValid=false;r.Error=err.Error()}
- return r
 }

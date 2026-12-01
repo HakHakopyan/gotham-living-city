@@ -212,3 +212,6 @@ AF05 [46628850726](https://github.com/HakHakopyan/gotham-living-city/actions/run
 ### 2026-12-01 — Retired prepared package dependency
 
 Run 46655406433 / job 142670573443 at 2938a6329da112e8b16ac913dd8a5fe803cdec22: `BLOCKED_ASSET old_01 prepared package key=ecc1c54fdf6fa338d391b13a49704a2a5dce1179b607fa06d3565bbfefc40fd5; explicit offline producer required`. Five other workflows passed. ADR-0055 replaces the dependency with a native producer and same-run independent Godot consumer; no regeneration of the retired building. Verification pending.
+
+### 01.12.2026 — retired integration cleanup
+[SDK run 46660818085](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46660818085): `pipeline_cli.go:21:21: undefined: os`. Removed obsolete CLI branch and retained explicit job/lighting/module commands with correct imports. Other compile-dependent workflows failed on the same candidate; verify fresh run. The old package route failure [46655406433](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46655406433) is addressed by deleting its producer/consumer contracts, not rebuilding rejected art. Verification pending.

@@ -31,3 +31,5 @@ The generic engine is tested on independent fixtures and receives all object ref
 
 ## Owner clarification — direct delivery (01.12.2026)
 The [mandatory execution rule](../AGENTS.md) supersedes indefinite preservation of rejected pre-release implementations and obsolete compatibility checks. Deliver the requested outcome in coherent large increments, omit intermediate work that does not directly contribute, and remove rejected content and its exclusive dependencies instead of maintaining transitional adapters. Keep reusable components, Git history, actual supported consumers and current safety/art/device/release gates. Return to art after the direct retirement work; no new infrastructure project.
+
+The rejected pre-release producer, its registry and original model are now deleted from the active tree, not maintained for compatibility. Historical records refer to Git history. Active integration uses native candidate resources with independent Godot validation; no APK/release authority until current acceptance. Use actual current CLI and CI contracts, not historical task examples.

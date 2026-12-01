@@ -3,11 +3,6 @@
   "production_lock": "components.lock.json",
   "entries": [
     {
-      "id": "architecture",
-      "status": "production_snapshot",
-      "owner": "architecture"
-    },
-    {
       "id": "materials",
       "status": "production_snapshot",
       "owner": "materials"

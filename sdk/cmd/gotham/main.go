@@ -205,18 +205,13 @@ func executeEnv(root string,env []string,argv ...string)error{
  return nil
 }
 func executable(env, fallback string)string{if v:=os.Getenv(env);v!=""{return v};return fallback}
-// Compatibility entry point: use the single orchestrator, not a second runner.
-func runAsset(root string,a Asset,mode string)error{
- if mode=="full"{return errors.New("full deployment requires CI and human gates; use pipeline run old_01 review for technical evidence")}
- return pipelineCLI(root,[]string{"run",a.ID,mode})
-}
 func rootDir()(string,error){
  if r:=os.Getenv("GOTHAM_ROOT");r!=""{return filepath.Abs(r)}
  wd,err:=os.Getwd();if err!=nil{return "",err}
  for {if _,err:=os.Stat(filepath.Join(wd,"sdk/go.mod"));err==nil{return wd,nil};p:=filepath.Dir(wd);if p==wd{return "",errors.New("repository root not found")};wd=p}
 }
 func cli(args []string)error{
- if len(args)==0{return errors.New("usage: gotham pipeline | check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
+ if len(args)==0{return errors.New("usage: gotham pipeline | city | grac | prepared | ci | apk-name RUN ATTEMPT")}
  root,err:=rootDir();if err!=nil{return err}
  if args[0]=="pipeline"{return pipelineCLI(root,args[1:])}
  if args[0]=="grac"{if len(args)>1&&args[1]=="preview"{return gracPreview(root,args[1:])};if len(args)>1&&args[1]=="inspect"{return gracInspect(root,args[1:])};return gracCLI(root,args[1:])}
@@ -229,19 +224,6 @@ func cli(args []string)error{
  if args[0]=="ci"{return ciProfileCLI(root,args[1:])}
  if args[0]=="review-verify"&&len(args)==4{if err:=verifyReview(args[1],args[2],args[3]);err!=nil{return err};fmt.Println("12 frame hashes, PNGs and basic variation verified; art approval still required");return nil}
  if args[0]=="apk-name"&&len(args)==3{n,err:=apkName(root,args[1],args[2]);if err==nil{fmt.Println(n)};return err}
- r,m,err:=loadRegistry(root);if err!=nil{return err}
- switch args[0]{
- case "check","stage":
-  if len(args)!=1{return errors.New("unexpected arguments")}
-  if args[0]=="check"{fmt.Printf("registry valid: %d assets; current stage %s\n",len(m),r.Stage)}else{for _,a:=range r.Assets{fmt.Printf("%s %s %s (registry declaration, not acceptance)\n",r.Stage,a.ID,a.State)}}
- case "verify-budget":
-  if len(args)!=2{return errors.New("expected asset ID")};a,ok:=m[args[1]];if !ok{return errors.New("unknown asset")};return verifyBudget(root,a)
- case "plan","run":
-  if len(args)!=3{return errors.New("expected ID MODE")}
-  p,err:=plan(root,r,m,args[1],args[2]);if err!=nil{return err}
-  if args[0]=="plan"{e:=json.NewEncoder(os.Stdout);e.SetIndent("","  ");return e.Encode(p)}
-  return runAsset(root,m[args[1]],args[2])
- default:return errors.New("unknown command")
- };return nil
+ return errors.New("unknown command; select an explicit job or resource contract")
 }
 func main(){if err:=cli(os.Args[1:]);err!=nil{fmt.Fprintln(os.Stderr,"gotham:",err);os.Exit(1)}}

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ID = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
-REQUIRED = {"architecture", "materials", "render", "quality", "core", "runtime", "world_definition"}
+REQUIRED = {"materials", "render", "quality", "core", "runtime", "world_definition"}
 
 def require(ok, message):
     if not ok:
@@ -73,7 +73,7 @@ def resolve(root, lock):
         for p in (root/folder).rglob("*"):
             if p.is_file() and p.suffix in (".py",".go",".gd",".gdshader",".tscn",".json"):
                 tracked.add(p.relative_to(root).as_posix())
-    tracked.update(("tools/fetch_pbr_assets.py","sdk/go.mod","sdk/registry.json","assets/materials/catalog.json","project.godot","export_presets.cfg","assets/app_icon.svg"))
+    tracked.update(("tools/fetch_pbr_assets.py","sdk/go.mod","assets/materials/catalog.json","project.godot","export_presets.cfg","assets/app_icon.svg"))
     require(tracked==set(owners), f"Unowned or unexpected component files: {sorted(tracked^set(owners))}")
     report=[]
     for mid in order:

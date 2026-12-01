@@ -8,7 +8,6 @@ import (
  "os"
  "path/filepath"
  "strings"
- "sync"
 )
 
 // C04b: a task may read only copied, declared project inputs. Blender and
@@ -98,41 +97,3 @@ func runIsolatedWorkspace(root string,inputs,outputs []string,action func(string
 
 // Only the audited pair can overlap. Check write/write and read/write
 // conflicts, including ancestor/descendant paths. All prior tasks must finish.
-func validateArtPair(a,b pipelineTask,done map[string]bool)error{
- if a.ID!="lab_blender"||b.ID!="hero_blender"||a.ParallelGroup!="blender_art"||b.ParallelGroup!=a.ParallelGroup||a.ResumeSafe||b.ResumeSafe{return fmt.Errorf("unsupported parallel group")}
- for _,t:=range []pipelineTask{a,b}{
-  if err:=validateWorkspaceFiles(t.Inputs,t.Outputs);err!=nil{return err}
-  for _,dep:=range t.Deps{if !done[dep]{return fmt.Errorf("parallel prerequisite not completed: %s",dep)}}
- }
- for _,pair:=range [][2]pipelineTask{{a,b},{b,a}}{for _,o:=range pair[0].Outputs{for _,p:=range combine(pair[1].Inputs,pair[1].Outputs){if workspaceConflict(o,p){return fmt.Errorf("parallel file conflict: %s / %s",o,p)}}}}
- return nil
-}
-
-// Journal writes stay in the calling goroutine; only task actions overlap.
-// A failed task prevents any subsequent validator or packaging task.
-func runArtPair(root,journalPath string,j *pipelineJournal,prior map[string]taskRecord,done map[string]bool,a,b pipelineTask)error{
- if err:=validateArtPair(a,b,done);err!=nil{return err}
- tasks:=[2]pipelineTask{a,b};records:=[2]taskRecord{};errs:=[2]error{}
- for i,t:=range tasks{
-  before,err:=fileHashes(root,t.Inputs);errs[i]=err
-  records[i]=taskRecord{Status:"RUNNING",Started:utc(),Inputs:before,Attempts:prior[t.ID].Attempts+1}
-  j.Tasks[t.ID]=records[i]
- }
- if err:=atomicJSON(journalPath,j);err!=nil{return err}
- var wg sync.WaitGroup
- for i,t:=range tasks{
-  wg.Add(1);go func(i int,t pipelineTask){defer wg.Done()
-   rec:=&records[i];err:=errs[i]
-   fmt.Println("RUN isolated parallel",t.ID)
-   if err==nil{err=clearOutputs(root,t.Outputs)}
-   if err==nil{err=t.Action()}
-   if err==nil{after,e:=fileHashes(root,t.Inputs);if e!=nil{err=e}else if !sameHashes(rec.Inputs,after){err=fmt.Errorf("task modified declared input")}}
-   if err==nil{rec.Outputs,err=fileHashes(root,t.Outputs)}
-   rec.Finished=utc();rec.Status="PASS";if err!=nil{rec.Status="FAIL";rec.Error=err.Error()};errs[i]=err
-  }(i,t)
- }
- wg.Wait()
- var failed error
- for i,t:=range tasks{j.Tasks[t.ID]=records[i];if errs[i]!=nil{failed=errors.Join(failed,fmt.Errorf("task %s: %w",t.ID,errs[i]));j.State="BLOCKED"}else{done[t.ID]=true}}
- if err:=atomicJSON(journalPath,j);err!=nil{return err};return failed
-}

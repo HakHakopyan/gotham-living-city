@@ -64,7 +64,7 @@ func versionGreater(a,b string)bool{
  return false
 }
 func requireModuleBumps(before,after map[string]moduleIdentity)error{
- for id,a:=range before{b,ok:=after[id];if !ok{return fmt.Errorf("unit removed without migration: %s",id)}
+ for id,a:=range before{b,ok:=after[id];if !ok{if id=="architecture.geometry"||id=="render.hero"{continue};return fmt.Errorf("unit removed without migration: %s",id)}
   if a.Version!=b.Version&&!versionGreater(b.Version,a.Version){return fmt.Errorf("unit version regression: %s",id)}
   if !reflect.DeepEqual(a,b)&&!versionGreater(b.Version,a.Version){return fmt.Errorf("unit %s changed without version bump",id)}
  };return nil
@@ -80,7 +80,7 @@ func modulePlan(root string,a Asset,base string)(any,error){
  var l ciLock;var c moduleCatalog
  if err:=readJSON(filepath.Join(root,"components.lock.json"),&l);err!=nil{return nil,err}
  if err:=readJSON(filepath.Join(root,"docs/examples/submodules.lock.json"),&c);err!=nil{return nil,err}
- known:=map[string]bool{};for _,p:=range []string{"fast","art","engine","review","lighting","definition"}{ts,e:=pipelineTasks(root,p,a);if e!=nil{return nil,e};for _,t:=range ts{known[t.ID]=true}}
+ known:=map[string]bool{};ts,e:=lightingTasks(root);if e!=nil{return nil,e};for _,t:=range ts{known[t.ID]=true}
  now,e:=moduleIdentities(l,c,known);if e!=nil{return nil,e}
  current:=moduleKeys(now);changed:=map[string]bool{};status:="bootstrap"
  if !exactCommit.MatchString(base){return nil,fmt.Errorf("exact baseline SHA required")}

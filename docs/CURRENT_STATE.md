@@ -25,7 +25,7 @@ EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c2
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
-legacy_asset: regression_only
+legacy_asset: retired
 active_task: AD01
 <!-- active-direction:end -->
 
@@ -68,3 +68,6 @@ Prior 7de492f: all six workflows PASS including SDK content-free and Weather; do
 ### ADR-0055 — Native prepared runtime handoff
 
 The active integration path uses current native prepared candidates and independent Godot byte/import validation. The retired placement is removed from active layout/catalog/lab; the empty site is intentional. Old CLI executions and producer/release jobs are blocked. Legacy static plans and pinned sources remain migration debt, not current content. APK release remains blocked. New CI verification pending.
+
+### AD01-R5 — direct retirement
+01.12.2026 / PR #13 / base c13fec955c1be91d4f071c57c2962bc3b02182c6. Removed original rejected model Definition, registry, Blender producer, fixed captures, obsolete artwork/compiled transports and exclusive tests; removed legacy workflow jobs and task compatibility plans. Current native prepared producer, independent Godot handoff, GRAC/CAS, material laboratory and portable lighting/weather remain. Unsupported pre-release task modes intentionally retired per owner instruction; public Go/schema checks retained. No replacement building, release approval or APK. New CI pending.

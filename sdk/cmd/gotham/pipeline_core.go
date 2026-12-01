@@ -108,10 +108,7 @@ func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)
  return runPipelineDiagnostic(root,asset,mode,source,tasks,resume,"","")
 }
 func runPipelineDiagnostic(root,asset,mode,source string,tasks []pipelineTask,resume bool,store,environment string)error{
- return runPipelineWithAssetTasks(root,asset,mode,source,tasks,resume,store,environment,false)
-}
-func runPipelineWithAssetTasks(root,asset,mode,source string,tasks []pipelineTask,resume bool,store,environment string,assetTasks bool)error{
- if assetTasks&&(resume||store!=""||mode!="art-assets"){return fmt.Errorf("invalid asset diagnostic mode")}
+
  ordered,err:=sortTasks(tasks);if err!=nil{return err}
  dir,err:=outputPath(root,"build/pipeline");if err!=nil{return err};if err=os.MkdirAll(dir,0755);err!=nil{return err}
  lock:=filepath.Join(dir,"active.lock")
@@ -130,12 +127,7 @@ func runPipelineWithAssetTasks(root,asset,mode,source string,tasks []pipelineTas
  completed:=map[string]bool{}
  for i:=0;i<len(ordered);i++{
   t:=ordered[i]
-  if t.ParallelGroup!=""{
-   var batchErr error
-   if i+1>=len(ordered){batchErr=fmt.Errorf("missing parallel partner for %s",t.ID)}else{batchErr=runArtPair(root,path,&journal,prior,completed,t,ordered[i+1])}
-   if batchErr!=nil{journal.State="BLOCKED";if _,ok:=journal.Tasks[t.ID];!ok{journal.Tasks[t.ID]=taskRecord{Status:"FAIL",Finished:utc(),Error:batchErr.Error(),Attempts:prior[t.ID].Attempts+1}};return errors.Join(batchErr,atomicJSON(path,journal))}
-   i++;continue
-  }
+  if t.ParallelGroup!=""{return fmt.Errorf("unsupported task parallel group; use the bounded resource scheduler")}
   for _,dep:=range t.Deps{if !completed[dep]{return fmt.Errorf("dependency not completed %s",dep)}}
   before,err:=fileHashes(root,t.Inputs)
   prev:=prior[t.ID]
@@ -156,11 +148,8 @@ func runPipelineWithAssetTasks(root,asset,mode,source string,tasks []pipelineTas
    if err==nil{hit,err=restoreDiagnostic(root,store,key,t.Outputs)}
    if err!=nil{fmt.Println("Diagnostic cache unavailable; rebuild",t.ID,err);err=clearOutputs(root,t.Outputs);key=""}
   }
-  assetHit:=false
-  if err==nil&&assetTasks&&assetTaskEligible(t){assetHit,err=restoreAssetTask(root,t,before)}
-  if err==nil&&!hit&&!assetHit{err=t.Action()}
+  if err==nil&&!hit{err=t.Action()}
   if hit{fmt.Println("DIAGNOSTIC_REUSE",t.ID,key)}
-  if assetHit{fmt.Println("ASSET_REUSED_VERIFIED",t.ID)}
   if err==nil{
    after,e:=fileHashes(root,t.Inputs)
    if e!=nil{err=e}else if !sameHashes(before,after){err=errors.New("task modified declared input")}
@@ -168,13 +157,13 @@ func runPipelineWithAssetTasks(root,asset,mode,source string,tasks []pipelineTas
   if err==nil{rec.Outputs,err=fileHashes(root,t.Outputs)}
   if err==nil&&key!=""&&!hit{if e:=saveDiagnostic(root,store,key,t.Outputs);e!=nil{fmt.Println("Diagnostic cache save failed",e)}}
   rec.Finished=utc()
-  if err!=nil{rec.Status="FAIL";rec.Error=err.Error();journal.State="BLOCKED"}else{rec.Status="PASS";if assetHit{rec.Status="REUSED_VERIFIED"};completed[t.ID]=true}
+  if err!=nil{rec.Status="FAIL";rec.Error=err.Error();journal.State="BLOCKED"}else{rec.Status="PASS";completed[t.ID]=true}
   journal.Tasks[t.ID]=rec
   if e:=atomicJSON(path,journal);e!=nil{return e}
   if err!=nil{return fmt.Errorf("task %s: %w",t.ID,err)}
  }
  journal.State="TECHNICAL_PASS"
- if store!=""||assetTasks{journal.State="DIAGNOSTIC_PASS"}
+ if store!=""{journal.State="DIAGNOSTIC_PASS"}
  journal.Review="AWAITING_VISUAL_AND_REPEAT_VALIDATION"
  return atomicJSON(path,journal)
 }
