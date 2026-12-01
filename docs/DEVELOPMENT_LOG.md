@@ -252,3 +252,6 @@ PR #13 / base f9f6e43ade2d89dc46effe38ec4e1b91f0b40488. Used actual verified Lin
 
 ### Asset Pipeline Performance — bounded first implementation
 01.12.2026 / PR #13 / base fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd. Owner approved bottleneck optimization and suggested moving Python computation to Go. All five base workflows PASS. Actual #246 author 71 s, window/context 21 s, capture 51 s; #244/#245 47/11 s author (different runner/cache, not controlled benchmark). ADR-0041: restore prefix transport for raw/bake/prepared CAS, bounded two-process resource batch, requested material variants and timing, manual draft/material modes, Go hot pixel kernel with native-vs-Python actual window benchmark (clean/aged, worker equality and decoded differences). No automatic promotion, no runtime or art changes. Existing Python producer retained, GHCR durable publication/shared atlases/family generation not completed. CI pending.
+
+### Author performance — initial CI correction
+01.12.2026 / base f55fcf8c5f299d5a55941b2f27476f433442377f. First native A/B unavailable: Godot #248 failed before jobs; probable job-env runner context error. SDK #131 failed isolated workspace due test subprocess pycache. Move env to the step, pass -B explicitly in test. No algorithm, contract or acceptance changes. Verification pending; no claim of Go parity or speedup.

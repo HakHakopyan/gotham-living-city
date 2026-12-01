@@ -18,11 +18,11 @@
     },
     {
       "id": "materials",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
+        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
       },
       "dependencies": {},
       "files": {
@@ -35,23 +35,23 @@
         "tools/materials/validate_catalog.py": "b8fd8bba1fe4ac8626d3f32fdd9f7272cffbb1bf",
         "tools/materials/test_source_seed.py": "1d6fbb702e976eec7633a685f901dbe4d5cc8c61",
         "tools/materials/bake_author_weathering.py": "8e1df15749934a1882b61ae21ae10ad7d62ece5f",
-        "tools/materials/test_author_weathering.py": "cf60245e59811174682e17ef4d7918daf067d90f",
+        "tools/materials/test_author_weathering.py": "d63108b8a0ff7432709e19552c319a0706474a02",
         "tools/materials/author_bake_cache.py": "894a1a13fbec278d09cce0dc4cecd838180d739a",
         "tools/materials/benchmark_author_atlas.py": "26d4b1a06401bda52d586e64d91b610828aefccd"
       }
     },
     {
       "id": "render",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
+        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
       },
       "dependencies": {
         "architecture": "0.1.1",
-        "materials": "0.1.5",
-        "runtime": "0.1.9",
+        "materials": "0.1.6",
+        "runtime": "0.1.10",
         "world_definition": "0.1.8"
       },
       "files": {
@@ -75,16 +75,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
+        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
       },
       "dependencies": {
-        "materials": "0.1.5",
-        "render": "0.1.15",
-        "runtime": "0.1.9"
+        "materials": "0.1.6",
+        "render": "0.1.16",
+        "runtime": "0.1.10"
       },
       "files": {
         "tests/preview_checks.gd": "b79d8f4d270a83b5f38aa877e32ef59156d15b6b",
@@ -98,18 +98,18 @@
     },
     {
       "id": "core",
-      "version": "0.1.35",
+      "version": "0.1.36",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
+        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
       },
       "dependencies": {
         "architecture": "0.1.1",
-        "materials": "0.1.5",
-        "render": "0.1.15",
-        "quality": "0.1.13",
-        "runtime": "0.1.9",
+        "materials": "0.1.6",
+        "render": "0.1.16",
+        "quality": "0.1.14",
+        "runtime": "0.1.10",
         "world_definition": "0.1.8"
       },
       "files": {
@@ -163,14 +163,14 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
+        "base_commit": "f55fcf8c5f299d5a55941b2f27476f433442377f"
       },
       "dependencies": {
-        "materials": "0.1.5",
+        "materials": "0.1.6",
         "architecture": "0.1.1",
         "world_definition": "0.1.8"
       },

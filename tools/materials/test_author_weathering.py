@@ -88,7 +88,7 @@ class AuthorWeatheringTest(unittest.TestCase):
             script=Path(__file__).with_name("bake_author_weathering.py")
             env=dict(os.environ,GOTHAM_AUTHOR_BAKE_CAS=str(root/"cache"))
             def run(name,options):
-                subprocess.run([sys.executable,str(script),str(mesh),str(appearance),str(root/name),*options],env=env,check=True)
+                subprocess.run([sys.executable,"-B",str(script),str(mesh),str(appearance),str(root/name),*options],env=env,check=True)
                 return json.loads((root/name/"receipt.json").read_text())
             single=run("single",["--variant","aged","--no-review"])
             self.assertEqual(set(single["variants"]),{"aged"})

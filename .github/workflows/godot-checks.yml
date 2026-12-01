@@ -449,8 +449,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && (inputs.author_mode == 'draft' || inputs.author_mode == 'material')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
     steps:
       - uses: actions/checkout@v4
         with:
@@ -483,6 +481,8 @@ jobs:
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.0
       - name: Material only — bake requested aged resources, no render
         if: inputs.author_mode == 'material'
+        env:
+          GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
         shell: bash
         run: |
           set -euo pipefail
