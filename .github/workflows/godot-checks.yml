@@ -50,7 +50,7 @@ jobs:
     needs: profile-plan
     if: needs.profile-plan.outputs.profile != 'asset-build'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       GODOT_VERSION: 4.5.1-stable
     steps:
@@ -81,3 +81,98 @@ jobs:
           set -euo pipefail
           godot --headless --path . --quit-after 120 2>&1 | tee "$RUNNER_TEMP/preview.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/preview.log"; then exit 1; fi
+
+      # Explicit, temporary SN01B diagnostic: no Blender, prepared legacy asset or APK.
+      - uses: actions/setup-go@v5
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/sn01b-request.json') != '' }}
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: SN01B exact GRAC source preview
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/sn01b-request.json') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/sn01b/inputs
+          (cd sdk && go build -trimpath -o ../build/sn01b/gotham ./cmd/gotham)
+          catalog=world-definition/stylized-noir-b.assets.json
+          build/sn01b/gotham grac preview "$catalog" "$RUNNER_TEMP/sn01b-cas" build/sn01b/preview building.old_01.stylized@0.2.0
+          build/sn01b/gotham grac build "$catalog" "$RUNNER_TEMP/sn01b-cas" "$RUNNER_TEMP/sn01b-mesh" > build/sn01b/inputs/build.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/sn01b-mesh/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          cp "${meshes[0]}" build/sn01b/inputs/mesh.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("build/sn01b")
+          meta=json.loads((p/"preview/preview.json").read_text())
+          req=json.loads(pathlib.Path("docs/examples/sn01b-request.json").read_text())
+          assert meta["mesh_sha256"]==req["mesh_sha256"]==hashlib.sha256((p/"inputs/mesh.json").read_bytes()).hexdigest()
+          assert meta["size_m"]==[23,25,29] and meta["faces"]==14502 and meta["vertices"]==19336
+          PY
+      - name: SN01B actual Godot Mobile material and light comparison
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/sn01b-request.json') != '' }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/sn01b-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          timeout 540 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_stylized_noir.gd 2>&1 | tee "$RUNNER_TEMP/sn01b.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/sn01b.log"; then exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/sn01b-venv"
+          "$RUNNER_TEMP/sn01b-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
+          "$RUNNER_TEMP/sn01b-venv/bin/python" - <<'PY'
+          import hashlib,json,pathlib
+          from PIL import Image,ImageChops,ImageStat,ImageDraw
+          root=pathlib.Path("build/sn01b")
+          p=root/"frames"
+          m=json.loads((p/"metadata.json").read_text())
+          assert m["renderer"]=="mobile"
+          modes=("pbr","surface","noir")
+          profiles=("neutral","dusk")
+          views=("overview","entry")
+          expected={f"{a}_{b}_{c}.png" for a in profiles for b in modes for c in views}
+          assert set(m["frames"])==expected
+          for name,digest in m["frames"].items():
+              f=p/name
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==digest
+              with Image.open(f) as im:
+                  assert im.size==(1024,640)
+                  assert max(ImageStat.Stat(im.convert("RGB")).stddev)>4
+          report={"scope":"sn01b_diagnostic","mesh_sha256":m["mesh_sha256"],"renderer":m["renderer"],"mean_rgb_delta":{}}
+          for profile in profiles:
+              for view in views:
+                  for a,b in (("pbr","surface"),("surface","noir")):
+                      with Image.open(p/f"{profile}_{a}_{view}.png") as x,Image.open(p/f"{profile}_{b}_{view}.png") as y:
+                          delta=sum(ImageStat.Stat(ImageChops.difference(x.convert("RGB"),y.convert("RGB"))).mean)/3
+                      report["mean_rgb_delta"][f"{profile}_{view}_{a}_{b}"]=delta
+                      assert delta>0.15, "effect did not change image"
+          for profile in profiles:
+              sheet=Image.new("RGB",(1536,704),"#18243b");d=ImageDraw.Draw(sheet)
+              for i,view in enumerate(views):
+                  for j,mode in enumerate(modes):
+                      im=Image.open(p/f"{profile}_{mode}_{view}.png").convert("RGB")
+                      im.thumbnail((512,320))
+                      x,y=j*512,i*352
+                      sheet.paste(im,(x,y+28));d.text((x+10,y+7),f"{profile} / {mode} / {view}",fill="white")
+              sheet.save(root/f"{profile}-comparison.jpg",quality=95)
+          (root/"comparison-metrics.json").write_text(json.dumps(report,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/sn01b-request.json') != '') }}
+        with:
+          name: gotham-sn01b-actual-mobile
+          path: |
+            build/sn01b/preview/
+            build/sn01b/frames/
+            build/sn01b/*-comparison.jpg
+            build/sn01b/comparison-metrics.json
+            build/sn01b/inputs/build.json
+            ${{ runner.temp }}/sn01b.log
+          if-no-files-found: warn
+          retention-days: 14

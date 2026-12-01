@@ -38,17 +38,17 @@
     },
     {
       "id": "render",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f9f6e43ade2d89dc46effe38ec4e1b91f0b40488"
+        "base_commit": "7015ba2766e46fd70fdb8d6880ccb76a61665b21"
       },
       "dependencies": {
         "architecture": "0.1.1",
         "materials": "0.1.1",
-        "runtime": "0.1.4",
-        "world_definition": "0.1.5"
+        "runtime": "0.1.5",
+        "world_definition": "0.1.6"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -64,21 +64,22 @@
         "tools/blender/grac_bridge.py": "88e8a98c837f65ec551859e5073f98ec6998a953",
         "tools/visual/capture_world_lab.gd": "7ba74620c6529a940a6601a69736b9538a8ba2c1",
         "tools/blender/build_rq_reference.py": "a2528a3455893faa033ad88955f2c139767d21ef",
-        "tools/visual/capture_rq_reference.gd": "72b05852845207737db2b2484ef2a6a378d7f1ec"
+        "tools/visual/capture_rq_reference.gd": "72b05852845207737db2b2484ef2a6a378d7f1ec",
+        "tools/visual/capture_stylized_noir.gd": "8652eb9a1b999bf9d223b74602c5c2dad7dd6462"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f9f6e43ade2d89dc46effe38ec4e1b91f0b40488"
+        "base_commit": "7015ba2766e46fd70fdb8d6880ccb76a61665b21"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.10",
-        "runtime": "0.1.4"
+        "render": "0.1.11",
+        "runtime": "0.1.5"
       },
       "files": {
         "tests/preview_checks.gd": "b79d8f4d270a83b5f38aa877e32ef59156d15b6b",
@@ -92,19 +93,19 @@
     },
     {
       "id": "core",
-      "version": "0.1.30",
+      "version": "0.1.31",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f9f6e43ade2d89dc46effe38ec4e1b91f0b40488"
+        "base_commit": "7015ba2766e46fd70fdb8d6880ccb76a61665b21"
       },
       "dependencies": {
         "architecture": "0.1.1",
         "materials": "0.1.1",
-        "render": "0.1.10",
-        "quality": "0.1.8",
-        "runtime": "0.1.4",
-        "world_definition": "0.1.5"
+        "render": "0.1.11",
+        "quality": "0.1.9",
+        "runtime": "0.1.5",
+        "world_definition": "0.1.6"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "589519418a62503aedd64329cec2cf33f17e8c5d",
@@ -153,16 +154,16 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f9f6e43ade2d89dc46effe38ec4e1b91f0b40488"
+        "base_commit": "7015ba2766e46fd70fdb8d6880ccb76a61665b21"
       },
       "dependencies": {
         "materials": "0.1.1",
         "architecture": "0.1.1",
-        "world_definition": "0.1.5"
+        "world_definition": "0.1.6"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -189,16 +190,17 @@
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e",
         "city/world_lab.gd": "44ff3e3dea6b1bfc4a680e90fc1c688489865af3",
-        "city/world_lab.tscn": "ef05469fb273f25f3cb960b7d2e87bcb3803ab30"
+        "city/world_lab.tscn": "ef05469fb273f25f3cb960b7d2e87bcb3803ab30",
+        "shaders/stylized_noir.gdshader": "4c366ba063f18c97e35cdd44635ffeda3c878344"
       }
     },
     {
       "id": "world_definition",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f9f6e43ade2d89dc46effe38ec4e1b91f0b40488"
+        "base_commit": "7015ba2766e46fd70fdb8d6880ccb76a61665b21"
       },
       "dependencies": {},
       "files": {
@@ -212,7 +214,8 @@
         "world-definition/old_01.assets.json": "f093dd15955996aef03c9ac43531ef5a577a2dd8",
         "world-definition/world-lab.json": "36d74e5ead6348348da8e454c3b3fde4f19e8158",
         "world-definition/stylized-noir.assets.json": "a5466a95c02e6a0f78fcdf7d9bcb5101fc77fa7e",
-        "world-definition/stylized-noir.style.json": "0c8b0c63f3576321d66b9fd5133408bdf0fa93c2"
+        "world-definition/stylized-noir.style.json": "0c8b0c63f3576321d66b9fd5133408bdf0fa93c2",
+        "world-definition/stylized-noir-b.assets.json": "a288cd8af5dc206a191dd05d080b58f80f35d6a9"
       }
     }
   ]
