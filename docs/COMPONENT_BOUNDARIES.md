@@ -140,3 +140,7 @@ Render extends the existing offline interior bay with an optional matte downstan
 
 ## R2R14 — reference road macro variation
 Render owns a post-export material derivative on the existing offline reference ground, with one shared bounded metric UV warp across the original color/roughness/normal maps and a continuous world-position patch mask for color/roughness. Additive reference_render.road_macro metadata records tile_m, warp_m, scale_per_m, color_min_factor, roughness_min_factor, offline_only and shared_uv. No new image, geometry, weather state, runtime, catalog or contract version; Quality/Core compatibility pins follow Render. Actual matched reference review and clean repeat required; not D/E implementation.
+
+
+## R2R15 — independent photographic shot
+Render owns a bounded pedestrian-camera profile and two actual offline PNGs street_day.png/street_night.png in build/artwork, with additive reference_render.photographic_shot schema 1 (local meters, mm optics, vertical FOV/pitch degrees, exact filename and SHA-256 per state, offline_only=true, matched_control=false). Core declares these files as existing hero_blender outputs and art_package/hero_compare inputs; Quality validates independent camera bounds, PNG/hash/variation and duplicate rejection, writes street-shot-metrics.json in existing hero_compare output. Existing 12-frame metrics, three control cameras, A/B/C, canonical GLB, dependencies and gates unchanged. Manifest hash binds extra frame digests. Not E implementation or runtime transfer; separate visual review and clean repeat required.

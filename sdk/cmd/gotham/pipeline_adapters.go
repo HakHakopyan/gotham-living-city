@@ -17,6 +17,7 @@ func combine(lists ...[]string)[]string{
  for _,list:=range lists{for _,p:=range list{if !seen[p]{out=append(out,p);seen[p]=true}}};return out
 }
 func heroFrames(dir string)[]string{return paths(dir,"day.png","day_2.png","day_3.png","night.png","night_2.png","night_3.png")}
+func streetShots(dir string)[]string{return paths(dir,"street_day.png","street_night.png")}
 func layerFrames(dir string)[]string{return combine(heroFrames(dir),paths(dir,"a_geometry.png","a_geometry_2.png","a_geometry_3.png","b_materials.png","b_materials_2.png","b_materials_3.png"))}
 func practicalFrames(dir string)[]string{return paths(dir,"practical_before.png","practical_recheck.png")}
 func glazingFrames(dir string)[]string{return paths(dir,"glazing_mask.png","glazing_candidate.png","glazing_recheck.png")}
@@ -80,7 +81,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  calibrated:=paths("build/material-studio","brick_albedo.png","stone_albedo.png","material-swatches.png")
  materialOutputs:=combine(raw,calibrated,paths("assets/generated","material-studio.json"))
  labOutputs:=combine(paths("assets/generated/material_lab","lab.glb","manifest.json"),labFrames("build/artwork/material-lab"))
- heroOutputs:=combine(paths("assets/generated","old_01.glb","manifest.json"),paths("build/artwork","old_01.blend"),heroFrames("build/artwork"))
+ heroOutputs:=combine(paths("assets/generated","old_01.glb","manifest.json"),paths("build/artwork","old_01.blend"),heroFrames("build/artwork"),streetShots("build/artwork"))
  reviewMeta:=paths("build/artwork","manifest.json","validation.json","material-studio.json","provenance.json","old_01.glb","source-commit.txt","materials/brick_albedo.png","materials/stone_albedo.png","materials/material-swatches.png")
  preflight:=pipelineTask{ID:"preflight",Inputs:catalog,Action:func()error{
   if err:=python("tools/materials/validate_catalog.py");err!=nil{return err}
@@ -95,7 +96,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   {ID:"art_validate",Deps:[]string{"hero_blender"},Inputs:combine(generated,raw,catalog),Outputs:paths("assets/generated","validation.json"),Action:func()error{
    if err:=python("tools/blender/validate_asset.py");err!=nil{return err};if err:=python("tools/materials/validate_lab.py");err!=nil{return err};return verifyBudget(root,a)
   }},
-  {ID:"art_package",Deps:[]string{"art_validate"},Inputs:combine(generated,raw,calibrated,paths("assets/generated","validation.json"),heroFrames("build/artwork"),labFrames("build/artwork/material-lab")),Outputs:reviewMeta,Action:func()error{
+  {ID:"art_package",Deps:[]string{"art_validate"},Inputs:combine(generated,raw,calibrated,paths("assets/generated","validation.json"),heroFrames("build/artwork"),streetShots("build/artwork"),labFrames("build/artwork/material-lab")),Outputs:reviewMeta,Action:func()error{
    for _,name:=range []string{"manifest.json","validation.json","material-studio.json","old_01.glb"}{if err:=copyOutput(root,"assets/generated/"+name,"build/artwork/"+name);err!=nil{return err}}
    if err:=copyOutput(root,"assets/pbr_downloaded/provenance.json","build/artwork/provenance.json");err!=nil{return err}
    for _,name:=range []string{"brick_albedo.png","stone_albedo.png","material-swatches.png"}{if err:=copyOutput(root,"build/material-studio/"+name,"build/artwork/materials/"+name);err!=nil{return err}}
@@ -117,7 +118,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   {ID:"lab_godot",Deps:[]string{"engine_tests"},Inputs:combine(generated,labFrames("build/artwork/material-lab")),Outputs:labFrames("build/material-lab-godot"),Action:func()error{return render("res://tools/visual/capture_material_lab.gd")}},
   {ID:"lab_compare",Deps:[]string{"lab_godot"},Inputs:combine(generated,labFrames("build/artwork/material-lab"),labFrames("build/material-lab-godot")),Outputs:paths("build/material-lab-review","neutral-comparison.png","warm-comparison.png","night-comparison.png","material-lab-metrics.json"),Action:func()error{return python("tools/materials/validate_lab.py","--review","build/artwork/material-lab","build/material-lab-godot","build/material-lab-review")}},
   {ID:"hero_godot",Deps:[]string{"lab_compare"},Inputs:combine(generated,raw,paths("build/artwork","source-commit.txt")),Outputs:combine(layerFrames("build/godot-review"),practicalFrames("build/godot-review"),glazingFrames("build/godot-review"),paths("build/godot-review","metadata.json")),Action:func()error{return render("res://tools/visual/capture_hero.gd")}},
-  {ID:"hero_compare",Deps:[]string{"hero_godot"},Inputs:combine(heroFrames("build/artwork"),layerFrames("build/godot-review"),practicalFrames("build/godot-review"),glazingFrames("build/godot-review"),paths("build/artwork","manifest.json","old_01.glb","source-commit.txt"),paths("build/godot-review","metadata.json"),paths("assets/generated","manifest.json"),[]string{"tools/visual/check_layers.py"}),Outputs:paths("build/visual-review","contact-sheet.png","visual-metrics.json","layer-contact-sheet.png","layer-metrics.json","practical-ab.png","glazing-ab.png"),Action:func()error{
+  {ID:"hero_compare",Deps:[]string{"hero_godot"},Inputs:combine(heroFrames("build/artwork"),streetShots("build/artwork"),layerFrames("build/godot-review"),practicalFrames("build/godot-review"),glazingFrames("build/godot-review"),paths("build/artwork","manifest.json","old_01.glb","source-commit.txt"),paths("build/godot-review","metadata.json"),paths("assets/generated","manifest.json"),[]string{"tools/visual/check_layers.py"}),Outputs:paths("build/visual-review","contact-sheet.png","visual-metrics.json","layer-contact-sheet.png","layer-metrics.json","practical-ab.png","glazing-ab.png","street-shot-metrics.json"),Action:func()error{
    h,err:=fileHashes(root,[]string{"build/artwork/manifest.json","assets/generated/manifest.json"});if err!=nil{return err}
    if h["build/artwork/manifest.json"]!=h["assets/generated/manifest.json"]{return fmt.Errorf("hero reference manifest mismatch")}
    if err=python("tools/visual/check_frames.py","build/artwork","build/godot-review","build/visual-review");err!=nil{return err}

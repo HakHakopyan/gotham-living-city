@@ -249,3 +249,27 @@ class RoadMacroTests(unittest.TestCase):
                      (3., .6, .18, .6, .34), (3., float("nan"), .18, .6, .78)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 road_macro_profile(*args)
+
+
+class StreetCameraTests(unittest.TestCase):
+    def test_pedestrian_profile(self):
+        from reference_studio import street_camera_profile
+        from math import degrees, atan
+        p = street_camera_profile((22,-38,1.65),(0,-5,15),28,32)
+        self.assertAlmostEqual(p["vertical_fov_degrees"], degrees(2*atan(16/28)))
+        self.assertTrue(0 < p["pitch_degrees"] < 30)
+        self.assertTrue(p["offline_only"])
+        self.assertFalse(p["matched_control"])
+        q = street_camera_profile((0,-20,1.8),(2,2,8),35,32)
+        self.assertNotEqual(p["pitch_degrees"], q["pitch_degrees"])
+
+    def test_invalid_profiles(self):
+        from reference_studio import street_camera_profile
+        for args in (((0,-20,5),(0,0,10),28,32),
+                     ((0,-20,1.65),(0,-20,10),28,32),
+                     ((0,-20,1.65),(0,0,30),28,32),
+                     ((0,-20,1.65),(0,0,-1),28,32),
+                     ((0,-20,1.65),(0,0,10),10,32),
+                     ((0,-20,1.65),(0,0,10),28,float("nan"))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                street_camera_profile(*args)

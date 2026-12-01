@@ -592,3 +592,26 @@ def apply_road_macro(material, tile_m, warp_m, scale_per_m, color_min, roughness
             links.new(ramp.outputs["Result"], multiply.inputs[1])
         links.new(multiply.outputs[0], socket)
     return {**p, "offline_only": True, "shared_uv": True}
+
+
+def street_camera_profile(position, target, lens_mm, sensor_height_mm):
+    """Bounded pedestrian camera, in local meters; independent of asset identity."""
+    from math import atan, atan2, degrees
+    for v in (position, target):
+        if len(v) != 3 or not all(isfinite(x) for x in v):
+            raise ValueError("invalid photographic camera vector")
+    if not 1.4 <= position[2] <= 2.0:
+        raise ValueError("expected pedestrian eye height")
+    distance = sqrt(sum((target[i] - position[i]) ** 2 for i in (0, 1)))
+    if not 5 <= distance <= 80:
+        raise ValueError("photographic target distance out of range")
+    pitch = degrees(atan2(target[2] - position[2], distance))
+    if not 0 <= pitch <= 30:
+        raise ValueError("excessive camera tilt")
+    if not (isfinite(lens_mm) and 24 <= lens_mm <= 50 and
+            isfinite(sensor_height_mm) and 24 <= sensor_height_mm <= 36):
+        raise ValueError("invalid photographic optics")
+    return {"position": tuple(position), "target": tuple(target),
+            "lens_mm": lens_mm, "sensor_height_mm": sensor_height_mm,
+            "vertical_fov_degrees": degrees(2 * atan(sensor_height_mm / (2 * lens_mm))),
+            "pitch_degrees": pitch, "offline_only": True, "matched_control": False}

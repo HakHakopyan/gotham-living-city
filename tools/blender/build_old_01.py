@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
 from reference_studio import apply_world, build_glazing_layers, apply_quality, profile, GLASS, QUALITY, BACKING_LIGHT
-from reference_studio import apply_reference_finishes, local_practical, apply_ground_soiling, INTERIOR, inset_reference_core, apply_road_macro
+from reference_studio import apply_reference_finishes, local_practical, apply_ground_soiling, INTERIOR, inset_reference_core, apply_road_macro, street_camera_profile
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
@@ -141,6 +141,27 @@ scene.render.resolution_y=960
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"
 scene.render.filepath=str(ART/"night.png")
+# An additional human-eye composition, not a fourth matched control or layer E.
+street_shot = street_camera_profile((22,-38,1.65),(0,-5,15),28,32)
+street_shot["frames"] = {}
+def render_street_shot(mode):
+    old_position, old_rotation = cam.location.copy(), cam.rotation_euler.copy()
+    old_lens, old_sensor = cam_data.lens, cam_data.sensor_height
+    old_path = scene.render.filepath
+    name = "street_" + mode + ".png"
+    try:
+        cam.location = street_shot["position"]
+        aim(cam, street_shot["target"])
+        cam_data.lens = street_shot["lens_mm"]
+        cam_data.sensor_height = street_shot["sensor_height_mm"]
+        scene.render.filepath = str(ART/name)
+        bpy.ops.render.render(write_still=True)
+        street_shot["frames"][mode] = {"filename":name,
+            "sha256":hashlib.sha256((ART/name).read_bytes()).hexdigest()}
+    finally:
+        cam.location, cam.rotation_euler = old_position, old_rotation
+        cam_data.lens, cam_data.sensor_height = old_lens, old_sensor
+        scene.render.filepath = old_path
 for name in ("WarmWindows","CoolWindows"):
     socket=mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
     # The existing lit material now belongs only to a ceiling fixture, not a pane.
@@ -151,6 +172,7 @@ for i,(position,look) in enumerate(VIEWS):
     aim(cam,look)
     scene.render.filepath=str(ART/("night.png" if i==0 else f"night_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
+render_street_shot("night")
 key.data.color=(0.90,0.95,1.0)
 key.data.energy=65000
 fill.data.energy=0
@@ -164,6 +186,8 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"road_macro":road_macro,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+render_street_shot("day")
+
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"road_macro":road_macro,"photographic_shot":{"schema":1,**street_shot},"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
-print("S01 asset and six reference renders completed")
+print("S01 asset and six control renders and two independent photographic shots completed")
