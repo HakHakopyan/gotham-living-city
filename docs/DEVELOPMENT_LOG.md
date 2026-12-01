@@ -272,3 +272,5 @@ PR #13 / base f9f6e43ade2d89dc46effe38ec4e1b91f0b40488. Used actual verified Lin
 01.12.2026 / PR #13 / base ce74a632. Component packages run 46627736998 failed before jobs; probable YAML colon in plain scalar fixed with folded condition. Static API review also identified OCIRegistry shape change; preserve old type and introduce additive PinnedOCIRegistry. No weakened gate. Full prior fe81134 five checks PASS. New fix pending CI; GHCR proof not yet demonstrated.
 
 AF05 confirmed compatibility failure in SDK run 46627748290. Roll back rejected OCIRegistry shape to exact previous fingerprint; record reverse migration for immediate-parent comparison, preserve original baseline and all checks. Core/GRAC/SDK 0.2.0; strict restore additive. Pending verification.
+
+AF05 producer correction: c00ad2c SDK/Godot/Lighting/integration PASS, Component packages 46628850726 failed at wrong one-node assertion after publication command. Native catalog has leaf and assembly; record both pins from actual plan. Consumer requires byte equality, zero builds and one reused root. No weakened closure. Verification pending.

@@ -10,3 +10,5 @@ Unit pin closure and fail-closed tests; CI two-job proof pending. Do not claim G
 Implementation correction: retain existing OCIRegistry public shape and use additive PinnedOCIRegistry for strict read-only restore. No compatibility migration or changed legacy behavior.
 
 The rejected intermediate ce74a632 was published but did not pass SDK. Immediate-parent compatibility compares that shape too: record its exact reverse fingerprint migration (8d4303b2... -> 21231a86...), increment Core and affected units to 0.2.0, and retain regression tests. This is a rollback to previously validated API, not a bypass, baseline change or stable API break.
+
+Actual native material catalog contains a prepared leaf plus wrapper assembly, not a single node. Record every published recipe key and resolve the complete two-node pin set per variant. Builder reuse statistics count root payload reuse, while strict registry store verifies the child closure independently.

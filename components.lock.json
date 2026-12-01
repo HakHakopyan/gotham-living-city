@@ -98,11 +98,11 @@
     },
     {
       "id": "core",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "ce74a632ee1335688cc22165edc08c26ea2b3f80"
+        "base_commit": "c00ad2c0369456efa7b49de9b8488d3eea8b05a3"
       },
       "dependencies": {
         "architecture": "0.1.1",
@@ -150,7 +150,7 @@
         "sdk/cmd/gotham/grac/node_registry_test.go": "8e7e80a790b0a39dc7f24b106a33ccd007a584ab",
         "sdk/cmd/gotham/grac/prepared.go": "280951cb224d169ce372ca67014af10421b15bcd",
         "sdk/cmd/gotham/grac/prepared_test.go": "1e31e59143608b064e184d8a69aef18a8dda2290",
-        "sdk/cmd/gotham/prepared_cli.go": "3dd0ef82142872c085ed3670cb091d893a648af0",
+        "sdk/cmd/gotham/prepared_cli.go": "cef3858b45d1fa9add074eb386970fc7b1a562be",
         "sdk/cmd/gotham/grac_preview.go": "415994a6b46bcfed7cffebaf4fecd37e77c094bb",
         "sdk/cmd/gotham/grac_preview_test.go": "db750ebf6e98dd49e47d536161b9ece92a5f81b0",
         "sdk/cmd/gotham/grac_inspect.go": "6fc3afdd8fb43f35a118cc168ab3f7d5e9f2ed2f",

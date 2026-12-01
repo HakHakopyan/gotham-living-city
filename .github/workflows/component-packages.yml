@@ -565,13 +565,18 @@ jobs:
               mkdir -p "$dst"
               cp "$source/$mode/catalog.json" "$dst/catalog.json"
               "$bin" prepared registry-publish "$dst/catalog.json" "$source/prepared-input" "$RUNNER_TEMP/cas-$name-$mode" "$RUNNER_TEMP/models-$name-$mode" > "$dst/producer.json"
-              key="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["recipes"]==1 and d["stats"]["built"]==1 and len(d["roots"])==1; print(next(iter(d["roots"])))' "$dst/producer.json")"
-              [[ "$key" =~ ^[0-9a-f]{64}$ ]]
-              digest="$(oras resolve "$package:key-$key")"
-              [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-              python3 -c 'import json,sys; print(json.dumps({sys.argv[1]:sys.argv[2]},sort_keys=True))' "$key" "$digest" > "$dst/pins.json"
+              cat "$dst/producer.json"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["recipes"]==2 and d["stats"]["built"]==2 and len(d["roots"])==1 and len(d["published_nodes"])==2,d; print("\\n".join(sorted(d["published_nodes"])))' "$dst/producer.json" > "$dst/keys.txt"
+              while IFS= read -r key; do
+                [[ "$key" =~ ^[0-9a-f]{64}$ ]]
+                digest="$(oras resolve "$package:key-$key")"
+                [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+                printf '%s %s\n' "$key" "$digest"
+              done < "$dst/keys.txt" > "$dst/digests.txt"
+              python3 -c 'import json,sys; p=dict(line.split() for line in open(sys.argv[1])); assert len(p)==2; print(json.dumps(p,sort_keys=True))' "$dst/digests.txt" > "$dst/pins.json"
               (cd "$RUNNER_TEMP/models-$name-$mode" && sha256sum *.glb *.prepared.json) > "$dst/SHA256SUMS.txt"
-              printf '%s %s@%s\n' "$name-$mode" "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"
+              printf '%s %s\n' "$name-$mode" "$package" >> "$GITHUB_STEP_SUMMARY"
+              cat "$dst/pins.json" >> "$GITHUB_STEP_SUMMARY"
             done
           done
       - uses: actions/upload-artifact@v4
@@ -620,7 +625,7 @@ jobs:
               test ! -e "$RUNNER_TEMP/af-no-source"
               "$RUNNER_TEMP/gotham" prepared registry-restore "$src/catalog.json" "$RUNNER_TEMP/af-no-source" "$RUNNER_TEMP/af-restore-$name-$mode" "$dst/models" "$src/pins.json" > "$dst/restore.json"
               (cd "$dst/models" && sha256sum -c "$GITHUB_WORKSPACE/$src/SHA256SUMS.txt")
-              python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a["roots"]==b["roots"] and b["stats"]["built"]==0 and b["stats"]["reused"]==1' "$src/producer.json" "$dst/restore.json"
+              python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a["roots"]==b["roots"] and a["recipes"]==b["recipes"]==2 and b["stats"]["built"]==0 and b["stats"]["reused"]==1' "$src/producer.json" "$dst/restore.json"
               cp "$src/pins.json" "$src/SHA256SUMS.txt" "$dst/"
               cat "$dst/restore.json" >> "$GITHUB_STEP_SUMMARY"
             done

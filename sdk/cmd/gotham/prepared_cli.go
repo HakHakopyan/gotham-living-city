@@ -58,5 +58,11 @@ func preparedCLI(root string,args []string)error{
   hashes[k]=a.Record.Digest
  }
  if args[0]=="registry-publish"{if e=grac.PublishRegistry(s,p,grac.OCIRegistry{});e!=nil{return e}}
- return json.NewEncoder(os.Stdout).Encode(map[string]any{"schema":1,"roots":hashes,"stats":b.Stats(),"recipes":len(p.Nodes),"release_authorized":false})
+ report:=map[string]any{"schema":1,"roots":hashes,"stats":b.Stats(),"recipes":len(p.Nodes),"release_authorized":false}
+ if args[0]=="registry-publish"{
+  keys:=map[grac.Key]string{}
+  for k:=range p.Nodes{r,e:=s.Lookup(k);if e!=nil{return e};keys[k]=r.Digest}
+  report["published_nodes"]=keys
+ }
+ return json.NewEncoder(os.Stdout).Encode(report)
 }
