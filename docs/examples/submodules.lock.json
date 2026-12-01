@@ -34,7 +34,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -65,7 +65,7 @@
       ],
       "dependencies": {
         "materials.studio": "0.1.8",
-        "world_definition.compiler": "0.2.5"
+        "world_definition.compiler": "0.2.6"
       }
     },
     {
@@ -84,7 +84,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.19",
+      "version": "0.1.20",
       "files": [
         "tools/materials/fit_lighting.py",
         "tools/materials/lighting_policy.json",
@@ -97,15 +97,15 @@
       ],
       "dependencies": {
         "render.lab": "0.1.8",
-        "runtime.project": "0.1.16",
-        "world_definition.compiler": "0.2.5"
+        "runtime.project": "0.1.17",
+        "world_definition.compiler": "0.2.6"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "files": [
         "tests/preview_checks.gd",
         "tools/materials/validate_lab.py",
@@ -114,15 +114,15 @@
       ],
       "dependencies": {
         "render.lab": "0.1.8",
-        "render.lighting": "0.1.19",
+        "render.lighting": "0.1.20",
         "materials.studio": "0.1.8",
-        "runtime.project": "0.1.16"
+        "runtime.project": "0.1.17"
       }
     },
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "files": [
         "sdk/worlddefinition/assets.go",
         "sdk/worlddefinition/assets_test.go",
@@ -149,7 +149,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -200,18 +200,18 @@
         "sdk/cmd/gotham/pipeline_lighting_lab_test.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.5",
-        "quality.validators": "0.1.20",
-        "runtime.project": "0.1.16",
+        "world_definition.compiler": "0.2.6",
+        "quality.validators": "0.1.21",
+        "runtime.project": "0.1.17",
         "materials.studio": "0.1.8",
-        "render.lighting": "0.1.19",
-        "core.grac": "0.2.6"
+        "render.lighting": "0.1.20",
+        "core.grac": "0.2.7"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -229,7 +229,7 @@
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.5"
+        "world_definition.compiler": "0.2.6"
       }
     }
   ]

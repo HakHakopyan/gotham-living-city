@@ -28,16 +28,16 @@
     },
     {
       "id": "render",
-      "version": "0.1.23",
+      "version": "0.1.24",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c13fec955c1be91d4f071c57c2962bc3b02182c6"
+        "base_commit": "3f182a5c4a0051697b5b2ea5b10bf071fdc4db05"
       },
       "dependencies": {
         "materials": "0.1.9",
-        "runtime": "0.1.17",
-        "world_definition": "0.2.5"
+        "runtime": "0.1.18",
+        "world_definition": "0.2.6"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -54,16 +54,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.22",
+      "version": "0.1.23",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c13fec955c1be91d4f071c57c2962bc3b02182c6"
+        "base_commit": "3f182a5c4a0051697b5b2ea5b10bf071fdc4db05"
       },
       "dependencies": {
         "materials": "0.1.9",
-        "render": "0.1.23",
-        "runtime": "0.1.17"
+        "render": "0.1.24",
+        "runtime": "0.1.18"
       },
       "files": {
         "tests/preview_checks.gd": "1ae8c6a4509b3971f5ce2da0f5539e17e8c44956",
@@ -74,18 +74,18 @@
     },
     {
       "id": "core",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c13fec955c1be91d4f071c57c2962bc3b02182c6"
+        "base_commit": "3f182a5c4a0051697b5b2ea5b10bf071fdc4db05"
       },
       "dependencies": {
         "materials": "0.1.9",
-        "render": "0.1.23",
-        "quality": "0.1.22",
-        "runtime": "0.1.17",
-        "world_definition": "0.2.5"
+        "render": "0.1.24",
+        "quality": "0.1.23",
+        "runtime": "0.1.18",
+        "world_definition": "0.2.6"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "2ee4c9e14dedceb1a88583b6b9e0807ddb154512",
@@ -153,15 +153,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c13fec955c1be91d4f071c57c2962bc3b02182c6"
+        "base_commit": "3f182a5c4a0051697b5b2ea5b10bf071fdc4db05"
       },
       "dependencies": {
         "materials": "0.1.9",
-        "world_definition": "0.2.5"
+        "world_definition": "0.2.6"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -194,23 +194,23 @@
     },
     {
       "id": "world_definition",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c13fec955c1be91d4f071c57c2962bc3b02182c6"
+        "base_commit": "3f182a5c4a0051697b5b2ea5b10bf071fdc4db05"
       },
       "dependencies": {},
       "files": {
         "sdk/worlddefinition/resolver.go": "cc7355713a7fb6cccdc204c9f325cde37c5f7116",
         "sdk/worlddefinition/resolver_test.go": "d553940e0228664359ee4c7b452d40f251225334",
-        "world-definition/catalog.json": "503d2ddbed9f783ddf3fe9a6847ac388029a3325",
+        "world-definition/catalog.json": "7abf1dcbeaba5b5e23265fc323dc3dab65cc9b55",
         "world-definition/schema.json": "700b3a9629ca52a6c0696b12dffdabf92fb239da",
         "sdk/worlddefinition/assets.go": "d26d5762e5a3852b504ff6f7b5e475c2e50f6cf1",
         "sdk/worlddefinition/assets_test.go": "086b2b0154cafc2a67cc5aea612122a98a52e6ab",
         "world-definition/asset-v2.schema.json": "4d1250134072259ec7900c1a0405ca4dece430f6",
         "world-definition/world-lab.json": "84809bf0f2779e6be4b7e0c271b31962d3b32c7f",
-        "world-definition/stylized-noir.assets.json": "a7de2d80faa15ede21ddf1701c7b021793967675",
+        "world-definition/stylized-noir.assets.json": "dcc16f83e3b05569025cfc0ea9e4e6547b840275",
         "world-definition/stylized-noir.style.json": "0c8b0c63f3576321d66b9fd5133408bdf0fa93c2",
         "world-definition/author-v2.entrance.json": "ca901a8f098abbbc4db27a0dec1d03b396dcaf9a",
         "world-definition/author-v2.appearance.json": "8c9542bc44c233e795e34e6f9304e676f4b08ccf",

@@ -2,6 +2,21 @@
   "schema": 1,
   "presets": [
     {
+      "id": "building.base",
+      "kind": "building",
+      "properties": {
+        "style": "commercial"
+      }
+    },
+    {
+      "id": "building.office",
+      "kind": "building",
+      "parent": "building.base",
+      "properties": {
+        "style": "commercial_1920"
+      }
+    },
+    {
       "id": "vehicle.base",
       "kind": "vehicle",
       "properties": {

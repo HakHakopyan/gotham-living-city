@@ -267,6 +267,35 @@ jobs:
           ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/window noir.window.office.authored@0.1.0
           ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/entrance noir.storefront.entrance.authored@0.4.0
           ./gotham grac inspect "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/compare.html noir.storefront.entrance.authored@0.4.0 "$catalog" noir.window.office.authored@0.1.0 --style world-definition/stylized-noir.style.json
+      - name: Build recovered architectural Definition catalog and verify reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          catalog=world-definition/stylized-noir.assets.json
+          out=../build/grac-evidence/architecture
+          mkdir -p "$out"
+          ./gotham grac plan "$catalog" > "$out/plan.json"
+          ./gotham grac ab "$catalog" "$RUNNER_TEMP/architecture-cas" "$out/meshes" > "$out/build.json"
+          ./gotham grac pack "$catalog" "$RUNNER_TEMP/architecture-cas" "$RUNNER_TEMP/architecture-package"
+          ./gotham grac unpack "$catalog" "$RUNNER_TEMP/architecture-restore" "$RUNNER_TEMP/architecture-package" > "$out/restore.json"
+          ./gotham grac build "$catalog" "$RUNNER_TEMP/architecture-restore" "$RUNNER_TEMP/architecture-meshes" > "$out/restored-build.json"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path("../build/grac-evidence/architecture")
+          catalog=json.loads(pathlib.Path("../world-definition/stylized-noir.assets.json").read_text())
+          a,b=[json.loads((p/name).read_text()) for name in ("build.json","restored-build.json")]
+          plan=json.loads((p/"plan.json").read_text())
+          assert all(n["kind"]!="building" for n in catalog["nodes"])
+          assert set(a["roots"])==set(plan["roots"])==set(b["roots"])
+          assert a["roots"]==b["roots"] and a["warm"]["built"]==0 and b["first"]["built"]==0
+          assert a["first"]["shared"]>0
+          for key,digest in a["roots"].items():
+              filename=key+".mesh.json"
+              raw=(p/"meshes"/filename).read_bytes()
+              assert raw==(pathlib.Path(os.environ["RUNNER_TEMP"])/"architecture-meshes"/filename).read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==digest
+          print("Architectural catalog: cold/warm/local pack byte equivalence",len(a["roots"]),"unique roots")
+          PY
       - name: Verify Concept Lock and asset art passports
         run: python3 ../tools/integration/validate_art_direction.py
       - name: Validate synthetic proof contract without product geometry
