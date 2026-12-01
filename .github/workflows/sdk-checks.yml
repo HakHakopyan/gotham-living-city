@@ -77,6 +77,16 @@ jobs:
           "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
+      - name: Verify Material and Lighting Studio tests without product data
+        run: |
+          set -euo pipefail
+          isolated="$(mktemp -d)"
+          trap 'rm -rf "$isolated"' EXIT
+          mkdir -p "$isolated/tools/materials"
+          cp ../tools/materials/*.py "$isolated/tools/materials/"
+          cp ../tools/fetch_pbr_assets.py "$isolated/tools/"
+          test ! -e "$isolated/assets" && test ! -e "$isolated/world-definition"
+          (cd "$isolated" && "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s tools/materials -p 'test_*.py')
       - name: Test hero lighting A/B validator
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_hero_lighting_ab.py'
@@ -226,6 +236,7 @@ jobs:
           if-no-files-found: error
       - name: Verify architecture unit contracts
         run: |
+          ./gotham pipeline lighting-lab plan docs/examples/lighting-lab-job.json > pipeline-lighting-lab.json
           python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json
       - uses: actions/upload-artifact@v4
         if: always()

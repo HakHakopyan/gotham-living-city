@@ -101,7 +101,10 @@ def check_check(root, uid, check, units, owners, plans, workflow_names, asset=No
                 raise ValueError(f"validator not invoked by declared CI step: {path}")
         else:
             mode = check["mode"]
-            if (mode not in MODES or not isinstance(asset, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", asset)
+            if mode == "lighting-lab":
+                if workflow != "lighting-studio.yml" or "pipeline lighting-lab run job.json" not in body or mode not in plans:
+                    raise ValueError("portable lighting job not invoked by declared CI step")
+            elif (mode not in MODES or not isinstance(asset, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", asset)
                     or f"pipeline run {asset} {mode}" not in body):
                 raise ValueError("pipeline mode not invoked by declared CI step")
             tasks = plans[mode]
@@ -158,6 +161,15 @@ def verify(root, module_plan, plans, contract, lock, units_lock, ci_contract):
         if p.get("mode") != mode or p.get("asset") != asset or len(tasks) != len(p["tasks"]):
             errors.append(f"{mode}: invalid Go task plan")
         task_plans[mode] = tasks
+    if "lighting-lab" in plans:
+        p = plans["lighting-lab"]
+        tasks = {t["id"]: t for t in p["tasks"]}
+        if p.get("scope") != "portable_lighting_lab" or p.get("release_authorized") is not False or len(tasks) != len(p["tasks"]):
+            errors.append("invalid portable lighting task plan")
+        elif any(not set(t.get("dependencies") or []).issubset(tasks) for t in tasks.values()):
+            errors.append("portable lighting plan has undeclared dependencies")
+        else:
+            task_plans["lighting-lab"] = tasks
     workflows = set(ci_contract["full_workflows"])
     check_count = 0
     verified = {}
@@ -197,7 +209,7 @@ def main():
         return json.loads(p.read_text(encoding="utf-8"))
     try:
         report = verify(ROOT, read(args.module_plan),
-                        {mode: read(args.plans / ("pipeline-" + mode + ".json")) for mode in MODES},
+                        {mode: read(args.plans / ("pipeline-" + mode + ".json")) for mode in (*MODES, "lighting-lab")},
                         load(ROOT, CONTRACT), load(ROOT, "components.lock.json"),
                         load(ROOT, "docs/examples/submodules.lock.json"),
                         load(ROOT, "docs/examples/component-ci-contract.json"))

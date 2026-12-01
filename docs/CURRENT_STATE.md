@@ -2,7 +2,7 @@
 Срез подтверждённых результатов: 01.12.2026. Ветка feature/component-integration, [PR #13](https://github.com/HakHakopyan/gotham-living-city/pull/13). Это навигационный срез, а не новый gate. Точные исходники и версии — components.lock.json и submodules.lock.json; последние run/attempt проверять в Actions.
 
 ## Продукт
-S01 — REWORK; активный художественный объект — переиспользуемый Stylized Noir style kit в World Lab, а не старая модель old_01. Последняя сохраняется как технический регрессионный эталон. S02 и дальнейшее расширение заблокированы до художественной/физической приемки. Технический Android APK ранее получен; WallpaperService, Glyph Matrix и батарея не подтверждены. Не запрашивать рутинный APK и не обещать приемку.
+S01 — REWORK; активный художественный объект — переиспользуемый Stylized Noir style kit в World Lab, а не старая модель old_01. Отвергнутая модель и её участок исключены из основного предпросмотра; исходный старый producer/registry и baseline остаются временным долгом миграции, а не художественным объектом. S02 и дальнейшее расширение заблокированы до художественной/физической приемки. Технический Android APK ранее получен; WallpaperService, Glyph Matrix и батарея не подтверждены. Не запрашивать рутинный APK и не обещать приемку.
 
 ## Что уже подтверждено
 | Контур | Доказательство | Граница результата |
@@ -60,3 +60,6 @@ Previous a2a1a89 five workflows PASS. ADR-0052 introduces independent Pipeline C
 
 ### AD01-R3 — Definition Independence gate
 All five triggered workflows on 1e20de8 PASS, SDK independent job step confirmed in [run 46643257907](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46643257907). ADR-0053 adds binding DI-01–10, static no-new-debt checks against original and previous commits, SDK content-free all-package tests/build and two interchangeable synthetic jobs, portable Weather tests without lab/city, neutral synthetic IDs. New CI pending. Remaining legacy producer/scene/content deletion and independent Material/Lighting/runtime coverage remain open. No stage or art acceptance.
+
+### AD01-R4 — portable studios and active retirement
+Prior 7de492f: all six workflows PASS including SDK content-free and Weather; downloaded import-boundary report showed 160 remaining literal occurrences, 9 removed, zero new. ADR-0054: explicit material binding/source recipe, injected lighting sample roles and portable six-task lighting job; no product JSON for Python math tests. Runtime prepared scene/roles injected, rejected placement removed from active preview, World Lab legacy asset opt-in. Deleted rejected stylized building candidates (85 of 104 nodes pruned, 19 reusable nodes retained; second catalog and dedicated capture deleted). District diagnostics now use independent review entity identities. New CI pending. Original legacy production geometry/generator/registry/package/Android gate and explicitly historical capture remain open; complete physical removal NOT achieved. S01 REWORK.

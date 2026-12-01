@@ -13,7 +13,6 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "pbr_downloaded"
 SEED = ROOT / "build" / "material-source-seed" / "pbr_downloaded"
-ASSETS = {"brick": "Bricks075B", "stone": "Bricks100", "road": "Asphalt019"}
 MAPS = {"albedo": "Color", "normal_gl": "NormalGL", "roughness": "Roughness"}
 LIMIT = 16 * 1024 * 1024
 
@@ -28,7 +27,9 @@ def verify_map(data, expected, label):
     if not 0 < len(data) <= LIMIT or not data.startswith(b"\xff\xd8") or digest(data) != expected:
         raise ValueError(f"Unapproved source texture: {label}")
 
-def read_seed(seed, lock, assets=ASSETS):
+def read_seed(seed, lock, assets=None):
+    if assets is None:
+        assets = {label: row["asset"] for label,row in lock.items()}
     """Read only nine approved JPEGs and original provenance; never reuse generated assets."""
     if seed.is_symlink() or seed.parent.is_symlink():
         raise ValueError("Symlink in material seed")
@@ -58,9 +59,10 @@ def read_seed(seed, lock, assets=ASSETS):
     return data, provenance
 
 def fetch_online(lock):
+    assets = {label: row["asset"] for label,row in lock.items()}
     manifest, data = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
-        for label, asset in ASSETS.items():
+        for label, asset in assets.items():
             source, url = urls(asset)
             archive = Path(tmp) / f"{asset}_1K-JPG.zip"
             subprocess.run(["curl", "--fail", "--location", "--retry", "3", "--connect-timeout", "20",

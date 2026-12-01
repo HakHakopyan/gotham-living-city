@@ -24,6 +24,8 @@ var person_origin: Vector3
 var entities: Dictionary = {}
 var lamp_glass: StandardMaterial3D
 var interactive: bool = true
+# False by default: retired content is loaded only by explicit legacy capture.
+var require_prepared_asset: bool = false
 # Independent visual switches; no camera-dependent illumination.
 var cin_light: bool = true
 var cin_reflections: bool = true
@@ -38,7 +40,7 @@ var road_dry_normal: float
 var surface_response: Array[StandardMaterial3D] = []
 
 func _ready() -> void:
-	if not ready_ok and not setup(true):
+	if not ready_ok and not setup(require_prepared_asset):
 		push_error("World Lab: missing prepared building or invalid definition")
 		set_process(false)
 
@@ -82,28 +84,34 @@ func _vec(v: Array) -> Vector3:
 	return Vector3(float(v[0]), float(v[1]), float(v[2]))
 
 func setup(require_asset: bool = true) -> bool:
+	# Historical diagnostic entrypoint. New callers inject the full scene and data.
+	var packed: PackedScene = null
+	if require_asset and ResourceLoader.exists(ASSET):
+		packed = load(ASSET) as PackedScene
+	return setup_scene(JSON.parse_string(FileAccess.get_file_as_string(DEF)), packed, require_asset, Hero.read_catalog() if packed != null else {}, Hero.LABELS if packed != null else [])
+
+func setup_scene(raw: Variant, packed: PackedScene, require_asset: bool, catalog: Dictionary, roles: Array) -> bool:
 	if ready_ok:
 		return false
-	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(DEF))
 	if not raw is Dictionary or raw.get("schema") != 1 or raw.get("scope") != "isolated_s01_diagnostic" or raw.get("units") != "m":
 		return false
-	var expected := {"old_01":"building","road_demo_01":"road","sidewalk_demo_01":"sidewalk","car_demo_01":"vehicle","lamp_demo_01":"street_light","traffic_demo_01":"traffic_light","pedestrian_demo_01":"pedestrian","tree_demo_01":"vegetation"}
+	var expected: Array[String] = ["building","road","sidewalk","vehicle","street_light","traffic_light","pedestrian","vegetation"]
 	var rows: Array = raw.get("entities", [])
 	if rows.size() != expected.size():
 		return false
 	var seen: Dictionary = {}
+	var kinds: Dictionary = {}
 	for row: Dictionary in rows:
 		var id: String = row.get("id", "")
-		if not expected.has(id) or expected[id] != row.get("kind") or seen.has(id):
+		var kind: String = row.get("kind", "")
+		if id.is_empty() or not expected.has(kind) or kinds.has(kind) or seen.has(id):
 			return false
 		if not row.get("position") is Array or row["position"].size() != 3:
 			return false
 		if row["kind"] in ["road","sidewalk"] and (not row.get("size") is Array or row["size"].size() != 3):
 			return false
 		seen[id] = true
-	var packed: PackedScene = null
-	if ResourceLoader.exists(ASSET):
-		packed = load(ASSET) as PackedScene
+		kinds[kind] = true
 	if require_asset and packed == null:
 		return false
 	var asphalt := _mat("#343b40", .88)
@@ -125,8 +133,10 @@ func setup(require_asset: bool = true) -> bool:
 				if packed != null:
 					var building := packed.instantiate() as Node3D
 					n.add_child(building)
-					glazing = Hero.bind(building)
-					if glazing.size() != 3:
+					var labels: Array[String] = []
+					labels.assign(roles)
+					glazing = Hero.bind_roles(building, catalog, labels)
+					if glazing.size() != labels.size():
 						return false
 			"road":
 				_box(n, Vector3.ZERO, _vec(row["size"]), road)

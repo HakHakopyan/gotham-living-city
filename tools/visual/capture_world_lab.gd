@@ -18,6 +18,7 @@ func _capture() -> void:
 		return
 	var lab = scene.instantiate()
 	lab.interactive = false
+	lab.require_prepared_asset = true
 	vp.add_child(lab)
 	if not lab.ready_ok:
 		quit(1)

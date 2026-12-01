@@ -150,13 +150,39 @@ jobs:
           GOTHAM_CAPTURE_XVFB: '1'
         run: |
           set -euo pipefail
-          build/gotham-sdk pipeline run old_01 lighting
+          # Compose a minimal project from explicitly selected laboratory inputs only.
+          lab="$RUNNER_TEMP/lighting-portable"
+          export LAB_ROOT="$lab"
+          python3 - <<'PY'
+          import json,os,pathlib,shutil
+          root=pathlib.Path.cwd()
+          target=pathlib.Path(os.environ["LAB_ROOT"])
+          target.mkdir()
+          source=root/"docs/examples/lighting-lab-job.json"
+          doc=json.loads(source.read_text())
+          for rel in doc["inputs"]:
+              src=root/rel
+              assert src.is_file() and not src.is_symlink() and src.resolve().is_relative_to(root)
+              out=target/rel
+              out.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src,out)
+          shutil.copyfile(source,target/"job.json")
+          (target/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Portable Lighting Lab"\n[rendering]\nrenderer/rendering_method="mobile"\nrenderer/rendering_method.mobile="mobile"\n')
+          assert sorted(p.name for p in (target/"assets/generated").iterdir())==["material-studio.json","material_lab"]
+          assert not (target/"sdk").exists() and not (target/"world-definition").exists()
+          PY
+          GOTHAM_ROOT="$lab" build/gotham-sdk pipeline lighting-lab run job.json
+          for folder in lighting-sweep lighting-fit lighting-actual lighting-review; do
+            cp -R "$lab/build/$folder" "build/$folder"
+          done
+          mkdir -p build/pipeline
+          cp "$lab/build/pipeline/lighting_lab-lighting.json" build/pipeline/
           cat build/lighting-review/lighting-validation.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gotham-pipeline-lighting-journal-${{ matrix.profile }}
-          path: build/pipeline/old_01-lighting.json
+          path: build/pipeline/lighting_lab-lighting.json
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4

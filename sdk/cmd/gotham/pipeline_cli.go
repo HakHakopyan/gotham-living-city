@@ -10,6 +10,7 @@ import (
 
 func pipelineCLI(root string,args []string)error{
  if len(args)>0&&args[0]=="job"{return pipelineJobCLI(root,args[1:])}
+ if len(args)>0&&args[0]=="lighting-lab"{return lightingLabCLI(root,args[1:])}
  // The remaining path is the explicitly retained S01 compatibility adapter.
  if len(args)<2{return fmt.Errorf("usage: gotham pipeline job plan|run|resume MANIFEST; legacy pipeline plan|run|incremental|assets|resume|status|diagnose|modules ID [MODE]; affected ID PROFILE BASE_SHA")}
  op,id:=args[0],args[1];mode:="review"

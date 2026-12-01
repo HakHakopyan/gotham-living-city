@@ -16,5 +16,21 @@
     0.7,
     1
   ],
-  "balance_penalty": 0.25
+  "balance_penalty": 0.25,
+  "sample_roles": {
+    "fit": [
+      "brick_weathered_01",
+      "limestone_neutral_01",
+      "slate_dark_01",
+      "asphalt_reference_01"
+    ],
+    "holdout": [
+      "bronze_patinated_01",
+      "glass_dark_01"
+    ],
+    "emissive": [
+      "glass_amber_01",
+      "glass_cool_01"
+    ]
+  }
 }

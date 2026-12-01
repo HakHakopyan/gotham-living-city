@@ -139,7 +139,7 @@ Use `gotham grac preview CATALOG CAS NEW_OUTPUT_DIR [ASSET_REF]` to resolve the 
 Use `gotham grac inspect CATALOG CAS NEW_FILE.html ASSET_REF [COMPARE_CATALOG COMPARE_REF]`. Example (from repository root, executable already built):
 
 ```sh
-./sdk/gotham grac inspect world-definition/stylized-noir.assets.json build/grac-cas build/inspect.html building.old_01.stylized@0.1.0 world-definition/old_01.assets.json building.old_01@1.0.0
+./sdk/gotham grac inspect world-definition/library-v1.assets.json build/grac-cas build/inspect.html noir.storefront.entrance.authored@0.4.0 world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0
 ```
 The standalone HTML embeds exact compiled mesh IR, recipe keys, mesh digests, material slots and immediate child face spans in assembly order. Browser view has synchronized orthographic orbit/scale, clay, silhouette, slot and Stylized Noir diagnostic palette, visible-face selection and immediate part isolation. Actual child bounds are computed from placed parent vertices, not inferred from parameter labels. Select a child ref in a new inspect command to inspect deeper. No external JS, network, server, Godot or Blender. A/B uses one shared scale centered on each asset bounds, not common world registration. Authoring payload bounded at 48 MiB, new output file only. No live parameter editor, arbitrary-plane section, recursive instance-path picker, or runtime material fidelity yet. Diagnostic colors are read from `world-definition/stylized-noir.style.json`; candidate PBR parameters are not promoted. Existing production GRAC mesh compilers and prepared assets unchanged.
 

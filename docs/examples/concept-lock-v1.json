@@ -59,18 +59,6 @@
   "allowed_scope": {
     "stage": "S01",
     "slots": {
-      "old_01": [
-        "building",
-        "facade",
-        "window",
-        "storefront",
-        "door",
-        "cornice",
-        "roof",
-        "column",
-        "architectural_detail",
-        "surface"
-      ],
       "road_demo_01": [
         "road",
         "surface"
@@ -94,6 +82,10 @@
       ],
       "tree_demo_01": [
         "vegetation"
+      ],
+      "library_review": [
+        "window",
+        "storefront"
       ]
     }
   },

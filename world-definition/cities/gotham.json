@@ -246,7 +246,7 @@
   "requests": [
     {
       "id": "review.working_class.storefront",
-      "entity": "old_01",
+      "entity": "review.district.working_class",
       "slot": "storefront",
       "kind": "storefront",
       "profile": "district.working_class",
@@ -254,7 +254,7 @@
     },
     {
       "id": "review.working_class.window",
-      "entity": "old_01",
+      "entity": "review.district.working_class",
       "slot": "window",
       "kind": "window",
       "profile": "district.working_class",
@@ -262,7 +262,7 @@
     },
     {
       "id": "review.residential.storefront",
-      "entity": "old_01",
+      "entity": "review.district.residential",
       "slot": "storefront",
       "kind": "storefront",
       "profile": "district.residential",
@@ -270,7 +270,7 @@
     },
     {
       "id": "review.residential.window",
-      "entity": "old_01",
+      "entity": "review.district.residential",
       "slot": "window",
       "kind": "window",
       "profile": "district.residential",
@@ -278,7 +278,7 @@
     },
     {
       "id": "review.business_core.storefront",
-      "entity": "old_01",
+      "entity": "review.district.business_core",
       "slot": "storefront",
       "kind": "storefront",
       "profile": "district.business_core",
@@ -286,7 +286,7 @@
     },
     {
       "id": "review.business_core.window",
-      "entity": "old_01",
+      "entity": "review.district.business_core",
       "slot": "window",
       "kind": "window",
       "profile": "district.business_core",

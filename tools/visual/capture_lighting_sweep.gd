@@ -32,7 +32,8 @@ func _run() -> void:
 		_fail("Unknown lighting profile "+profile)
 		return
 	var p: Dictionary = spec["profiles"][profile]
-	var catalog: Dictionary = HeroMaterials.read_catalog()
+	var catalog_path: String = OS.get_environment("GOTHAM_MATERIAL_CATALOG")
+	var catalog: Dictionary = HeroMaterials.read_catalog() if catalog_path.is_empty() else HeroMaterials.read_catalog(catalog_path)
 	if catalog.is_empty():
 		_fail("Missing material catalog")
 		return

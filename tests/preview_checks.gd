@@ -10,7 +10,7 @@ var failures: int = 0
 func _initialize() -> void:
 	var first: Array[Dictionary] = Layout.buildings()
 	var second: Array[Dictionary] = Layout.buildings()
-	_check(first == second and first.size() == 9, "fixed layout")
+	_check(first == second and first.size() == 8, "fixed layout")
 	var ids: Dictionary = {}
 	for b: Dictionary in first:
 		_check(not ids.has(b["id"]), "unique building id")
@@ -20,6 +20,8 @@ func _initialize() -> void:
 			_check(absf(float(b["z"]) - road) >= float(b["d"]) / 2.0 + Layout.ROAD_WIDTH / 2.0, "building clear of east-west roads")
 	first[0]["h"] = -1.0
 	_check(Layout.buildings() == second, "layout copy cannot mutate canonical data")
+	for active: Dictionary in second:
+		_check(not active.get("retired", false), "retired content is not rendered")
 	_check(Route.position_at(0.0).is_equal_approx(Route.position_at(Route.DURATION)), "camera loop")
 	_check(Route.target_at(0.0).is_equal_approx(Route.target_at(Route.DURATION)), "target loop")
 	for i: int in range(960):
@@ -66,13 +68,12 @@ func _initialize() -> void:
 				for label: String in ["WarmWindows", "CoolWindows", "UnlitWindows"]:
 					_check(asset.find_child(label, true, false) is MeshInstance3D, "dynamic window " + label)
 				asset.free()
-		var old: Dictionary = second[0]
-		_check(old["id"] == "old_01" and float(old["w"]) == 23.0 and float(old["d"]) == 25.0 and float(old["h"]) == 29.0, "authored geometry matches canonical dimensions")
+		# Exact legacy geometry is checked by the separate pinned producer gate.
 	var lab_script = load("res://city/world_lab.gd")
 	var lab = lab_script.new()
 	_check(lab.setup(OS.get_environment("GOTHAM_REQUIRE_BLENDER") == "1"), "World Lab builds from diagnostic definition")
 	if lab.ready_ok:
-		_check(lab.entities.size() == 8 and lab.entities["old_01"].position == Vector3(-44,0,-44), "World Lab canonical building and eight entities")
+		_check(lab.entities.size() == 8, "World Lab complete entity contract")
 		_check(lab.entities["road_demo_01"].position.z == -22.0, "World Lab canonical road")
 		lab.set_conditions(12,0)
 		var day_energy: float = lab.sun.light_energy
@@ -89,6 +90,39 @@ func _initialize() -> void:
 		lab.camera.position += Vector3(2,1,1)
 		_check(lab.lamp.light_energy == lamp_energy, "World Lab light independent of camera")
 	lab.free()
+	# Generic scene setup uses a synthetic layout with arbitrary identities.
+	var synthetic = lab_script.new()
+	var entities: Array[Dictionary] = []
+	var index: int = 0
+	for kind: String in ["building","road","sidewalk","vehicle","street_light","traffic_light","pedestrian","vegetation"]:
+		var row := {"id":"fixture_"+str(index),"kind":kind,"position":[float(index),0.0,0.0]}
+		if kind in ["road","sidewalk"]:
+			row["size"] = [20.0,.2,3.0]
+		entities.append(row)
+		index += 1
+	var sample := {"schema":1,"scope":"isolated_s01_diagnostic","units":"m","entities":entities}
+	_check(synthetic.setup_scene(sample,null,false,{},[]) and synthetic.entities.size()==8 and synthetic.entities.has("fixture_0"),"arbitrary diagnostic entity IDs")
+	synthetic.free()
+	# Actual prepared scene binding with a new semantic role and two IDs.
+	var binder = preload("res://city/hero_materials.gd")
+	for role: String in ["FixtureA","FixtureB"]:
+		var sample_root := Node3D.new()
+		var part := MeshInstance3D.new()
+		part.name = role
+		var box := BoxMesh.new()
+		box.material = StandardMaterial3D.new()
+		part.mesh = box
+		sample_root.add_child(part)
+		var labels: Array[String] = [role]
+		var definition := {"bindings":{role:"fixture_material"},"materials":{"fixture_material":{"base_color":"#84776A","roughness":.7,"metallic":.1,"emission_color":"#FFE0A0","emission_strength":2.0}}}
+		var bound: Dictionary = binder.bind_roles(sample_root,definition,labels)
+		_check(bound.has(role), "arbitrary material role bound")
+		if bound.has(role):
+			binder.set_daylight(bound,0.0)
+			_check(is_equal_approx(bound[role].emission_energy_multiplier,2.0), "emission contract at night")
+			binder.set_daylight(bound,1.0)
+			_check(is_zero_approx(bound[role].emission_energy_multiplier), "emission contract at day")
+		sample_root.free()
 	print("Failures: ", failures)
 	quit(0 if failures == 0 else 1)
 

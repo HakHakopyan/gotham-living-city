@@ -86,7 +86,7 @@
         "files": [
           "tools/materials/fit_lighting.py"
         ],
-        "mode": "lighting",
+        "mode": "lighting-lab",
         "verify_task": "lighting_compare"
       }
     ],
@@ -141,7 +141,8 @@
           "sdk/cmd/gotham/city_bake_test.go",
           "sdk/cmd/gotham/city_road_test.go",
           "sdk/cmd/gotham/city_art_test.go",
-          "sdk/cmd/gotham/pipeline_job_test.go"
+          "sdk/cmd/gotham/pipeline_job_test.go",
+          "sdk/cmd/gotham/pipeline_lighting_lab_test.go"
         ]
       }
     ],
