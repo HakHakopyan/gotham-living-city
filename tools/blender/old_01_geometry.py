@@ -1,4 +1,4 @@
-"""S01 N04b: 1920s commercial masonry block, in meters; no Blender dependency."""
+"""S01 R2R16: grouped commercial masonry bays, in meters; no Blender dependency."""
 from architecture import Architecture
 
 
@@ -113,14 +113,37 @@ def commercial_joinery(arch, side, u, bottom, width, height, entrance=False):
         fb("Stone", side, u, bottom + .045, width - .18, .09, .22, -.36)
 
 
-def restrained_piers(arch, side, columns, public=False):
+def restrained_piers(arch, side, columns, public=False, min_gap=0.0, pier_width=.42):
     """Shallow structural rhythm on public elevations; no applied capital ornaments."""
     if side not in range(4) or any(b <= a for a,b in zip(columns,columns[1:])):
         raise ValueError("invalid pier layout")
+    if not 0 <= min_gap or not 0 < pier_width <= 1.0:
+        raise ValueError("invalid pier dimensions")
     if not public:
         return
     for left,right in zip(columns,columns[1:]):
-        arch.facade_box("Masonry",side,(left+right)/2,15.28,.42,20.06,.18,.04)
+        if right-left >= min_gap:
+            arch.facade_box("Masonry",side,(left+right)/2,15.28,pier_width,20.06,.18,.04)
+
+
+def public_office_columns(side):
+    """Recipe rhythm: two outer pairs flank a three-opening centre."""
+    if side == 0:
+        return [-8.4,-6.0,-2.4,0,2.4,6.0,8.4]
+    if side == 3:
+        return [-9.3,-6.9,-2.8,0,2.8,6.9,9.3]
+    raise ValueError("not a public elevation")
+
+
+def public_office_opening(floor, bay):
+    """Lower offices have taller glazing; the upper termination is quieter."""
+    if floor not in range(6) or bay not in range(7):
+        raise ValueError("invalid public office index")
+    if floor < 2:
+        return .43, 1.80 if bay in (0,1,5,6) else 1.75, 2.48
+    if floor == 5:
+        return .66, 1.55, 2.08
+    return .55, 1.65, 2.24
 
 
 def build_geometry(W=23.0,D=25.0,H=29.0):
@@ -139,11 +162,11 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         box("Stone",0,0,z,W+projection,D+projection,height)
     for side in range(4):
         if side==0:
-            ground=[(-8,.70,2.85,3.35,PANE_STATES["w"]),(-4,.70,2.85,3.35,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.70,2.85,3.35,PANE_STATES["r"]),(8,.70,2.85,3.35,"UnlitWindows")]
-            cols=[i*2.8 for i in range(-3,4)]
+            ground=[(-8,.45,2.85,3.60,PANE_STATES["w"]),(-4,.45,2.85,3.60,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.45,2.85,3.60,PANE_STATES["r"]),(8,.45,2.85,3.60,"UnlitWindows")]
+            cols=public_office_columns(side)
         elif side==3:
-            ground=[(u,.75,2.45,3.20,PANE_STATES["w"] if i in (0,3) else "UnlitWindows") for i,u in enumerate((-9,-5.4,-1.8,1.8,5.4,9))]
-            cols=[i*3.1 for i in range(-3,4)]
+            ground=[(u,.45,2.45,3.50,PANE_STATES["w"] if i in (0,3) else "UnlitWindows") for i,u in enumerate((-9,-5.4,-1.8,1.8,5.4,9))]
+            cols=public_office_columns(side)
         else:
             # Less public rear and west elevations: service opening, smaller windows.
             ground=[(-8,.30,2.45,3.10,"UnlitWindows"),(-3.2,1.2,1.45,2.10,"UnlitWindows"),(0,1.2,1.45,2.10,"UnlitWindows"),(3.2,1.2,1.45,2.10,PANE_STATES["r"]),(8,1.2,1.45,2.10,"UnlitWindows")]
@@ -161,18 +184,19 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
                 raise ValueError("office occupancy does not match facade bays")
             for i,u in enumerate(cols):
                 glass=PANE_STATES[row[i]]
-                width=1.65 if side in (0,3) else 1.45
-                openings.append((u,low+.55,width,2.24,glass))
+                sill,width,height = public_office_opening(floor,i) if side in (0,3) else (.55,1.45,2.24)
+                openings.append((u,low+sill,width,height,glass))
             rectangular_row(arch,side,low,low+3.34,openings)
         # Narrower top-floor windows, vertical termination and shallow stone caps.
         rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
-        restrained_piers(arch, side, cols, public=side in (0,3))
+        # Only major breaks between grouped bays receive broad structural piers.
+        restrained_piers(arch, side, cols, public=side in (0,3), min_gap=3.25, pier_width=.84)
         # Flat parapet with stepped public-side center, no spires or pitched roof.
         length=(W if side<2 else D)-.90
         fb("Stone",side,0,28.76,length,.48,.36,-.18)
         if side in (0,3):
-            fb("Stone",side,0,29.06,8.4,.28,.42,-.19)
-            fb("Stone",side,0,29.28,5.0,.16,.46,-.20)
+            fb("Stone",side,0,29.06,11.0,.28,.42,-.19)
+            fb("Stone",side,0,29.28,6.8,.16,.46,-.20)
     # Only the main street gets the oversized central portal and canopy.
     for u in (-1.62,1.62):
         fb("Stone",0,u,2.44,.46,4.30,.66,.23)

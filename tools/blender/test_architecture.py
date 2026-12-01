@@ -167,6 +167,33 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             restrained_piers(Architecture(23,25,{}),0,[1,0],public=True)
 
+    def test_public_bay_hierarchy(self):
+        from old_01_geometry import public_office_columns, public_office_opening, restrained_piers
+        for side in (0,3):
+            cols=public_office_columns(side)
+            gaps=[b-a for a,b in zip(cols,cols[1:])]
+            self.assertEqual(len(cols),7)
+            self.assertEqual(cols,[-u for u in reversed(cols)])
+            self.assertEqual([i for i,g in enumerate(gaps) if g>=3.25],[1,4])
+            for floor in range(6):
+                dims=[public_office_opening(floor,bay) for bay in range(7)]
+                for sill,width,height in dims:
+                    self.assertGreater(sill,0)
+                    self.assertLess(sill+height,3.34)
+                for i,gap in enumerate(gaps):
+                    self.assertGreater(gap-(dims[i][1]+dims[i+1][1])/2,.50)
+                groups={}
+                restrained_piers(Architecture(23,25,groups),side,cols,True,3.25,.84)
+                self.assertEqual(len(groups["Masonry"][1]),12)
+                for i in (1,4):
+                    self.assertGreater(gaps[i]-(dims[i][1]+dims[i+1][1])/2,.84)
+            self.assertGreater(public_office_opening(0,0)[2],public_office_opening(3,0)[2])
+            self.assertGreater(public_office_opening(3,0)[2],public_office_opening(5,0)[2])
+        with self.assertRaises(ValueError):
+            public_office_columns(2)
+        with self.assertRaises(ValueError):
+            public_office_opening(6,0)
+
     def test_rectangular_row_corner_ownership(self):
         from old_01_geometry import rectangular_row
         for side in range(4):
