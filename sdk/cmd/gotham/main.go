@@ -219,7 +219,7 @@ func cli(args []string)error{
  if len(args)==0{return errors.New("usage: gotham pipeline | check | stage | verify-budget ID | plan ID MODE | run ID MODE | review-verify BLENDER GODOT METRICS | apk-name RUN ATTEMPT")}
  root,err:=rootDir();if err!=nil{return err}
  if args[0]=="pipeline"{return pipelineCLI(root,args[1:])}
- if args[0]=="grac"{return gracCLI(root,args[1:])}
+ if args[0]=="grac"{if len(args)>1&&args[1]=="preview"{return gracPreview(root,args[1:])};if len(args)>1&&args[1]=="inspect"{return gracInspect(root,args[1:])};return gracCLI(root,args[1:])}
  if args[0]=="prepared"{return preparedCLI(root,args[1:])}
  if args[0]=="ci"{return ciProfileCLI(root,args[1:])}
  if args[0]=="review-verify"&&len(args)==4{if err:=verifyReview(args[1],args[2],args[3]);err!=nil{return err};fmt.Println("12 frame hashes, PNGs and basic variation verified; art approval still required");return nil}

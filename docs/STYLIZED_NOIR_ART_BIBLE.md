@@ -101,3 +101,6 @@ REWORK, если объект напоминает отвергнутый зам
 ## 8. Сохранение наработок
 
 Фотореалистичные RQ-эксперименты и результаты остаются историческими сравнительными данными, а не обязательной целью следующего инкремента. [Art Standard v2](WORLD_LAB_ART_STANDARD.md) сохраняет требования к масштабу, функции, географии, происхождению ресурсов и приемке. В части обязательного фотореализма его уточняет ADR-0037. CIN01–06 используются как технический список возможностей, не обязательная последовательность. GRAC, CAS, Definition, Material Studio, Weather Studio, Godot Mobile и offline Blender сохраняются. Никакой смены движка, нового pipeline или изменений prod. S01 REWORK / S02 blocked.
+
+### SN01 first actual candidate
+Use `world-definition/stylized-noir.assets.json` and `world-definition/stylized-noir.style.json` as separate draft shape/style kits. Actual GRAC preview was inspected and revised locally. The interactive inspector command is documented in [GRAC ICD](RECURSIVE_ASSET_COMPILER.md); direct part selection, silhouette and A/B implemented, pending integrated command CI. Draft geometry, diagnostic palette and proposed PBR coefficients are not yet a Godot artistic result. Neutral Godot material A/B, refined silhouette/entry and runtime integration remain open; old production asset and gates unchanged.

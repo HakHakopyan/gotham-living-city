@@ -9,7 +9,6 @@ func gracPlan(root,catalog string)(grac.Plan,error){
 }
 func gracCompilers()map[string]grac.Compiler{m:=map[string]grac.Compiler{};for _,id:=range []string{"box/v1","taper/v1","lancet/v1","assembly/v1"}{m[id]=grac.MeshCompiler{}};return m}
 func gracCLI(root string,args []string)error{
- if len(args)>0&&args[0]=="preview"{return gracPreview(root,args)}
  if len(args)==3&&args[0]=="export-compiled"{
   p,e:=inside(root,args[1]);if e!=nil{return e};raw,e:=os.ReadFile(p);if e!=nil{return e};if len(raw)>grac.MaxPayload{return fmt.Errorf("compiled input too large")}
   var m grac.CompiledMesh;d:=json.NewDecoder(strings.NewReader(string(raw)));d.DisallowUnknownFields();if e=d.Decode(&m);e!=nil{return e};var extra any;if d.Decode(&extra)!=io.EOF{return fmt.Errorf("trailing compiled input")}

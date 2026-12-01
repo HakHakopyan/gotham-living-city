@@ -155,6 +155,17 @@ jobs:
           python3 -c 'import json,pathlib; p=pathlib.Path("../build/grac-evidence"); a=json.loads((p/"local-ab.json").read_text()); b=json.loads((p/"restored.json").read_text()); assert a["first"]["built"]>0 and a["warm"]["built"]==0 and b["first"]["built"]==0 and a["roots"]==b["roots"]'
           cp "${meshes[0]}" ../build/grac-evidence/old_01.mesh.json
           cat ../build/grac-evidence/local-ab.json ../build/grac-evidence/geometry.json >> "$GITHUB_STEP_SUMMARY"
+      - name: SN01 actual Definition preview and inspector evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../build/grac-evidence/sn01
+          catalog=world-definition/stylized-noir.assets.json
+          ref=building.old_01.stylized@0.1.0
+          ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/building "$ref"
+          ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/window noir.window.office@0.1.0
+          ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/entrance noir.storefront.entrance@0.1.0
+          ./gotham grac inspect "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/compare.html "$ref" world-definition/old_01.assets.json building.old_01@1.0.0
       - name: Verify Go-only asset profile
         shell: bash
         run: |
