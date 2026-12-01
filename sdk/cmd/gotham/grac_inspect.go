@@ -55,12 +55,12 @@ func inspectAsset(root,catalog,ref string,store grac.Store,style map[string]stri
  out:=inspectModel{Ref:ref,Groups:[]inspectGroup{},Palette:map[string]string{},Style:style}
  path,e:=inside(root,catalog);if e!=nil{return out,e};raw,e:=os.ReadFile(path);if e!=nil{return out,e}
  c,e:=worlddefinition.DecodeAssets(raw);if e!=nil{return out,e};g,e:=worlddefinition.ResolveAssets(c);if e!=nil{return out,e}
- p,e:=gracPlan(root,catalog);if e!=nil{return out,e}
+ p,e:=authorPlan(root,catalog);if e!=nil{return out,e}
  // Prevent two reads of a concurrently edited Definition from being mixed.
  current,e:=os.ReadFile(path);if e!=nil{return out,e};if string(current)!=string(raw){return out,fmt.Errorf("catalog changed during inspection")}
  key,ok:=p.Refs[worlddefinition.AssetRef(ref)];if !ok{return out,fmt.Errorf("unknown asset ref %s",ref)}
  node:=g.Nodes[worlddefinition.AssetRef(ref)].Node;recipe:=p.Nodes[key]
- b:=grac.NewBuilder(p,store,gracCompilers(),4);ctx:=context.Background()
+ b:=grac.NewBuilder(p,store,authorCompilers(),4);ctx:=context.Background()
  a,e:=b.Resolve(ctx,key);if e!=nil{return out,e};m,e:=grac.DecodeMesh(a.Data);if e!=nil{return out,e}
  if len(m.Faces)>previewMaxFaces{return out,fmt.Errorf("inspector face budget exceeded: select a smaller Definition node")}
  out.Mesh=m;out.RecipeKey=key;out.MeshSHA=a.Record.Digest

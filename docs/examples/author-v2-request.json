@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "scope": "author_v2_diagnostic",
+  "asset_ref": "noir.storefront.entrance.authored@0.3.0",
+  "catalog": "world-definition/author-v2.entrance.json",
+  "appearance": "world-definition/author-v2.appearance.json",
+  "note": "explicit capture only; retire after evidence review"
+}

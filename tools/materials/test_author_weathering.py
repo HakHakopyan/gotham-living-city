@@ -1,0 +1,35 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from PIL import Image
+from bake_author_weathering import bake, basis, pixel
+
+class AuthorWeatheringTest(unittest.TestCase):
+    def setUp(self):
+        self.mat={"color":"#34445F","worn_color":"#B5A078","patina_color":"#43716F","roughness":.48,"metallic":.45,"edge_wear":.7,"touch_wear":.6,"dirt":.3,"patina":.5,"contact":.2,"relief":.1,"expose_metal":.85,"edge_width_cm":1.0}
+        self.mesh={"schema":2,"vertices_cm":[[0,0,0],[20,0,0],[20,0,30],[0,0,30]],"faces":[{"slot":"touch_edge","indices":[0,1,2,3]}]}
+        self.ap={"schema":1,"seed":127,"materials":{"touch_edge":self.mat}}
+    def test_bake_repeat_and_clean(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a=bake(self.mesh,self.ap,root/"a",True)
+            b=bake(self.mesh,self.ap,root/"b",True)
+            c=bake(self.mesh,self.ap,root/"c",False)
+            self.assertEqual(a,b)
+            self.assertNotEqual(a["maps"]["albedo"],c["maps"]["albedo"])
+            with Image.open(root/"c/weather_masks.png") as im:
+                self.assertEqual(im.getextrema(),((0,0),(0,0),(0,0),(0,0)))
+            with Image.open(root/"a/weather_masks.png") as im:
+                self.assertGreater(im.getchannel(0).getextrema()[1],100)
+            p=json.loads((root/"a/prepared.json").read_text())
+            self.assertEqual(p["surfaces"][0]["indices"],[0,1,2,0,2,3])
+            self.assertEqual(len(p["textures"]),3)
+    def test_reject_concave(self):
+        with self.assertRaises(ValueError):
+            basis([(0,0,0),(3,0,0),(1,1,0),(3,3,0),(0,3,0)])
+    def test_semantics(self):
+        poly=[(0,0),(20,0),(20,30),(0,30)]
+        low=pixel(10,10,poly,(10,0,10),self.mat,True,7,True)[3]
+        high=pixel(10,10,poly,(10,0,300),self.mat,True,7,True)[3]
+        self.assertGreater(low[1],high[1])

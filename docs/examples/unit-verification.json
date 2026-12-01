@@ -29,7 +29,8 @@
         "step": "Test material catalog and calibration",
         "files": [
           "tools/materials/test_source_seed.py",
-          "tools/materials/test_studio.py"
+          "tools/materials/test_studio.py",
+          "tools/materials/test_author_weathering.py"
         ]
       }
     ],
@@ -131,7 +132,8 @@
           "sdk/cmd/gotham/pipeline_core_test.go",
           "sdk/cmd/gotham/ci_profiles_test.go",
           "sdk/cmd/gotham/grac_preview_test.go",
-          "sdk/cmd/gotham/grac_inspect_test.go"
+          "sdk/cmd/gotham/grac_inspect_test.go",
+          "sdk/cmd/gotham/grac_author_test.go"
         ]
       }
     ],

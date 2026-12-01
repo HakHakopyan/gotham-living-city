@@ -122,3 +122,6 @@ For artistic Definition changes, use the actual GRAC preview command documented 
 
 ### Current art direction — Stylized Noir (mandatory, ADR-0037)
 Follow [Stylized Noir Art Bible](docs/STYLIZED_NOIR_ART_BIBLE.md). Photographic fidelity is no longer the target for the next candidate; expressive shape, coherent illustrated materials, world-space color/light/weather and actual before/after geometry preview are mandatory. SN01–03 in large increments, existing scene scope and gates unchanged. Use actual GRAC preview before expensive CI; no new renderer/pipeline. Report images or explicit blockers. Preserve old RQ evidence as historical.
+
+### Asset Authoring v2 (ADR-0038)
+Use versioned geometry recipes and semantic surface slots; use Material Studio offline wear maps tied to actual geometry, never uniform screen-space grunge. Reuse GRAC prepared resources and Inspector; no production contract migration or broad CSG promises. Inspect actual geometry/masks before art promotion; compare same geometry and lights; keep state separate from static baked wear. See GRAC ICD for commands and limits.

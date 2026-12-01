@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "scope": "sn01b_diagnostic",
-  "asset_ref": "building.old_01.stylized@0.2.0",
-  "catalog_sha256": "f567ceefea0a95b48f92bca79b93e203cba756a13d695334b3f534f721326645",
-  "mesh_sha256": "a70dc77b783cf74f1a6215008df0c83b6679830c9a0448f4f5eae51e91f52e95",
-  "cleanup": "remove explicit request after actual images reviewed; no default runtime or release"
-}

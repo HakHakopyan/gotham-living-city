@@ -1,9 +1,0 @@
-{
-  "schema": 1,
-  "scope": "rq01_03_diagnostic_only",
-  "artifact_id": 15420005961,
-  "source_sha": "db7f0d5b408a0551f39270c81c9dee2adb257c10",
-  "glb_sha256": "8fa76545fcdc5d340d90598de7e7f304bd1ab05bfd53c95c4ef6bfe69f772b26",
-  "owner_authorized": "2026-12-01",
-  "cleanup": "remove this opt-in after verified comparison; not production"
-}

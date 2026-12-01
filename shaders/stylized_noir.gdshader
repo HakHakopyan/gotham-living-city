@@ -12,6 +12,10 @@ uniform float metal_value : hint_range(0.0, 1.0) = 0.0;
 uniform float emission_value : hint_range(0.0, 3.0) = 0.0;
 uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform float stylize_light : hint_range(0.0, 1.0) = 1.0;
+uniform bool use_baked_maps = false;
+uniform sampler2D baked_albedo : source_color, filter_linear;
+uniform sampler2D baked_normal : hint_normal, filter_linear;
+uniform sampler2D baked_orm : filter_linear;
 varying vec3 world_p;
 varying vec3 world_n;
 
@@ -30,6 +34,16 @@ void vertex() {
     world_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 void fragment() {
+    if (use_baked_maps) {
+        ALBEDO = texture(baked_albedo, UV).rgb;
+        NORMAL_MAP = texture(baked_normal, UV).rgb;
+        NORMAL_MAP_DEPTH = 0.7;
+        vec3 orm = texture(baked_orm, UV).rgb;
+        ROUGHNESS = orm.g;
+        METALLIC = orm.b;
+        SPECULAR = 0.45;
+        EMISSION = vec3(0.0);
+    } else {
     vec3 n = normalize(world_n);
     vec2 uv = abs(n.y) > 0.7 ? world_p.xz :
         vec2(abs(n.z)>abs(n.x) ? world_p.x : world_p.z, world_p.y);
@@ -77,6 +91,7 @@ void fragment() {
     METALLIC = metal_value;
     SPECULAR = 0.45;
     EMISSION = base_tint.rgb*emiss;
+    }
 }
 void light() {
     float ndl = max(dot(NORMAL,LIGHT),0.0);
