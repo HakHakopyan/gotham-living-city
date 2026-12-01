@@ -1,0 +1,2451 @@
+{
+  "schema": 1,
+  "scope": "isolated_s01_diagnostic",
+  "id": "street.noir-first@1.0.0",
+  "units": "m",
+  "length_m": 150,
+  "road_width_m": 12,
+  "sidewalk_width_m": 4,
+  "reference_priority": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "roots": [
+    "street.building.residential@1.0.0",
+    "street.building.commercial@1.0.0",
+    "street.building.office@1.0.0"
+  ],
+  "nodes": [
+    {
+      "id": "street.box.2340_2300_22",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 2340,
+        "depth_cm": 2300,
+        "height_cm": 22
+      }
+    },
+    {
+      "id": "street.box.2360_100_35",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 2360,
+        "depth_cm": 100,
+        "height_cm": 35
+      }
+    },
+    {
+      "id": "street.box.2300_100_35",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 2300,
+        "depth_cm": 100,
+        "height_cm": 35
+      }
+    },
+    {
+      "id": "street.building.residential",
+      "version": "1.0.0",
+      "kind": "building",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "front.ground",
+          "ref": "noir.floor.front.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              0
+            ]
+          }
+        },
+        {
+          "role": "front.floor.1",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              480
+            ]
+          }
+        },
+        {
+          "role": "front.floor.2",
+          "ref": "noir.floor.front.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              810
+            ]
+          }
+        },
+        {
+          "role": "front.floor.3",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1140
+            ]
+          }
+        },
+        {
+          "role": "front.floor.4",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1470
+            ]
+          }
+        },
+        {
+          "role": "rear.ground",
+          "ref": "noir.floor.rear.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              0
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.1",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              480
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.2",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              810
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.3",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1140
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.4",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1470
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "right.ground",
+          "ref": "noir.floor.side.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.1",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              480
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.2",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              810
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.3",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1140
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.4",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1470
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "left.ground",
+          "ref": "noir.floor.side.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              0
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.1",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              480
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.2",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              810
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.3",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1140
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.4",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1470
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "roof.deck",
+          "ref": "street.box.2340_2300_22@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              1811
+            ]
+          },
+          "slots": {
+            "surface": "roof"
+          }
+        },
+        {
+          "role": "roof.cornice.front",
+          "ref": "street.box.2360_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1817
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.rear",
+          "ref": "street.box.2360_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1817
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.right",
+          "ref": "street.box.2300_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1817
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.left",
+          "ref": "street.box.2300_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1817
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.service",
+          "ref": "noir.box.440_380_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -420,
+              300,
+              1872
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "roof.service.cap",
+          "ref": "noir.box.480_420_10@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -420,
+              300,
+              1927
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.building.commercial",
+      "version": "1.0.0",
+      "kind": "building",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "front.ground",
+          "ref": "noir.floor.front.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              0
+            ]
+          }
+        },
+        {
+          "role": "front.floor.1",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              480
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.2",
+          "ref": "noir.floor.front.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              810
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.3",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1140
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.4",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1470
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.5",
+          "ref": "noir.floor.front.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1800
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.6",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              2130
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.ground",
+          "ref": "noir.floor.rear.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              0
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.1",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              480
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.2",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              810
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.3",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1140
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.4",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1470
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.5",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1800
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.6",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              2130
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.ground",
+          "ref": "noir.floor.side.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.1",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              480
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.2",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              810
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.3",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1140
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.4",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1470
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.5",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1800
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.6",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              2130
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.ground",
+          "ref": "noir.floor.side.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              0
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.1",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              480
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.2",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              810
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.3",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1140
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.4",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1470
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.5",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1800
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.6",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              2130
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "roof.deck",
+          "ref": "street.box.2340_2300_22@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              2471
+            ]
+          },
+          "slots": {
+            "surface": "roof"
+          }
+        },
+        {
+          "role": "roof.cornice.front",
+          "ref": "street.box.2360_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              2477
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.rear",
+          "ref": "street.box.2360_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              2477
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.right",
+          "ref": "street.box.2300_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              2477
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.left",
+          "ref": "street.box.2300_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              2477
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.service",
+          "ref": "noir.box.440_380_100@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -420,
+              300,
+              2532
+            ]
+          },
+          "slots": {
+            "surface": "masonry"
+          }
+        },
+        {
+          "role": "roof.service.cap",
+          "ref": "noir.box.480_420_10@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -420,
+              300,
+              2587
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.box.36_85_2970",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 36,
+        "depth_cm": 85,
+        "height_cm": 2970
+      }
+    },
+    {
+      "id": "street.box.1960_2070_35",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1960,
+        "depth_cm": 2070,
+        "height_cm": 35
+      }
+    },
+    {
+      "id": "street.box.1050_1000_260",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1050,
+        "depth_cm": 1000,
+        "height_cm": 260
+      }
+    },
+    {
+      "id": "street.box.1150_1100_40",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 1150,
+        "depth_cm": 1100,
+        "height_cm": 40
+      }
+    },
+    {
+      "id": "street.building.office",
+      "version": "1.0.0",
+      "kind": "building",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "front.ground",
+          "ref": "noir.floor.front.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              0
+            ]
+          }
+        },
+        {
+          "role": "front.floor.1",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              480
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.2",
+          "ref": "noir.floor.front.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              810
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.3",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1140
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.4",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1470
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.5",
+          "ref": "noir.floor.front.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1800
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.6",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              2130
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.7",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              2460
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.8",
+          "ref": "noir.floor.front.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              2790
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.floor.9",
+          "ref": "noir.floor.front.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              3120
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "front.pier.0",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -800,
+              -1100,
+              1965
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "front.pier.400",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              -1100,
+              1965
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "front.pier.800",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              1965
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "front.pier.1200",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              -1100,
+              1965
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "front.pier.1600",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              800,
+              -1100,
+              1965
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "rear.ground",
+          "ref": "noir.floor.rear.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              0
+            ],
+            "quarter_turns": 2
+          }
+        },
+        {
+          "role": "rear.floor.1",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              480
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.2",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              810
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.3",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1140
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.4",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1470
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.5",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1800
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.6",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              2130
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.7",
+          "ref": "noir.floor.rear.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              2460
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.8",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              2790
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.floor.9",
+          "ref": "noir.floor.rear.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              3120
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "rear.pier.0",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              800,
+              1100,
+              1965
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "rear.pier.400",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              400,
+              1100,
+              1965
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "rear.pier.800",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              1965
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "rear.pier.1200",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -400,
+              1100,
+              1965
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "rear.pier.1600",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -800,
+              1100,
+              1965
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "right.ground",
+          "ref": "noir.floor.side.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "right.floor.1",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              480
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.2",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              810
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.3",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1140
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.4",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1470
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.5",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1800
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.6",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              2130
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.7",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              2460
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.8",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              2790
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.floor.9",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              3120
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "right.pier.0",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              -800,
+              1965
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "right.pier.400",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              -400,
+              1965
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "right.pier.800",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              1965
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "right.pier.1200",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              400,
+              1965
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "right.pier.1600",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              800,
+              1965
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "left.ground",
+          "ref": "noir.floor.side.ground@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              0
+            ],
+            "quarter_turns": 3
+          }
+        },
+        {
+          "role": "left.floor.1",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              480
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.2",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              810
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.3",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1140
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.4",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1470
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.5",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1800
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.6",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              2130
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.7",
+          "ref": "noir.floor.side.office.lit@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              2460
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.8",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              2790
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.floor.9",
+          "ref": "noir.floor.side.office.dark@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              3120
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "left.pier.0",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              800,
+              1965
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "left.pier.400",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              400,
+              1965
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "left.pier.800",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              1965
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "left.pier.1200",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              -400,
+              1965
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "left.pier.1600",
+          "ref": "street.box.36_85_2970@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              -800,
+              1965
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.deck",
+          "ref": "street.box.2340_2300_22@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              3461
+            ]
+          },
+          "slots": {
+            "surface": "roof"
+          }
+        },
+        {
+          "role": "roof.cornice.front",
+          "ref": "street.box.2360_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1100,
+              3467
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.rear",
+          "ref": "street.box.2360_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1100,
+              3467
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.right",
+          "ref": "street.box.2300_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              1150,
+              0,
+              3467
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "roof.cornice.left",
+          "ref": "street.box.2300_100_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -1150,
+              0,
+              3467
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "tower.front.0",
+          "ref": "noir.facade.attic.front.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1015,
+              3472
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.front.1",
+          "ref": "noir.facade.attic.front.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1015,
+              3772
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.front.2",
+          "ref": "noir.facade.attic.front.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1015,
+              4072
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.front.3",
+          "ref": "noir.facade.attic.front.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1015,
+              4372
+            ]
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.rear.0",
+          "ref": "noir.facade.attic.rear.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1015,
+              3472
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.rear.1",
+          "ref": "noir.facade.attic.rear.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1015,
+              3772
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.rear.2",
+          "ref": "noir.facade.attic.rear.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1015,
+              4072
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.rear.3",
+          "ref": "noir.facade.attic.rear.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              1015,
+              4372
+            ],
+            "quarter_turns": 2
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.right.0",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              960,
+              0,
+              3472
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.right.1",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              960,
+              0,
+              3772
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.right.2",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              960,
+              0,
+              4072
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.right.3",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              960,
+              0,
+              4372
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.left.0",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -960,
+              0,
+              3472
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.left.1",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -960,
+              0,
+              3772
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.left.2",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -960,
+              0,
+              4072
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.left.3",
+          "ref": "noir.facade.attic.side.row@0.1.0",
+          "transform": {
+            "translation_cm": [
+              -960,
+              0,
+              4372
+            ],
+            "quarter_turns": 3
+          },
+          "slots": {
+            "masonry": "stone"
+          }
+        },
+        {
+          "role": "tower.roof",
+          "ref": "street.box.1960_2070_35@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              4689.5
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "tower.crown",
+          "ref": "street.box.1050_1000_260@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              4837
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "tower.cap",
+          "ref": "street.box.1150_1100_40@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              4987
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "first_north_01",
+      "kind": "building",
+      "asset": "street.building.commercial@1.0.0",
+      "position": [
+        -62.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "first_north_02",
+      "kind": "building",
+      "asset": "street.building.residential@1.0.0",
+      "position": [
+        -37.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "first_north_03",
+      "kind": "building",
+      "asset": "street.building.commercial@1.0.0",
+      "position": [
+        -12.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "first_north_04",
+      "kind": "building",
+      "asset": "street.building.residential@1.0.0",
+      "position": [
+        12.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "first_north_05",
+      "kind": "building",
+      "asset": "street.building.office@1.0.0",
+      "position": [
+        37.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "first_north_06",
+      "kind": "building",
+      "asset": "street.building.residential@1.0.0",
+      "position": [
+        62.5,
+        0.12,
+        -21
+      ],
+      "quarter_turns": 0
+    },
+    {
+      "id": "first_south_01",
+      "kind": "building",
+      "asset": "street.building.residential@1.0.0",
+      "position": [
+        -62.5,
+        0.12,
+        21
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "first_south_02",
+      "kind": "building",
+      "asset": "street.building.commercial@1.0.0",
+      "position": [
+        -37.5,
+        0.12,
+        21
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "first_south_03",
+      "kind": "building",
+      "asset": "street.building.residential@1.0.0",
+      "position": [
+        -12.5,
+        0.12,
+        21
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "first_south_04",
+      "kind": "building",
+      "asset": "street.building.office@1.0.0",
+      "position": [
+        12.5,
+        0.12,
+        21
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "first_south_05",
+      "kind": "building",
+      "asset": "street.building.commercial@1.0.0",
+      "position": [
+        37.5,
+        0.12,
+        21
+      ],
+      "quarter_turns": 2
+    },
+    {
+      "id": "first_south_06",
+      "kind": "building",
+      "asset": "street.building.residential@1.0.0",
+      "position": [
+        62.5,
+        0.12,
+        21
+      ],
+      "quarter_turns": 2
+    }
+  ],
+  "lights": [
+    [
+      -62.5,
+      0.12,
+      -7.7
+    ],
+    [
+      -37.5,
+      0.12,
+      -7.7
+    ],
+    [
+      -12.5,
+      0.12,
+      -7.7
+    ],
+    [
+      12.5,
+      0.12,
+      -7.7
+    ],
+    [
+      37.5,
+      0.12,
+      -7.7
+    ],
+    [
+      62.5,
+      0.12,
+      -7.7
+    ],
+    [
+      -62.5,
+      0.12,
+      7.7
+    ],
+    [
+      -37.5,
+      0.12,
+      7.7
+    ],
+    [
+      -12.5,
+      0.12,
+      7.7
+    ],
+    [
+      12.5,
+      0.12,
+      7.7
+    ],
+    [
+      37.5,
+      0.12,
+      7.7
+    ],
+    [
+      62.5,
+      0.12,
+      7.7
+    ]
+  ],
+  "views": [
+    {
+      "id": "street",
+      "position": [
+        -69,
+        2.15,
+        3.2
+      ],
+      "target": [
+        18,
+        9,
+        0
+      ],
+      "fov": 64
+    },
+    {
+      "id": "reverse",
+      "position": [
+        69,
+        2.15,
+        -3.2
+      ],
+      "target": [
+        -18,
+        9,
+        0
+      ],
+      "fov": 64
+    },
+    {
+      "id": "overview",
+      "position": [
+        -91,
+        74,
+        85
+      ],
+      "target": [
+        0,
+        12,
+        0
+      ],
+      "fov": 60
+    }
+  ],
+  "conditions": [
+    {
+      "id": "day",
+      "hour": 12,
+      "wetness": 0
+    },
+    {
+      "id": "dusk",
+      "hour": 18.5,
+      "wetness": 0
+    },
+    {
+      "id": "wet_night",
+      "hour": 0,
+      "wetness": 1
+    }
+  ]
+}

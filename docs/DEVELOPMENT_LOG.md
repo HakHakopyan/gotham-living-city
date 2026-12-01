@@ -317,3 +317,6 @@ The active integration path uses current native prepared candidates and independ
 
 ### AD01 — owner-approved first street visual target
 01.12.2026 / PR #13 / base fb5d218de1dc783e7c9e6530e601b9ce552c27be. All five previous triggered workflows PASS. Existing Concept Lock updated with three exact PNG digests and priority/role separation; owner approves art direction, not rendered product. Product Direction and CURRENT_STATE aligned to one diagnostic street as next large increment; no new renderer/architecture work. Images remain chat/exported archive, not Git binaries. No geometry changes or new implementation claimed in this reference-lock commit.
+
+### AD01 — assemble the first diagnostic street
+01.12.2026 / PR #13 / base 6da025e; all four prior workflows PASS. Add fixed 150 m street Definition, 12 stable placements, three typology roots over existing floor/window/storefront nodes, new dimension-specific roof/vertical parts only, and a narrow polygon-to-compiled GLB diagnostic adapter (no new geometry compiler). Existing Godot workflow captures day/dusk/wet-night in forward/reverse/overview with SHA and invariant transforms; shared style shader, lamp/road context proxies. Technical and visual verification PENDING; no S02, APK or production changes.

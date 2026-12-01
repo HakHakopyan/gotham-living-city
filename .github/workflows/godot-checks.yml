@@ -57,7 +57,7 @@ jobs:
     needs: profile-plan
     if: needs.profile-plan.outputs.profile != 'asset-build'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       GODOT_VERSION: 4.5.1-stable
     steps:
@@ -112,7 +112,7 @@ jobs:
             ${{ runner.temp }}/author-native-bake-cas
             ${{ runner.temp }}/author-cas
             ${{ runner.temp }}/author-prepared-cas
-          key: author-art-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'world-definition/library-v1.entrance.appearance.json', 'world-definition/library-v1.window.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'sdk/cmd/gotham/grac_material_bake.go', 'sdk/cmd/gotham/grac_bake_atlas.go', 'sdk/cmd/gotham/grac/prepared.go', 'sdk/cmd/gotham/grac/compiled.go', 'sdk/go.mod') }}
+          key: author-art-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'world-definition/library-v1.entrance.appearance.json', 'world-definition/library-v1.window.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'sdk/cmd/gotham/grac_material_bake.go', 'sdk/cmd/gotham/grac_bake_atlas.go', 'sdk/cmd/gotham/grac/prepared.go', 'sdk/cmd/gotham/grac/compiled.go', 'sdk/go.mod', 'world-definition/first-street.json') }}
           restore-keys: |
             author-art-v2-${{ runner.os }}-${{ runner.arch }}-
       - name: Author v2 exact geometry and offline surface production
@@ -387,6 +387,88 @@ jobs:
             build/author-v2/context.glb
             build/author-v2/context-receipt.json
             ${{ runner.temp }}/author-v2.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: First fixed street — native assembly and real Godot views
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/first-street
+          mkdir -p "$out"
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("world-definition")
+          kit=json.loads((p/"stylized-noir.assets.json").read_text())
+          street=json.loads((p/"first-street.json").read_text())
+          rows=street["entities"]
+          assert street["length_m"]==150 and len(rows)==12 and len({r["id"] for r in rows})==12
+          assert len(street["roots"])==3 and {r["asset"] for r in rows}==set(street["roots"])
+          for z in (-21,21):
+              xs=sorted(r["position"][0] for r in rows if r["position"][2]==z)
+              assert len(xs)==6 and all(b-a>=24 for a,b in zip(xs,xs[1:]))
+          kit["nodes"]+=street["nodes"]
+          kit["roots"]=street["roots"]
+          pathlib.Path("build/first-street/catalog.json").write_text(json.dumps(kit))
+          PY
+          bin="$PWD/build/author-v2/gotham"
+          "$bin" grac plan "$out/catalog.json" > "$out/plan.json"
+          "$bin" grac ab "$out/catalog.json" "$RUNNER_TEMP/author-cas" "$out/meshes" > "$out/build.json"
+          python3 - <<'PY'
+          import json,pathlib,subprocess
+          p=pathlib.Path("build/first-street")
+          plan=json.loads((p/"plan.json").read_text())
+          catalog=json.loads((p/"catalog.json").read_text())
+          receipt=json.loads((p/"build.json").read_text())
+          assert receipt["warm"]["built"]==0 and len(receipt["roots"])==3
+          for ref in catalog["roots"]:
+              key=plan["refs"][ref]
+              subprocess.run(["build/author-v2/gotham","grac","export-slots",str(p/"meshes"/(key+".mesh.json")),"world-definition/stylized-noir.style.json",str(p/(ref+".glb"))],check=True)
+          PY
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          timeout 420 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- res://world-definition/first-street.json res://world-definition/stylized-noir.style.json res://build/first-street 2>&1 | tee "$RUNNER_TEMP/first-street.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/first-street.log"; then exit 1; fi
+          "$RUNNER_TEMP/author-venv/bin/python" - <<'PY'
+          import json,hashlib,pathlib
+          from PIL import Image,ImageStat,ImageDraw
+          root=pathlib.Path("build/first-street")
+          p=root/"frames"
+          m=json.loads((p/"metadata.json").read_text())
+          assert m["renderer"]=="mobile" and m["building_count"]==12
+          assert m["definition_sha256"]==hashlib.sha256(pathlib.Path("world-definition/first-street.json").read_bytes()).hexdigest()
+          assert len(m["assets"])==3 and len(m["geometry_signature"])==64
+          for ref,digest in m["assets"].items():
+              assert hashlib.sha256((root/(ref+".glb")).read_bytes()).hexdigest()==digest
+          expected={f'{c["id"]}_{v["id"]}.png' for c in m["conditions"] for v in m["views"]}
+          assert len(expected)==9 and set(m["frames"])==expected
+          sheet=Image.new("RGB",(1440,864),"#18243b"); draw=ImageDraw.Draw(sheet)
+          for y,c in enumerate(m["conditions"]):
+              for x,v in enumerate(m["views"]):
+                  name=f'{c["id"]}_{v["id"]}.png'
+                  f=p/name
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==m["frames"][name]
+                  with Image.open(f) as im:
+                      assert im.size==(1280,720) and max(ImageStat.Stat(im.convert("RGB")).stddev)>4
+                      sheet.paste(im.convert("RGB").resize((480,270)),(x*480,y*288+18))
+                  draw.text((x*480+8,y*288+3),name,fill="white")
+          sheet.save(root/"contact-sheet.jpg",quality=95)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        with:
+          name: gotham-first-street-review
+          path: |
+            build/first-street/frames/
+            build/first-street/contact-sheet.jpg
+            build/first-street/build.json
+            build/first-street/plan.json
+            build/first-street/*.glb
+            ${{ runner.temp }}/first-street.log
           if-no-files-found: warn
           retention-days: 14
 
