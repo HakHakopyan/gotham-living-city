@@ -28,7 +28,7 @@ from reference_studio import apply_reference_finishes, local_practical, apply_gr
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
-from old_01_geometry import build_geometry
+from old_01_geometry import build_geometry, ATTIC_BASE_Z
 groups=build_geometry(W,D,H)
 
 def mesh_object(name, verts, faces, mat):
@@ -110,7 +110,7 @@ apply_world(world, "night")
 # Reference finishes and optics are offline-only, applied AFTER GLB export.
 # Open a shallow cavity in the render-only core, leaving all facade geometry intact.
 inset_reference_core(next(obj for obj in model if obj.name == "Masonry"),
-                     W/2-.90, D/2-.90, .30, 28.70, INTERIOR["core_inset_m"])
+                     W/2-.90, D/2-.90, .30, ATTIC_BASE_Z, INTERIOR["core_inset_m"])
 finish_report = apply_reference_finishes(
     (obj, {"Masonry": "brick", "Stone": "limestone"}[obj.name])
     for obj in model if obj.name in ("Masonry", "Stone")
@@ -188,6 +188,6 @@ for i,(position,look) in enumerate(VIEWS):
 
 render_street_shot("day")
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-R2R18","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"road_macro":road_macro,"photographic_shot":{"schema":1,**street_shot},"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-R2R19","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"road_macro":road_macro,"photographic_shot":{"schema":1,**street_shot},"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six control renders and two independent photographic shots completed")

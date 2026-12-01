@@ -229,36 +229,41 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             entrance_steps(Architecture(23,25,{}),0,0,2.65,.50)
 
-    def test_public_bronze_spandrels(self):
-        from old_01_geometry import public_spandrels, public_office_columns, public_office_opening, build_geometry
-        for side in (0,3):
-            cols=public_office_columns(side)
+    def test_recessed_attic_is_four_sided(self):
+        from old_01_geometry import build_geometry, recessed_attic, ATTIC_SETBACK_M, ATTIC_BASE_Z, public_office_columns
+        self.assertAlmostEqual(ATTIC_SETBACK_M,1.25)
+        for side in range(4):
             groups={}
-            public_spandrels(Architecture(23,25,groups),side,cols)
-            self.assertEqual(set(groups),{"Metal"})
-            verts,faces=groups["Metal"]
-            self.assertEqual(len(verts),15*8)
-            self.assertEqual(len(faces),15*6)
-            for i in range(15):
-                bay,floor=2+i//5,i%5
-                points=verts[8*i:8*(i+1)]
-                us=[-x if side==0 else -y for x,y,z in points]
-                ds=[-y-12.5 if side==0 else x-11.5 for x,y,z in points]
-                zs=[z for x,y,z in points]
-                sill0,w0,h0=public_office_opening(floor,bay)
-                sill1,w1,_=public_office_opening(floor+1,bay)
-                self.assertAlmostEqual((min(us)+max(us))/2,cols[bay])
-                self.assertAlmostEqual(max(us)-min(us),min(w0,w1)-.14)
-                self.assertAlmostEqual(min(zs),5.25+floor*3.34+sill0+h0+.08)
-                self.assertAlmostEqual(max(zs),5.25+(floor+1)*3.34+sill1-.15)
-                self.assertAlmostEqual(min(ds),-.02)
-                self.assertAlmostEqual(max(ds),.06)
-                self.assertTrue(all(0<=idx<len(verts) for face in faces for idx in face))
-        with self.assertRaises(ValueError):
-            public_spandrels(Architecture(23,25,{}),1,public_office_columns(0))
-        with self.assertRaises(ValueError):
-            public_spandrels(Architecture(23,25,{}),0,[0]*7)
+            cols=public_office_columns(side) if side in (0,3) else [-8,-4.8,-1.6,1.6,4.8,8]
+            arch=Architecture(23-2*ATTIC_SETBACK_M,25-2*ATTIC_SETBACK_M,groups)
+            recessed_attic(arch,side,cols)
+            verts,faces=groups["UnlitWindows"]
+            self.assertEqual(len(faces),len(cols))
+            for x,y,z in verts:
+                depth=(-y-12.5,y-12.5,-x-11.5,x-11.5)[side]
+                self.assertAlmostEqual(depth,-ATTIC_SETBACK_M-.56)
+                self.assertTrue(26.06-1e-8<=z<=27.91+1e-8)
+            self.assertEqual(set(groups),{"Stone","Metal","UnlitWindows"})
         groups=build_geometry()
+        # First masonry box remains the identifiable lower opaque core;
+        # the upper core is separately recessed and supports the upper shell.
+        masonry=groups["Masonry"][0]
+        for points, half_x, half_y, low, high in (
+            (masonry[:8],10.6,11.6,.30,ATTIC_BASE_Z),
+            (masonry[8:16],9.35,10.35,ATTIC_BASE_Z,28.70)):
+            self.assertAlmostEqual(max(abs(x) for x,y,z in points),half_x)
+            self.assertAlmostEqual(max(abs(y) for x,y,z in points),half_y)
+            self.assertAlmostEqual(min(z for x,y,z in points),low)
+            self.assertAlmostEqual(max(z for x,y,z in points),high)
+        # No unrecessed masonry or glazing at the upper storey.
+        for label in ("Masonry","UnlitWindows","WarmWindows","CoolWindows"):
+            for x,y,z in groups[label][0]:
+                if z>ATTIC_BASE_Z+1e-8:
+                    self.assertLessEqual(abs(x),11.5-ATTIC_SETBACK_M+1e-8)
+                    self.assertLessEqual(abs(y),12.5-ATTIC_SETBACK_M+1e-8)
+        roof=groups["Roof"][0][:8]
+        self.assertAlmostEqual(max(abs(x) for x,y,z in roof),9.75)
+        self.assertAlmostEqual(max(abs(y) for x,y,z in roof),10.75)
         self.assertEqual(set(groups),{"Masonry","Stone","Roof","Metal","WarmWindows","CoolWindows","UnlitWindows"})
 
     def test_rectangular_row_corner_ownership(self):

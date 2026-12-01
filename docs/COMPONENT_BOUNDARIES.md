@@ -156,3 +156,7 @@ Architecture extends its existing pier helper with optional stepped profile (met
 
 ## R2R18 — public bronze spandrel recipe
 Architecture owns the central public bay cladding dimensions and attachment clearances, using the existing facade_box and Metal group; no new material ID, component, dependency edge, contract schema, geometry batch, or runtime mechanism. Existing masonry backing, window/pane ordering, canonical dimensions/IDs and seven material batches unchanged. Render updates existing revision only; Runtime compatibility pin only; Quality and Core dependencies updated. Future integration must preserve parallel kit/socket mechanisms rather than duplicate them. Matched actual evidence and clean repeat required; D/E unchanged.
+
+
+## R2R19 — recessed attic envelope
+Architecture owns a recessed upper storey with the existing facade geometry helper, separate upper opaque core and a continuous terrace edge. Same seven group contract, upper opening centers and main envelope/IDs. Render consumes the lower core height from the recipe rather than assuming the former full-height box; this is a source-side dependency already declared, not a runtime/manifest contract change. Runtime compatibility pin only; Quality and Core dependencies updated. Existing material IDs, cameras, lighting, budgets and gates preserved. Actual A/B/C and clean repeat required, D/E unchanged.

@@ -1,4 +1,4 @@
-"""S01 R2R18: articulated commercial facade with bronze spandrels, in meters; no Blender dependency."""
+"""S01 R2R19: articulated commercial facade with a recessed attic, in meters; no Blender dependency."""
 from architecture import Architecture
 
 
@@ -167,28 +167,26 @@ def public_office_opening(floor, bay):
     return .55, 1.65, 2.24
 
 
-def public_spandrels(arch, side, columns):
-    """Opaque bronze cladding links the central office bays between floors.
+ATTIC_SETBACK_M = 1.25
+ATTIC_BASE_Z = 25.54
 
-    The masonry shell remains intact. Panels are attached to the facade,
-    clear of both adjoining rectangular openings and the upper stone sill.
-    The public recipe uses the central three of its seven ordered bays.
+
+def recessed_attic(arch, side, columns):
+    """Top storey on its own recessed envelope; usable terrace outside.
+
+    Keep original upper opening centers, use the same seven material batches,
+    and keep the roof/plant height. No front-only false silhouette.
     """
-    if side not in (0, 3) or len(columns) != 7 or any(
-            b <= a for a, b in zip(columns, columns[1:])):
-        raise ValueError("invalid public spandrel layout")
-    for bay in (2, 3, 4):
-        for floor in range(5):
-            sill0, width0, height0 = public_office_opening(floor, bay)
-            sill1, width1, _ = public_office_opening(floor + 1, bay)
-            lower_top = 5.25 + floor * 3.34 + sill0 + height0
-            upper_bottom = 5.25 + (floor + 1) * 3.34 + sill1
-            low, high = lower_top + .08, upper_bottom - .15
-            width = min(width0, width1) - .14
-            if high <= low or width <= 0:
-                raise ValueError("invalid inter-floor spandrel clearance")
-            arch.facade_box("Metal", side, columns[bay], (low + high) / 2,
-                            width, high - low, .08, .02)
+    if side not in range(4):
+        raise ValueError("invalid attic side")
+    rectangular_row(arch, side, ATTIC_BASE_Z, 28.46,
+                    [(u,26.06,1.22,1.85,"UnlitWindows") for u in columns],
+                    wall="Stone")
+    length=(arch.w if side<2 else arch.d)-.90
+    arch.facade_box("Stone",side,0,28.76,length,.48,.36,-.18)
+    if side in (0,3):
+        arch.facade_box("Stone",side,0,29.06,11.0,.28,.42,-.19)
+        arch.facade_box("Stone",side,0,29.28,6.8,.16,.46,-.20)
 
 
 def build_geometry(W=23.0,D=25.0,H=29.0):
@@ -196,15 +194,28 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
     arch=Architecture(W,D,groups)
     box,fb=arch.box,arch.facade_box
     # Opaque core behind the continuous recessed shell, no wall across the glass.
-    box("Masonry",0,0,(.30+28.70)/2,W-1.8,D-1.8,28.40)
+    box("Masonry",0,0,(.30+ATTIC_BASE_Z)/2,W-1.8,D-1.8,ATTIC_BASE_Z-.30)
+    # The upper core must not occupy the exposed terrace; keep the first
+    # lower core box identifiable for the offline glazing cavity.
+    attic=Architecture(W-2*ATTIC_SETBACK_M,D-2*ATTIC_SETBACK_M,groups)
+    box("Masonry",0,0,(ATTIC_BASE_Z+28.70)/2,
+        attic.w-1.8,attic.d-1.8,28.70-ATTIC_BASE_Z)
     for sx in (-1,1):
         for sy in (-1,1):
             x,y=sx*(W/2-.45),sy*(D/2-.45)
             box("Stone",x,y,2.52,.90,.90,4.44)
-            box("Masonry",x,y,16.75,.90,.90,24.0)
+            box("Masonry",x,y,(4.74+ATTIC_BASE_Z)/2,.90,.90,ATTIC_BASE_Z-4.74)
+            box("Stone",sx*(attic.w/2-.45),sy*(attic.d/2-.45),
+                (ATTIC_BASE_Z+28.75)/2,.90,.90,28.75-ATTIC_BASE_Z)
     # The heavy base and upper cornice terminate whole facade zones.
-    for z,projection,height in [( .15,.10,.30),(4.85,.50,.34),(5.15,.12,.20),(25.36,.34,.12),(25.48,.60,.12),(28.57,.14,.24)]:
+    for z,projection,height in [( .15,.10,.30),(4.85,.50,.34),(5.15,.12,.20),(25.36,.34,.12),(25.48,.60,.12)]:
         box("Stone",0,0,z,W+projection,D+projection,height)
+    box("Stone",0,0,28.57,attic.w+.14,attic.d+.14,.24)
+    # The terrace edge is a low solid parapet, with no change to lower
+    # windows or existing main-envelope footprint.
+    for side in range(4):
+        length=(W if side<2 else D)-.90
+        fb("Stone",side,0,25.79,length,.50,.22,-.11)
     for side in range(4):
         if side==0:
             ground=[(-8,.45,2.85,3.60,PANE_STATES["w"]),(-4,.45,2.85,3.60,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.45,2.85,3.60,PANE_STATES["r"]),(8,.45,2.85,3.60,"UnlitWindows")]
@@ -232,18 +243,11 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
                 sill,width,height = public_office_opening(floor,i) if side in (0,3) else (.55,1.45,2.24)
                 openings.append((u,low+sill,width,height,glass))
             rectangular_row(arch,side,low,low+3.34,openings)
-        if side in (0,3):
-            public_spandrels(arch, side, cols)
-        # Narrower top-floor windows, vertical termination and shallow stone caps.
-        rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
+        # A true setback on every elevation replaces the applied bronze strips.
+        recessed_attic(attic,side,cols)
         # Only major breaks between grouped bays receive broad structural piers.
         restrained_piers(arch, side, cols, public=side in (0,3), min_gap=3.25, pier_width=.94, stepped=True)
-        # Flat parapet with stepped public-side center, no spires or pitched roof.
-        length=(W if side<2 else D)-.90
-        fb("Stone",side,0,28.76,length,.48,.36,-.18)
-        if side in (0,3):
-            fb("Stone",side,0,29.06,11.0,.28,.42,-.19)
-            fb("Stone",side,0,29.28,6.8,.16,.46,-.20)
+ 
     # Only the main street gets the oversized central portal and canopy.
     for u in (-1.62,1.62):
         fb("Stone",0,u,2.44,.46,4.30,.66,.23)
@@ -257,7 +261,7 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             for z in (3.91,4.01,4.11):
                 fb("Stone",side,u,z,.87,.035,.08,.17)
     # Flat roof and asymmetric lift/ventilation plant, contained in the footprint.
-    box("Roof",0,0,28.48,W-1.0,D-1.0,.20)
+    box("Roof",0,0,28.48,attic.w-1.0,attic.d-1.0,.20)
     box("Masonry",-3.6,4.8,29.70,5.4,5.0,2.24)
     box("Roof",-3.6,4.8,30.91,5.7,5.3,.18)
     box("Metal",3.7,5.5,29.12,2.5,1.9,1.08)
