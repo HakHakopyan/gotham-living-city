@@ -159,3 +159,6 @@ Use explicit city/family/concept/passport inputs; recompute resolved choices rat
 
 ### Illustrated city policy (ADR-0050)
 For AD01 use the explicit [Gotham art profile](docs/examples/gotham-art-direction-v1.json) with city bake; unprofiled outputs are A/B baseline only. Verify identical geometry and actual candidate maps; keep Concept Lock, static wear and runtime weather separate. No art acceptance or AD02 advancement before inspecting actual evidence. Never convert profile intent into a camera-dependent renderer.
+
+### Content-independent tests (ADR-0051)
+Unit, component and generic engine integration tests use independent synthetic data and mathematical/contract invariants; real city assets belong in content validation and art/device acceptance only. Never require a particular city, building, catalog or palette for a generic engine test. The owner now requires retirement of old_01 and its active dependencies, not indefinite fixture retention. Do not create a renamed copy or new dependency. Migrate remaining explicit legacy compatibility checks and runtime/producer contracts before deleting their sources; no weakening of validation, no prod or PR14 change.

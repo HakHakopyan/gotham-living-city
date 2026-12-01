@@ -239,8 +239,8 @@ jobs:
           mv "$RUNNER_TEMP/author-family/window" build/author-v2/window
           cp "$RUNNER_TEMP/author-family/family.json" build/author-v2/batch-timing.json
           cp "$RUNNER_TEMP/author-family-warm/family.json" build/author-v2/family-warm.json
-          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0
-          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0 --style world-definition/stylized-noir.style.json
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0 --style world-definition/stylized-noir.style.json
           python3 -m venv "$RUNNER_TEMP/author-venv"
           "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 - <<'PY'
@@ -511,7 +511,7 @@ jobs:
           mode=draft
           if [[ "${{ inputs.author_mode }}" == material ]]; then mode=aged; fi
           "$bin" author-family docs/examples/library-v1-family.json "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" build/author-draft/family "$mode" 4
-          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.0
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.0 --style world-definition/stylized-noir.style.json
       - name: Material only — assemble requested prepared resources, no render
         if: inputs.author_mode == 'material'
         shell: bash

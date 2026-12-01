@@ -164,3 +164,6 @@ World Definition owns versioned city/profile/street/candidate declarations and o
 
 ### District material adapter (ADR-0048)
 Core SDK diagnostic adapter consumes resolved City Definition and explicit pinned family catalog, concept/passport and policy; reuses existing Go GRAC/material producer. Emits content-pinned appearance, maps, prepared JSON, GLB and receipt. Road base ID/revision and indices drive diagnostic dry procedural maps with content hashes; no approved source-map mutation, physical weather or runtime state. No new component edge or public schema migration.
+
+### Test ownership (ADR-0051)
+Engine contract tests belong to their owning units and use small synthetic Definitions independent of any city package. Content validation and real visual acceptance consume explicitly selected city resources. Migration from asset-specific pipeline/registry/route/runtime contracts is open; do not create a new dependency on the retiring model.

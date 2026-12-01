@@ -191,7 +191,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -236,7 +236,8 @@
         "sdk/cmd/gotham/city_road_test.go",
         "sdk/cmd/gotham/city_art.go",
         "sdk/cmd/gotham/city_art_road.go",
-        "sdk/cmd/gotham/city_art_test.go"
+        "sdk/cmd/gotham/city_art_test.go",
+        "sdk/cmd/gotham/testdata/grac-contract.assets.json"
       ],
       "dependencies": {
         "world_definition.compiler": "0.2.0",

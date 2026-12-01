@@ -51,3 +51,6 @@ All five workflows PASS at d7e99e5 and b2984a5; [district SDK 46634491756](https
 
 ### AD01 baseline review and illustrated profile implementation
 All four triggered checks on 6c5f296 PASS. Actual district/material and library/Godot archives on b2984a5 downloaded and hashes verified; observed regular road stone-grid/square patch artifacts and flat context facade, REWORK. ADR-0050 adds explicit concept-bound art profile and actual offline material/road production A/B, not a new renderer. New checks and visual inspection pending; keep AD01 pointer, no old_01 tuning. See [Art Bible](STYLIZED_NOIR_ART_BIBLE.md) and [ADR-0050](adr/0050-illustrated-material-policy.md).
+
+### AD01-R1 — legacy removal requested
+Owner explicitly requested retiring the rejected building and its active dependencies. ADR-0051 overrides indefinite retention as active fixture; structured direction remains regression_only temporarily, not an instruction to keep it forever. First step separates synthetic engine tests and actual reusable-content diagnostics; remaining legacy producer/registry/route/runtime/compatibility coupling must be migrated before deletion. No old art work. Current AD01 evidence and art profile preserved. New CI pending; full removal not yet accomplished.

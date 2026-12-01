@@ -157,3 +157,6 @@ Material Studio CLI supports `--variant aged|clean` (repeatable), `--workers 1|2
 
 ### Family scheduler (ADR-0043)
 `gotham author-family REQUEST RAW_CAS BAKE_CAS NEW_OUT draft|aged|both WORKERS` reads the pinned request in `docs/examples/library-v1-family.json`; one common geometry builder resolves shared nodes, bounded worker pool builds requested variants with the existing native producer. Request 1–8, effective <= CPU and 4; no nested material pool. Output each named asset `preview/`, `baked/` with existing catalog/receipt format, plus `family.json` stage timings, peaks and geometry stats. Draft skips material; aged builds only aged; both builds clean/aged. CI proves four actual variants and warm byte equality. No automatic artistic acceptance or generation of unused variants.
+
+### Independent contract fixtures (ADR-0051)
+Inspector accepts an optional final `--style PROFILE` (repository-relative profile); without it, uses a generic slot palette. A/B asset refs and catalogs remain explicit. Synthetic testdata is separate from product Definitions; GRAC CLI pack/restore regression checks the repeated/rotated primitive composition. Current actual library previews are content diagnostics. No default Gotham profile in generic inspection.

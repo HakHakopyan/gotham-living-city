@@ -98,11 +98,11 @@
     },
     {
       "id": "core",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6c5f2960eb2b72c91d97bac809b31abdf961e995"
+        "base_commit": "b7bed1af56d3e046bfdfb8db3e8c5546df53e1af"
       },
       "dependencies": {
         "architecture": "0.1.1",
@@ -118,7 +118,7 @@
         "sdk/cmd/gotham/pipeline_adapters.go": "4b6ea8243e1e785bd1eae25750dc7e00692cc41a",
         "sdk/cmd/gotham/pipeline_cli.go": "62519c3518f0a0614566405bbea1fa04b42848e4",
         "sdk/cmd/gotham/pipeline_core.go": "faaa9e74936f301efa2fec9dd64d18db56890ee9",
-        "sdk/cmd/gotham/pipeline_core_test.go": "d44d52cba4df415773a87bd6d48a6906de4fb6b8",
+        "sdk/cmd/gotham/pipeline_core_test.go": "8192d13818929d40143f9c819369612d9ebbeccf",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
         "sdk/registry.json": "c10574165790db49b6591d025972af27722e75e8",
         "sdk/cmd/gotham/pipeline_affected.go": "7507c89987c5184d4bddffa9b8ae181682b9eb7e",
@@ -153,8 +153,8 @@
         "sdk/cmd/gotham/prepared_cli.go": "cef3858b45d1fa9add074eb386970fc7b1a562be",
         "sdk/cmd/gotham/grac_preview.go": "415994a6b46bcfed7cffebaf4fecd37e77c094bb",
         "sdk/cmd/gotham/grac_preview_test.go": "db750ebf6e98dd49e47d536161b9ece92a5f81b0",
-        "sdk/cmd/gotham/grac_inspect.go": "6fc3afdd8fb43f35a118cc168ab3f7d5e9f2ed2f",
-        "sdk/cmd/gotham/grac_inspect_test.go": "3ee472541abb953650d8073f89d533fa72b68f18",
+        "sdk/cmd/gotham/grac_inspect.go": "fc1c3ab1b3fe38468c28200c9e79069a6f76a08b",
+        "sdk/cmd/gotham/grac_inspect_test.go": "2ea5bd5974ce578ed2ce9b9c2d3334977b90c4c8",
         "sdk/cmd/gotham/grac_author.go": "df922e627947800646cab4b00948b429321ae61f",
         "sdk/cmd/gotham/grac_author_test.go": "6f221c0405a0d01f0aa634a2d5f32db999d6399b",
         "sdk/cmd/gotham/grac_bake_atlas.go": "0cf915a249ef60f496fb05bd53e21320d51f6dbb",
@@ -170,7 +170,8 @@
         "sdk/cmd/gotham/city_road_test.go": "63a2d7b65692246b6ddba2f5b914c41d3892fd76",
         "sdk/cmd/gotham/city_art.go": "e99c7e216606655b5f4b4f73795b1145686f95e1",
         "sdk/cmd/gotham/city_art_road.go": "2067f66ebc8075c1371b3b007e6b50f70f5e7673",
-        "sdk/cmd/gotham/city_art_test.go": "bb8e645872f6cbda8b81f0695d4fc2707ca858ac"
+        "sdk/cmd/gotham/city_art_test.go": "bb8e645872f6cbda8b81f0695d4fc2707ca858ac",
+        "sdk/cmd/gotham/testdata/grac-contract.assets.json": "69bc0135ce0916340a4b595e880648401b4f5d90"
       }
     },
     {

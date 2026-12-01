@@ -225,35 +225,43 @@ jobs:
           path: build/compatibility-validation.json
           if-no-files-found: warn
           retention-days: 14
-      - name: GRAC cold/warm geometry and local package equivalence
+      - name: GRAC synthetic contract cold warm and package equivalence
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p ../build/grac-evidence
-          catalog=world-definition/old_01.assets.json
+          catalog=sdk/cmd/gotham/testdata/grac-contract.assets.json
           ./gotham grac plan "$catalog" > ../build/grac-evidence/plan.json
           ./gotham grac ab "$catalog" "$RUNNER_TEMP/grac-cold" "$RUNNER_TEMP/grac-mesh" | tee ../build/grac-evidence/local-ab.json
           shopt -s nullglob
           meshes=("$RUNNER_TEMP/grac-mesh/"*.mesh.json)
           test "${#meshes[@]}" = 1
-          python3 ../tools/integration/compare_grac_geometry.py "${meshes[0]}" | tee ../build/grac-evidence/geometry.json
           ./gotham grac pack "$catalog" "$RUNNER_TEMP/grac-cold" "$RUNNER_TEMP/grac-pack"
           ./gotham grac unpack "$catalog" "$RUNNER_TEMP/grac-import" "$RUNNER_TEMP/grac-pack" | tee ../build/grac-evidence/import.json
           ./gotham grac build "$catalog" "$RUNNER_TEMP/grac-import" "$RUNNER_TEMP/grac-restored" | tee ../build/grac-evidence/restored.json
-          python3 -c 'import json,pathlib; p=pathlib.Path("../build/grac-evidence"); a=json.loads((p/"local-ab.json").read_text()); b=json.loads((p/"restored.json").read_text()); assert a["first"]["built"]>0 and a["warm"]["built"]==0 and b["first"]["built"]==0 and a["roots"]==b["roots"]'
-          cp "${meshes[0]}" ../build/grac-evidence/old_01.mesh.json
-          cat ../build/grac-evidence/local-ab.json ../build/grac-evidence/geometry.json >> "$GITHUB_STEP_SUMMARY"
-      - name: SN01 actual Definition preview and inspector evidence
+          python3 -c 'import json,pathlib,sys; p=pathlib.Path("../build/grac-evidence"); a=json.loads((p/"local-ab.json").read_text()); b=json.loads((p/"restored.json").read_text()); m=json.load(open(sys.argv[1])); assert a["unique_recipes"]==2 and a["first"]["built"]==2 and a["warm"]["built"]==0 and b["first"]["built"]==0 and a["roots"]==b["roots"] and len(m["faces"])==18; v=m["vertices_cm"]; assert [max(x[i] for x in v)-min(x[i] for x in v) for i in range(3)]==[350,200,700]' "${meshes[0]}"
+          cmp "${meshes[0]}" "$RUNNER_TEMP/grac-restored/$(basename "${meshes[0]}")"
+          cp "${meshes[0]}" ../build/grac-evidence/contract.mesh.json
+          cat ../build/grac-evidence/local-ab.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Legacy geometry compatibility evidence
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p ../build/grac-evidence/sn01
-          catalog=world-definition/stylized-noir.assets.json
-          ref=building.old_01.stylized@0.1.0
-          ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/building "$ref"
-          ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/window noir.window.office@0.1.0
-          ./gotham grac preview "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/entrance noir.storefront.entrance@0.1.0
-          ./gotham grac inspect "$catalog" "$RUNNER_TEMP/sn01-cas" ../build/grac-evidence/sn01/compare.html "$ref" world-definition/old_01.assets.json building.old_01@1.0.0
+          ./gotham grac build world-definition/old_01.assets.json "$RUNNER_TEMP/legacy-geometry-cas" "$RUNNER_TEMP/legacy-geometry" > ../build/grac-evidence/legacy-build.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/legacy-geometry/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          python3 ../tools/integration/compare_grac_geometry.py "${meshes[0]}" | tee ../build/grac-evidence/geometry.json
+          cp "${meshes[0]}" ../build/grac-evidence/old_01.mesh.json
+      - name: Content diagnostic reusable library previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../build/grac-evidence/library
+          catalog=world-definition/library-v1.assets.json
+          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/window noir.window.office.authored@0.1.0
+          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/entrance noir.storefront.entrance.authored@0.4.0
+          ./gotham grac inspect "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/compare.html noir.storefront.entrance.authored@0.4.0 "$catalog" noir.window.office.authored@0.1.0 --style world-definition/stylized-noir.style.json
       - name: Verify Concept Lock and asset art passports
         run: python3 ../tools/integration/validate_art_direction.py
       - name: Verify Go-only asset profile

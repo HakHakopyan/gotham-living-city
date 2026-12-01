@@ -41,8 +41,8 @@ func inspectRange(m grac.Mesh,start,end int)([3]float64,error){
  for _,f:=range m.Faces[start:end]{for _,idx:=range f.Indices{p:=m.Vertices[idx];for i:=0;i<3;i++{lo[i]=math.Min(lo[i],p[i]);hi[i]=math.Max(hi[i],p[i])}}}
  return inspectSize(lo,hi),nil
 }
-func inspectStyle(root string)(map[string]string,error){
- path,e:=inside(root,"world-definition/stylized-noir.style.json");if e!=nil{return nil,e}
+func inspectStyle(root,profile string)(map[string]string,error){
+ path,e:=inside(root,profile);if e!=nil{return nil,e}
  raw,e:=os.ReadFile(path);if e!=nil{return nil,e}
  var spec struct{Schema int `json:"schema"`;Scope string `json:"scope"`;Materials map[string]struct{Color string `json:"preview_color"`} `json:"materials"`}
  if e=json.Unmarshal(raw,&spec);e!=nil{return nil,e}
@@ -67,6 +67,7 @@ func inspectAsset(root,catalog,ref string,store grac.Store,style map[string]stri
  lo,hi:=pvBounds(m);out.Size=inspectSize(lo,hi)
  for i:=0;i<3;i++{out.Center[i]=(lo[i]+hi[i])/2}
  for _,f:=range m.Faces{col:=pvColor(f.Slot);out.Palette[f.Slot]=fmt.Sprintf("#%02x%02x%02x",col.R,col.G,col.B)}
+ if style==nil{out.Style=map[string]string{};for k,v:=range out.Palette{out.Style[k]=v}}
  if len(recipe.Edges)==0{out.Groups=append(out.Groups,inspectGroup{"asset",ref,0,len(m.Faces),out.Size});return out,nil}
  if recipe.Compiler!="assembly/v1"||len(node.Parts)!=len(recipe.Edges){return out,fmt.Errorf("no exact face mapping for %s",recipe.Compiler)}
  offset:=0
@@ -82,9 +83,13 @@ func inspectAsset(root,catalog,ref string,store grac.Store,style map[string]stri
  return out,nil
 }
 func gracInspect(root string,args []string)error{
- if len(args)!=5&&len(args)!=7{return fmt.Errorf("usage: gotham grac inspect CATALOG CAS NEW_FILE.html ASSET_REF [COMPARE_CATALOG COMPARE_REF]")}
+ var style map[string]string
+ if len(args)>=2&&args[len(args)-2]=="--style"{
+  var e error;style,e=inspectStyle(root,args[len(args)-1]);if e!=nil{return e};args=args[:len(args)-2]
+ }
+ if len(args)!=5&&len(args)!=7{return fmt.Errorf("usage: gotham grac inspect CATALOG CAS NEW_FILE.html ASSET_REF [COMPARE_CATALOG COMPARE_REF] [--style PROFILE]")}
  out,e:=filepath.Abs(args[3]);if e!=nil{return e};if filepath.Ext(out)!=".html"{return fmt.Errorf("inspector output must be .html")}
- style,e:=inspectStyle(root);if e!=nil{return e};store,e:=grac.OpenCAS(args[2]);if e!=nil{return e}
+ store,e:=grac.OpenCAS(args[2]);if e!=nil{return e}
  model,e:=inspectAsset(root,args[1],args[4],store,style);if e!=nil{return e};models:=[]inspectModel{model}
  if len(args)==7{second,e:=inspectAsset(root,args[5],args[6],store,style);if e!=nil{return e};models=append(models,second)}
  raw,e:=json.Marshal(models);if e!=nil{return e};if len(raw)>48<<20{return fmt.Errorf("inspector payload budget exceeded")}
@@ -97,7 +102,7 @@ func gracInspect(root string,args []string)error{
 
 const inspectorHTML = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GRAC · Definition Inspector</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131c29;color:#e5e9f0;font:15px system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:20px}h1{font-size:23px;margin:0 0 6px}p{color:#a7b3c5;margin:6px 0 14px}button,select{background:#26354b;color:#edf0f5;border:1px solid #53637b;border-radius:6px;padding:8px;cursor:pointer}label{display:inline-flex;align-items:center;gap:8px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}.panel{min-width:0;background:#1a2535;border:1px solid #34445f;border-radius:9px;padding:12px}.panel h2{font-size:15px;overflow-wrap:anywhere;margin:2px 0 8px}canvas{width:100%;display:block;border-radius:5px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.meta{font-size:12px;color:#aab8ca;margin-top:8px;overflow-wrap:anywhere}.detail{padding:10px;margin-top:14px;border:1px solid #34445f;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}select{max-width:100%}.notice{font-size:12px;color:#aab8ca}input[type=range]{width:120px}
-</style></head><body><main><h1>GRAC · Definition Inspector</h1><p>Фактические полигоны GRAC. Перетащите для вращения, нажмите на деталь для выбора, колесо — масштаб.</p><div class="controls"><button data-view="front">Спереди</button><button data-view="side">Справа</button><button data-view="rear">Сзади</button><button data-view="top">Сверху</button><button data-view="axo">3/4</button><label>Режим <select id="mode"><option value="style">Stylized Noir</option><option value="slots">Материальные группы</option><option value="clay">Clay</option><option value="silhouette">Силуэт</option></select></label><label>Масштаб <input id="zoom" type="range" min="0.5" max="3" step="0.05" value="1"></label><button id="clear">Снять выделение</button></div><div class="views" id="views"></div><div id="detail" class="detail">Ничего не выбрано.</div><p class="notice">Цвет Stylized Noir — диагностическая палитра, не финальный PBR. Сравнение использует общий масштаб и один ракурс; выделяются непосредственные части выбранного узла. Геометрия не изменяется.</p></main><script id="payload" type="application/json">__GRAC_PAYLOAD__</script><script>
+</style></head><body><main><h1>GRAC · Definition Inspector</h1><p>Фактические полигоны GRAC. Перетащите для вращения, нажмите на деталь для выбора, колесо — масштаб.</p><div class="controls"><button data-view="front">Спереди</button><button data-view="side">Справа</button><button data-view="rear">Сзади</button><button data-view="top">Сверху</button><button data-view="axo">3/4</button><label>Режим <select id="mode"><option value="style">Палитра профиля</option><option value="slots">Материальные группы</option><option value="clay">Clay</option><option value="silhouette">Силуэт</option></select></label><label>Масштаб <input id="zoom" type="range" min="0.5" max="3" step="0.05" value="1"></label><button id="clear">Снять выделение</button></div><div class="views" id="views"></div><div id="detail" class="detail">Ничего не выбрано.</div><p class="notice">Цвет профиля (если передан) — диагностическая палитра, не финальный PBR. Сравнение использует общий масштаб и один ракурс; выделяются непосредственные части выбранного узла. Геометрия не изменяется.</p></main><script id="payload" type="application/json">__GRAC_PAYLOAD__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('payload').textContent);const N=448, bg=[24,36,59];let yaw=Math.PI/4,pitch=.48,zoom=1,selected=null,scheduled=false,drag=null;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let l=Math.hypot(...a);return l?a.map(x=>x/l):[0,0,0]};const rgb=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
