@@ -44,7 +44,8 @@ func preparedCLI(root string,args []string)error{
  }
  s,e:=grac.OpenCAS(args[3]);if e!=nil{return e}
  var store grac.Store=s
- if args[0]=="registry-build"||strict{store=grac.NewRegistryStore(s,p,grac.OCIRegistry{Pinned:pins})}
+ if args[0]=="registry-build"{store=grac.NewRegistryStore(s,p,grac.OCIRegistry{})}
+ if strict{store=grac.NewRegistryStore(s,p,grac.PinnedOCIRegistry{Pinned:pins})}
  b:=grac.NewBuilder(p,store,c,4)
  if e=os.MkdirAll(args[4],0700);e!=nil{return e}
  hashes:=map[grac.Key]string{}

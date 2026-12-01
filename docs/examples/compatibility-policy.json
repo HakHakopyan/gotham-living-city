@@ -1,5 +1,15 @@
 {
   "schema": 1,
   "baseline": "efc6bd2a60074df61d3bd7eda34ec9c270d05b60",
-  "migrations": []
+  "migrations": [
+    {
+      "contract": "go:sdk/cmd/gotham/grac:type OCIRegistry",
+      "before": "8d4303b2e04abff8db43bc7460538b5ff4902f272b8dd7677a7c613f295582b7",
+      "after": "21231a86be6459f6ba3e616d8ca3cb12a8585741a6eafaeb34b438a91c01b7a8",
+      "adr": "docs/adr/0045-family-pinned-registry.md",
+      "tests": [
+        "sdk/cmd/gotham/grac/node_registry_test.go"
+      ]
+    }
+  ]
 }

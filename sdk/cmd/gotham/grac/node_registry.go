@@ -81,7 +81,8 @@ func PublishRegistry(s Store,p Plan,remote NodeRegistry)error{
  return nil
 }
 // Pinned is an exact immutable closure for a strict restore, never an alias.
-type OCIRegistry struct{Pinned map[Key]string}
+type OCIRegistry struct{}
+type PinnedOCIRegistry struct{Pinned map[Key]string}
 func ValidateRegistryPins(p Plan,pins map[Key]string)error{
  if len(p.Nodes)==0||len(pins)!=len(p.Nodes){return fmt.Errorf("registry pin closure mismatch")}
  for k:=range p.Nodes{if !valid(k)||!ociDigest.MatchString(pins[k]){return fmt.Errorf("missing or invalid registry digest: %s",k)}}
@@ -123,16 +124,17 @@ func pullNode(k Key,d string)(Artifact,error){
  if len(data)!=m.Record.Size||digest(data)!=m.Record.Digest{return Artifact{},fmt.Errorf("registry payload hash mismatch")}
  return Artifact{m.Record,data},nil
 }
-func (r OCIRegistry) Pull(k Key)(Artifact,error){
+func (r PinnedOCIRegistry) Pull(k Key)(Artifact,error){
  if !valid(k){return Artifact{},fmt.Errorf("invalid registry key")}
- if r.Pinned!=nil{
-  d,ok:=r.Pinned[k];if !ok||!ociDigest.MatchString(d){return Artifact{},fmt.Errorf("missing or invalid immutable registry pin")}
-  a,e:=pullNode(k,d);if e==nil{fmt.Fprintf(os.Stderr,"GRAC_NODE_PINNED key=%s digest=%s\n",k,d)};return a,e
- }
+ d,ok:=r.Pinned[k];if !ok||!ociDigest.MatchString(d){return Artifact{},fmt.Errorf("missing or invalid immutable registry pin")}
+ a,e:=pullNode(k,d);if e==nil{fmt.Fprintf(os.Stderr,"GRAC_NODE_PINNED key=%s digest=%s\n",k,d)};return a,e
+}
+func (PinnedOCIRegistry) Publish(Artifact)error{return fmt.Errorf("pinned registry is read-only")}
+func (OCIRegistry) Pull(k Key)(Artifact,error){
+ if !valid(k){return Artifact{},fmt.Errorf("invalid registry key")}
  d,e:=resolveNode(nodeRepository+":key-"+string(k));if e!=nil{return Artifact{},e};a,e:=pullNode(k,d);if e==nil{fmt.Fprintf(os.Stderr,"GRAC_NODE_REUSED key=%s digest=%s\n",k,d)};return a,e
 }
 func (r OCIRegistry) Publish(a Artifact)error{
- if r.Pinned!=nil{return fmt.Errorf("pinned registry is read-only")}
  p:=Provenance{Repository:os.Getenv("GITHUB_REPOSITORY"),Ref:os.Getenv("GITHUB_REF"),Checkout:os.Getenv("GITHUB_SHA"),Run:os.Getenv("GITHUB_RUN_ID"),Attempt:os.Getenv("GITHUB_RUN_ATTEMPT")}
  if !trustedNode(p)||!recordOK(a.Record)||a.Record.Size!=len(a.Data)||digest(a.Data)!=a.Record.Digest{return fmt.Errorf("untrusted producer or invalid node")}
  k:=a.Record.Key

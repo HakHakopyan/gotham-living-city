@@ -520,7 +520,8 @@ jobs:
 
   # AF05: explicit one-shot real author-family transport proof; no routine PR publish.
   af-family-producer:
-    if: github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: verify AF05 immutable family transport'
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: verify AF05 immutable family transport'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     concurrency:

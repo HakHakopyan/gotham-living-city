@@ -267,3 +267,8 @@ PR #13 / base f9f6e43ade2d89dc46effe38ec4e1b91f0b40488. Used actual verified Lin
 
 ### AF05 — immutable family transport implementation
 01.12.2026 / PR #13 / base fe81134c98097d3b0ebff8c18db5f2b7207e467a. Reuse GRAC GHCR node transport, add exact OCI closure validation and strict restore into new CAS with no sources/compiler; explicit trusted producer and read-only independent restore for four real admitted prepared leaves. Record catalog, digest and model checksums; require byte equality and zero builds. ADR-0045, ICD and locks updated. CI pending. No broader bake/raw remote restore, automatic publication, art acceptance, EC20 or prod changes.
+
+### AF05 admission correction
+01.12.2026 / PR #13 / base ce74a632. Component packages run 46627736998 failed before jobs; probable YAML colon in plain scalar fixed with folded condition. Static API review also identified OCIRegistry shape change; preserve old type and introduce additive PinnedOCIRegistry. No weakened gate. Full prior fe81134 five checks PASS. New fix pending CI; GHCR proof not yet demonstrated.
+
+AF05 confirmed compatibility failure in SDK run 46627748290. Roll back rejected OCIRegistry shape to exact previous fingerprint; record reverse migration for immediate-parent comparison, preserve original baseline and all checks. Core/GRAC/SDK 0.2.0; strict restore additive. Pending verification.

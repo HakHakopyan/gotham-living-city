@@ -187,7 +187,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.1.28",
+      "version": "0.2.0",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -233,13 +233,13 @@
         "architecture.geometry": "0.1.1",
         "materials.studio": "0.1.6",
         "render.lighting": "0.1.13",
-        "core.grac": "0.1.13"
+        "core.grac": "0.2.0"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.1.13",
+      "version": "0.2.0",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",

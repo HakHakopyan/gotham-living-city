@@ -34,7 +34,7 @@ func TestRegistryPinsFailClosed(t *testing.T){
  p:=Plan{Nodes:map[Key]Recipe{k:{}}}
  if e:=ValidateRegistryPins(p,map[Key]string{k:d});e!=nil{t.Fatal(e)}
  for _,bad:=range []map[Key]string{nil,{k:"latest"},{other:d},{k:d,other:d}}{if e:=ValidateRegistryPins(p,bad);e==nil{t.Fatal("invalid closure accepted",bad)}}
- r:=OCIRegistry{Pinned:map[Key]string{k:d}}
+ r:=PinnedOCIRegistry{Pinned:map[Key]string{k:d}}
  if _,e:=r.Pull(other);e==nil||errors.Is(e,ErrMiss){t.Fatal("missing pin must block, not miss",e)}
  if e:=r.Publish(Artifact{});e==nil{t.Fatal("pinned publisher permitted")}
 }
