@@ -209,3 +209,25 @@ class InteriorBayTests(unittest.TestCase):
                 self.assertTrue(all(abs(p[2]-(7+.97*h)) < 1e-8 for p in fixture))
                 with self.assertRaises(ValueError):
                     interior_bay(points,n,.35,1.04,1.0)
+
+class RecessedInteriorTests(unittest.TestCase):
+    def test_bulkhead_precedes_fixture_without_changing_emitting_area(self):
+        from reference_studio import interior_bay, INTERIOR
+        for n in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0)):
+            tangent=(-n[1],n[0],0)
+            for w,h in ((.7,.8),(2.,3.)):
+                points=[tuple(7+u*tangent[i]+(v if i==2 else 0) for i in range(3))
+                        for u,v in ((0,0),(w,0),(w,h),(0,h))]
+                base,old=interior_bay(points,n,.35,1.04,1.14)
+                walls,new=interior_bay(points,n,.35,1.04,1.14,INTERIOR["downstand_fraction"])
+                self.assertEqual(walls[:5],base)
+                self.assertEqual(len(walls),7)
+                depth=lambda p: sum((points[0][i]-p[i])*n[i] for i in range(3))
+                self.assertLess(max(map(depth,walls[5])),min(map(depth,new)))
+                self.assertAlmostEqual(max(map(depth,old))-min(map(depth,old)),
+                                       max(map(depth,new))-min(map(depth,new)))
+                self.assertAlmostEqual(min(p[2] for p in walls[5]),7+(1-INTERIOR["downstand_fraction"])*h)
+                self.assertTrue(all(.35-1e-8 <= depth(p) <= 1.04+1e-8 for face in walls for p in face))
+                for invalid in (-.01,.25,float("nan")):
+                    with self.assertRaises(ValueError):
+                        interior_bay(points,n,.35,1.04,1.14,invalid)

@@ -39,7 +39,7 @@
     },
     {
       "id": "render",
-      "version": "0.1.25",
+      "version": "0.1.26",
       "contract": 1,
       "source": {
         "kind": "local",
@@ -61,13 +61,13 @@
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
-        "tools/blender/reference_studio.py": "165ad08cb650c547e15e221385f56429da3f6295",
-        "tools/blender/test_reference_studio.py": "b951d8308f77dd12f8bfedad829e8a11ca05154e"
+        "tools/blender/reference_studio.py": "cd54d03b213157ad47e121e59e7339faa804c91e",
+        "tools/blender/test_reference_studio.py": "dc00e6c07ee0c04d7f4517d34b2fa6ba0b3031be"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.22",
+      "version": "0.1.23",
       "contract": 1,
       "source": {
         "kind": "local",
@@ -75,7 +75,7 @@
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.25",
+        "render": "0.1.26",
         "runtime": "0.1.9"
       },
       "files": {
@@ -90,7 +90,7 @@
     },
     {
       "id": "core",
-      "version": "0.1.24",
+      "version": "0.1.25",
       "contract": 1,
       "source": {
         "kind": "local",
@@ -99,8 +99,8 @@
       "dependencies": {
         "architecture": "0.1.7",
         "materials": "0.1.1",
-        "render": "0.1.25",
-        "quality": "0.1.22",
+        "render": "0.1.26",
+        "quality": "0.1.23",
         "runtime": "0.1.9"
       },
       "files": {

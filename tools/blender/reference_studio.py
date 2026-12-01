@@ -160,7 +160,8 @@ def vary_backing(material):
 
 # R2R12: offline-only spatial interior bays, not textured emission on the window.
 INTERIOR = {"core_inset_m": 0.80, "depth_m": 1.04, "wall_start_m": 0.35,
-            "fixture_scale": 18.0, "wall_color": (0.36, 0.32, 0.27)}
+            "fixture_scale": 18.0, "wall_color": (0.36, 0.32, 0.27),
+            "recessed_fixture": True, "downstand_fraction": 0.16}
 
 def inset_core_corners(points, half_x, half_y, z_min, z_max, inset_m):
     """Guard the explicit source core box; preserve Z and every non-core vertex."""
@@ -196,10 +197,12 @@ def inset_reference_core(obj, half_x, half_y, z_min, z_max, inset_m):
     mesh.update()
 
 
-def interior_bay(points, normal, wall_start_m, depth_m, clearance_m):
+def interior_bay(points, normal, wall_start_m, depth_m, clearance_m, downstand_fraction=0.0):
     """Return five matte room surfaces and a ceiling emitter behind a vertical rectangular pane."""
     if not all(isfinite(x) for x in (wall_start_m, depth_m, clearance_m)) or not 0 < wall_start_m < depth_m < clearance_m:
         raise ValueError("interior bay exceeds available cavity")
+    if not isfinite(downstand_fraction) or not 0.0 <= downstand_fraction <= 0.24:
+        raise ValueError("invalid interior downstand")
     uv = backing_uv(points, normal)
     if len(points) != 4 or set(uv) != {(0,0),(1,0),(1,1),(0,1)}:
         raise ValueError("interior bay needs a rectangular pane")
@@ -215,8 +218,18 @@ def interior_bay(points, normal, wall_start_m, depth_m, clearance_m):
     # Back, floor, ceiling, two sides. No front emission surface.
     walls = [b, [a[0],a[1],b[1],b[0]], [a[2],a[3],b[3],b[2]],
              [a[3],a[0],b[0],b[3]], [a[1],a[2],b[2],b[1]]]
-    d0 = wall_start_m + .15*(depth_m-wall_start_m)
-    d1 = wall_start_m + .40*(depth_m-wall_start_m)
+    span = depth_m-wall_start_m
+    if downstand_fraction:
+        # A matte ceiling bulkhead blocks the view of a recessed luminaire from below.
+        # Preserve its original emitting area; move the fixture deeper, not brighter.
+        d0, d1 = wall_start_m + .55*span, wall_start_m + .80*span
+        lip = wall_start_m + .46*span
+        bottom = 1.0-downstand_fraction
+        walls.append([at(u,v,lip) for u,v in ((0,bottom),(1,bottom),(1,1),(0,1))])
+        walls.append([at(u,bottom,d) for u,d in ((0,wall_start_m),(1,wall_start_m),(1,lip),(0,lip))])
+    else:
+        d0 = wall_start_m + .15*span
+        d1 = wall_start_m + .40*span
     # Just below the ceiling, facing into the room; never coplanar with the glass.
     emitter = [at(u,.97,d) for u,d in ((.22,d0),(.78,d0),(.78,d1),(.22,d1))]
     return walls, emitter
@@ -283,7 +296,8 @@ def build_glazing_layers(objects, collection, clearance_m, interior=None):
         for face in mesh.polygons:
             points = [tuple(mesh.vertices[i].co) for i in face.vertices]
             if lit:
-                walls, fixture = interior_bay(points, tuple(face.normal), interior["wall_start_m"], interior["depth_m"], clearance_m)
+                walls, fixture = interior_bay(points, tuple(face.normal), interior["wall_start_m"], interior["depth_m"], clearance_m,
+                                              interior["downstand_fraction"] if interior.get("recessed_fixture") else 0.0)
                 room_faces.extend(walls)
                 fixtures.append(fixture)
                 continue
@@ -292,7 +306,8 @@ def build_glazing_layers(objects, collection, clearance_m, interior=None):
             verts.extend(moved)
             uv_values.extend(backing_uv(moved, tuple(face.normal)))
         if lit:
-            if len(fixtures) != len(mesh.polygons) or len(room_faces) != 5*len(fixtures):
+            surfaces_per_bay = 7 if interior.get("recessed_fixture") and interior["downstand_fraction"] else 5
+            if len(fixtures) != len(mesh.polygons) or len(room_faces) != surfaces_per_bay*len(fixtures):
                 raise RuntimeError("reference interior coverage changed")
             _reference_quads(obj.name + "_reference_rooms", room_faces, wall_mat, collection, obj.matrix_world)
             _reference_quads(obj.name + "_reference_ceiling_lights", fixtures, material, collection, obj.matrix_world)

@@ -133,3 +133,7 @@ Render owns the lab-only 64×64 neutral periodic emission mask generated in the 
 
 ## R2R12 — spatial interior reference only
 Render consumes explicit source core and pane batches after mobile GLB export. Guard core topology and extents; inset core only in the editable offline scene, construct bounded matte interior bays and ceiling emitters for lit panes; dark backing and exterior glass remain separate. Existing reference_render manifest gets additive interior_bays metadata. No runtime, catalog, geometry recipe, ownership, contract or new dependency change. Quality/Core compatibility pins follow Render; review same cameras and original GLB hashes. Not a complete room system and not an approved transfer.
+
+
+## R2R13 — reference recessed luminaire
+Render extends the existing offline interior bay with an optional matte downstand and soffit; original five surfaces and emission area are retained. The candidate uses the same material and a recessed fixture, not a second lighting system or a new runtime resource. Additive existing reference_render.interior_bays profile. Unchanged dependencies, ownership, schema, canonical geometry and budget; Quality/Core compatibility pins follow Render. Actual reference comparison and clean repeat required.
