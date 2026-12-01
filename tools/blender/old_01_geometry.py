@@ -1,4 +1,4 @@
-"""S01 R2R16: grouped commercial masonry bays, in meters; no Blender dependency."""
+"""S01 R2R17: articulated commercial facade, in meters; no Blender dependency."""
 from architecture import Architecture
 
 
@@ -113,8 +113,8 @@ def commercial_joinery(arch, side, u, bottom, width, height, entrance=False):
         fb("Stone", side, u, bottom + .045, width - .18, .09, .22, -.36)
 
 
-def restrained_piers(arch, side, columns, public=False, min_gap=0.0, pier_width=.42):
-    """Shallow structural rhythm on public elevations; no applied capital ornaments."""
+def restrained_piers(arch, side, columns, public=False, min_gap=0.0, pier_width=.42, stepped=False):
+    """Structural rhythm; optional masonry shaft with restrained stone collars."""
     if side not in range(4) or any(b <= a for a,b in zip(columns,columns[1:])):
         raise ValueError("invalid pier layout")
     if not 0 <= min_gap or not 0 < pier_width <= 1.0:
@@ -123,7 +123,28 @@ def restrained_piers(arch, side, columns, public=False, min_gap=0.0, pier_width=
         return
     for left,right in zip(columns,columns[1:]):
         if right-left >= min_gap:
-            arch.facade_box("Masonry",side,(left+right)/2,15.28,pier_width,20.06,.18,.04)
+            u = (left+right)/2
+            if not stepped:
+                arch.facade_box("Masonry",side,u,15.28,pier_width,20.06,.18,.04)
+                continue
+            # A continuous pilaster between the base and upper cornice.
+            # Stone collars and projecting shaft occupy distinct vertical intervals.
+            low, high = 5.25, 25.31
+            foot, head = .48, .44
+            arch.facade_box("Stone",side,u,low+foot/2,pier_width+.24,foot,.42,.17)
+            arch.facade_box("Masonry",side,u,(low+foot+high-head)/2,
+                            pier_width,high-head-low-foot,.32,.12)
+            arch.facade_box("Stone",side,u,high-head/2,pier_width+.24,head,.42,.17)
+
+
+def entrance_steps(arch, side, u, width, threshold=.30):
+    """Two solid risers connect the public door threshold to grade, under the canopy."""
+    if side not in range(4) or width <= 0 or not .24 <= threshold <= .36:
+        raise ValueError("invalid entrance stair")
+    riser = threshold/2
+    # Plinth projects .05 m. Adjacent solid treads do not overlap.
+    arch.facade_box("Stone",side,u,threshold/2,width,threshold,.32,.21)
+    arch.facade_box("Stone",side,u,riser/2,width,riser,.32,.53)
 
 
 def public_office_columns(side):
@@ -158,7 +179,7 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
             box("Stone",x,y,2.52,.90,.90,4.44)
             box("Masonry",x,y,16.75,.90,.90,24.0)
     # The heavy base and upper cornice terminate whole facade zones.
-    for z,projection,height in [( .15,.10,.30),(4.85,.30,.34),(5.15,.12,.20),(25.42,.20,.24),(28.57,.14,.24)]:
+    for z,projection,height in [( .15,.10,.30),(4.85,.50,.34),(5.15,.12,.20),(25.36,.34,.12),(25.48,.60,.12),(28.57,.14,.24)]:
         box("Stone",0,0,z,W+projection,D+projection,height)
     for side in range(4):
         if side==0:
@@ -190,7 +211,7 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         # Narrower top-floor windows, vertical termination and shallow stone caps.
         rectangular_row(arch,side,25.54,28.46,[(u,26.06,1.22,1.85,"UnlitWindows") for u in cols])
         # Only major breaks between grouped bays receive broad structural piers.
-        restrained_piers(arch, side, cols, public=side in (0,3), min_gap=3.25, pier_width=.84)
+        restrained_piers(arch, side, cols, public=side in (0,3), min_gap=3.25, pier_width=.94, stepped=True)
         # Flat parapet with stepped public-side center, no spires or pitched roof.
         length=(W if side<2 else D)-.90
         fb("Stone",side,0,28.76,length,.48,.36,-.18)
@@ -202,6 +223,7 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         fb("Stone",0,u,2.44,.46,4.30,.66,.23)
     fb("Stone",0,0,4.37,3.90,.38,.76,.30)
     fb("Metal",0,0,3.86,3.55,.14,1.55,.64)
+    entrance_steps(arch,0,0,2.65)
     # Small service-side vents above the ground-floor openings.
     for side in (1,2):
         for u in (-3.2,3.2):

@@ -194,6 +194,41 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             public_office_opening(6,0)
 
+    def test_articulated_public_piers_and_entrance(self):
+        from old_01_geometry import restrained_piers, public_office_columns, entrance_steps
+        for side in range(4):
+            groups={}
+            cols=public_office_columns(side) if side in (0,3) else [-8,-4,0,4,8]
+            restrained_piers(Architecture(23,25,groups),side,cols,
+                             public=side in (0,3),min_gap=3.25,pier_width=.94,stepped=True)
+            if side not in (0,3):
+                self.assertFalse(groups)
+                continue
+            self.assertEqual(len(groups["Masonry"][1]),12)
+            self.assertEqual(len(groups["Stone"][1]),24)
+            for label,(verts,_) in groups.items():
+                for x,y,z in verts:
+                    u,dep=(-x,-y-12.5) if side==0 else (-y,x-11.5)
+                    self.assertTrue(-.041<=dep<=.381)
+                    self.assertTrue(5.25-1e-8<=z<=25.31+1e-8)
+                    # No projected element intrudes into even the widest office opening.
+                    self.assertGreater(min(abs(u-c) for c in cols),.90)
+                self.assertAlmostEqual(max((-y-12.5 if side==0 else x-11.5)
+                                           for x,y,z in verts),.38 if label=="Stone" else .28)
+        groups={}
+        entrance_steps(Architecture(23,25,groups),0,0,2.65)
+        verts,faces=groups["Stone"]
+        self.assertEqual(len(faces),12)
+        self.assertEqual(len(verts),16)
+        for part,top,lo,hi in ((verts[:8],.30,.05,.37),(verts[8:],.15,.37,.69)):
+            self.assertAlmostEqual(min(z for x,y,z in part),0)
+            self.assertAlmostEqual(max(z for x,y,z in part),top)
+            self.assertAlmostEqual(min(-y-12.5 for x,y,z in part),lo)
+            self.assertAlmostEqual(max(-y-12.5 for x,y,z in part),hi)
+            self.assertTrue(all(abs(x)<=1.325+1e-8 for x,y,z in part))
+        with self.assertRaises(ValueError):
+            entrance_steps(Architecture(23,25,{}),0,0,2.65,.50)
+
     def test_rectangular_row_corner_ownership(self):
         from old_01_geometry import rectangular_row
         for side in range(4):
