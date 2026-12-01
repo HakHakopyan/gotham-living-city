@@ -133,7 +133,8 @@
           "sdk/cmd/gotham/ci_profiles_test.go",
           "sdk/cmd/gotham/grac_preview_test.go",
           "sdk/cmd/gotham/grac_inspect_test.go",
-          "sdk/cmd/gotham/grac_author_test.go"
+          "sdk/cmd/gotham/grac_author_test.go",
+          "sdk/cmd/gotham/grac_bake_atlas_test.go"
         ]
       }
     ],

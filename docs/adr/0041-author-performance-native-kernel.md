@@ -1,0 +1,10 @@
+# ADR-0041 — bounded author pipeline performance and native kernel
+01.12.2026 / Accepted implementation scope / PR #13 / S01 REWORK.
+## Context
+Godot #246 actual steps: entry geometry+production 71 s, window/context 21 s, 16-frame capture 51 s. Prior #244/#245 first author step 47/11 s (not controlled speed benchmark). Aggregate Actions key previously prevented reuse on a catalog change; raw/prepared CAS ephemeral. Python per-face pixel loops repeat expensive geometry distance calculations, color parsing and trigonometry.
+## Decision
+Preserve immutable per-recipe validation. Cache transport restores a prior snapshot by prefix; each actual entry remains validated by existing identity and payload verification. Include raw and prepared CAS, no unverified fallback. Parallelize two independent resources with one process each; optional 1–2 variant workers for single-resource CLI; selected clean/aged, optional review outputs, timings. Parent proof accepts a verified whole-root hit or a new parent assembled from cached children; no change to technical/art/release gates. Add explicit manual draft/material modes in existing Godot checks, no renderer or APK in those modes; full PR integration unchanged.
+## Native candidate
+Add Go-only bounded 1–2 worker pixel rasterizer over actual GRAC mesh and appearance. Precompute face basis, edges, colors and coefficients, write raw RGB/RGBA; retain Python UV/PNG/prepared producer as canonical. Compare both variants on identical actual window, record decoded map equality and elapsed operation times, require byte equality across Go worker counts. No automatic backend promotion, no new material cache identity pretending Python and Go bytes equivalent. Go benchmark includes IO; Python raster includes UV setup. Subsequent migration only after proof and artistic review.
+## Limits
+No automatic GHCR publisher for new bakes (existing trusted publication rules retained); Actions cache is evictable, not persistent immutable registry. No shared tiling/material-mask redesign, family explosion or load tests. No claim of measured speedup before new A/B; no runtime changes.

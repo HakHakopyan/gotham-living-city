@@ -131,3 +131,6 @@ All new authored resources must be immutable, versioned and reusable at the larg
 
 ### Concept Lock (ADR-0040)
 Before creating an independent library asset, consult [Concept Lock](docs/CONCEPT_LOCK.md). Keep the approved reference hierarchy fixed; declare purpose, existing placement, source version, reference role and reuse rationale in the art passport registry. Do not admit unrelated assets or mark visual acceptance from CI. Review actual geometry/material/light/context images and obtain owner approval. Internal reusable primitives follow adaptive granularity. Draft cache reuse is allowed, art-approved admission is separate. No new city scope.
+
+### Authoring performance (ADR-0041)
+Keep exact per-resource identity and verify restored cache entries; snapshots are transport, not trust. Use bounded parallelism, requested variants only, draft/material diagnostics before full integration. Benchmark Go native pixel kernel on actual identical inputs and prove decoded parity before switching producers. Leave Blender Python API and non-bottleneck validators intact. No automatic GHCR publication or release-gate change.

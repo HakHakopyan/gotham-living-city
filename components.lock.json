@@ -18,11 +18,11 @@
     },
     {
       "id": "materials",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6ad7b2b6792419c0149bb7b0f0f6c88df4a9e11a"
+        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
       },
       "dependencies": {},
       "files": {
@@ -34,23 +34,24 @@
         "tools/materials/test_studio.py": "acc6ed14be6528ddc902a5705f69a39ea52f5375",
         "tools/materials/validate_catalog.py": "b8fd8bba1fe4ac8626d3f32fdd9f7272cffbb1bf",
         "tools/materials/test_source_seed.py": "1d6fbb702e976eec7633a685f901dbe4d5cc8c61",
-        "tools/materials/bake_author_weathering.py": "c3e0de51ddfe7b2d717cf79d34d3d56bcd3995d0",
-        "tools/materials/test_author_weathering.py": "34d5d3bf9398bdd54c99c8bb243824b2b874eb6a",
-        "tools/materials/author_bake_cache.py": "894a1a13fbec278d09cce0dc4cecd838180d739a"
+        "tools/materials/bake_author_weathering.py": "8e1df15749934a1882b61ae21ae10ad7d62ece5f",
+        "tools/materials/test_author_weathering.py": "cf60245e59811174682e17ef4d7918daf067d90f",
+        "tools/materials/author_bake_cache.py": "894a1a13fbec278d09cce0dc4cecd838180d739a",
+        "tools/materials/benchmark_author_atlas.py": "26d4b1a06401bda52d586e64d91b610828aefccd"
       }
     },
     {
       "id": "render",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6ad7b2b6792419c0149bb7b0f0f6c88df4a9e11a"
+        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
       },
       "dependencies": {
         "architecture": "0.1.1",
-        "materials": "0.1.4",
-        "runtime": "0.1.8",
+        "materials": "0.1.5",
+        "runtime": "0.1.9",
         "world_definition": "0.1.8"
       },
       "files": {
@@ -74,16 +75,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6ad7b2b6792419c0149bb7b0f0f6c88df4a9e11a"
+        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
       },
       "dependencies": {
-        "materials": "0.1.4",
-        "render": "0.1.14",
-        "runtime": "0.1.8"
+        "materials": "0.1.5",
+        "render": "0.1.15",
+        "runtime": "0.1.9"
       },
       "files": {
         "tests/preview_checks.gd": "b79d8f4d270a83b5f38aa877e32ef59156d15b6b",
@@ -97,22 +98,22 @@
     },
     {
       "id": "core",
-      "version": "0.1.34",
+      "version": "0.1.35",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6ad7b2b6792419c0149bb7b0f0f6c88df4a9e11a"
+        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
       },
       "dependencies": {
         "architecture": "0.1.1",
-        "materials": "0.1.4",
-        "render": "0.1.14",
-        "quality": "0.1.12",
-        "runtime": "0.1.8",
+        "materials": "0.1.5",
+        "render": "0.1.15",
+        "quality": "0.1.13",
+        "runtime": "0.1.9",
         "world_definition": "0.1.8"
       },
       "files": {
-        "sdk/cmd/gotham/main.go": "baf6ae9e656d69a7814d07fc488453f363658e33",
+        "sdk/cmd/gotham/main.go": "e9cd7522808577c18872a655c1eeff0cb3d21a1c",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
         "sdk/cmd/gotham/pipeline_adapters.go": "4b6ea8243e1e785bd1eae25750dc7e00692cc41a",
         "sdk/cmd/gotham/pipeline_cli.go": "62519c3518f0a0614566405bbea1fa04b42848e4",
@@ -155,19 +156,21 @@
         "sdk/cmd/gotham/grac_inspect.go": "6fc3afdd8fb43f35a118cc168ab3f7d5e9f2ed2f",
         "sdk/cmd/gotham/grac_inspect_test.go": "3ee472541abb953650d8073f89d533fa72b68f18",
         "sdk/cmd/gotham/grac_author.go": "df922e627947800646cab4b00948b429321ae61f",
-        "sdk/cmd/gotham/grac_author_test.go": "6f221c0405a0d01f0aa634a2d5f32db999d6399b"
+        "sdk/cmd/gotham/grac_author_test.go": "6f221c0405a0d01f0aa634a2d5f32db999d6399b",
+        "sdk/cmd/gotham/grac_bake_atlas.go": "0cf915a249ef60f496fb05bd53e21320d51f6dbb",
+        "sdk/cmd/gotham/grac_bake_atlas_test.go": "3bae43c4aab2afd27dcfb58d26ae106e820d2c32"
       }
     },
     {
       "id": "runtime",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6ad7b2b6792419c0149bb7b0f0f6c88df4a9e11a"
+        "base_commit": "fbb0de16d3e2a97b50cbb7b17d258c2d1b95e8bd"
       },
       "dependencies": {
-        "materials": "0.1.4",
+        "materials": "0.1.5",
         "architecture": "0.1.1",
         "world_definition": "0.1.8"
       },

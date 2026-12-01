@@ -49,6 +49,8 @@
 
 | [ADR-0040](0040-concept-lock.md) | Concept Lock / art passports | Accepted; metadata validation pending |
 
+| [ADR-0041](0041-author-performance-native-kernel.md) | Author performance / Go pixel kernel | Accepted scope; benchmark pending |
+
 Номера 0010–0012 отсутствуют в текущем дереве; не переиспользовать зарезервированные номера. Статусы решений и актуальная проверенная реализация разделены; см. [CURRENT_STATE](../CURRENT_STATE.md).
 
 ADR фиксирует решение, а не техническую/художественную приемку. 0001–0005 — ретроспективные записи существующих решений; дата оформления не дата первоначального принятия. Канонические ICD и критерии остаются в профильных документах.

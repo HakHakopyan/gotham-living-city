@@ -4,6 +4,12 @@ on:
   push:
     branches: [prod]
   workflow_dispatch:
+    inputs:
+      author_mode:
+        description: 'Integration or explicit fast local-resource diagnostic (no APK)'
+        type: choice
+        options: [integration, draft, material]
+        default: integration
 
 permissions:
   contents: read
@@ -14,6 +20,7 @@ concurrency:
 
 jobs:
   profile-plan:
+    if: github.event_name != 'workflow_dispatch' || inputs.author_mode == 'integration'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -186,8 +193,13 @@ jobs:
       - uses: actions/cache@v4
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         with:
-          path: ${{ runner.temp }}/author-bake-cas
-          key: author-bake-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'world-definition/library-v1.entrance.appearance.json', 'world-definition/library-v1.window.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'tools/materials/bake_author_weathering.py', 'tools/materials/author_bake_cache.py') }}
+          path: |
+            ${{ runner.temp }}/author-bake-cas
+            ${{ runner.temp }}/author-cas
+            ${{ runner.temp }}/author-prepared-cas
+          key: author-art-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'world-definition/library-v1.entrance.appearance.json', 'world-definition/library-v1.window.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'tools/materials/bake_author_weathering.py', 'tools/materials/author_bake_cache.py', 'sdk/cmd/gotham/grac/prepared.go', 'sdk/cmd/gotham/grac/compiled.go', 'sdk/go.mod') }}
+          restore-keys: |
+            author-art-v2-${{ runner.os }}-${{ runner.arch }}-
       - name: Author v2 exact geometry and offline surface production
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         timeout-minutes: 8
@@ -207,7 +219,20 @@ jobs:
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0
           python3 -m venv "$RUNNER_TEMP/author-venv"
           "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
-          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py build/author-v2/preview/mesh.json world-definition/library-v1.entrance.appearance.json build/author-v2/baked
+          mkdir -p build/author-v2/window
+          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/preview noir.window.office.authored@0.1.0
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0
+          # Two independent resources, one producer process each. No nested pool.
+          started=$SECONDS
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py build/author-v2/preview/mesh.json world-definition/library-v1.entrance.appearance.json build/author-v2/baked --workers 1 &
+          entry_pid=$!
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py build/author-v2/window/preview/mesh.json world-definition/library-v1.window.appearance.json build/author-v2/window/baked --workers 1 &
+          window_pid=$!
+          entry_status=0; window_status=0
+          wait "$entry_pid" || entry_status=$?
+          wait "$window_pid" || window_status=$?
+          test "$entry_status" = 0 && test "$window_status" = 0
+          printf '{"wall_seconds":%s,"worker_limit":2}\n' "$((SECONDS-started))" > build/author-v2/batch-timing.json
           python3 - <<'PY'
           import hashlib,json,pathlib,os
           p=pathlib.Path("build/author-v2")
@@ -281,7 +306,7 @@ jobs:
                   assert x["uv"]==y["uv"] and x["normal"]==y["normal"]
                   assert x["position_cm"]==[y["position_cm"][0]+dx,*y["position_cm"][1:]]
           report=json.loads((p/"parent-reuse.json").read_text())
-          assert report["stats"]["built"]==1 and report["stats"]["reused"]>=1
+          assert report["stats"]["built"] in (0,1) and report["stats"]["reused"]>=1
           report["surfaces"]=len(parent["surfaces"])
           report["unique_textures"]=len(parent["textures"])
           report["unique_materials"]=len(parent["materials"])
@@ -296,10 +321,6 @@ jobs:
         run: |
           set -euo pipefail
           root=build/author-v2
-          mkdir -p "$root/window"
-          "$root/gotham" author world-definition/library-v1.assets.json "$RUNNER_TEMP/author-cas" "$root/window/preview" noir.window.office.authored@0.1.0
-          "$root/gotham" grac inspect world-definition/library-v1.assets.json "$RUNNER_TEMP/author-cas" "$root/window/geometry-inspector.html" noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0
-          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_author_weathering.py "$root/window/preview/mesh.json" world-definition/library-v1.window.appearance.json "$root/window/baked"
           "$root/gotham" prepared build "$root/window/baked/aged/catalog.json" "$PWD/$root/window/baked/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-window" > "$root/window/prepared-receipt.json"
           python3 - <<'PY'
           import json,hashlib,pathlib
@@ -333,8 +354,15 @@ jobs:
           assert c["materials"]==dict(a["materials"],**b["materials"])
           assert len(c["surfaces"])==len(a["surfaces"])+2*len(b["surfaces"])
           r=json.loads((p/"context-receipt.json").read_text())
-          assert r["stats"]["built"]==1 and r["stats"]["reused"]>=2
+          assert (r["stats"]["built"]==1 and r["stats"]["reused"]>=2) or (r["stats"]["built"]==0 and r["stats"]["reused"]>=1)
           PY
+      - name: Native Go atlas kernel bounded A/B
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/window/preview/mesh.json world-definition/library-v1.window.appearance.json build/author-v2/native-atlas-ab.json
       - name: Author v2 actual Godot Mobile wear comparison
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         timeout-minutes: 12
@@ -402,6 +430,8 @@ jobs:
             build/author-v2/frames/
             build/author-v2/metrics.json
             build/author-v2/bake-reuse.json
+            build/author-v2/batch-timing.json
+            build/author-v2/native-atlas-ab.json
             build/author-v2/parent-reuse.json
             build/author-v2/window/preview/
             build/author-v2/window/geometry-inspector.html
@@ -413,4 +443,63 @@ jobs:
             build/author-v2/context-receipt.json
             ${{ runner.temp }}/author-v2.log
           if-no-files-found: warn
+          retention-days: 14
+
+  author-draft:
+    if: github.event_name == 'workflow_dispatch' && (inputs.author_mode == 'draft' || inputs.author_mode == 'material')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/author-bake-cas
+            ${{ runner.temp }}/author-cas
+            ${{ runner.temp }}/author-prepared-cas
+          key: author-draft-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.author_mode }}-${{ hashFiles('world-definition/library-v1*.json', 'sdk/cmd/gotham/grac*.go', 'sdk/cmd/gotham/grac/*.go', 'sdk/worlddefinition/*.go', 'tools/materials/bake_author_weathering.py', 'tools/materials/author_bake_cache.py', 'sdk/go.mod') }}
+          restore-keys: |
+            author-draft-v1-${{ runner.os }}-${{ runner.arch }}-
+            author-art-v2-${{ runner.os }}-${{ runner.arch }}-
+      - name: Generate exact geometry previews for declared library candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/integration/validate_art_direction.py
+          mkdir -p build/author-draft
+          (cd sdk && go build -trimpath -o ../build/author-draft/gotham ./cmd/gotham)
+          bin=build/author-draft/gotham
+          catalog=world-definition/library-v1.assets.json
+          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/entry noir.storefront.entrance.authored@0.4.0
+          "$bin" author "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window noir.window.office.authored@0.1.0
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.0
+      - name: Material only — bake requested aged resources, no render
+        if: inputs.author_mode == 'material'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/author-draft-venv"
+          py="$RUNNER_TEMP/author-draft-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check Pillow==11.3.0
+          for kind in entry window; do
+            appearance=world-definition/library-v1.window.appearance.json
+            if [[ "$kind" == entry ]]; then appearance=world-definition/library-v1.entrance.appearance.json; fi
+            "$py" tools/materials/bake_author_weathering.py "build/author-draft/$kind/mesh.json" "$appearance" "build/author-draft/$kind-baked" --variant aged --no-review
+            build/author-draft/gotham prepared build "build/author-draft/$kind-baked/aged/catalog.json" "$PWD/build/author-draft/$kind-baked/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "build/author-draft/$kind-prepared" > "build/author-draft/$kind-receipt.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-author-draft-${{ inputs.author_mode }}
+          path: |
+            build/author-draft/
+            !build/author-draft/gotham
+          if-no-files-found: error
           retention-days: 14

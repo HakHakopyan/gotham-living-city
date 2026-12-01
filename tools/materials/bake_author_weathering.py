@@ -2,13 +2,16 @@
 No model regeneration; convex planar inputs only. Mask channels R wear/G dirt/
 B patina/A contact proxy. AO proxy is baked into color, not true ray-traced AO.
 """
+import argparse
 import base64
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import io
 import json
 import math
 import os
 import sys
+import time
 from pathlib import Path
 from PIL import Image, ImageDraw
 from author_bake_cache import cached_bake
@@ -136,7 +139,8 @@ def pixel(u,v,poly,world,mat,edge_slot,seed,aged,vertical=True):
     normal=unit((nx,ny,1.))
     return color,tuple(round((q*.5+.5)*255) for q in normal),(255,round(rough*255),round(metal*255)),tuple(round(q*255) for q in (wear,dirt,patina,contact))
 
-def bake(mesh,appearance,out,aged):
+def bake(mesh,appearance,out,aged,timing=None):
+    raster_started=time.perf_counter()
     if mesh.get("schema")!=2 or appearance.get("schema")!=1:
         raise ValueError("unsupported schema")
     faces=mesh["faces"]
@@ -181,6 +185,9 @@ def bake(mesh,appearance,out,aged):
             s["vertices"].append({"position_cm":p,"normal":normal,"uv":tex})
         for j in range(1,len(points)-1):
             s["indices"] += [start,start+j,start+j+1]
+    if timing is not None:
+        timing["raster_and_uv_ms"]=round((time.perf_counter()-raster_started)*1000)
+    encode_started=time.perf_counter()
     out.mkdir(parents=True,exist_ok=False)
     names=("albedo","normal","orm","weather_masks")
     data={name:encode(im) for name,im in zip(names,maps)}
@@ -195,6 +202,8 @@ def bake(mesh,appearance,out,aged):
     for name in names[:3]:
         prepared["textures"][tex_ids[name]]={"mime":"image/png","data":base64.b64encode(data[name]).decode()}
     (out/"prepared.json").write_text(json.dumps(prepared,separators=(",",":"))+"\n")
+    if timing is not None:
+        timing["encode_and_prepare_ms"]=round((time.perf_counter()-encode_started)*1000)
     return {"faces":len(faces),"atlas_size":side,"aged":aged,"maps":{n:sha(b) for n,b in data.items()}}
 
 def inspector(mesh,out,records):
@@ -240,10 +249,29 @@ def inspector(mesh,out,records):
             sheet.paste(im.crop(box).convert("RGB").resize((96,96),Image.Resampling.NEAREST),(170+j*118,45+row*112))
     sheet.save(out/"material-zones.png")
 
+def produce_variant(mesh_bytes,appearance_bytes,out,mode,cache):
+    started=time.perf_counter()
+    if cache:
+        record,receipt=cached_bake(mesh_bytes,appearance_bytes,out,mode=="aged",cache,bake)
+    else:
+        record=bake(json.loads(mesh_bytes),json.loads(appearance_bytes),out,mode=="aged")
+        receipt={"status":"UNCACHED"}
+    return mode,record,receipt,round((time.perf_counter()-started)*1000)
+
 def main():
-    if len(sys.argv)!=4:
-        raise SystemExit("usage: bake_author_weathering.py MESH_JSON APPEARANCE_JSON NEW_OUT")
-    mesh_path,ap_path,out=map(Path,sys.argv[1:])
+    parser=argparse.ArgumentParser(description="Produce only requested immutable material variants.")
+    parser.add_argument("mesh",type=Path)
+    parser.add_argument("appearance",type=Path)
+    parser.add_argument("output",type=Path)
+    parser.add_argument("--variant",choices=("clean","aged"),action="append")
+    parser.add_argument("--workers",type=int,choices=(1,2),default=1)
+    parser.add_argument("--no-review",action="store_true")
+    args=parser.parse_args()
+    mesh_path,ap_path,out=args.mesh,args.appearance,args.output
+    requested=args.variant or ["clean","aged"]
+    if len(set(requested))!=len(requested):
+        parser.error("duplicate variant")
+    started=time.perf_counter()
     mesh_bytes=mesh_path.read_bytes()
     appearance_bytes=ap_path.read_bytes()
     mesh=json.loads(mesh_bytes)
@@ -267,13 +295,20 @@ def main():
     cache=os.environ.get("GOTHAM_AUTHOR_BAKE_CAS")
     records={}
     cache_records={}
-    for mode in ("clean","aged"):
-        if cache:
-            records[mode],cache_records[mode]=cached_bake(mesh_bytes,appearance_bytes,out/mode,mode=="aged",cache,bake)
-        else:
-            records[mode]=bake(mesh,ap,out/mode,mode=="aged")
-            cache_records[mode]={"status":"UNCACHED"}
-    if records["clean"]["maps"]["albedo"]==records["aged"]["maps"]["albedo"] and ap["age_years"]>0:
+    timings={}
+    workers=min(args.workers,len(requested))
+    tasks=[(mesh_bytes,appearance_bytes,out/mode,mode,cache) for mode in requested]
+    if workers==1:
+        results=[produce_variant(*task) for task in tasks]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            jobs=[pool.submit(produce_variant,*task) for task in tasks]
+            results=[job.result() for job in jobs]
+    for mode,record,receipt,elapsed in results:
+        records[mode]=record
+        cache_records[mode]=receipt
+        timings[mode]=elapsed
+    if set(requested)=={"clean","aged"} and records["clean"]["maps"]["albedo"]==records["aged"]["maps"]["albedo"] and ap["age_years"]>0:
         raise ValueError("weathering did not change albedo")
     # Use the existing prepared GRAC leaf and assembly contract; content IDs
     # prevent different atlases from conflicting in a later recursive assembly.
@@ -282,7 +317,7 @@ def main():
     kind=ap.get("kind","storefront")
     if kind not in ("storefront","window"):
         raise ValueError("unsupported prepared library kind")
-    for mode in ("clean","aged"):
+    for mode in requested:
         raw=(out/mode/"prepared.json").read_bytes()
         digest=sha(raw)
         (inputs/(digest+".json")).write_bytes(raw)
@@ -295,16 +330,18 @@ def main():
         (out/mode/"catalog.json").write_text(json.dumps(catalog,indent=2)+"\n")
         records[mode]["prepared_sha256"]=digest
         records[mode]["prepared_ref"]=assembly+"@1.0.0"
-    # Actual baked atlas preview (not Godot render).
-    sheet=Image.new("RGB",(1024,560),"#18243b")
-    draw=ImageDraw.Draw(sheet)
-    for i,mode in enumerate(("clean","aged")):
-        draw.text((i*512+12,12),mode+" / baked albedo",fill="white")
-        im=Image.open(out/mode/"albedo.png").convert("RGB")
-        im.thumbnail((500,500))
-        sheet.paste(im,(i*512+6,34))
-    sheet.save(out/"baked-comparison.png")
-    inspector(mesh,out,records)
-    (out/"receipt.json").write_text(json.dumps({"schema":1,"scope":"authoring_v2_offline","mesh_sha256":sha(mesh_bytes),"appearance_sha256":sha(appearance_bytes),"variants":records,"cache":cache_records,"limitations":"Convex planar faces, per-face atlas, baked contact proxy not ray-traced AO; mip gutters only at base level; not runtime adoption."},indent=2)+"\n")
+    review_started=time.perf_counter()
+    if not args.no_review and set(requested)=={"clean","aged"}:
+        # Actual baked atlas preview (not Godot render).
+        sheet=Image.new("RGB",(1024,560),"#18243b")
+        draw=ImageDraw.Draw(sheet)
+        for i,mode in enumerate(("clean","aged")):
+            draw.text((i*512+12,12),mode+" / baked albedo",fill="white")
+            im=Image.open(out/mode/"albedo.png").convert("RGB")
+            im.thumbnail((500,500))
+            sheet.paste(im,(i*512+6,34))
+        sheet.save(out/"baked-comparison.png")
+        inspector(mesh,out,records)
+    (out/"receipt.json").write_text(json.dumps({"schema":1,"scope":"authoring_v2_offline","mesh_sha256":sha(mesh_bytes),"appearance_sha256":sha(appearance_bytes),"variants":records,"cache":cache_records,"timing":{"variant_ms":timings,"review_ms":round((time.perf_counter()-review_started)*1000),"wall_ms":round((time.perf_counter()-started)*1000),"workers":workers},"limitations":"Convex planar faces, per-face atlas, baked contact proxy not ray-traced AO; mip gutters only at base level; not runtime adoption."},indent=2)+"\n")
 if __name__=="__main__":
     main()

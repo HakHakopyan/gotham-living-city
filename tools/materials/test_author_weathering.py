@@ -1,6 +1,9 @@
 import json
 import tempfile
 import unittest
+import subprocess
+import sys
+import os
 from unittest.mock import Mock
 from author_bake_cache import cached_bake
 from pathlib import Path
@@ -74,3 +77,26 @@ class AuthorWeatheringTest(unittest.TestCase):
         poly=[(0,0),(20,0),(20,30),(0,30)]
         self.assertEqual(pixel(5,8,poly,(5,0,8),mat,True,7,False),pixel(5,8,poly,(5,0,8),self.mat,True,7,False))
         self.assertTrue(any(pixel(x,y,poly,(x,0,y),mat,True,7,True)!=pixel(x,y,poly,(x,0,y),self.mat,True,7,True) for x in range(1,19) for y in range(1,29)))
+
+    def test_requested_parallel_variants(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            mesh=root/"mesh.json"
+            appearance=root/"appearance.json"
+            mesh.write_text(json.dumps(self.mesh))
+            appearance.write_text(json.dumps(dict(self.ap,age_years=35)))
+            script=Path(__file__).with_name("bake_author_weathering.py")
+            env=dict(os.environ,GOTHAM_AUTHOR_BAKE_CAS=str(root/"cache"))
+            def run(name,options):
+                subprocess.run([sys.executable,str(script),str(mesh),str(appearance),str(root/name),*options],env=env,check=True)
+                return json.loads((root/name/"receipt.json").read_text())
+            single=run("single",["--variant","aged","--no-review"])
+            self.assertEqual(set(single["variants"]),{"aged"})
+            self.assertFalse((root/"single/clean").exists())
+            both=run("both",["--workers","2","--no-review"])
+            self.assertEqual(both["cache"]["aged"]["status"],"HIT")
+            self.assertEqual(both["cache"]["clean"]["status"],"BUILT")
+            self.assertEqual(both["timing"]["workers"],2)
+            self.assertEqual(single["variants"]["aged"],both["variants"]["aged"])
+            self.assertEqual((root/"single/aged/prepared.json").read_bytes(),(root/"both/aged/prepared.json").read_bytes())
+            self.assertFalse((root/"both/surface-inspector.html").exists())
