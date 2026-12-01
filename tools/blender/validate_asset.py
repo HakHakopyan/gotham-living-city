@@ -66,6 +66,21 @@ for label,spec in recipe.items():
         assert len(derived["sha256"])==64
         assert derived["file"]==f"{label}_albedo.png"
         assert all(0<=v<=255 for v in derived["mean_rgb"])
+# Older exact lighting references intentionally have no architectural candidate.
+if "architectural_candidate" in manifest:
+    assert manifest["architectural_candidate"]=={"brick":"fired_brick_v1","stone":"cut_ashlar_v1"}
+    for label,profile in manifest["architectural_candidate"].items():
+        candidate=studio["materials"][label]["architectural_candidate"]
+        assert candidate["profile"]==profile and candidate["tile_m"]==[2.0,1.0]
+        assert set(candidate["maps"])=={"albedo","normal_gl","roughness"}
+        for role,record in candidate["maps"].items():
+            assert record["file"]==f"{label}_architectural_{role}.png"
+            assert len(record["sha256"])==64 and all(c in "0123456789abcdef" for c in record["sha256"])
+    # The exporter may pack roughness into metallic-roughness; verify albedo and normal identities.
+    image_names={i.get("name","") for i in doc.get("images",[])}
+    for label in manifest["architectural_candidate"]:
+        for role in ("albedo","normal_gl"):
+            assert any(f"{label}_architectural_{role}" in name for name in image_names), (label,role,image_names)
 report={"triangles":triangles,"vertices":vertices,"primitives":primitives,"glb_bytes":len(raw),"embedded_images":len(doc.get("images",[])), "sha256":manifest["glb_sha256"]}
 (P/"validation.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))

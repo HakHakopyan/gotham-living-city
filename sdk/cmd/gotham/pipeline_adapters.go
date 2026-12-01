@@ -78,11 +78,11 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
  raw:=sourceMaps()
  materialInputs:=append([]string{},catalog...)
  if os.Getenv("GOTHAM_MATERIAL_SOURCE_SEED")=="1"{for _,p:=range raw{materialInputs=append(materialInputs,strings.Replace(p,"assets/","build/material-source-seed/",1))}}
- calibrated:=paths("build/material-studio","brick_albedo.png","stone_albedo.png","material-swatches.png")
+ calibrated:=paths("build/material-studio","brick_albedo.png","stone_albedo.png","material-swatches.png","brick_architectural_albedo.png","brick_architectural_normal_gl.png","brick_architectural_roughness.png","stone_architectural_albedo.png","stone_architectural_normal_gl.png","stone_architectural_roughness.png")
  materialOutputs:=combine(raw,calibrated,paths("assets/generated","material-studio.json"))
  labOutputs:=combine(paths("assets/generated/material_lab","lab.glb","manifest.json"),labFrames("build/artwork/material-lab"))
  heroOutputs:=combine(paths("assets/generated","old_01.glb","manifest.json"),paths("build/artwork","old_01.blend"),heroFrames("build/artwork"),streetShots("build/artwork"))
- reviewMeta:=paths("build/artwork","manifest.json","validation.json","material-studio.json","provenance.json","old_01.glb","source-commit.txt","materials/brick_albedo.png","materials/stone_albedo.png","materials/material-swatches.png")
+ reviewMeta:=paths("build/artwork","manifest.json","validation.json","material-studio.json","provenance.json","old_01.glb","source-commit.txt","materials/brick_albedo.png","materials/stone_albedo.png","materials/material-swatches.png","materials/brick_architectural_albedo.png","materials/brick_architectural_normal_gl.png","materials/brick_architectural_roughness.png","materials/stone_architectural_albedo.png","materials/stone_architectural_normal_gl.png","materials/stone_architectural_roughness.png")
  preflight:=pipelineTask{ID:"preflight",Inputs:catalog,Action:func()error{
   if err:=python("tools/materials/validate_catalog.py");err!=nil{return err}
   if err:=python("-m","unittest","discover","-s","tools/blender","-p","test_*.py");err!=nil{return err}
@@ -99,7 +99,7 @@ func pipelineTasks(root,mode string,a Asset)([]pipelineTask,error){
   {ID:"art_package",Deps:[]string{"art_validate"},Inputs:combine(generated,raw,calibrated,paths("assets/generated","validation.json"),heroFrames("build/artwork"),streetShots("build/artwork"),labFrames("build/artwork/material-lab")),Outputs:reviewMeta,Action:func()error{
    for _,name:=range []string{"manifest.json","validation.json","material-studio.json","old_01.glb"}{if err:=copyOutput(root,"assets/generated/"+name,"build/artwork/"+name);err!=nil{return err}}
    if err:=copyOutput(root,"assets/pbr_downloaded/provenance.json","build/artwork/provenance.json");err!=nil{return err}
-   for _,name:=range []string{"brick_albedo.png","stone_albedo.png","material-swatches.png"}{if err:=copyOutput(root,"build/material-studio/"+name,"build/artwork/materials/"+name);err!=nil{return err}}
+   for _,name:=range []string{"brick_albedo.png","stone_albedo.png","material-swatches.png","brick_architectural_albedo.png","brick_architectural_normal_gl.png","brick_architectural_roughness.png","stone_architectural_albedo.png","stone_architectural_normal_gl.png","stone_architectural_roughness.png"}{if err:=copyOutput(root,"build/material-studio/"+name,"build/artwork/materials/"+name);err!=nil{return err}}
    sha:=os.Getenv("GITHUB_SHA")
    if sha==""{cmd:=exec.Command("git","rev-parse","HEAD");cmd.Dir=root;b,err:=cmd.Output();if err!=nil{return err};sha=strings.TrimSpace(string(b))}
    p,err:=outputPath(root,"build/artwork/source-commit.txt");if err!=nil{return err};return os.WriteFile(p,[]byte(sha+"\n"),0644)

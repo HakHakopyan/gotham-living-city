@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from PIL import Image,ImageStat
 from studio import build,calibrate
+from architectural_surface import tile
 from validate_catalog import load,validate
 
 class StudioTests(unittest.TestCase):
@@ -31,6 +32,20 @@ class StudioTests(unittest.TestCase):
         self.assertAlmostEqual(stats.mean[1],126,delta=1)
         self.assertLess(stats.mean[0]-stats.mean[2],8)
         self.assertEqual(out.tobytes(),calibrate(im,126,.87,[1.015,1,.975]).tobytes())
+    def test_architectural_candidate(self):
+        im=Image.new("RGB",(512,256),(100,100,100))
+        for profile in ("fired_brick_v1","cut_ashlar_v1"):
+            maps=tile(im,profile)
+            repeat=tile(im,profile)
+            self.assertEqual(set(maps),{"albedo","normal_gl","roughness"})
+            for role,image in maps.items():
+                self.assertEqual(image.size,im.size)
+                self.assertEqual(image.tobytes(),repeat[role].tobytes())
+            self.assertEqual(maps["normal_gl"].getchannel("B").getextrema()[1],255)
+            self.assertGreater(ImageStat.Stat(maps["albedo"].convert("L")).stddev[0],2)
+            self.assertGreater(ImageStat.Stat(maps["roughness"]).stddev[0],2)
+        with self.assertRaises(ValueError):
+            tile(Image.new("RGB",(8,8)),"fired_brick_v1")
     def test_source_lock(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); source=root/"source";source.mkdir()

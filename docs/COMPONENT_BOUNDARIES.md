@@ -160,3 +160,7 @@ Architecture owns the central public bay cladding dimensions and attachment clea
 
 ## R2R19 — recessed attic envelope
 Architecture owns a recessed upper storey with the existing facade geometry helper, separate upper opaque core and a continuous terrace edge. Same seven group contract, upper opening centers and main envelope/IDs. Render consumes the lower core height from the recipe rather than assuming the former full-height box; this is a source-side dependency already declared, not a runtime/manifest contract change. Runtime compatibility pin only; Quality and Core dependencies updated. Existing material IDs, cameras, lighting, budgets and gates preserved. Actual A/B/C and clean repeat required, D/E unchanged.
+
+
+### R2R20 / S01 architectural PBR candidate
+Materials owns authored periodic running-bond generator and candidate output maps plus locked source verification. Render selects candidate explicitly only for S01 facade export; canonical catalog IDs, UV scale, historical Lab default maps/lighting lock remain unchanged. Candidate identity is additive manifest field and map SHA records in material-studio.json; no new runtime mechanism or implicit lab transfer. Quality validates candidate metadata and exported albedo/normal identities without relaxing old checks. Core declares/packages the six new candidate PNGs, not a workflow/cache change. Future approved catalog revision requires separately refreshed actual lab/lighting evidence. No new public contract or gate change.

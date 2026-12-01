@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 from PIL import Image, ImageStat, ImageOps, ImageDraw
+from architectural_surface import BINDINGS, PROFILES, TILE_M, tile
 
 ROOT = Path(__file__).resolve().parents[2]
 RECIPE = Path(__file__).with_name("recipe.json")
@@ -18,7 +19,7 @@ def calibrate(image, target, contrast, tint):
     channels = [gray.point([max(0,min(255,round((target+(i-mean)*contrast)*factor))) for i in range(256)]) for factor in tint]
     return Image.merge("RGB", channels)
 
-def build(source, output, report_path, recipe):
+def build(source, output, report_path, recipe, architectural=False):
     output.mkdir(parents=True, exist_ok=True)
     records = {}
     for label, spec in recipe["materials"].items():
@@ -42,6 +43,17 @@ def build(source, output, report_path, recipe):
                     dest=output/f"{label}_albedo.png"
                     revised.save(dest,format="PNG",compress_level=6)
                     record["derived_albedo"]={"file":dest.name,"sha256":sha(dest),"mean_rgb":ImageStat.Stat(revised).mean,"source_mean_rgb":ImageStat.Stat(im.convert("RGB")).mean}
+        if architectural and label in BINDINGS:
+            profile = BINDINGS[label]
+            with Image.open(source/f"{label}_albedo.jpg") as original:
+                maps = tile(original, profile)
+            variant = {"profile":profile,"parameters":PROFILES[profile],"tile_m":list(TILE_M),
+                       "source_role":"albedo_fine_residual","maps":{}}
+            for role, image in maps.items():
+                dest=output/f"{label}_architectural_{role}.png"
+                image.save(dest,format="PNG",compress_level=6)
+                variant["maps"][role]={"file":dest.name,"sha256":sha(dest)}
+            record["architectural_candidate"]=variant
         records[label]=record
     report={"schema":1,"recipe_sha256":sha(RECIPE),"pillow":Image.__version__,"materials":records}
     report_path.parent.mkdir(parents=True,exist_ok=True)
@@ -68,4 +80,4 @@ def build(source, output, report_path, recipe):
     print(json.dumps(report,indent=2))
 
 if __name__=="__main__":
-    build(ROOT/"assets/pbr_downloaded",ROOT/"build/material-studio",ROOT/"assets/generated/material-studio.json",json.loads(RECIPE.read_text()))
+    build(ROOT/"assets/pbr_downloaded",ROOT/"build/material-studio",ROOT/"assets/generated/material-studio.json",json.loads(RECIPE.read_text()),architectural=True)

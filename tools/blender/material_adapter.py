@@ -9,7 +9,7 @@ def srgb(hex_color):
     rgb = [int(hex_color[i:i+2],16)/255 for i in (0,2,4)]
     return tuple(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4 for v in rgb)
 
-def material(name, color, roughness, metallic=0, emission=0, maps=None, emission_color=None, normal_strength=0.6):
+def material(name, color, roughness, metallic=0, emission=0, maps=None, emission_color=None, normal_strength=0.6, architectural=False):
     m = bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1)
     m.use_nodes = True
@@ -25,7 +25,9 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None, emission
     if maps:
         for role, inp in [("albedo", "Base Color"), ("roughness", "Roughness"), ("normal_gl", "Normal")]:
             p = ROOT / "assets/pbr_downloaded" / f"{maps}_{role}.jpg"
-            if role == "albedo" and maps in ("brick","stone"):
+            if architectural and maps in ("brick","stone"):
+                p = ROOT / "build/material-studio" / f"{maps}_architectural_{role}.png"
+            elif role == "albedo" and maps in ("brick","stone"):
                 p = ROOT / "build/material-studio" / f"{maps}_albedo.png"
             image = bpy.data.images.load(str(p), check_existing=True)
             image.colorspace_settings.name = "sRGB" if role == "albedo" else "Non-Color"
@@ -43,9 +45,9 @@ def material(name, color, roughness, metallic=0, emission=0, maps=None, emission
 
 CATALOG_PATH = ROOT / "assets/materials/catalog.json"
 catalog = json.loads(CATALOG_PATH.read_text())
-def catalog_material(material_id):
+def catalog_material(material_id, architectural=False):
     spec=catalog["materials"][material_id]
     return material(material_id, srgb(spec["base_color"]), spec["roughness"],
         spec["metallic"], spec["emission_strength"], spec["maps"],
-        srgb(spec["emission_color"]), spec["normal_strength"])
+        srgb(spec["emission_color"]), spec["normal_strength"], architectural=architectural)
 
