@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
 from reference_studio import apply_world, build_glazing_layers, apply_quality, profile, GLASS, QUALITY, BACKING_LIGHT
-from reference_studio import apply_reference_finishes, local_practical, apply_ground_soiling, INTERIOR, inset_reference_core
+from reference_studio import apply_reference_finishes, local_practical, apply_ground_soiling, INTERIOR, inset_reference_core, apply_road_macro
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
@@ -75,6 +75,9 @@ if not target.is_file():
 
 # Reference art: the same model, with offline lights and a ground plane.
 ground_mat=catalog_material("asphalt_reference_01")
+# Offline-only permanent repair variation, not dynamic water or runtime state.
+road_macro = apply_road_macro(ground_mat, tile_m=3.0, warp_m=.60,
+                             scale_per_m=.18, color_min=.60, roughness_min=.78)
 bpy.ops.mesh.primitive_plane_add(size=150,location=(0,0,0))
 ground=bpy.context.object
 ground.data.materials.append(ground_mat)
@@ -161,6 +164,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"road_macro":road_macro,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

@@ -137,3 +137,6 @@ Render consumes explicit source core and pane batches after mobile GLB export. G
 
 ## R2R13 — reference recessed luminaire
 Render extends the existing offline interior bay with an optional matte downstand and soffit; original five surfaces and emission area are retained. The candidate uses the same material and a recessed fixture, not a second lighting system or a new runtime resource. Additive existing reference_render.interior_bays profile. Unchanged dependencies, ownership, schema, canonical geometry and budget; Quality/Core compatibility pins follow Render. Actual reference comparison and clean repeat required.
+
+## R2R14 — reference road macro variation
+Render owns a post-export material derivative on the existing offline reference ground, with one shared bounded metric UV warp across the original color/roughness/normal maps and a continuous world-position patch mask for color/roughness. Additive reference_render.road_macro metadata records tile_m, warp_m, scale_per_m, color_min_factor, roughness_min_factor, offline_only and shared_uv. No new image, geometry, weather state, runtime, catalog or contract version; Quality/Core compatibility pins follow Render. Actual matched reference review and clean repeat required; not D/E implementation.

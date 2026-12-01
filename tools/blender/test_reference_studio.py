@@ -231,3 +231,21 @@ class RecessedInteriorTests(unittest.TestCase):
                 for invalid in (-.01,.25,float("nan")):
                     with self.assertRaises(ValueError):
                         interior_bay(points,n,.35,1.04,1.14,invalid)
+
+
+class RoadMacroTests(unittest.TestCase):
+    def test_profile_bounds_and_shared_metric_scale(self):
+        from reference_studio import road_macro_profile
+        p = road_macro_profile(3.0, .60, .18, .60, .78)
+        self.assertAlmostEqual(p["warp_m"] / p["tile_m"], .2)
+        self.assertLessEqual(p["warp_m"] * p["scale_per_m"], .15)
+        self.assertEqual(p["roughness_min_factor"], .78)
+        self.assertEqual(road_macro_profile(3., 0., .18, 1., 1.)["warp_m"], 0.)
+
+    def test_rejects_nonphysical_profiles(self):
+        from reference_studio import road_macro_profile
+        for args in ((3., .8, .18, .6, .78), (3., .6, .4, .6, .78),
+                     (0., .1, .18, .6, .78), (3., .6, .18, .49, .78),
+                     (3., .6, .18, .6, .34), (3., float("nan"), .18, .6, .78)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                road_macro_profile(*args)

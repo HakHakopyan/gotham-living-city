@@ -511,3 +511,84 @@ def apply_ground_soiling(materials, ground_z, height_m, min_factor, noise_scale)
         links.new(height.outputs["Result"], blend.inputs[2])
         links.new(blend.outputs[0], color)
     return {**p, "materials": sorted(unique), "offline_only": True}
+
+
+# R2R14: co-registered road maps with a continuous, world-space macro repair pattern.
+def road_macro_profile(tile_m, warp_m, scale_per_m, color_min, roughness_min):
+    """Bounded reference-only derivative of a physically tiled road surface."""
+    values = (tile_m, warp_m, scale_per_m, color_min, roughness_min)
+    if not all(isfinite(x) for x in values):
+        raise ValueError("nonfinite road macro profile")
+    if not .5 <= tile_m <= 6 or not 0 <= warp_m <= .25 * tile_m:
+        raise ValueError("road warp outside physical tile range")
+    if not .05 <= scale_per_m <= .5 or warp_m * scale_per_m > .15:
+        raise ValueError("road warp too steep")
+    if not .5 <= color_min <= 1 or not .35 <= roughness_min <= 1:
+        raise ValueError("road macro surface outside dielectric range")
+    return {"tile_m": tile_m, "warp_m": warp_m, "scale_per_m": scale_per_m,
+            "color_min_factor": color_min, "roughness_min_factor": roughness_min}
+
+
+def apply_road_macro(material, tile_m, warp_m, scale_per_m, color_min, roughness_min):
+    """Retain the original albedo/roughness/normal maps and shared UV transform.
+
+    Low-frequency, bounded coordinate offsets dephase obvious repeating repair
+    marks. A separate world-space patch mask modulates albedo and roughness
+    together. No new images, mesh, wetness state or exported mobile material.
+    """
+    p = road_macro_profile(tile_m, warp_m, scale_per_m, color_min, roughness_min)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    bs = nodes["Principled BSDF"]
+    color, roughness = bs.inputs["Base Color"], bs.inputs["Roughness"]
+    images = [n for n in nodes if n.type == "TEX_IMAGE"]
+    if (len(images) != 3 or any(n.inputs["Vector"].is_linked for n in images)
+            or len(color.links) != 1 or len(roughness.links) != 1):
+        raise ValueError("road macro expects the unmodified three-map PBR adapter")
+    color_source, rough_source = color.links[0].from_socket, roughness.links[0].from_socket
+    uv = nodes.new("ShaderNodeTexCoord")
+    geometry = nodes.new("ShaderNodeNewGeometry")
+    warp_noise = nodes.new("ShaderNodeTexNoise")
+    warp_noise.inputs["Scale"].default_value = scale_per_m
+    warp_noise.inputs["Detail"].default_value = 0.0
+    links.new(geometry.outputs["Position"], warp_noise.inputs["Vector"])
+    centered = nodes.new("ShaderNodeVectorMath")
+    centered.operation = "SUBTRACT"
+    centered.inputs[1].default_value = (.5, .5, .5)
+    links.new(warp_noise.outputs["Color"], centered.inputs[0])
+    offset = nodes.new("ShaderNodeVectorMath")
+    offset.operation = "MULTIPLY"
+    offset.inputs[1].default_value = (2 * warp_m / tile_m, 2 * warp_m / tile_m, 0)
+    links.new(centered.outputs["Vector"], offset.inputs[0])
+    warped = nodes.new("ShaderNodeVectorMath")
+    warped.operation = "ADD"
+    links.new(uv.outputs["UV"], warped.inputs[0])
+    links.new(offset.outputs["Vector"], warped.inputs[1])
+    for image in images:
+        links.new(warped.outputs["Vector"], image.inputs["Vector"])
+    patch = nodes.new("ShaderNodeTexNoise")
+    patch.inputs["Scale"].default_value = scale_per_m * .73
+    patch.inputs["Detail"].default_value = 2.0
+    links.new(geometry.outputs["Position"], patch.inputs["Vector"])
+    for socket, source, floor in ((color, color_source, color_min),
+                                  (roughness, rough_source, roughness_min)):
+        ramp = nodes.new("ShaderNodeMapRange")
+        ramp.clamp = True
+        ramp.interpolation_type = "SMOOTHSTEP"
+        ramp.inputs["From Min"].default_value = .25
+        ramp.inputs["From Max"].default_value = .75
+        ramp.inputs["To Min"].default_value = floor
+        ramp.inputs["To Max"].default_value = 1.0
+        links.new(patch.outputs["Fac"], ramp.inputs["Value"])
+        if socket == color:
+            multiply = nodes.new("ShaderNodeMixRGB")
+            multiply.blend_type = "MULTIPLY"
+            multiply.inputs[0].default_value = 1.0
+            links.new(source, multiply.inputs[1])
+            links.new(ramp.outputs["Result"], multiply.inputs[2])
+        else:
+            multiply = nodes.new("ShaderNodeMath")
+            multiply.operation = "MULTIPLY"
+            links.new(source, multiply.inputs[0])
+            links.new(ramp.outputs["Result"], multiply.inputs[1])
+        links.new(multiply.outputs[0], socket)
+    return {**p, "offline_only": True, "shared_uv": True}

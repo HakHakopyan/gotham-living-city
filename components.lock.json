@@ -39,11 +39,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.26",
+      "version": "0.1.27",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "0971888165109df70325a404b78a79b49de6f35c"
+        "base_commit": "eebbbace88b65dbc118a29ce2232b19c8fbb5bc5"
       },
       "dependencies": {
         "architecture": "0.1.7",
@@ -52,7 +52,7 @@
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
-        "tools/blender/build_old_01.py": "b06467fe1d3f1f2fa3b59d3261fbfa74180d4efa",
+        "tools/blender/build_old_01.py": "2c8a24f02936763d19616510fbf7230cc4e44441",
         "tools/materials/fit_lighting.py": "30eb65544df46a8cbe0475b30927748f19cf6618",
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
@@ -61,21 +61,21 @@
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
-        "tools/blender/reference_studio.py": "cd54d03b213157ad47e121e59e7339faa804c91e",
-        "tools/blender/test_reference_studio.py": "dc00e6c07ee0c04d7f4517d34b2fa6ba0b3031be"
+        "tools/blender/reference_studio.py": "fa733ecaade1af5011c162f9ce3cdaa30c7afadb",
+        "tools/blender/test_reference_studio.py": "586e6b3361a88edf75d8093fa3f0c157b16f5f6f"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.23",
+      "version": "0.1.24",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "0971888165109df70325a404b78a79b49de6f35c"
+        "base_commit": "eebbbace88b65dbc118a29ce2232b19c8fbb5bc5"
       },
       "dependencies": {
         "materials": "0.1.1",
-        "render": "0.1.26",
+        "render": "0.1.27",
         "runtime": "0.1.9"
       },
       "files": {
@@ -90,17 +90,17 @@
     },
     {
       "id": "core",
-      "version": "0.1.25",
+      "version": "0.1.26",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "0971888165109df70325a404b78a79b49de6f35c"
+        "base_commit": "eebbbace88b65dbc118a29ce2232b19c8fbb5bc5"
       },
       "dependencies": {
         "architecture": "0.1.7",
         "materials": "0.1.1",
-        "render": "0.1.26",
-        "quality": "0.1.23",
+        "render": "0.1.27",
+        "quality": "0.1.24",
         "runtime": "0.1.9"
       },
       "files": {
