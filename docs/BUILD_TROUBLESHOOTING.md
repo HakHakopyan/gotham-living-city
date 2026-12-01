@@ -219,3 +219,6 @@ textures/vram_compression/import_etc2_astc=true
 
 ### 01.12.2026 — #221 r1, upstream Maven rate limiting
 [Run](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46673661926), exact SHA 1b55d10d294456b90c0d5c17bac0b397c4fb27db, [APK job](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46673661926/job/142739651590). Exact error: `Could not GET 'https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.10/commons-codec-1.10.pom'. Received status code 429 from server: Too Many Requests`. Other Gradle dependencies also returned 429; BUILD FAILED in 3m 47s, Android export exit 1. Art and engine evidence passed, no APK. No source fix indicated; no dependency, cache, CI or gate change. Clean exact-SHA artwork/downstream repeat requested and accepted by API. Verification pending.
+
+
+#221 follow-up: clean exact-SHA attempt 2 completed both artwork and APK successfully (142780550640 / 142787477391); actual APK checksum, CRC, ABI and CI signing step verified, see STAGE_VALIDATION. Re-read original failed job log: multiple Maven 429 responses including javawriter 2.5.0 and jsr305 3.0.2; BUILD FAILED in 3m 47s. No dependency or CI source fix needed, no gate changed. Initial attempt remains failed; no claim of two complete successful attempts.
