@@ -31,14 +31,14 @@ case "$selected" in
   asset-build)
     # Test the actual selected source, then verify raw cold/warm/import bytes.
     (cd sdk && go test -count=1 -race ./... && go vet ./...)
-    if "$report/gotham" ci verify-asset "${GOTHAM_CI_PROOF:-docs/examples/ci-content-proof.json}" > "$report/asset-proof.json"; then
+    if [[ -n "${GOTHAM_CI_PROOF:-}" ]] && "$report/gotham" ci verify-asset "$GOTHAM_CI_PROOF" > "$report/asset-proof.json"; then
       cat "$report/asset-proof.json" >> "$GITHUB_STEP_SUMMARY"
     elif [[ "$requested" == auto ]]; then
-      echo "Asset-only output proof failed; retaining FULL validation" >> "$GITHUB_STEP_SUMMARY"
+      echo "No explicitly selected compatible content proof; retaining FULL validation" >> "$GITHUB_STEP_SUMMARY"
       "$report/gotham" ci route full > "$report/fallback.json"
       selected=full
     else
-      echo "::error::Explicit Asset Build did not match the reviewed geometry baseline"
+      echo "::error::Explicit Asset Build requires an explicitly selected compatible content proof"
       exit 1
     fi
     ;;

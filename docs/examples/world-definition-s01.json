@@ -22,27 +22,6 @@
   },
   "entities": [
     {
-      "id": "old_01",
-      "kind": "building",
-      "street_id": "street_demo",
-      "position": [
-        -44,
-        0,
-        -44
-      ],
-      "dimensions": [
-        23,
-        25,
-        29
-      ],
-      "preset": "building.commercial_1920",
-      "parts": {
-        "ground_floor": "floor.storefront",
-        "upper_floors": "floor.office",
-        "roof": "roof.flat_attic"
-      }
-    },
-    {
       "id": "car_demo_01",
       "kind": "vehicle",
       "street_id": "street_demo",

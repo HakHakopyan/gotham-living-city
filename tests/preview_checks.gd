@@ -57,23 +57,11 @@ func _initialize() -> void:
 			for label: String in PBR.SETS:
 				var m: StandardMaterial3D = PBR.make(label, Color.WHITE, Vector3.ONE)
 				_check(m.albedo_texture != null and m.normal_texture != null and m.roughness_texture != null, "PBR map load " + label)
-	if OS.get_environment("GOTHAM_REQUIRE_BLENDER") == "1":
-		var path: String = "res://assets/generated/old_01.glb"
-		_check(ResourceLoader.exists(path), "Blender GLB imported")
-		if ResourceLoader.exists(path):
-			var packed: PackedScene = load(path) as PackedScene
-			_check(packed != null, "Blender scene load")
-			if packed != null:
-				var asset: Node = packed.instantiate()
-				for label: String in ["WarmWindows", "CoolWindows", "UnlitWindows"]:
-					_check(asset.find_child(label, true, false) is MeshInstance3D, "dynamic window " + label)
-				asset.free()
-		# Exact legacy geometry is checked by the separate pinned producer gate.
 	var lab_script = load("res://city/world_lab.gd")
 	var lab = lab_script.new()
-	_check(lab.setup(OS.get_environment("GOTHAM_REQUIRE_BLENDER") == "1"), "World Lab builds from diagnostic definition")
+	_check(lab.setup(false), "World Lab builds from diagnostic definition")
 	if lab.ready_ok:
-		_check(lab.entities.size() == 8, "World Lab complete entity contract")
+		_check(lab.entities.size() == 7, "World Lab empty-site street contract")
 		_check(lab.entities["road_demo_01"].position.z == -22.0, "World Lab canonical road")
 		lab.set_conditions(12,0)
 		var day_energy: float = lab.sun.light_energy
@@ -103,6 +91,17 @@ func _initialize() -> void:
 	var sample := {"schema":1,"scope":"isolated_s01_diagnostic","units":"m","entities":entities}
 	_check(synthetic.setup_scene(sample,null,false,{},[]) and synthetic.entities.size()==8 and synthetic.entities.has("fixture_0"),"arbitrary diagnostic entity IDs")
 	synthetic.free()
+	var injected = lab_script.new()
+	var source := Node3D.new()
+	var sample_mesh := MeshInstance3D.new()
+	sample_mesh.mesh = BoxMesh.new()
+	source.add_child(sample_mesh)
+	sample_mesh.owner = source
+	var packed := PackedScene.new()
+	_check(packed.pack(source) == OK, "synthetic scene packed")
+	source.free()
+	_check(injected.setup_scene(sample,packed,true,{},[]) and injected.entities["fixture_0"].get_child_count()==1,"explicit injected scene instantiated")
+	injected.free()
 	# Actual prepared scene binding with a new semantic role and two IDs.
 	var binder = preload("res://city/hero_materials.gd")
 	for role: String in ["FixtureA","FixtureB"]:

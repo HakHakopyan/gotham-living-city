@@ -303,3 +303,8 @@ AF05 post-commit source review of 541c1ace detected doubled newline escape in ke
 
 ### Owner execution rule — 01.12.2026
 PR #13 / base 2938a6329da112e8b16ac913dd8a5fe803cdec22. Owner rejects repeated intermediate legacy migration work. AGENTS now prioritizes direct outcome delivery in large coherent increments, removal of rejected implementations and exclusive dependencies, compatibility only for actual supported consumers, proportionate documentation and relevant validation. Product Direction aligned. Documentation-only change; existing Android failure from obsolete prepared package remains unresolved; no code or CI fix claimed.
+
+
+### AD01-R5 — native prepared runtime handoff
+
+The active integration path uses current native prepared candidates and independent Godot byte/import validation. Removed the retired placement from the active layout/catalog/lab; the empty site is intentional. Old CLI execution and producer/release jobs are blocked. Legacy static plans and pinned sources still exist; complete deletion is outstanding, not a supported compatibility requirement. APK release remains blocked. New CI verification pending.

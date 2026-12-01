@@ -36,7 +36,7 @@
     ],
     "runtime.project": [
       {
-        "kind": "pipeline-validation",
+        "kind": "historical-pipeline-contract",
         "workflow": "android-preview.yml",
         "step": "Pipeline Core — engine and visual evidence",
         "files": [
@@ -44,11 +44,19 @@
         ],
         "mode": "engine",
         "verify_task": "engine_tests"
+      },
+      {
+        "kind": "godot-contract",
+        "workflow": "android-preview.yml",
+        "step": "Check existing preview layout and clock",
+        "files": [
+          "tests/preview_checks.gd"
+        ]
       }
     ],
     "render.lab": [
       {
-        "kind": "pipeline-validation",
+        "kind": "historical-pipeline-contract",
         "workflow": "android-preview.yml",
         "step": "Pipeline Core — artwork",
         "files": [
@@ -60,7 +68,7 @@
     ],
     "render.hero": [
       {
-        "kind": "pipeline-validation",
+        "kind": "historical-pipeline-contract",
         "workflow": "android-preview.yml",
         "step": "Pipeline Core — artwork",
         "files": [
@@ -100,7 +108,7 @@
         ]
       },
       {
-        "kind": "pipeline-validation",
+        "kind": "historical-pipeline-contract",
         "workflow": "android-preview.yml",
         "step": "Pipeline Core — artwork",
         "files": [
@@ -109,6 +117,14 @@
         ],
         "mode": "art",
         "verify_task": "art_validate"
+      },
+      {
+        "kind": "godot-contract",
+        "workflow": "android-preview.yml",
+        "step": "Validate downloaded prepared resources in isolated Godot",
+        "files": [
+          "tools/visual/check_prepared_runtime.gd"
+        ]
       }
     ],
     "world_definition.compiler": [

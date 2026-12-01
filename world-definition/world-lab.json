@@ -4,15 +4,6 @@
   "units": "m",
   "entities": [
     {
-      "id": "old_01",
-      "kind": "building",
-      "position": [
-        -44,
-        0,
-        -44
-      ]
-    },
-    {
       "id": "road_demo_01",
       "kind": "road",
       "position": [

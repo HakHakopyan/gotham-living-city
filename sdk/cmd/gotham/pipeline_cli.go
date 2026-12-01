@@ -3,9 +3,6 @@ package main
 import (
  "encoding/json"
  "fmt"
- "os"
- "os/exec"
- "strings"
 )
 
 func pipelineCLI(root string,args []string)error{
@@ -16,6 +13,7 @@ func pipelineCLI(root string,args []string)error{
  op,id:=args[0],args[1];mode:="review"
  if op=="affected"||op=="modules"{if len(args)!=4{return fmt.Errorf("usage: gotham pipeline affected old_01 PROFILE BASE_SHA")}}else if len(args)>3{return fmt.Errorf("too many pipeline arguments")}
  if len(args)>=3{mode=args[2]}
+ if op=="run"||op=="resume"||op=="incremental"||op=="assets"{return fmt.Errorf("retired adapter execution blocked; use explicit job or lighting-lab manifest")}
  r,assets,err:=loadRegistry(root);if err!=nil{return err}
  a,ok:=assets[id];if !ok||id!="old_01"||len(a.Dependencies)!=0{return fmt.Errorf("pipeline v1 supports old_01 only")}
  tasks,err:=pipelineTasks(root,mode,a);if err!=nil{return err}
@@ -46,29 +44,6 @@ func pipelineCLI(root string,args []string)error{
    healthy[t.ID]=row.Status=="PASS";rows=append(rows,row)
   }
   return e.Encode(rows)
- case "run","resume","incremental","assets":
-  if op=="assets"&&(mode!="art"||os.Getenv("GOTHAM_ART_WORKERS")!="1"||os.Getenv("GOTHAM_ASSET_TASKS")!="1"){return fmt.Errorf("assets requires explicit serial art diagnostic opt-in")}
-  p,err:=plan(root,r,assets,id,"full");if err!=nil{return err}
-  ids,err:=toolIdentities(mode);if err!=nil{return err}
-  if op=="incremental"{
-   if mode!="art"||os.Getenv("GOTHAM_ART_WORKERS")!="1" {return fmt.Errorf("incremental diagnostic requires art and GOTHAM_ART_WORKERS=1")}
-   store:=os.Getenv("GOTHAM_DIAGNOSTIC_STORE");if store==""{return fmt.Errorf("GOTHAM_DIAGNOSTIC_STORE required")}
-   // Conservative same-checkout/environment identity, not a cross-run cache authorization.
-   // Run identity intentionally remains included in CI; local experiments only.
-   for _,rel:=range []string{"toolchain.lock.json","components.lock.json"}{f,e:=inside(root,rel);if e!=nil{return e};h,e:=digest(f);if e!=nil{return e};ids=append(ids,rel+":"+h)}
-   self,err:=os.Executable();if err!=nil{return err};h,err:=digest(self);if err!=nil{return err};ids=append(ids,h)
-   // All tracked sources remain in the identity until environment closure is proven.
-  }
-  // Pin exact checked-out sources, including scripts not in the asset registry.
-  cmd:=exec.Command("git","ls-files","-z");cmd.Dir=root
-  raw,err:=cmd.Output();if err!=nil{return err}
-  for _,rel:=range strings.Split(string(raw),"\x00"){
-   if rel==""{continue};f,err:=inside(root,rel);if err!=nil{return err};sum,err:=digest(f);if err!=nil{return err};ids=append(ids,rel+":"+sum)
-  }
-  source,err:=pipelineSource(root,p[0].SourceKey,tasks,ids);if err!=nil{return err}
-  if op=="assets"{return runPipelineWithAssetTasks(root,id,"art-assets",source,tasks,false,"","",true)}
-  if op=="incremental"{return runPipelineDiagnostic(root,id,mode+"-incremental",source,tasks,false,os.Getenv("GOTHAM_DIAGNOSTIC_STORE"),source)}
-  return runPipeline(root,id,mode,source,tasks,op=="resume")
  default:return fmt.Errorf("unknown pipeline operation %s",op)
  }
 }

@@ -3,7 +3,6 @@ extends Node3D
 ## not production asset recipes. Main city, hero captures and camera-independent
 ## world lighting remain unchanged.
 const DEF = "res://world-definition/world-lab.json"
-const ASSET = "res://assets/generated/old_01.glb"
 const Hero = preload("res://city/hero_materials.gd")
 const PBR = preload("res://city/pbr_materials.gd")
 const Clock = preload("res://engine/lighting/day_cycle.gd")
@@ -24,8 +23,6 @@ var person_origin: Vector3
 var entities: Dictionary = {}
 var lamp_glass: StandardMaterial3D
 var interactive: bool = true
-# False by default: retired content is loaded only by explicit legacy capture.
-var require_prepared_asset: bool = false
 # Independent visual switches; no camera-dependent illumination.
 var cin_light: bool = true
 var cin_reflections: bool = true
@@ -40,7 +37,7 @@ var road_dry_normal: float
 var surface_response: Array[StandardMaterial3D] = []
 
 func _ready() -> void:
-	if not ready_ok and not setup(require_prepared_asset):
+	if not ready_ok and not setup(false):
 		push_error("World Lab: missing prepared building or invalid definition")
 		set_process(false)
 
@@ -83,12 +80,12 @@ func _cylinder(parent: Node3D, p: Vector3, radius: float, height: float, m: Mate
 func _vec(v: Array) -> Vector3:
 	return Vector3(float(v[0]), float(v[1]), float(v[2]))
 
-func setup(require_asset: bool = true) -> bool:
-	# Historical diagnostic entrypoint. New callers inject the full scene and data.
-	var packed: PackedScene = null
-	if require_asset and ResourceLoader.exists(ASSET):
-		packed = load(ASSET) as PackedScene
-	return setup_scene(JSON.parse_string(FileAccess.get_file_as_string(DEF)), packed, require_asset, Hero.read_catalog() if packed != null else {}, Hero.LABELS if packed != null else [])
+func setup(require_asset: bool = false) -> bool:
+	# The default diagnostic street has no selected building.
+	# A caller needing a model must supply it explicitly to setup_scene.
+	if require_asset:
+		return false
+	return setup_scene(JSON.parse_string(FileAccess.get_file_as_string(DEF)), null, false, {}, [])
 
 func setup_scene(raw: Variant, packed: PackedScene, require_asset: bool, catalog: Dictionary, roles: Array) -> bool:
 	if ready_ok:
@@ -97,7 +94,7 @@ func setup_scene(raw: Variant, packed: PackedScene, require_asset: bool, catalog
 		return false
 	var expected: Array[String] = ["building","road","sidewalk","vehicle","street_light","traffic_light","pedestrian","vegetation"]
 	var rows: Array = raw.get("entities", [])
-	if rows.size() != expected.size():
+	if rows.size() < expected.size()-1 or rows.size() > expected.size():
 		return false
 	var seen: Dictionary = {}
 	var kinds: Dictionary = {}
@@ -112,7 +109,12 @@ func setup_scene(raw: Variant, packed: PackedScene, require_asset: bool, catalog
 			return false
 		seen[id] = true
 		kinds[kind] = true
-	if require_asset and packed == null:
+	for required: String in expected:
+		if required != "building" and not kinds.has(required):
+			return false
+	if require_asset and (packed == null or not kinds.has("building")):
+		return false
+	if packed != null and not kinds.has("building"):
 		return false
 	var asphalt := _mat("#343b40", .88)
 	road = PBR.make("road", Color("#7d8287"), Vector3(3,3,3)) if PBR.available() else asphalt

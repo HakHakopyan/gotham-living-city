@@ -14,7 +14,7 @@ from verify_components import ROOT, read_file, resolve
 
 CONTRACT = "docs/examples/unit-verification.json"
 MODES = ("fast", "art", "engine", "review", "lighting", "definition")
-KINDS = {"go-test", "python-test", "python-validator", "pipeline-validation"}
+KINDS = {"go-test", "python-test", "python-validator", "pipeline-validation", "historical-pipeline-contract", "godot-contract"}
 STEP = re.compile(r"(?m)^      - name: ([^\n]+)\n")
 PY_DISCOVERY = re.compile(r"-m\s+unittest\s+discover\s+-s\s+(\S+)\s+-p\s+['\"]([^'\"]+)['\"]")
 SOURCE_TEST = re.compile(r"\bfunc\s+Test[A-Z]\w*\s*\(")
@@ -67,7 +67,7 @@ def task_depends(tasks, task, supplier):
 def check_check(root, uid, check, units, owners, plans, workflow_names, asset=None):
     kind = check["kind"]
     expected = {"kind", "workflow", "step", "files"}
-    if kind == "pipeline-validation":
+    if kind in ("pipeline-validation", "historical-pipeline-contract"):
         expected |= {"mode", "verify_task"}
     if kind not in KINDS or set(check) != expected:
         raise ValueError("invalid verification kind/fields")
@@ -77,7 +77,14 @@ def check_check(root, uid, check, units, owners, plans, workflow_names, asset=No
     workflow = check["workflow"]
     if workflow not in workflow_names or not isinstance(check["step"], str):
         raise ValueError("unknown CI workflow/step")
-    body = step_body(read_file(root, ".github/workflows/" + workflow).decode(), check["step"])
+    workflow_text = read_file(root, ".github/workflows/" + workflow).decode()
+    body = step_body(workflow_text, check["step"])
+    prefix = workflow_text[:next(m.start() for m in STEP.finditer(workflow_text) if m.group(1).strip() == check["step"])]
+    jobs = list(re.finditer(r"(?m)^  [a-z][a-z0-9-]*:\s*$", prefix))
+    header = prefix[jobs[-1].end():].split("    steps:", 1)[0] if jobs else ""
+    disabled = "    if: ${{ false }}" in header
+    if (kind == "historical-pipeline-contract") != disabled:
+        raise ValueError("historical checks must be disabled and active checks must not be disabled")
     for path in files:
         owner = owners.get(path)
         if owner is None or not reaches(units, owner, uid):
@@ -99,6 +106,9 @@ def check_check(root, uid, check, units, owners, plans, workflow_names, asset=No
         elif kind == "python-validator":
             if workflow != "sdk-checks.yml" or not path.endswith(".py") or "../" + path not in body:
                 raise ValueError(f"validator not invoked by declared CI step: {path}")
+        elif kind == "godot-contract":
+            if not path.endswith(".gd") or path not in body or "--script res://" not in body:
+                raise ValueError(f"Godot contract not invoked: {path}")
         else:
             mode = check["mode"]
             if mode == "lighting-lab":
@@ -196,7 +206,7 @@ def verify(root, module_plan, plans, contract, lock, units_lock, ci_contract):
             "components": len(resolved["components"]), "units": len(units),
             "checks_validated": check_count, "verification": verified,
             "errors": errors, "test_execution_proven": False,
-            "note": "Validates declarations against actual Go plans and CI step/source references; actual tests and gates remain mandatory."}
+            "note": "Validates declarations against actual Go plans and CI step/source references; historical-pipeline-contract entries are disabled migration evidence; actual tests and gates remain mandatory."}
 
 
 def main():

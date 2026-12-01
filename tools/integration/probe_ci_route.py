@@ -50,7 +50,20 @@ def main():
         run("git","add",p,"components.lock.json","docs/examples/submodules.lock.json",cwd=clone)
         run("git","-c","user.name=CP04 fixture","-c","user.email=fixture@example.invalid","commit","-qm","controlled cache-only fixture",cwd=clone)
         head=run("git","rev-parse","HEAD",cwd=clone).strip()
-        env=dict(os.environ,REQUESTED_PROFILE="auto",BASE_SHA=base,RUNNER_TEMP=tmp,
+        # A synthetic proof is admitted only inside this disposable contract probe.
+        bin=Path(tmp)/"proof-sdk"
+        run("go","build","-trimpath","-o",str(bin),"./cmd/gotham",cwd=clone/"sdk")
+        fixture="sdk/cmd/gotham/testdata/grac-contract.assets.json"
+        meshes=Path(tmp)/"proof-meshes"
+        run(str(bin),"grac","build",fixture,str(Path(tmp)/"proof-cas"),str(meshes),cwd=clone)
+        mesh,=meshes.glob("*.mesh.json")
+        raw=mesh.read_bytes();doc=json.loads(raw)
+        update(clone/"probe-baseline.json",{"schema":1,"asset":"fixture","mesh_schema":2,"units":"cm","mesh_sha256":hashlib.sha256(raw).hexdigest(),"faces":len(doc["faces"]),"material_groups":sorted({face["slot"] for face in doc["faces"]})})
+        update(clone/"probe-content-proof.json",{"schema":1,"catalog":fixture,"baseline":"probe-baseline.json"})
+        # Untracked fixture inputs must not invalidate the committed route probe.
+        with (clone/".git/info/exclude").open("a") as stream:
+            stream.write("\n/probe-baseline.json\n/probe-content-proof.json\n")
+        env=dict(os.environ,REQUESTED_PROFILE="auto",BASE_SHA=base,RUNNER_TEMP=tmp,GOTHAM_CI_PROOF="probe-content-proof.json",
                  GITHUB_OUTPUT=str(report/"output.txt"),GITHUB_STEP_SUMMARY=str(report/"summary.txt"))
         run("bash","tools/integration/select_ci_profile.sh",cwd=clone,env=env)
         route=json.loads((Path(tmp)/"gotham-profile/route.json").read_text())

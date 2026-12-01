@@ -18,7 +18,6 @@ func _capture() -> void:
 		return
 	var lab = scene.instantiate()
 	lab.interactive = false
-	lab.require_prepared_asset = true
 	vp.add_child(lab)
 	if not lab.ready_ok:
 		quit(3)
@@ -72,7 +71,7 @@ func _capture() -> void:
 	if file == null:
 		quit(9)
 		return
-	file.store_string(JSON.stringify({"scope":"diagnostic_only","asset_sha256":FileAccess.get_sha256("res://assets/generated/old_01.glb"),"definition_sha256":FileAccess.get_sha256("res://world-definition/world-lab.json"),"snow_script_sha256":FileAccess.get_sha256("res://addons/weather_studio/effects/cinematic_snow.gd"),"snow_shader_sha256":FileAccess.get_sha256("res://addons/weather_studio/shaders/cinematic_snow.gdshader"),"renderer":RenderingServer.get_current_rendering_method(),"resolution":[1280,720],"fps":15,"frames":hashes,"visible_flakes":counts,"intensity":0.8,"quality":0.75,"seed":1977,"wind_mps":[0.6,0,-0.2],"lamp_position":lab.lamp.global_position,"limitations":"airborne snow only; no roof collision or accumulation; proxy props"}, "\t"))
+	file.store_string(JSON.stringify({"scope":"diagnostic_only","prepared_assets":[],"definition_sha256":FileAccess.get_sha256("res://world-definition/world-lab.json"),"snow_script_sha256":FileAccess.get_sha256("res://addons/weather_studio/effects/cinematic_snow.gd"),"snow_shader_sha256":FileAccess.get_sha256("res://addons/weather_studio/shaders/cinematic_snow.gdshader"),"renderer":RenderingServer.get_current_rendering_method(),"resolution":[1280,720],"fps":15,"frames":hashes,"visible_flakes":counts,"intensity":0.8,"quality":0.75,"seed":1977,"wind_mps":[0.6,0,-0.2],"lamp_position":lab.lamp.global_position,"limitations":"airborne snow only; no roof collision or accumulation; proxy props"}, "\t"))
 	file.close()
 	quit(0)
 

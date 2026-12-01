@@ -207,3 +207,8 @@ PR13 base `97221fb3705e58b10371389895d663b484eec4da`: SDK 46526932085, Godot 465
 SDK [46627748290](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46627748290), job 142573845829, compatibility step explicitly failed `go:sdk/cmd/gotham/grac:type OCIRegistry`: `missing exact migration declaration`. Previous stable shape 21231a86... vs rejected 8d4303b2.... Exact reverse migration records the rollback of rejected intermediate head only, restoring legacy API; Core/GRAC/SDK versions raised to 0.2.0, downstream pins synchronized. Full compatibility checks retained. Verification PENDING.
 
 AF05 [46628850726](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46628850726), job 142577724284: source checks, Go race/vet, family build and registry login succeeded; producer failed Python AssertionError after first registry-publish. Source inspection confirms native catalog is a leaf plus assembly (two nodes), not a single recipe as asserted. Consumer skipped. Fix producer report to include full published node keys, resolve all immutable pins, assert two built nodes and verify strict root reuse with complete closure. No registry success claim until independent restore. Verification PENDING.
+
+
+### 2026-12-01 — Retired prepared package dependency
+
+Run 46655406433 / job 142670573443 at 2938a6329da112e8b16ac913dd8a5fe803cdec22: `BLOCKED_ASSET old_01 prepared package key=ecc1c54fdf6fa338d391b13a49704a2a5dce1179b607fa06d3565bbfefc40fd5; explicit offline producer required`. Five other workflows passed. ADR-0055 replaces the dependency with a native producer and same-run independent Godot consumer; no regeneration of the retired building. Verification pending.

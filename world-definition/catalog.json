@@ -2,29 +2,6 @@
   "schema": 1,
   "presets": [
     {
-      "id": "building.base",
-      "kind": "building",
-      "properties": {
-        "dimensions": [
-          23,
-          25,
-          29
-        ],
-        "style": "commercial"
-      },
-      "locked": [
-        "dimensions"
-      ]
-    },
-    {
-      "id": "building.office",
-      "kind": "building",
-      "parent": "building.base",
-      "properties": {
-        "style": "commercial_1920"
-      }
-    },
-    {
       "id": "vehicle.base",
       "kind": "vehicle",
       "properties": {
@@ -54,12 +31,6 @@
     }
   ],
   "models": [
-    {
-      "id": "old_01",
-      "kind": "building",
-      "family": "commercial",
-      "preset": "building.office"
-    },
     {
       "id": "car_demo_01",
       "kind": "vehicle",

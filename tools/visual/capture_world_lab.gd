@@ -18,7 +18,6 @@ func _capture() -> void:
 		return
 	var lab = scene.instantiate()
 	lab.interactive = false
-	lab.require_prepared_asset = true
 	vp.add_child(lab)
 	if not lab.ready_ok:
 		quit(1)
@@ -73,6 +72,6 @@ func _capture() -> void:
 	if info == null:
 		quit(1)
 		return
-	info.store_string(JSON.stringify({"scope":"diagnostic_only","asset_sha256":FileAccess.get_sha256("res://assets/generated/old_01.glb"),"definition_sha256":FileAccess.get_sha256("res://world-definition/world-lab.json"),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"resolution":[1280,720],"views":cameras,"target":target,"states":states,"frames":hashes,"ablation":{"hour":0,"wetness":1,"camera":0,"cases":cases,"effects":["lighting","reflections","atmosphere","optics"]},"wetness":"surface response and fog only, no rain simulation","props":"diagnostic proxies"}, "\t"))
+	info.store_string(JSON.stringify({"scope":"diagnostic_only","prepared_assets":[],"definition_sha256":FileAccess.get_sha256("res://world-definition/world-lab.json"),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"resolution":[1280,720],"views":cameras,"target":target,"states":states,"frames":hashes,"ablation":{"hour":0,"wetness":1,"camera":0,"cases":cases,"effects":["lighting","reflections","atmosphere","optics"]},"wetness":"surface response and fog only, no rain simulation","props":"diagnostic proxies"}, "\t"))
 	info.close()
 	quit(0)

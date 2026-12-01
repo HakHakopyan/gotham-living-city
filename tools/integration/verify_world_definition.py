@@ -22,22 +22,32 @@ def validate(d, layout, registry):
         require(e["kind"] in {"building","vehicle","street_light","pedestrian","vegetation"}, "unsupported entity kind")
         require(len(e["position"]) == 3 and all(type(v) in (int,float) and math.isfinite(v) for v in e["position"]), "invalid position")
         require(isinstance(e["preset"],str) and bool(e["preset"]), "missing preset reference")
-    hero = next(e for e in d["entities"] if e["id"] == "old_01")
-    line = re.search(r'\{"id": "old_01"[^\n]+?\}',layout)
-    require(line is not None,"canonical building missing")
-    canonical = json.loads(line.group())
-    require(hero["position"] == [canonical["x"],0,canonical["z"]], "canonical position changed")
-    require(hero["dimensions"] == [canonical[k] for k in ("w","d","h")], "canonical dimensions changed")
-    require(hero["dimensions"] == next(a["dimensions_m"] for a in registry["assets"] if a["id"]=="old_01"),"registry dimensions differ")
+    canonical = {}
+    for line in layout.splitlines():
+        if line.strip().startswith('{"id":'):
+            row=json.loads(line.strip().rstrip(","))
+            require(row["id"] not in canonical,"duplicate canonical placement")
+            canonical[row["id"]]=row
+    registered={a["id"]:a for a in registry["assets"]}
+    for entity in d["entities"]:
+        if entity["kind"]!="building":
+            continue
+        key=entity["id"]
+        require(key in canonical and key in registered,"building requires explicit placement and registry entry")
+        row=canonical[key]
+        require(not row.get("retired",False),"retired placement")
+        require(entity["position"]==[row["x"],0,row["z"]],"canonical position changed")
+        require(entity["dimensions"]==[row[k] for k in ("w","d","h")],"canonical dimensions changed")
+        require(entity["dimensions"]==registered[key]["dimensions_m"],"registry dimensions differ")
     centers = re.search(r'const ROAD_CENTERS: Array\[float\] = (\[[^\n]+\])',layout)
     width = re.search(r'const ROAD_WIDTH: float = ([0-9.]+)',layout)
     require(centers is not None and width is not None,"canonical road data missing")
     require(street["axis"] == "x" and street["center_z"] in json.loads(centers.group(1)) and street["width"] == float(width.group(1)), "canonical road differs")
     return {"schema":1,"status":"DESIGN_FIXTURE_VALIDATED","entities":sorted(ids),"runtime_activation":False,"preset_resolution":False}
 
-def run(root=ROOT):
+def run(root=ROOT, registry=None):
     d=json.loads((root/"docs/examples/world-definition-s01.json").read_text())
-    return validate(d,(root/"city/district_layout.gd").read_text(),json.loads((root/"sdk/registry.json").read_text()))
+    return validate(d,(root/"city/district_layout.gd").read_text(),registry if registry is not None else {"assets":[]})
 
 if __name__=="__main__":
     print(json.dumps(run(),sort_keys=True))

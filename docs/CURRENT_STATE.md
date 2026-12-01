@@ -63,3 +63,8 @@ All five triggered workflows on 1e20de8 PASS, SDK independent job step confirmed
 
 ### AD01-R4 — portable studios and active retirement
 Prior 7de492f: all six workflows PASS including SDK content-free and Weather; downloaded import-boundary report showed 160 remaining literal occurrences, 9 removed, zero new. ADR-0054: explicit material binding/source recipe, injected lighting sample roles and portable six-task lighting job; no product JSON for Python math tests. Runtime prepared scene/roles injected, rejected placement removed from active preview, World Lab legacy asset opt-in. Deleted rejected stylized building candidates (85 of 104 nodes pruned, 19 reusable nodes retained; second catalog and dedicated capture deleted). District diagnostics now use independent review entity identities. New CI pending. Original legacy production geometry/generator/registry/package/Android gate and explicitly historical capture remain open; complete physical removal NOT achieved. S01 REWORK.
+
+
+### ADR-0055 — Native prepared runtime handoff
+
+The active integration path uses current native prepared candidates and independent Godot byte/import validation. The retired placement is removed from active layout/catalog/lab; the empty site is intentional. Old CLI executions and producer/release jobs are blocked. Legacy static plans and pinned sources remain migration debt, not current content. APK release remains blocked. New CI verification pending.
