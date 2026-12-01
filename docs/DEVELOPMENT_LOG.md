@@ -274,3 +274,5 @@ PR #13 / base f9f6e43ade2d89dc46effe38ec4e1b91f0b40488. Used actual verified Lin
 AF05 confirmed compatibility failure in SDK run 46627748290. Roll back rejected OCIRegistry shape to exact previous fingerprint; record reverse migration for immediate-parent comparison, preserve original baseline and all checks. Core/GRAC/SDK 0.2.0; strict restore additive. Pending verification.
 
 AF05 producer correction: c00ad2c SDK/Godot/Lighting/integration PASS, Component packages 46628850726 failed at wrong one-node assertion after publication command. Native catalog has leaf and assembly; record both pins from actual plan. Consumer requires byte equality, zero builds and one reused root. No weakened closure. Verification pending.
+
+AF05 post-commit source review of 541c1ace detected doubled newline escape in keys.txt generation; use explicit chr(10) separator, preserving strict two-node assertion and pin set. Queued CI on 541c1ace not moved; corrected commit prepared, verification pending.

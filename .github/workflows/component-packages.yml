@@ -566,7 +566,7 @@ jobs:
               cp "$source/$mode/catalog.json" "$dst/catalog.json"
               "$bin" prepared registry-publish "$dst/catalog.json" "$source/prepared-input" "$RUNNER_TEMP/cas-$name-$mode" "$RUNNER_TEMP/models-$name-$mode" > "$dst/producer.json"
               cat "$dst/producer.json"
-              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["recipes"]==2 and d["stats"]["built"]==2 and len(d["roots"])==1 and len(d["published_nodes"])==2,d; print("\\n".join(sorted(d["published_nodes"])))' "$dst/producer.json" > "$dst/keys.txt"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["recipes"]==2 and d["stats"]["built"]==2 and len(d["roots"])==1 and len(d["published_nodes"])==2,d; print(*sorted(d["published_nodes"]),sep=chr(10))' "$dst/producer.json" > "$dst/keys.txt"
               while IFS= read -r key; do
                 [[ "$key" =~ ^[0-9a-f]{64}$ ]]
                 digest="$(oras resolve "$package:key-$key")"
