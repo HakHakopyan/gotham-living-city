@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_adapter import CATALOG_PATH,catalog,catalog_material
 from reference_studio import apply_world, build_glazing_layers, apply_quality, profile, GLASS, QUALITY, BACKING_LIGHT
-from reference_studio import apply_reference_finishes, local_practical, apply_ground_soiling
+from reference_studio import apply_reference_finishes, local_practical, apply_ground_soiling, INTERIOR, inset_reference_core
 
 mats={group:catalog_material(mid) for group,mid in catalog["bindings"].items()}
 
@@ -105,6 +105,9 @@ world=bpy.data.worlds.new("Overcast")
 scene.world=world
 apply_world(world, "night")
 # Reference finishes and optics are offline-only, applied AFTER GLB export.
+# Open a shallow cavity in the render-only core, leaving all facade geometry intact.
+inset_reference_core(next(obj for obj in model if obj.name == "Masonry"),
+                     W/2-.90, D/2-.90, .30, 28.70, INTERIOR["core_inset_m"])
 finish_report = apply_reference_finishes(
     (obj, {"Masonry": "brick", "Stone": "limestone"}[obj.name])
     for obj in model if obj.name in ("Masonry", "Stone")
@@ -115,7 +118,7 @@ ground_soiling = apply_ground_soiling(
 )
 pane_counts = build_glazing_layers(
     (obj for obj in model if obj.name in ("WarmWindows","CoolWindows","UnlitWindows")),
-    scene.collection, clearance_m=0.34  # 0.90 m shell minus 0.56 m recess
+    scene.collection, clearance_m=0.34 + INTERIOR["core_inset_m"], interior=INTERIOR
 )
 cam_data=bpy.data.cameras.new("Reference camera")
 cam=bpy.data.objects.new("Reference camera",cam_data)
@@ -137,7 +140,8 @@ scene.render.image_settings.file_format="PNG"
 scene.render.filepath=str(ART/"night.png")
 for name in ("WarmWindows","CoolWindows"):
     socket=mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
-    socket.default_value *= NIGHT_WINDOW_SCALE
+    # The existing lit material now belongs only to a ceiling fixture, not a pane.
+    socket.default_value *= NIGHT_WINDOW_SCALE * INTERIOR["fixture_scale"]
 bpy.ops.wm.save_as_mainfile(filepath=str(ART/"old_01.blend"))
 for i,(position,look) in enumerate(VIEWS):
     cam.location=position
@@ -157,6 +161,6 @@ for i,(position,look) in enumerate(VIEWS):
     scene.render.filepath=str(ART/("day.png" if i==0 else f"day_{i+1}.png"))
     bpy.ops.render.render(write_still=True)
 
-manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
+manifest={"asset":"old_01","canonical_dimensions_m":[W,D,H],"blender":bpy.app.version_string,"glb_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"source":"tools/blender/build_old_01.py","catalog_sha256":hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),"material_studio_sha256":hashlib.sha256((OUT/"material-studio.json").read_bytes()).hexdigest(),"revision":"S01-r8-N04b","night_window_scale":NIGHT_WINDOW_SCALE,"views":[{"position":p,"target":t} for p,t in VIEWS],"vertical_fov_degrees":math.degrees(2*math.atan(16/35)),"reference_render":{"schema":1,"offline_only":True,"world":{"day":profile("day"),"night":profile("night")},"glazing":GLASS,"backing_pane_counts":pane_counts,"backing_light":BACKING_LIGHT,"interior_bays":{**INTERIOR,"count":pane_counts["WarmWindows"]+pane_counts["CoolWindows"],"offline_only":True},"entrance_practical":practical,"finishes":finish_report,"ground_soiling":ground_soiling,"quality":QUALITY},"license_notes":"Original geometry; ambientCG CC0 material maps, see provenance.json"}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print("S01 asset and six reference renders completed")

@@ -157,7 +157,92 @@ def vary_backing(material):
     links.new(interior.outputs[0], bs.inputs["Emission Color"])
 
 
-def build_glazing_layers(objects, collection, clearance_m):
+
+# R2R12: offline-only spatial interior bays, not textured emission on the window.
+INTERIOR = {"core_inset_m": 0.80, "depth_m": 1.04, "wall_start_m": 0.35,
+            "fixture_scale": 18.0, "wall_color": (0.36, 0.32, 0.27)}
+
+def inset_core_corners(points, half_x, half_y, z_min, z_max, inset_m):
+    """Guard the explicit source core box; preserve Z and every non-core vertex."""
+    if len(points) != 8 or not all(isfinite(x) for x in (half_x, half_y, z_min, z_max, inset_m)):
+        raise ValueError("invalid reference core")
+    if not 0 < inset_m < min(half_x, half_y) or not z_min < z_max:
+        raise ValueError("invalid reference core inset")
+    expected = {(sx*half_x, sy*half_y, z) for sx in (-1,1) for sy in (-1,1) for z in (z_min,z_max)}
+    found = set()
+    result = []
+    for p in points:
+        if len(p) != 3 or not all(isfinite(x) for x in p):
+            raise ValueError("invalid core vertex")
+        near = [q for q in expected if max(abs(a-b) for a,b in zip(p,q)) < 1e-4]
+        if len(near) != 1 or near[0] in found:
+            raise ValueError("source core no longer matches explicit box")
+        q = near[0]
+        found.add(q)
+        result.append((q[0] * (half_x-inset_m)/half_x,
+                       q[1] * (half_y-inset_m)/half_y, p[2]))
+    return result
+
+
+def inset_reference_core(obj, half_x, half_y, z_min, z_max, inset_m):
+    mesh = obj.data
+    # The architecture recipe emits the core box first; fail rather than move other masonry.
+    core_faces = [p for p in mesh.polygons if any(i < 8 for i in p.vertices)]
+    if len(core_faces) != 6 or any(len(p.vertices) != 4 or any(i >= 8 for i in p.vertices) for p in core_faces):
+        raise ValueError("source core topology changed")
+    new = inset_core_corners([tuple(v.co) for v in mesh.vertices[:8]], half_x, half_y, z_min, z_max, inset_m)
+    for vertex, point in zip(mesh.vertices[:8], new):
+        vertex.co = point
+    mesh.update()
+
+
+def interior_bay(points, normal, wall_start_m, depth_m, clearance_m):
+    """Return five matte room surfaces and a ceiling emitter behind a vertical rectangular pane."""
+    if not all(isfinite(x) for x in (wall_start_m, depth_m, clearance_m)) or not 0 < wall_start_m < depth_m < clearance_m:
+        raise ValueError("interior bay exceeds available cavity")
+    uv = backing_uv(points, normal)
+    if len(points) != 4 or set(uv) != {(0,0),(1,0),(1,1),(0,1)}:
+        raise ValueError("interior bay needs a rectangular pane")
+    # inset_face also validates planarity and outward unit normal.
+    inset_face(points, normal, depth_m, clearance_m)
+    by_uv = dict(zip(uv, points))
+    def at(u, v, d):
+        a,b,c = by_uv[(0,0)], by_uv[(1,0)], by_uv[(0,1)]
+        return tuple(a[i]+u*(b[i]-a[i])+v*(c[i]-a[i])-d*normal[i] for i in range(3))
+    def ring(d):
+        return [at(u,v,d) for u,v in ((0,0),(1,0),(1,1),(0,1))]
+    a,b = ring(wall_start_m),ring(depth_m)
+    # Back, floor, ceiling, two sides. No front emission surface.
+    walls = [b, [a[0],a[1],b[1],b[0]], [a[2],a[3],b[3],b[2]],
+             [a[3],a[0],b[0],b[3]], [a[1],a[2],b[2],b[1]]]
+    d0 = wall_start_m + .15*(depth_m-wall_start_m)
+    d1 = wall_start_m + .40*(depth_m-wall_start_m)
+    # Just below the ceiling, facing into the room; never coplanar with the glass.
+    emitter = [at(u,.97,d) for u,d in ((.22,d0),(.78,d0),(.78,d1),(.22,d1))]
+    return walls, emitter
+
+
+def _reference_quads(name, quads, material, collection, matrix):
+    import bpy
+    if not quads:
+        return
+    verts,faces = [],[]
+    for quad in quads:
+        faces.append(tuple(range(len(verts),len(verts)+len(quad))))
+        verts.extend(quad)
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts,[],faces)
+    if mesh.validate(verbose=False):
+        raise RuntimeError("invalid reference interior geometry")
+    mesh.update()
+    if any(p.area < 1e-8 for p in mesh.polygons):
+        raise RuntimeError("degenerate reference interior surface")
+    mesh.materials.append(material)
+    obj = bpy.data.objects.new(name,mesh)
+    collection.objects.link(obj)
+    obj.matrix_world = matrix.copy()
+
+def build_glazing_layers(objects, collection, clearance_m, interior=None):
     """Offline reference only, after export. Inputs are explicit pane batches.
 
     Keep original opening partitions and occupancy; place a nonemissive, thin
@@ -176,40 +261,61 @@ def build_glazing_layers(objects, collection, clearance_m):
     bs.inputs["Transmission Weight"].default_value = GLASS["transmission"]
     counts = {}
     seen_materials = set()
+    wall_mat = None
+    if interior is not None:
+        wall_mat = bpy.data.materials.new("Reference interior matte plaster")
+        wall_mat.use_nodes = True
+        wall_bs = wall_mat.node_tree.nodes["Principled BSDF"]
+        wall_bs.inputs["Base Color"].default_value = (*interior["wall_color"],1.0)
+        wall_bs.inputs["Roughness"].default_value = .85
     for obj in objects:
         mesh = obj.data
         if len(mesh.materials) != 1 or not mesh.polygons:
             raise ValueError("expected single-material pane batch")
         material = mesh.materials[0]
+        lit = interior is not None and material.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value > 0.0
         if material.name not in seen_materials:
-            vary_backing(material)
+            if not lit:
+                vary_backing(material)
             seen_materials.add(material.name)
         verts, faces, uv_values = [], [], []
+        room_faces, fixtures = [], []
         for face in mesh.polygons:
             points = [tuple(mesh.vertices[i].co) for i in face.vertices]
+            if lit:
+                walls, fixture = interior_bay(points, tuple(face.normal), interior["wall_start_m"], interior["depth_m"], clearance_m)
+                room_faces.extend(walls)
+                fixtures.append(fixture)
+                continue
             moved = inset_face(points, tuple(face.normal), GLASS["backing_depth_m"], clearance_m)
             faces.append(tuple(range(len(verts), len(verts)+len(moved))))
             verts.extend(moved)
             uv_values.extend(backing_uv(moved, tuple(face.normal)))
-        backing_mesh = bpy.data.meshes.new(obj.name + "_reference_backing")
-        backing_mesh.from_pydata(verts, [], faces)
-        if backing_mesh.validate(verbose=False):
-            raise RuntimeError("invalid reference backing mesh")
-        backing_mesh.update()
-        if len(backing_mesh.polygons) != len(mesh.polygons):
-            raise RuntimeError("reference pane coverage changed")
-        uv_layer = backing_mesh.uv_layers.new(name="ReferenceBackingUV")
-        for loop in backing_mesh.loops:
-            uv_layer.data[loop.index].uv = uv_values[loop.vertex_index]
-        backing_mesh.materials.append(material)
-        backing = bpy.data.objects.new(obj.name + "_reference_backing", backing_mesh)
-        collection.objects.link(backing)
-        backing.matrix_world = obj.matrix_world.copy()
+        if lit:
+            if len(fixtures) != len(mesh.polygons) or len(room_faces) != 5*len(fixtures):
+                raise RuntimeError("reference interior coverage changed")
+            _reference_quads(obj.name + "_reference_rooms", room_faces, wall_mat, collection, obj.matrix_world)
+            _reference_quads(obj.name + "_reference_ceiling_lights", fixtures, material, collection, obj.matrix_world)
+        if not lit:
+            backing_mesh = bpy.data.meshes.new(obj.name + "_reference_backing")
+            backing_mesh.from_pydata(verts, [], faces)
+            if backing_mesh.validate(verbose=False):
+                raise RuntimeError("invalid reference backing mesh")
+            backing_mesh.update()
+            if len(backing_mesh.polygons) != len(mesh.polygons):
+                raise RuntimeError("reference pane coverage changed")
+            uv_layer = backing_mesh.uv_layers.new(name="ReferenceBackingUV")
+            for loop in backing_mesh.loops:
+                uv_layer.data[loop.index].uv = uv_values[loop.vertex_index]
+            backing_mesh.materials.append(material)
+            backing = bpy.data.objects.new(obj.name + "_reference_backing", backing_mesh)
+            collection.objects.link(backing)
+            backing.matrix_world = obj.matrix_world.copy()
         mesh.materials[0] = glass
         solidify = obj.modifiers.new("Reference pane thickness", "SOLIDIFY")
         solidify.thickness = GLASS["thickness_m"]
         solidify.offset = -1.0
-        counts[obj.name] = len(faces)
+        counts[obj.name] = len(fixtures) if lit else len(faces)
     return counts
 
 # R2R03: offline curated finish candidates; not catalog revisions or runtime state.

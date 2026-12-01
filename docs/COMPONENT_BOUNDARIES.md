@@ -129,3 +129,7 @@ Render's existing offline backing adapter assigns ReferenceBackingUV per vertica
 
 ## R2R11 — diagnostic glazing radiance
 Render owns the lab-only 64×64 neutral periodic emission mask generated in the existing capture, applied to existing lit glazing materials only for a matched C/night/view2 sample and restored. Quality owns hash/mask seam/range/stability/restoration checks and comparison sheet. Core declares the 3 diagnostic PNGs and sheet, no domain algorithm. Existing metric tiled UVs, no runtime/catalog/GLB change or new dependency. Diagnostic evidence additive to schema 1; D/E unchanged, no transfer until art review.
+
+
+## R2R12 — spatial interior reference only
+Render consumes explicit source core and pane batches after mobile GLB export. Guard core topology and extents; inset core only in the editable offline scene, construct bounded matte interior bays and ceiling emitters for lit panes; dark backing and exterior glass remain separate. Existing reference_render manifest gets additive interior_bays metadata. No runtime, catalog, geometry recipe, ownership, contract or new dependency change. Quality/Core compatibility pins follow Render; review same cameras and original GLB hashes. Not a complete room system and not an approved transfer.

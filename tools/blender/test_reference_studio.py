@@ -180,3 +180,32 @@ class GroundSoilingTests(unittest.TestCase):
                 ground_soiling_profile(*args)
         with self.assertRaises(ValueError):
             apply_ground_soiling([],0,1.8,.65,.8)
+
+class InteriorBayTests(unittest.TestCase):
+    def test_core_inset_preserves_height_and_rejects_wrong_box(self):
+        from reference_studio import inset_core_corners
+        pts=[(x,y,z) for x in (-10.6,10.6) for y in (-11.6,11.6) for z in (.3,28.7)]
+        new=inset_core_corners(pts,10.6,11.6,.3,28.7,.8)
+        for p,q in zip(pts,new):
+            self.assertAlmostEqual(abs(q[0]),9.8)
+            self.assertAlmostEqual(abs(q[1]),10.8)
+            self.assertEqual(p[2],q[2])
+        with self.assertRaises(ValueError):
+            inset_core_corners(pts[:-1]+[pts[0]],10.6,11.6,.3,28.7,.8)
+
+    def test_spatial_bay_all_directions_and_clearance(self):
+        from reference_studio import interior_bay, INTERIOR
+        for n in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0)):
+            tangent=(-n[1],n[0],0)
+            for w,h in ((.7,.8),(2.0,3.0)):
+                points=[tuple(7+u*tangent[i]+(v if i==2 else 0) for i in range(3))
+                        for u,v in ((0,0),(w,0),(w,h),(0,h))]
+                walls,fixture=interior_bay(points,n,.35,1.04,1.14)
+                self.assertEqual(len(walls),5)
+                for q in [p for face in walls for p in face]+fixture:
+                    d=sum((points[0][i]-q[i])*n[i] for i in range(3))
+                    self.assertGreaterEqual(d,.35-1e-8)
+                    self.assertLessEqual(d,1.04+1e-8)
+                self.assertTrue(all(abs(p[2]-(7+.97*h)) < 1e-8 for p in fixture))
+                with self.assertRaises(ValueError):
+                    interior_bay(points,n,.35,1.04,1.0)
