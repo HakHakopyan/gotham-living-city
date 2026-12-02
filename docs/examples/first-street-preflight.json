@@ -74,7 +74,7 @@
       "sdk/worlddefinition/resolver.go": "6b7f5054b4e2883fd99e1e45298c126bef771e1eab1e06493260971003aa3f50",
       "shaders/stylized_noir.gdshader": "eb126a3f8aa99c25fb301628f1de5ec2011e5b0cfbc0aec703c98852390bc0ef",
       "tools/integration/factory_world.py": "5e8b941eab2a8f7f185e43e1fc1ee7676d6fbe8bcb11f8c3223afb5e7a5feaf6",
-      "tools/integration/street_runtime_bundle.py": "03d48f76d4cd2ffff3d4c63b975d1cb486a410a2def66005b7987623d32c1481",
+      "tools/integration/street_runtime_bundle.py": "a4c9e8d1be38aec1afd4038f7973a6cc6909cb21b93485fbb46398d2efde4c24",
       "tools/integration/validate_art_direction.py": "eecc0125781cf5815de20623b421232620103cb9a2af3f83ca679f566abf4c9e",
       "tools/integration/world_preflight.py": "5d087de9989603aea2a49a383bf3e8a25ca201bd7cfaf20a20fa627796c39ca8",
       "tools/materials/bake_street_light_field.py": "5d4c7ad5277695f1bf8b660c29083bc819ccac37d0186c81701d3fe441844243",
@@ -158,6 +158,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Geometry-only review: ten varied building masses remain on two sides of the street, top view confirms the existing service gaps and setbacks; clay front, rear and oblique retain the prior silhouette. Actual composed Definition mesh digest identical to v3.6. R6 detailed factory bindings are checked separately; no full-street artistic acceptance or release."
+    "observations": "Rebuilt and inspected actual clay and slot sheets: ten varied building masses, stepped crowns, unchanged side gaps and setbacks visible in top/front/rear/axonometric views. Definition mesh SHA equals the previous reviewed candidate; only the transport packager input changed. Geometry-only readiness, not material/light, physical device, or release acceptance."
   }
 }
