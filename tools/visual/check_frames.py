@@ -71,3 +71,41 @@ for mode in ("day","night"):
 assert extra["day"]["sha256"] != extra["night"]["sha256"], "Duplicated photographic states"
 (a.output/"street-shot-metrics.json").write_text(json.dumps({"status":"DIAGNOSTIC_ONLY","camera":shot,"frames":extra},indent=2)+"\n")
 print("Validated 2 additional offline photographic shots; no matched-camera or art approval.")
+
+# R32: actual Cycles runoff A/B, unchanged control camera and lighting.
+from PIL import ImageChops
+runoff=json.loads((a.blender/"manifest.json").read_text())["reference_render"]["sill_runoff"]
+assert runoff["schema"]==1 and runoff["offline_only"] is True
+assert runoff["original_material_uv_preserved"] is True
+assert isinstance(runoff["openings"],int) and runoff["openings"]>0
+assert 8<=runoff["pixels_per_m"]<=64
+mask_path=a.blender/"runoff-mask.png"
+assert hashlib.sha256(mask_path.read_bytes()).hexdigest()==runoff["mask_png_sha256"]
+with Image.open(mask_path) as im:
+    im.load(); assert im.mode=="L" and list(im.size)==runoff["atlas_size"]
+    assert 0<im.width*im.height<=8_000_000 and 0<im.getextrema()[1]<=102
+    assert hashlib.sha256(im.transpose(Image.Transpose.FLIP_TOP_BOTTOM).tobytes()).hexdigest()==runoff["mask_sha256"]
+assert set(runoff["cases"])=={"day","night"}
+result={"status":"DIAGNOSTIC_ONLY","mask_sha256":runoff["mask_sha256"],"cases":{}}
+comparison=Image.new("RGB",(900,840),"#20242a"); draw=ImageDraw.Draw(comparison)
+for row,mode in enumerate(("day","night")):
+    case=runoff["cases"][mode];assert case["view"]==2 and set(case["frames"])=={"before","candidate","recheck"}
+    frames={}
+    for col,label in enumerate(("before","candidate","recheck")):
+        record=case["frames"][label];name=mode+"_2.png" if label=="candidate" else f"runoff_{mode}_{label}.png"
+        assert record["filename"]==name
+        path=a.blender/name;assert hashlib.sha256(path.read_bytes()).hexdigest()==record["sha256"]
+        with Image.open(path) as im:
+            im.load();assert im.format=="PNG" and im.size==(720,960)
+            rgb=im.convert("RGB");frames[label]=rgb
+            assert ImageStat.Stat(rgb.convert("L")).stddev[0]>3
+        thumb=ImageOps.contain(rgb,(300,394));comparison.paste(thumb,(col*300+(300-thumb.width)//2,row*420+22))
+        draw.text((col*300+8,row*420+5),f"Cycles {mode} {label}",fill="white")
+    restore=ImageChops.difference(frames["candidate"],frames["recheck"])
+    assert restore.getbbox() is None,"runoff restoration not RGB-identical"
+    change=ImageChops.difference(frames["candidate"],frames["before"])
+    assert change.getbbox() is not None,"runoff has no visible pixel change"
+    result["cases"][mode]={"rgb_mae":sum(ImageStat.Stat(change).mean)/3,"restored_rgb_mae":0.0,"frames":case["frames"]}
+comparison.save(a.output/"runoff-ab.png")
+result["sheet_sha256"]=hashlib.sha256((a.output/"runoff-ab.png").read_bytes()).hexdigest()
+(a.output/"runoff-metrics.json").write_text(json.dumps(result,indent=2)+"\n")

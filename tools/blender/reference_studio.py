@@ -615,3 +615,206 @@ def street_camera_profile(position, target, lens_mm, sensor_height_mm):
             "lens_mm": lens_mm, "sensor_height_mm": sensor_height_mm,
             "vertical_fov_degrees": degrees(2 * atan(sensor_height_mm / (2 * lens_mm))),
             "pitch_degrees": pitch, "offline_only": True, "matched_control": False}
+
+# R2R32: geometry-driven rain runoff, permanent offline reference material derivative.
+# Coordinates are Blender Z-up metres. Nothing here is applied before GLB export.
+from math import ceil, floor, isfinite, sin, pi
+from hashlib import sha256
+
+RUNOFF_PPM = 32
+RUNOFF_UV = "ReferenceRunoffUV"
+
+
+def runoff_side(normal):
+    if len(normal) != 3 or not all(isfinite(x) for x in normal):
+        raise ValueError("invalid runoff normal")
+    axis = 0 if abs(normal[0]) > abs(normal[1]) else 1
+    if abs(normal[axis]) < .99 or abs(normal[2]) > .01:
+        return None
+    return axis*2 + int(normal[axis] > 0)
+
+
+def runoff_openings(panes):
+    """Merge pane partitions, including transoms, but never gaps or different planes."""
+    groups = {}
+    for points, normal in panes:
+        side = runoff_side(normal)
+        if side is None or len(points) < 3 or any(len(p) != 3 or not all(isfinite(x) for x in p) for p in points):
+            raise ValueError("runoff needs vertical glazing")
+        axis, sign = side//2, 1 if side%2 else -1
+        depth = [p[axis]*sign for p in points]
+        if max(depth)-min(depth) > .001:
+            raise ValueError("nonplanar runoff pane")
+        us = [round(p[1-axis]*1000) for p in points]
+        zs = [round(p[2]*1000) for p in points]
+        rect = min(us), max(us), min(zs), max(zs)
+        if rect[0] == rect[1] or rect[2] == rect[3]:
+            raise ValueError("degenerate runoff pane")
+        groups.setdefault((side, round(sum(depth)/len(depth)*1000)), set()).add(rect)
+    result = []
+    for (side, depth), rects in sorted(groups.items()):
+        pending = sorted(rects)
+        while pending:
+            l, r, b, t = pending.pop(0)
+            # Exact architectural panes form a rectangle. Merge only adjacent
+            # rectangles whose matching full span preserves that rectangle.
+            changed = True
+            while changed:
+                changed = False
+                for i, (L,R,B,T) in enumerate(pending):
+                    if (l == L and r == R and max(b,B) <= min(t,T)+1) or (b == B and t == T and max(l,L) <= min(r,R)+1):
+                        l,r,b,t = min(l,L),max(r,R),min(b,B),max(t,T)
+                        pending.pop(i); changed = True; break
+            result.append((side, depth/1000, l/1000,r/1000,b/1000,t/1000))
+    if not result:
+        raise ValueError("no runoff openings")
+    return sorted(result)
+
+
+def runoff_atlas(openings, ppm=RUNOFF_PPM):
+    """Linear grayscale deposition field; 2x2 side tiles with black margins.
+
+    No baked lighting: only narrow gravity-directed mineral/dirt streaks below
+    actual sill ends. Bounded max 0.40 color attenuation, no texture warping.
+    """
+    if not isinstance(ppm,int) or not 8 <= ppm <= 64 or not openings:
+        raise ValueError("invalid runoff sampling")
+    if any(side not in range(4) or not all(isfinite(x) for x in (d,l,r,b,t)) or not l < r or not b < t for side,d,l,r,b,t in openings):
+        raise ValueError("invalid runoff opening")
+    u0 = floor(min(x[2] for x in openings))-2
+    u1 = ceil(max(x[3] for x in openings))+2
+    z0 = floor(min(x[4] for x in openings))-2
+    z1 = ceil(max(x[5] for x in openings))+2
+    tw, th = (u1-u0)*ppm, (z1-z0)*ppm
+    w,h = 2*tw,2*th
+    if not 0 < w*h <= 8_000_000:
+        raise ValueError("runoff atlas outside reference budget")
+    pixels = bytearray(w*h)
+    for side,d,l,r,b,t in openings:
+        digest = sha256(repr((side,d,l,r,b,t)).encode("ascii")).digest()
+        # Broad, weaker wash immediately below the sill, with irregular depth.
+        # The two stronger edge streaks below carry the concentrated runoff.
+        top = b-.14
+        wash_depth = .18 + .16*digest[6]/255
+        wash_strength = .10 + .07*digest[7]/255
+        for x in range(max(1,floor((l-u0)*ppm)), min(tw-1,ceil((r-u0)*ppm))):
+            u = u0+(x+.5)/ppm
+            s = (u-l)/(r-l)
+            if not 0 < s < 1:
+                continue
+            wave = .75+.25*sin(17*u+digest[8]/17)*sin(6*u+digest[9]/19)
+            depth = wash_depth*wave
+            for y in range(max(1,floor((top-depth-z0)*ppm)), min(th-1,ceil((top-z0)*ppm))):
+                f = (top-(z0+(y+.5)/ppm))/depth
+                if 0 <= f < 1:
+                    idx = (y+(side//2)*th)*w+x+(side%2)*tw
+                    v = round(255*wash_strength*wave*sin(pi*s)**.4*(1-f)**2)
+                    pixels[idx] = max(pixels[idx],v)
+        for k, u in enumerate((l,r)):
+            # Asymmetric sill-end flow; not an identical band below each opening.
+            length = .35 + .70*digest[3*k]/255
+            width = .08 + .10*digest[3*k+1]/255
+            strength = .20 + .20*digest[3*k+2]/255
+            top = b-.14
+            cx = u + (-.045 if k==0 else .045)
+            x0,x1 = max(1,floor((cx-width-u0)*ppm)), min(tw-1,ceil((cx+width-u0)*ppm))
+            y0,y1 = max(1,floor((top-length-z0)*ppm)), min(th-1,ceil((top-z0)*ppm))
+            for y in range(y0,y1):
+                f = (top-(z0+(y+.5)/ppm))/length
+                if not 0 <= f < 1:
+                    continue
+                for x in range(x0,x1):
+                    q = abs(u0+(x+.5)/ppm-cx)/width
+                    if q >= 1:
+                        continue
+                    # Smooth lateral edges; finite vertical tail.
+                    v = round(255*strength*(1-q*q)**2*(1-f)**2)
+                    idx = (y+(side//2)*th)*w+x+(side%2)*tw
+                    pixels[idx] = max(pixels[idx],v)
+    return (w,h,tw,th,u0,z0,ppm),bytes(pixels)
+
+
+def runoff_uv(point, side, layout):
+    w,h,tw,th,u0,z0,ppm = layout
+    if side is None:
+        return (.5/w,.5/h)
+    x = (point[1-side//2]-u0)*ppm
+    y = (point[2]-z0)*ppm
+    # Clamp to the black tile margin; preserve the other coordinate on long faces.
+    x,y = max(.5,min(tw-.5,x)),max(.5,min(th-.5,y))
+    return ((x+(side%2)*tw)/w,(y+(side//2)*th)/h)
+
+
+def runoff_png(layout, pixels):
+    """Deterministic lossless grayscale PNG; atlas rows use Blender bottom-up UV."""
+    import struct, zlib
+    w,h = layout[:2]
+    if len(pixels) != w*h:
+        raise ValueError("invalid runoff pixels")
+    def chunk(tag, data):
+        return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
+    raw = b"".join(b"\0"+pixels[y*w:(y+1)*w] for y in range(h-1,-1,-1))
+    return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,0,0,0,0))+chunk(b"IDAT",zlib.compress(raw,9))+chunk(b"IEND",b"")
+
+
+def apply_sill_runoff(batches, panes, mask_path):
+    """Blender-only adapter after export and finish variants; retain existing PBR."""
+    import bpy
+    import numpy as np
+    openings = runoff_openings((([tuple(obj.data.vertices[i].co) for i in p.vertices], tuple(p.normal))
+                                for obj in panes for p in obj.data.polygons))
+    layout, pixels = runoff_atlas(openings)
+    w,h = layout[:2]
+    png = runoff_png(layout,pixels)
+    mask_path.write_bytes(png)
+    image = bpy.data.images.new("Reference sill runoff",width=w,height=h,alpha=True,is_data=True)
+    image.colorspace_settings.name = "Non-Color"
+    values = np.frombuffer(pixels,dtype=np.uint8).astype(np.float32)/255
+    rgba = np.ones((w*h,4),dtype=np.float32)
+    rgba[:,:3] = values[:,None]
+    image.pixels.foreach_set(rgba.ravel())
+    image.update()
+    image.pack()
+    materials = {}
+    for obj in batches:
+        mesh = obj.data
+        if not mesh.uv_layers or mesh.uv_layers.get(RUNOFF_UV) is not None:
+            raise ValueError("runoff expects an original material UV map")
+        active_index = mesh.uv_layers.active_index
+        render_name = next((layer.name for layer in mesh.uv_layers if layer.active_render), mesh.uv_layers.active.name)
+        original_uv = [tuple(loop.uv) for loop in mesh.uv_layers[render_name].data]
+        uv = mesh.uv_layers.new(name=RUNOFF_UV,do_init=False)
+        for p in mesh.polygons:
+            side = runoff_side(tuple(p.normal))
+            if side is not None:
+                axis,sign = side//2,1 if side%2 else -1
+                depth = p.center[axis]*sign
+                # Reject back faces and internal reveals, not just horizontal faces.
+                if not any(s==side and -.08 <= depth-d <= 1.12 for s,d,*_ in openings):
+                    side = None
+            for i in p.loop_indices:
+                uv.data[i].uv = runoff_uv(mesh.vertices[mesh.loops[i].vertex_index].co,side,layout)
+        mesh.uv_layers.active_index = active_index
+        mesh.uv_layers[render_name].active_render = True
+        if [tuple(loop.uv) for loop in mesh.uv_layers[render_name].data] != original_uv:
+            raise RuntimeError("reference runoff changed original material UV")
+        for mat in mesh.materials:
+            materials[mat.name] = mat
+    controls = []
+    for mat in materials.values():
+        nodes,links = mat.node_tree.nodes,mat.node_tree.links
+        color = nodes["Principled BSDF"].inputs["Base Color"]
+        if len(color.links)!=1:
+            raise ValueError("runoff requires existing PBR color")
+        source = color.links[0].from_socket
+        uv = nodes.new("ShaderNodeUVMap"); uv.uv_map=RUNOFF_UV
+        tex = nodes.new("ShaderNodeTexImage"); tex.image=image; tex.extension="CLIP"
+        links.new(uv.outputs["UV"],tex.inputs["Vector"])
+        blend = nodes.new("ShaderNodeMixRGB"); blend.blend_type="MIX"
+        blend.inputs[2].default_value=(.025,.021,.017,1)
+        gain = nodes.new("ShaderNodeMath"); gain.operation = "MULTIPLY"
+        gain.name = "ReferenceRunoffGain"; gain.inputs[1].default_value=1.0
+        links.new(tex.outputs["Color"],gain.inputs[0]); links.new(gain.outputs[0],blend.inputs[0])
+        links.new(source,blend.inputs[1]); links.new(blend.outputs[0],color)
+        controls.append(gain)
+    return {"schema":1,"offline_only":True,"openings":len(openings),"atlas_size":[w,h],"pixels_per_m":layout[-1],"mask_sha256":sha256(pixels).hexdigest(),"mask_png_sha256":sha256(png).hexdigest(),"original_material_uv_preserved":True,"materials":sorted(materials)},controls

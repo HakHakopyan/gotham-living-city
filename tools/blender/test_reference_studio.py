@@ -273,3 +273,33 @@ class StreetCameraTests(unittest.TestCase):
                      ((0,-20,1.65),(0,0,10),28,float("nan"))):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 street_camera_profile(*args)
+
+class SillRunoffTests(unittest.TestCase):
+    def test_partition_and_finite_mask(self):
+        from reference_studio import runoff_openings, runoff_atlas, runoff_uv, runoff_png
+        def pane(l,r,b,t,d=-8):
+            return [(l,d,b),(r,d,b),(r,d,t),(l,d,t)],(0,-1,0)
+        panes=[pane(0,1,2,3),pane(1,2,2,3),pane(0,2,3,4),pane(3,4,2,4),pane(0,2,2,4,-7)]
+        apertures=runoff_openings(panes)
+        self.assertEqual(len(apertures),3)
+        self.assertIn((2,8,0,2,2,4),apertures)
+        self.assertEqual(apertures,runoff_openings(reversed(panes)))
+        layout,pixels=runoff_atlas(apertures)
+        self.assertEqual((layout,pixels),runoff_atlas(list(reversed(apertures))))
+        self.assertTrue(0<max(pixels)<=102)
+        w,h,tw,th,u0,z0,ppm=layout
+        for i,v in enumerate(pixels):
+            if v:
+                x,y=i%w,i//w
+                self.assertLess(x,tw);self.assertGreaterEqual(y,th)
+                self.assertLess(z0+(y-th+.5)/ppm,2-.14)
+        u,v=runoff_uv((0,0,0),None,layout)
+        self.assertEqual(pixels[int(v*h)*w+int(u*w)],0)
+        self.assertTrue(runoff_png(layout,pixels).startswith(b'\x89PNG\r\n\x1a\n'))
+    def test_invalid_and_separate_panes(self):
+        from reference_studio import runoff_openings,runoff_atlas
+        def pane(l,r,b,t): return [(l,-8,b),(r,-8,b),(r,-8,t),(l,-8,t)],(0,-1,0)
+        self.assertEqual(len(runoff_openings([pane(0,1,1,2),pane(1.02,2,1,2),pane(1,2,2,3)])),3)
+        with self.assertRaises(ValueError): runoff_openings([])
+        with self.assertRaises(ValueError): runoff_openings([pane(0,0,1,2)])
+        with self.assertRaises(ValueError): runoff_atlas(runoff_openings([pane(0,2,2,4)]),100)
