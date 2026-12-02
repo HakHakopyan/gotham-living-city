@@ -51,7 +51,7 @@ type atlasFace struct {
  origin,seed float64
  edges []atlasEdge
  mat atlasMaterial
- edge,vertical bool
+ edge,vertical,smooth bool
 }
 func atlasClamp(x float64)float64{return math.Max(0,math.Min(1,x))}
 func atlasMix(a,b,t float64)float64{return a+(b-a)*t}
@@ -80,7 +80,11 @@ func atlasPlan(m grac.Mesh,a atlasAppearance)([]atlasFace,error){
   t,e:=atlasUnit(pvSub(q,p));if e!=nil{return nil,e}
   b,e:=atlasUnit(pvCross(n,t));if e!=nil{return nil,e}
   v:=atlasFace{n:n,t:t,b:b,origin:pvDot(p,n),mat:mat,edge:strings.HasSuffix(f.Slot,"_edge"),vertical:math.Abs(n[2])<.7,lo:[2]float64{math.Inf(1),math.Inf(1)},hi:[2]float64{math.Inf(-1),math.Inf(-1)}}
-  hash:=sha256.Sum256([]byte(fmt.Sprintf("%d:%s:%d",a.Seed,f.Slot,i)));v.seed=float64(binary.BigEndian.Uint32(hash[:4])%10000)/99
+  // Continuous cylindrical surfaces must not acquire artificial seams at
+  // every polygon boundary. Share the noise seed and suppress facet wear.
+  v.smooth=strings.HasSuffix(f.Slot,"_smooth") && math.Abs(n[2])<.999999
+  seedIndex:=i;if v.smooth{seedIndex=0}
+  hash:=sha256.Sum256([]byte(fmt.Sprintf("%d:%s:%d",a.Seed,f.Slot,seedIndex)));v.seed=float64(binary.BigEndian.Uint32(hash[:4])%10000)/99
   poly:=make([][2]float64,len(f.Indices))
   for j,idx:=range f.Indices{p2:=m.Vertices[idx];if math.Abs(pvDot(pvSub(p2,p),n))>1e-5{return nil,fmt.Errorf("nonplanar face")};u,w:=pvDot(p2,t),pvDot(p2,b);poly[j]=[2]float64{u,w};v.lo[0]=math.Min(v.lo[0],u);v.lo[1]=math.Min(v.lo[1],w);v.hi[0]=math.Max(v.hi[0],u);v.hi[1]=math.Max(v.hi[1],w)}
   if math.Min(v.hi[0]-v.lo[0],v.hi[1]-v.lo[1])<1e-8{return nil,fmt.Errorf("collapsed UV")}
@@ -99,13 +103,13 @@ func atlasPixel(f *atlasFace,u,v float64,aged bool)([3]byte,[3]byte,[3]byte,[4]b
  if aged{
   edge:=math.Inf(1);for _,e:=range f.edges{edge=math.Min(edge,math.Abs(e.dx*(v-e.y)-e.dy*(u-e.x))/e.length)}
   broad:=atlasNoise(x+y*.37,z,s);streak:=atlasNoise(x*2.4+y*.91,z*.12,s+21)
-  near:=math.Exp(-edge/math.Max(m.EdgeWidth,.1));edgeFactor:=near*.35;if f.edge{edgeFactor=1}
+  near:=math.Exp(-edge/math.Max(m.EdgeWidth,.1));if f.smooth{near=0};edgeFactor:=near*.35;if f.edge{edgeFactor=1}
   wear=atlasClamp(m.Wear*(.38+.62*grain)*edgeFactor+m.Touch*(.58+.42*broad))
   dirt=atlasClamp(m.Dirt*(.6*math.Exp(-math.Max(z,0)/65)+.4*streak*streak))
   patina=atlasClamp(m.Patina*broad*(.35+.65*streak)*(1-.7*wear));contact=atlasClamp(m.Contact*near*(1-wear))
   runoff:=0.
   if m.Scratch!=0||m.Chip!=0||m.Runoff!=0{
-   a,b:=u+.24*v,v-.24*u;band:=math.Floor(a/5);shift:=2*math.Sin(band*9.137+s);q:=a+shift+2.5
+   a,b:=u+.24*v,v-.24*u;if f.smooth{a,b=x+y*.37,z};band:=math.Floor(a/5);shift:=2*math.Sin(band*9.137+s);q:=a+shift+2.5
    line:=math.Abs(q-5*math.Floor(q/5)-2.5)
    scratch=m.Scratch*math.Max(0,1-line/.85)*atlasClamp((atlasNoise(b*.55,band*17,s+31)-.47)*3.2)
    edgeGate:=near;if f.edge{edgeGate=1}

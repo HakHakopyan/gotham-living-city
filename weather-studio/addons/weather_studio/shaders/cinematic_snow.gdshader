@@ -7,6 +7,7 @@ uniform vec3 phase_origin = vec3(0.0);
 uniform vec3 lamp_position = vec3(1.7,4.0,-2.0);
 uniform vec3 lamp_color : source_color = vec3(1.0,0.74,0.42);
 uniform float layer_index = 1.0;
+uniform bool rain_mode = false;
 varying float flake_seed;
 varying float light_factor;
 varying float selected;
@@ -14,7 +15,7 @@ void vertex() {
     vec4 r = INSTANCE_CUSTOM;
     float t = clock_seconds;
     vec3 origin = MODEL_MATRIX[3].xyz - volume_origin + phase_origin;
-    float speed = mix(0.42,1.15,r.y);
+    float speed = rain_mode ? mix(5.5,9.0,r.y) : mix(0.42,1.15,r.y);
     vec3 p = origin + vec3(wind_offset_m.x + 0.42*sin(t*1.1+r.x*31.4), -speed*t, wind_offset_m.y+0.28*cos(t*0.9+r.z*31.4));
     p.x = volume_origin.x + mod(p.x-volume_origin.x+8.0,16.0)-8.0;
     p.y = volume_origin.y + mod(p.y-volume_origin.y,9.0);
@@ -28,6 +29,7 @@ void vertex() {
     float angle = r.x*6.283 + t*mix(-0.7,0.7,r.y);
     vec2 q = VERTEX.xy*size;
     q = mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)))*q;
+    if (rain_mode) { q = VERTEX.xy * vec2(0.016, mix(0.16,0.38,r.z)); q.x += q.y*0.10; }
     MODELVIEW_MATRIX = mat4(1.0);
     VERTEX = center + vec3(q,0.0);
     flake_seed = r.x;
@@ -47,4 +49,8 @@ void fragment() {
     float core = 1.0-smoothstep(0.0,0.85,radius);
     ALBEDO = mix(vec3(0.36,0.49,0.67),lamp_color,light_factor*0.85);
     ALPHA = mask*(0.40+0.60*core)*selected*(0.22+0.68*light_factor)*(layer_index>1.5?0.60:1.0);
+    if (rain_mode) {
+        ALBEDO = mix(vec3(0.43,0.59,0.68),lamp_color,light_factor*0.6);
+        ALPHA = (1.0-smoothstep(0.1,1.0,abs(p.x)))*(1.0-smoothstep(0.35,1.0,abs(p.y)))*selected*(0.22+0.35*light_factor);
+    }
 }

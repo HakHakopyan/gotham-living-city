@@ -2,7 +2,7 @@ class_name CinematicSnow
 extends Node3D
 ## GPU analytic motion; immutable instance transforms, three draw batches.
 const COUNTS: Array[int] = [64,320,420]
-const SHADER = preload("res://addons/weather_studio/shaders/cinematic_snow.gdshader")
+const SHADER = preload("../shaders/cinematic_snow.gdshader")
 var _materials: Array[ShaderMaterial] = []
 var _batches: Array[MultiMesh] = []
 var _clock: float = 0.0
@@ -77,3 +77,8 @@ func advance(delta: float, intensity: float, wind: Vector3, quality: float = 1.0
 			continue
 		_materials[i].set_shader_parameter("clock_seconds",_clock)
 		_materials[i].set_shader_parameter("wind_offset_m",_wind_offsets[i])
+
+## Same bounded GPU batches for rain and snow; no extra per-drop CPU work.
+func set_rain_mode(rain: bool) -> void:
+	for material in _materials:
+		material.set_shader_parameter("rain_mode",rain)

@@ -10,6 +10,7 @@ import (
  "fmt"
  "image"
  "image/png"
+ "math"
  "os"
  "path/filepath"
  "runtime"
@@ -39,6 +40,25 @@ func nativePNG(side int,raw []byte,channels int)([]byte,error){
  e:=(&png.Encoder{CompressionLevel:png.DefaultCompression}).Encode(&b,im)
  return b.Bytes(),e
 }
+// A smooth material slot opts into circumferential vertex normals. Preserve
+// axial profile breaks and caps; never average unrelated ordinary faces.
+// Quantization joins coincident vertices across atlas seams without changing UVs.
+func nativeSmoothNormals(m grac.Mesh, faces []atlasFace) map[[2]int]grac.Vec {
+ type pointKey struct { slot string; p [3]int64 }
+ type incident struct { face,vertex int }
+ groups:=map[pointKey][]incident{}
+ for i,f:=range m.Faces {
+  if !strings.HasSuffix(f.Slot,"_smooth") || math.Abs(faces[i].n[2])>.999999 {continue}
+  for _,idx:=range f.Indices {v:=m.Vertices[idx];k:=pointKey{slot:f.Slot};for a:=range v{k.p[a]=int64(math.Round(v[a]*1e5))};groups[k]=append(groups[k],incident{i,idx})}
+ }
+ result:=map[[2]int]grac.Vec{}
+ for _,g:=range groups {for _,a:=range g {
+  n:=faces[a.face].n;var sum grac.Vec
+  for _,b:=range g {other:=faces[b.face].n;if (!strings.Contains(m.Faces[a.face].Slot,"loft") && math.Abs(n[2]-other[2])>1e-6)||pvDot(n,other)<.8 {continue};for j:=range sum{sum[j]+=other[j]}}
+  result[[2]int{a.face,a.vertex}]=pvUnit(sum)
+ }}
+ return result
+}
 func nativePrepared(m grac.Mesh,a atlasAppearance,side int,maps map[string][]byte)(grac.CompiledMesh,error){
  p:=grac.CompiledMesh{Schema:1,Units:"cm",Materials:map[string]grac.PBRMaterial{},Textures:map[string]grac.Texture{}}
  faces,e:=atlasPlan(m,a);if e!=nil{return p,e}
@@ -47,12 +67,14 @@ func nativePrepared(m grac.Mesh,a atlasAppearance,side int,maps map[string][]byt
  key:="author."+nativeSHA([]byte(ids["albedo"]+ids["normal"]+ids["orm"]))
  p.Materials[key]=grac.PBRMaterial{BaseColor:[4]float64{1,1,1,1},Metallic:1,Roughness:1,BaseTexture:ids["albedo"],NormalTexture:ids["normal"],NormalScale:.7,MetallicRoughnessTexture:ids["orm"]}
  slots:=map[string]int{};cols:=side/atlasTile
+ smooth:=nativeSmoothNormals(m,faces)
  for i,f:=range m.Faces{
   at,ok:=slots[f.Slot];if !ok{at=len(p.Surfaces);slots[f.Slot]=at;p.Surfaces=append(p.Surfaces,grac.Surface{Name:f.Slot,Material:key})}
   surface:=&p.Surfaces[at];start:=uint32(len(surface.Vertices));basis:=faces[i];ox,oy:=i%cols*atlasTile,i/cols*atlasTile
   for _,idx:=range f.Indices{pos:=m.Vertices[idx];u,v:=pvDot(pos,basis.t),pvDot(pos,basis.b)
    uv:=[2]float64{(float64(ox+atlasPad)+.5+(u-basis.lo[0])/(basis.hi[0]-basis.lo[0])*float64(atlasTile-2*atlasPad-1))/float64(side),(float64(oy+atlasPad)+.5+(basis.hi[1]-v)/(basis.hi[1]-basis.lo[1])*float64(atlasTile-2*atlasPad-1))/float64(side)}
-   surface.Vertices=append(surface.Vertices,grac.SurfaceVertex{PositionCM:pos,Normal:basis.n,UV:uv})
+   normal:=basis.n;if n,ok:=smooth[[2]int{i,idx}];ok{normal=n}
+   surface.Vertices=append(surface.Vertices,grac.SurfaceVertex{PositionCM:pos,Normal:normal,UV:uv})
   }
   for j:=1;j<len(f.Indices)-1;j++{surface.Indices=append(surface.Indices,start,start+uint32(j),start+uint32(j+1))}
  }
@@ -128,7 +150,7 @@ func nativeMaterialCLI(root string,args []string)error{
  ap,e:=nativeRead(args[1],1<<20);if e!=nil{return e};var a atlasAppearance;if e=json.Unmarshal(ap,&a);e!=nil{return e}
  var meta struct{Kind string `json:"kind"`;Age *float64 `json:"age_years"`;Seed *int `json:"seed"`}
  if e=json.Unmarshal(ap,&meta);e!=nil{return e};if meta.Seed==nil||meta.Age==nil{return fmt.Errorf("missing age or seed")}
- kind:=meta.Kind;if kind==""{kind="storefront"};if kind!="storefront"&&kind!="window"{return fmt.Errorf("unsupported kind")}
+ kind:=meta.Kind;if kind==""{kind="storefront"};if kind!="storefront"&&kind!="window"&&kind!="street_light"&&kind!="street_furniture"&&kind!="vehicle"&&kind!="pedestrian"{return fmt.Errorf("unsupported kind")}
  // Validate even on cache hit. Fail closed on corrupt existing entries.
  if _,e=atlasPlan(m,a);e!=nil{return e}
  cache,e:=filepath.Abs(args[2]);if e!=nil{return e};if e=os.MkdirAll(cache,0700);e!=nil{return e};actual,e:=filepath.EvalSymlinks(cache);if e!=nil||actual!=cache{return fmt.Errorf("unsafe cache root")}

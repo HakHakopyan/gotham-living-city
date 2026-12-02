@@ -21,3 +21,14 @@ func TestAuthorAssemblyContract(t *testing.T){
  if e=gracInspect(root,[]string{"inspect",cat,filepath.Join(dir,"cas"),filepath.Join(dir,"view.html"),ref});e!=nil{t.Fatal(e)}
  receipt,e:=os.ReadFile(filepath.Join(out,"author.json"));if e!=nil{t.Fatal(e)};var doc map[string]any;if json.Unmarshal(receipt,&doc)!=nil||doc["asset_ref"]!=ref{t.Fatal("missing receipt")}
 }
+
+// The rounded section is explicitly opt-in. Existing ellipse recipes retain
+// their exact bytes and invalid or unexpected parameters fail closed.
+func TestLoftRoundedSection(t *testing.T){
+ p:=map[string]float64{"axis":1,"segments":16,"stations":2,"station_0_at_cm":-20,"station_0_radius_u_cm":10,"station_0_radius_v_cm":15,"station_0_offset_v_cm":0,"station_1_at_cm":20,"station_1_radius_u_cm":10,"station_1_radius_v_cm":15,"station_1_offset_v_cm":0}
+ r:=grac.Recipe{Compiler:"loft-profile/v1",Output:"mesh",Parameters:p}
+ c:=authorCompiler{};base,e:=c.Compile(context.Background(),r,nil);if e!=nil{t.Fatal(e)}
+ p["section_power"]=2;same,e:=c.Compile(context.Background(),r,nil);if e!=nil||string(base)!=string(same){t.Fatal("default ellipse changed",e)}
+ p["section_power"]=3.4;rounded,e:=c.Compile(context.Background(),r,nil);if e!=nil{t.Fatal(e)};if string(base)==string(rounded){t.Fatal("rounded section ignored")};m,e:=grac.DecodeMesh(rounded);if e!=nil{t.Fatal(e)};lo,hi:=pvBounds(m);if lo[0]!=-15||hi[0]!=15||lo[1]!=-20||hi[1]!=20||lo[2]!=-10||hi[2]!=10{t.Fatal("wrong bounds",lo,hi)}
+ for _,x:=range []float64{1.9,4.1}{p["section_power"]=x;if _,e=c.Compile(context.Background(),r,nil);e==nil{t.Fatal("invalid section power accepted")}}
+}

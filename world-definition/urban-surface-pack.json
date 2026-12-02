@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "seed": 20261201,
+  "signs": {
+    "atlas": {
+      "title": "ATLAS",
+      "subtitle": "HOTEL  •  ROOMS",
+      "background": "#243C3B",
+      "foreground": "#E7C58A",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "ember": {
+      "title": "EMBER",
+      "subtitle": "COFFEE  •  BAKERY",
+      "background": "#502C26",
+      "foreground": "#E9CC96",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "metro": {
+      "title": "METRO",
+      "subtitle": "NEWS  •  TOBACCO",
+      "background": "#223B47",
+      "foreground": "#E8CF9B",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "crown": {
+      "title": "CROWN",
+      "subtitle": "TAILOR  •  CLOTHIER",
+      "background": "#373630",
+      "foreground": "#E1C28E",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "union": {
+      "title": "UNION",
+      "subtitle": "MARKET  •  GROCER",
+      "background": "#33483B",
+      "foreground": "#F0CD8D",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "marquee": {
+      "title": "MARQUEE",
+      "subtitle": "BAR  •  GRILL",
+      "background": "#522D27",
+      "foreground": "#F6C28A",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "central": {
+      "title": "CENTRAL",
+      "subtitle": "PHARMACY",
+      "background": "#244347",
+      "foreground": "#E5D2A5",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "arcade": {
+      "title": "ARCADE",
+      "subtitle": "BOOKS  •  GIFTS",
+      "background": "#333B38",
+      "foreground": "#E2C49A",
+      "width_cm": 328,
+      "height_cm": 64
+    },
+    "news_stand": {
+      "title": "DAILY",
+      "subtitle": "MORNING NEWS",
+      "background": "#303C40",
+      "foreground": "#E3C58F",
+      "width_cm": 96,
+      "height_cm": 63,
+      "center_z_cm": 88
+    },
+    "blade_atlas": {
+      "title": "ATLAS",
+      "subtitle": "HOTEL",
+      "background": "#243C3B",
+      "foreground": "#E7C58A",
+      "width_cm": 80,
+      "height_cm": 140,
+      "format": "blade"
+    },
+    "blade_ember": {
+      "title": "EMBER",
+      "subtitle": "COFFEE",
+      "background": "#502C26",
+      "foreground": "#E9CC96",
+      "width_cm": 116,
+      "height_cm": 66,
+      "format": "blade"
+    },
+    "blade_metro": {
+      "title": "METRO",
+      "subtitle": "NEWS",
+      "background": "#223B47",
+      "foreground": "#E8CF9B",
+      "width_cm": 90,
+      "height_cm": 94,
+      "format": "blade"
+    },
+    "blade_crown": {
+      "title": "CROWN",
+      "subtitle": "TAILOR",
+      "background": "#373630",
+      "foreground": "#E1C28E",
+      "width_cm": 90,
+      "height_cm": 94,
+      "format": "blade"
+    },
+    "blade_union": {
+      "title": "UNION",
+      "subtitle": "MARKET",
+      "background": "#33483B",
+      "foreground": "#F0CD8D",
+      "width_cm": 116,
+      "height_cm": 66,
+      "format": "blade"
+    },
+    "blade_marquee": {
+      "title": "MARQUEE",
+      "subtitle": "BAR & GRILL",
+      "background": "#522D27",
+      "foreground": "#F6C28A",
+      "width_cm": 116,
+      "height_cm": 66,
+      "format": "blade"
+    },
+    "blade_central": {
+      "title": "CENTRAL",
+      "subtitle": "PHARMACY",
+      "background": "#244347",
+      "foreground": "#E5D2A5",
+      "width_cm": 80,
+      "height_cm": 140,
+      "format": "blade"
+    },
+    "blade_arcade": {
+      "title": "ARCADE",
+      "subtitle": "BOOKS",
+      "background": "#333B38",
+      "foreground": "#E2C49A",
+      "width_cm": 90,
+      "height_cm": 94,
+      "format": "blade"
+    }
+  },
+  "tiles": {
+    "masonry": {
+      "type": "brick",
+      "color": "#795343",
+      "size_m": [
+        2.4,
+        1.44
+      ]
+    },
+    "stone": {
+      "type": "stone",
+      "color": "#8A8170",
+      "size_m": [
+        3.6,
+        2.4
+      ]
+    },
+    "road": {
+      "type": "asphalt",
+      "color": "#535B60",
+      "size_m": [
+        4.8,
+        4.8
+      ]
+    },
+    "pavement": {
+      "type": "paving",
+      "color": "#77736B",
+      "size_m": [
+        2.4,
+        2.4
+      ]
+    },
+    "masonry_dark": {
+      "type": "brick",
+      "color": "#5C4D45",
+      "size_m": [
+        2.4,
+        1.44
+      ]
+    },
+    "masonry_ochre": {
+      "type": "brick",
+      "color": "#8B6C50",
+      "size_m": [
+        2.4,
+        1.44
+      ]
+    }
+  },
+  "font": "DejaVuSansCondensed-Bold.ttf",
+  "subfont": "DejaVuSerif.ttf"
+}

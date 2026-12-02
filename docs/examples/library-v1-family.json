@@ -5,13 +5,13 @@
   "assets": [
     {
       "name": "entry",
-      "ref": "noir.storefront.entrance.authored@0.4.0",
-      "appearance": "world-definition/library-v1.entrance.appearance.json"
+      "ref": "noir.storefront.entrance.authored@0.5.0",
+      "appearance": "world-definition/library-v1.entrance-v05.appearance.json"
     },
     {
       "name": "window",
-      "ref": "noir.window.office.authored@0.1.0",
-      "appearance": "world-definition/library-v1.window.appearance.json"
+      "ref": "noir.window.office.authored@0.1.1",
+      "appearance": "world-definition/library-v1.window-seated.appearance.json"
     }
   ]
 }

@@ -55,6 +55,28 @@ func authorLathe(m *grac.Mesh,base,shaft,top,h,foot,seg float64)error{
  for _,i:=range []int{0,len(zs)-1}{vs:=[]grac.Vec{};for j:=0;j<n;j++{vs=append(vs,ring(i,j))};s:=-1.0;if i>0{s=1};authorFace(m,"surface",vs,grac.Vec{0,0,s})}
  return nil
 }
+// Elliptical or opt-in rounded-rectangular sections along a principal axis.
+// This is a general reusable geometry recipe, not a city-specific generator.
+func authorLoft(m *grac.Mesh,r grac.Recipe)error{
+    axis,segments,stations:=int(r.Parameters["axis"]),int(r.Parameters["segments"]),int(r.Parameters["stations"])
+    if axis<0||axis>2||float64(axis)!=r.Parameters["axis"]||segments<8||segments>32||float64(segments)!=r.Parameters["segments"]||stations<2||stations>12||float64(stations)!=r.Parameters["stations"]{return fmt.Errorf("invalid loft parameters")}
+    power,hasPower:=r.Parameters["section_power"]
+    count:=3+4*stations
+    if hasPower{count++;if power<2||power>4||math.IsNaN(power)||math.IsInf(power,0){return fmt.Errorf("invalid loft section power")}}else{power=2}
+    if len(r.Parameters)!=count{return fmt.Errorf("unexpected loft parameters")}
+    section:=func(x float64)float64{if power==2{return x};if math.Abs(x)<1e-12{return 0};return math.Copysign(math.Pow(math.Abs(x),2/power),x)}
+    u,v:=(axis+1)%3,(axis+2)%3
+    rings:=make([][]grac.Vec,stations);centers:=make([]grac.Vec,stations)
+    for i:=0;i<stations;i++{
+        key:=fmt.Sprintf("station_%d_",i);a,ok:=r.Parameters[key+"at_cm"];ru,oku:=r.Parameters[key+"radius_u_cm"];rv,okv:=r.Parameters[key+"radius_v_cm"];off,oko:=r.Parameters[key+"offset_v_cm"]
+        if !ok||!oku||!okv||!oko||ru<=0||rv<=0||math.Abs(a)>1e5||math.Abs(off)>1e5||ru>1e5||rv>1e5||(i>0&&a<=centers[i-1][axis]){return fmt.Errorf("invalid loft station")}
+        var c grac.Vec;c[axis]=a;c[v]=off;centers[i]=c
+        for j:=0;j<segments;j++{t:=2*math.Pi*float64(j)/float64(segments);p:=c;p[u]+=ru*section(math.Cos(t));p[v]+=rv*section(math.Sin(t));rings[i]=append(rings[i],p)}
+    }
+    for i:=0;i<stations-1;i++{for j:=0;j<segments;j++{k:=(j+1)%segments;t:=2*math.Pi*(float64(j)+.5)/float64(segments);var n grac.Vec;n[u]=math.Cos(t);n[v]=math.Sin(t);a,b,c,d:=rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j];authorFace(m,"surface",[]grac.Vec{a,b,c},n);authorFace(m,"surface",[]grac.Vec{a,c,d},n)}}
+    for _,i:=range []int{0,stations-1}{var n grac.Vec;n[axis]=-1;if i>0{n[axis]=1};authorFace(m,"cap",rings[i],n)}
+    return nil
+}
 func(authorCompiler)Compile(ctx context.Context,r grac.Recipe,deps []grac.Artifact)([]byte,error){
  if err:=ctx.Err();err!=nil{return nil,err}
  if r.Output!="mesh"||len(deps)!=0||len(r.Edges)!=0{return nil,fmt.Errorf("invalid author primitive")}
@@ -62,6 +84,7 @@ func(authorCompiler)Compile(ctx context.Context,r grac.Recipe,deps []grac.Artifa
  switch r.Compiler{
  case "bevel-box/v1":v,e:=authorDims(r,"width_cm","depth_cm","height_cm","bevel_cm");if e!=nil{return nil,e};err=authorBevel(&m,v[0],v[1],v[2],v[3])
  case "cornice-profile/v1":v,e:=authorDims(r,"width_cm","depth_cm","height_cm","lip_cm");if e!=nil{return nil,e};err=authorProfile(&m,v[0],v[1],v[2],v[3])
+ case "loft-profile/v1":err=authorLoft(&m,r)
  case "lathe/v1":v,e:=authorDims(r,"base_radius_cm","shaft_radius_cm","top_radius_cm","height_cm","foot_cm","segments");if e!=nil{return nil,e};err=authorLathe(&m,v[0],v[1],v[2],v[3],v[4],v[5])
  default:return nil,fmt.Errorf("unknown author compiler")
  }
@@ -73,10 +96,10 @@ func authorPlan(root,catalog string)(grac.Plan,error){
  files:=map[string]string{};for _,p:=range []string{"sdk/cmd/gotham/grac/mesh.go","sdk/cmd/gotham/grac/graph.go","sdk/worlddefinition/assets.go"}{f,e:=inside(root,p);if e!=nil{return grac.Plan{},e};h,e:=digest(f);if e!=nil{return grac.Plan{},e};files[p]=h}
  ids:=map[string]string{};for _,n:=range []string{"box/v1","taper/v1","lancet/v1","assembly/v1"}{h,e:=worlddefinition.HashCanonical(struct{Compiler,Go,OS,Arch string;Files map[string]string}{n,runtime.Version(),runtime.GOOS,runtime.GOARCH,files});if e!=nil{return grac.Plan{},e};ids[n]=h}
  for _,p:=range []string{"sdk/cmd/gotham/grac_author.go","sdk/cmd/gotham/grac_preview.go"}{f,e:=inside(root,p);if e!=nil{return grac.Plan{},e};h,e:=digest(f);if e!=nil{return grac.Plan{},e};files[p]=h}
- for _,n:=range []string{"bevel-box/v1","cornice-profile/v1","lathe/v1"}{h,e:=worlddefinition.HashCanonical(struct{Compiler,Go,OS,Arch string;Files map[string]string}{n,runtime.Version(),runtime.GOOS,runtime.GOARCH,files});if e!=nil{return grac.Plan{},e};ids[n]=h}
+ for _,n:=range []string{"bevel-box/v1","cornice-profile/v1","lathe/v1","loft-profile/v1"}{h,e:=worlddefinition.HashCanonical(struct{Compiler,Go,OS,Arch string;Files map[string]string}{n,runtime.Version(),runtime.GOOS,runtime.GOARCH,files});if e!=nil{return grac.Plan{},e};ids[n]=h}
  return grac.MakePlan(g,ids)
 }
-func authorCompilers()map[string]grac.Compiler{c:=gracCompilers();for _,n:=range []string{"bevel-box/v1","cornice-profile/v1","lathe/v1"}{c[n]=authorCompiler{}};return c}
+func authorCompilers()map[string]grac.Compiler{c:=gracCompilers();for _,n:=range []string{"bevel-box/v1","cornice-profile/v1","lathe/v1","loft-profile/v1"}{c[n]=authorCompiler{}};return c}
 func authorCLI(root string,args []string)error{
  if len(args)!=4{return fmt.Errorf("usage: gotham author CATALOG CAS NEW_OUTPUT_DIR ASSET_REF")}
  started:=time.Now();p,e:=authorPlan(root,args[0]);if e!=nil{return e}

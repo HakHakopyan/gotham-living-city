@@ -184,7 +184,7 @@ jobs:
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0 --style world-definition/stylized-noir.style.json
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0 --style world-definition/stylized-noir.style.json
           python3 -m venv "$RUNNER_TEMP/author-venv"
-          "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
+          "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
           python3 - <<'PY'
           import hashlib,json,pathlib,os
           p=pathlib.Path("build/author-v2")
@@ -418,14 +418,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: First fixed street — native assembly and real Godot views
+      - name: First fixed street — prepared Asset Factory and real Godot views
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
         timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
           out=build/first-street
-          mkdir -p "$out"
           python3 - <<'PY'
           import json,pathlib
           p=pathlib.Path("world-definition")
@@ -445,29 +444,21 @@ jobs:
               right=alley["center_x"]+alley["width_m"]/2
               sign=-1 if alley["side"]=="north" else 1
               assert all(r["position"][0]+r["footprint_m"][0]/2<=left+1e-8 or r["position"][0]-r["footprint_m"][0]/2>=right-1e-8 for r in buildings if r["position"][2]*sign>0)
-          kit["nodes"]+=street["nodes"]
-          kit["roots"]=street["roots"]
-          pathlib.Path("build/first-street/catalog.json").write_text(json.dumps(kit))
           PY
           bin="$PWD/build/author-v2/gotham"
-          "$bin" grac plan "$out/catalog.json" > "$out/plan.json"
-          "$bin" grac ab "$out/catalog.json" "$RUNNER_TEMP/author-cas" "$out/meshes" > "$out/build.json"
-          python3 - <<'PY'
-          import json,pathlib,subprocess
-          p=pathlib.Path("build/first-street")
-          plan=json.loads((p/"plan.json").read_text())
-          catalog=json.loads((p/"catalog.json").read_text())
-          receipt=json.loads((p/"build.json").read_text())
-          assert receipt["warm"]["built"]==0 and len(receipt["roots"])==len(catalog["roots"])
-          for ref in catalog["roots"]:
-              key=plan["refs"][ref]
-              subprocess.run(["build/author-v2/gotham","grac","export-slots",str(p/"meshes"/(key+".mesh.json")),"world-definition/stylized-noir.style.json",str(p/(ref+".glb"))],check=True)
-          PY
+          python3 tools/integration/factory_world.py build --root "$PWD" --sdk "$bin" \
+            --cache "$RUNNER_TEMP" --raw-cas "$RUNNER_TEMP/author-cas" --bake-cas "$RUNNER_TEMP/author-native-bake-cas" \
+            --kit world-definition/stylized-noir.assets.json --layout world-definition/first-street.json \
+            --policy docs/examples/street-factory-bindings.json --style world-definition/stylized-noir.style.json \
+            --capture tools/visual/capture_first_street.gd --out "$PWD/$out"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_urban_surfaces.py world-definition/urban-surface-pack.json "$out/surface-pack"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_street_light_field.py "$out/runtime-layout.json" "$out"
+          "$RUNNER_TEMP/author-venv/bin/python" -m unittest discover -s tools/integration -p test_street_light_field.py
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
           export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
           mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
-          timeout 660 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- res://world-definition/first-street.json res://world-definition/stylized-noir.style.json res://build/first-street 2>&1 | tee "$RUNNER_TEMP/first-street.log"
+          timeout 660 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- res://build/first-street/runtime-layout.json res://world-definition/stylized-noir.style.json res://build/first-street --cinematic 2>&1 | tee "$RUNNER_TEMP/first-street.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/first-street.log"; then exit 1; fi
           "$RUNNER_TEMP/author-venv/bin/python" - <<'PY'
           import json,hashlib,pathlib
@@ -475,13 +466,17 @@ jobs:
           root=pathlib.Path("build/first-street")
           p=root/"frames"
           m=json.loads((p/"metadata.json").read_text())
-          assert m["renderer"]=="mobile" and m["building_count"]==10 and m["entity_counts"]["fire_escape"]>=6
-          assert m["definition_sha256"]==hashlib.sha256(pathlib.Path("world-definition/first-street.json").read_bytes()).hexdigest()
-          assert len(m["assets"])==len(json.loads((root/"catalog.json").read_text())["roots"]) and len(m["geometry_signature"])==64
+          assert m["cinematic"] and m["light_field_sha256"]==hashlib.sha256((root/"light-field.json").read_bytes()).hexdigest()
+          assert m["surface_pack_sha256"]==hashlib.sha256((root/"surface-pack/manifest.json").read_bytes()).hexdigest()
+          assert m["renderer"]=="mobile" and m["factory_mode"] and m["building_count"]==10 and m["entity_counts"]["fire_escape"]>=6
+          runtime=json.loads((root/"runtime-layout.json").read_text())
+          assert m["entity_counts"]["prepared_instances"]==len(runtime["factory"]["instances"]) and m["factory_batches"]>0
+          assert m["definition_sha256"]==hashlib.sha256((root/"runtime-layout.json").read_bytes()).hexdigest()
+          assert len(m["assets"])==len(runtime["roots"])+len(runtime["factory"]["resources"]) and len(m["geometry_signature"])==64
           for ref,digest in m["assets"].items():
               assert hashlib.sha256((root/(ref+".glb")).read_bytes()).hexdigest()==digest
           expected={f'{c["id"]}_{v["id"]}.png' for c in m["conditions"] for v in m["views"]}
-          assert len(expected)==15 and set(m["frames"])==expected
+          assert len(expected)==len(runtime["views"])*len(runtime["conditions"]) and set(m["frames"])==expected
           sheet=Image.new("RGB",(480*len(m["views"]),288*len(m["conditions"])),"#18243b"); draw=ImageDraw.Draw(sheet)
           for y,c in enumerate(m["conditions"]):
               for x,v in enumerate(m["views"]):
@@ -501,9 +496,15 @@ jobs:
           path: |
             build/first-street/frames/
             build/first-street/contact-sheet.jpg
-            build/first-street/build.json
-            build/first-street/plan.json
+            build/first-street/factory-world-receipt.json
+            build/first-street/runtime-layout.json
+            build/first-street/residual-build.json
+            build/first-street/residual-plan.json
             build/first-street/*.glb
+            build/first-street/light-field.json
+            build/first-street/light_*.png
+            build/first-street/wet-mask.png
+            build/first-street/surface-pack/
             ${{ runner.temp }}/first-street.log
           if-no-files-found: warn
           retention-days: 14

@@ -110,7 +110,7 @@ def preview(root, names, workspace, out):
     root, workspace, out = root.resolve(), workspace.resolve(), out.resolve()
     require(not out.exists(), "preview output must be new")
     before = inputs(root, names)
-    kit, layout, style, reference = names
+    kit, layout, style, reference = names[:4]
     catalog = compose(read(inside(root, kit)), read(inside(root, layout)))
     env = dict(os.environ, GOTHAM_ROOT=str(root), GOWORK="off", GOPROXY="off", GOSUMDB="off", GOTOOLCHAIN="local")
     binary = sdk_binary(root, workspace, env)
@@ -201,6 +201,9 @@ def main():
         policy = read(inside(root, args.policy))
         require(policy.get("schema") == 1, "invalid policy")
         names = tuple(policy[k] for k in ("kit", "layout", "style", "reference"))
+        extras = policy.get("additional_inputs", [])
+        require(isinstance(extras, list) and all(isinstance(x, str) and x for x in extras), "invalid additional inputs")
+        names += tuple(extras)
     require(all(names), "four explicit inputs or a policy are required")
     if args.command == "gate":
         require(policy is not None, "gate requires policy")

@@ -19,14 +19,14 @@
     },
     "metal": {
       "id": "stylized_metal_noir",
-      "preview_color": "#34445F",
+      "preview_color": "#343C40",
       "roughness": 0.38,
       "metallic": 0.55,
       "emission_strength": 0
     },
     "roof": {
       "id": "stylized_roof_noir",
-      "preview_color": "#34445F",
+      "preview_color": "#343C40",
       "roughness": 0.89,
       "metallic": 0,
       "emission_strength": 0
@@ -63,6 +63,20 @@
       "id": "stylized_neutral_preview",
       "preview_color": "#A6A09A",
       "roughness": 0.85,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "masonry_dark": {
+      "id": "stylized_masonry_dark",
+      "preview_color": "#5C4D45",
+      "roughness": 0.91,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "masonry_ochre": {
+      "id": "stylized_masonry_ochre",
+      "preview_color": "#8B6C50",
+      "roughness": 0.91,
       "metallic": 0,
       "emission_strength": 0
     }

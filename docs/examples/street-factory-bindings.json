@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "required_kinds": [
+    "window",
+    "storefront",
+    "street_light",
+    "vehicle",
+    "pedestrian"
+  ],
+  "required_refs": [
+    "street.art.entrance.portal.deco@1.0.0",
+    "street.art.street.bollard@1.0.0",
+    "urban.commercial.atlas@1.0.0",
+    "urban.commercial.ember@1.0.0",
+    "urban.commercial.metro@1.0.0",
+    "urban.commercial.crown@1.0.0",
+    "urban.commercial.union@1.0.0",
+    "urban.commercial.marquee@1.0.0",
+    "urban.commercial.central@1.0.0",
+    "urban.commercial.arcade@1.0.0",
+    "urban.commercial.canopy_olive@1.0.0",
+    "urban.commercial.canopy_wine@1.0.0",
+    "urban.commercial.canopy_teal@1.0.0",
+    "urban.commercial.news_stand@1.0.0",
+    "urban.commercial.cafe_planter@1.0.0",
+    "urban.actor.sedan_teal.placement@1.0.0",
+    "urban.actor.sedan_wine.placement@1.0.0",
+    "urban.actor.pedestrian_coat.placement@1.0.0",
+    "urban.actor.pedestrian_umbrella.placement@1.0.0",
+    "urban.commercial.blade_atlas@1.0.0",
+    "urban.commercial.blade_ember@1.0.0",
+    "urban.commercial.blade_metro@1.0.0",
+    "urban.commercial.blade_crown@1.0.0",
+    "urban.commercial.blade_union@1.0.0",
+    "urban.commercial.blade_marquee@1.0.0",
+    "urban.commercial.blade_central@1.0.0",
+    "urban.commercial.blade_arcade@1.0.0"
+  ],
+  "bindings": {
+    "noir.storefront.display@0.1.0": {
+      "family": "street-openings-family.json",
+      "name": "storefront_display",
+      "ref": "noir.storefront.display.factory@1.0.1"
+    },
+    "noir.storefront.entrance@0.1.0": {
+      "family": "library-v1-family.json",
+      "name": "entry",
+      "ref": "noir.storefront.entrance.authored@0.5.0"
+    },
+    "noir.window.attic@0.1.0": {
+      "family": "street-openings-family.json",
+      "name": "window_attic",
+      "ref": "noir.window.attic.factory@1.0.1"
+    },
+    "noir.window.office@0.1.0": {
+      "family": "library-v1-family.json",
+      "name": "window",
+      "ref": "noir.window.office.authored@0.1.1"
+    },
+    "street.art.entrance.portal.deco@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "entrance_portal_deco",
+      "ref": "street.art.entrance.portal.deco.factory@1.1.0"
+    },
+    "street.art.entrance.residential@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "entrance_residential",
+      "ref": "street.art.entrance.residential.factory@1.0.0"
+    },
+    "street.art.entrance.service@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "entrance_service",
+      "ref": "street.art.entrance.service.factory@1.0.0"
+    },
+    "street.art.window.cellar@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "window_cellar",
+      "ref": "street.art.window.cellar.factory@1.0.1"
+    },
+    "street.art.window.factory@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "window_factory",
+      "ref": "street.art.window.factory.factory@1.0.1"
+    },
+    "street.art.window.french@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "window_french",
+      "ref": "street.art.window.french.factory@1.0.2"
+    },
+    "street.art.window.sash@1.0.0": {
+      "family": "street-openings-family.json",
+      "name": "window_sash",
+      "ref": "street.art.window.sash.factory@1.0.2"
+    },
+    "street.art.street.bollard@1.0.0": {
+      "family": "lamp-family.json",
+      "name": "bollard",
+      "ref": "street.lighting.bollard.heritage@1.0.0"
+    },
+    "urban.commercial.atlas@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "atlas",
+      "ref": "urban.commercial.atlas@1.0.0"
+    },
+    "urban.commercial.ember@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "ember",
+      "ref": "urban.commercial.ember@1.0.0"
+    },
+    "urban.commercial.metro@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "metro",
+      "ref": "urban.commercial.metro@1.0.0"
+    },
+    "urban.commercial.crown@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "crown",
+      "ref": "urban.commercial.crown@1.0.0"
+    },
+    "urban.commercial.union@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "union",
+      "ref": "urban.commercial.union@1.0.0"
+    },
+    "urban.commercial.marquee@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "marquee",
+      "ref": "urban.commercial.marquee@1.0.0"
+    },
+    "urban.commercial.central@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "central",
+      "ref": "urban.commercial.central@1.0.0"
+    },
+    "urban.commercial.arcade@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "arcade",
+      "ref": "urban.commercial.arcade@1.0.0"
+    },
+    "urban.commercial.canopy_olive@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "canopy_olive",
+      "ref": "urban.commercial.canopy_olive@1.0.0"
+    },
+    "urban.commercial.canopy_wine@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "canopy_wine",
+      "ref": "urban.commercial.canopy_wine@1.0.0"
+    },
+    "urban.commercial.canopy_teal@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "canopy_teal",
+      "ref": "urban.commercial.canopy_teal@1.0.0"
+    },
+    "urban.commercial.news_stand@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "news_stand",
+      "ref": "urban.commercial.news_stand@1.0.0"
+    },
+    "urban.commercial.cafe_planter@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "cafe_planter",
+      "ref": "urban.commercial.cafe_planter@1.0.0"
+    },
+    "urban.actor.sedan_teal.placement@1.0.0": {
+      "family": "urban-actors-family.json",
+      "name": "sedan_teal",
+      "ref": "urban.actor.sedan_teal@1.2.0"
+    },
+    "urban.actor.sedan_wine.placement@1.0.0": {
+      "family": "urban-actors-family.json",
+      "name": "sedan_wine",
+      "ref": "urban.actor.sedan_wine@1.2.0"
+    },
+    "urban.actor.pedestrian_coat.placement@1.0.0": {
+      "family": "urban-actors-family.json",
+      "name": "pedestrian_coat",
+      "ref": "urban.actor.pedestrian_coat@1.1.0"
+    },
+    "urban.actor.pedestrian_umbrella.placement@1.0.0": {
+      "family": "urban-actors-family.json",
+      "name": "pedestrian_umbrella",
+      "ref": "urban.actor.pedestrian_umbrella@1.1.0"
+    },
+    "urban.commercial.blade_atlas@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_atlas",
+      "ref": "urban.commercial.blade_atlas@1.0.0"
+    },
+    "urban.commercial.blade_ember@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_ember",
+      "ref": "urban.commercial.blade_ember@1.0.0"
+    },
+    "urban.commercial.blade_metro@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_metro",
+      "ref": "urban.commercial.blade_metro@1.0.0"
+    },
+    "urban.commercial.blade_crown@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_crown",
+      "ref": "urban.commercial.blade_crown@1.0.0"
+    },
+    "urban.commercial.blade_union@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_union",
+      "ref": "urban.commercial.blade_union@1.0.0"
+    },
+    "urban.commercial.blade_marquee@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_marquee",
+      "ref": "urban.commercial.blade_marquee@1.0.0"
+    },
+    "urban.commercial.blade_central@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_central",
+      "ref": "urban.commercial.blade_central@1.0.0"
+    },
+    "urban.commercial.blade_arcade@1.0.0": {
+      "family": "urban-commercial-family.json",
+      "name": "blade_arcade",
+      "ref": "urban.commercial.blade_arcade@1.0.0"
+    }
+  },
+  "lamp_variants": [
+    {
+      "family": "lamp-family.json",
+      "name": "single",
+      "ref": "street.lighting.lamp.single@1.1.0",
+      "light_offsets_m": [
+        [
+          0,
+          4.89,
+          0
+        ]
+      ]
+    },
+    {
+      "family": "lamp-family.json",
+      "name": "twin",
+      "ref": "street.lighting.lamp.twin@1.1.0",
+      "light_offsets_m": [
+        [
+          -0.48,
+          4.9,
+          0
+        ],
+        [
+          0.48,
+          4.9,
+          0
+        ]
+      ]
+    }
+  ],
+  "family_dir": "docs/examples",
+  "registry": "docs/examples/asset-art-passports.json",
+  "concept": "docs/examples/concept-lock-v1.json",
+  "placement_bindings": {
+    "first_north_01/root/front.ground.0/opening_0.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_hotel",
+        "ref": "noir.storefront.display.hotel@1.1.0"
+      }
+    },
+    "first_north_01/root/front.ground.0/opening_1.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_hotel",
+        "ref": "noir.storefront.display.hotel@1.1.0"
+      }
+    },
+    "first_north_01/root/front.ground.0/opening_3.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    },
+    "first_north_01/root/front.ground.0/opening_4.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    },
+    "first_north_02/root/front.ground.0/opening.0.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_books",
+        "ref": "noir.storefront.display.books@1.0.0"
+      }
+    },
+    "first_north_02/root/front.ground.0/opening.1.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_books",
+        "ref": "noir.storefront.display.books@1.0.0"
+      }
+    },
+    "first_north_04/root/front.ground.0/opening_0.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_atelier",
+        "ref": "noir.storefront.display.atelier@1.0.0"
+      }
+    },
+    "first_north_04/root/front.ground.0/opening_1.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_atelier",
+        "ref": "noir.storefront.display.atelier@1.0.0"
+      }
+    },
+    "first_north_04/root/front.ground.0/opening_3.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_market",
+        "ref": "noir.storefront.display.market@1.1.0"
+      }
+    },
+    "first_north_04/root/front.ground.0/opening_4.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_market",
+        "ref": "noir.storefront.display.market@1.1.0"
+      }
+    },
+    "first_south_03/root/front.ground.0/opening_0.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    },
+    "first_south_03/root/front.ground.0/opening_1.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    },
+    "first_south_03/root/front.ground.0/opening_3.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_pharmacy",
+        "ref": "noir.storefront.display.pharmacy@1.0.0"
+      }
+    },
+    "first_south_03/root/front.ground.0/opening_4.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_pharmacy",
+        "ref": "noir.storefront.display.pharmacy@1.0.0"
+      }
+    },
+    "first_south_04/root/front.ground.0/opening.0.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_books",
+        "ref": "noir.storefront.display.books@1.0.0"
+      }
+    },
+    "first_south_04/root/front.ground.0/opening.1.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_books",
+        "ref": "noir.storefront.display.books@1.0.0"
+      }
+    },
+    "first_south_05/root/front.ground.0/opening_0.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_hotel",
+        "ref": "noir.storefront.display.hotel@1.1.0"
+      }
+    },
+    "first_south_05/root/front.ground.0/opening_1.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_hotel",
+        "ref": "noir.storefront.display.hotel@1.1.0"
+      }
+    },
+    "first_south_05/root/front.ground.0/opening_3.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    },
+    "first_south_05/root/front.ground.0/opening_4.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    }
+  }
+}
