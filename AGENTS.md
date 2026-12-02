@@ -7,6 +7,7 @@ Allowed working refs:
 - HakHakopyan/gotham-living-city: `feature/component-integration` (PR #13), sole content workstream.
 - HakHakopyan/android-storage-manager: `feature/storage-ipc-v1`.
 - HakHakopyan/android-render-agent: `feature/sha256-ci`.
+- HakHakopyan/android-asset-factory: `feature/native-factory` (PR #1).
 
 No prod, unrelated branches, PR #14, facade-quality-lab or merges without approval. Preserve reusable assets and history, not rejected old_01 or photorealistic RQ work. No parent repo, redundant orchestrator, EC20/load tests or S02+ expansion without approval. Current task, versions and status belong in CURRENT_STATE and locks, not here.
 
@@ -18,12 +19,13 @@ No prod, unrelated branches, PR #14, facade-quality-lab or merges without approv
 | Deep | Concrete failure | Exact failed step, relevant sources and regression |
 | Full | Required gate or unknown/mixed impact | Existing full validation and clean independent repeat |
 
-A status request (including "?") is read-only: one parallel connector batch, no build, downloads, logs, document audit or writes. Query each branch HEAD, then PR runs for that exact SHA. Expected workflows: Gotham SDK, Godot, Lighting, prepared integration; Storage Manager; Render relay, bridge, pair. Missing, ambiguous or unexpectedly skipped checks = UNKNOWN, never PASS. Example:
+A status request (including "?") is read-only: one parallel connector batch, no build, downloads, logs, document audit or writes. Query each branch HEAD, then PR runs for that exact SHA. Expected workflows: Gotham SDK, Godot, Lighting, prepared integration; Storage Manager; Render relay, bridge, pair; Asset Factory APK. An empty exact-head run listing can be incomplete (observed on SHA-256 Asset Factory); use known run IDs or owner UI evidence without inferring no run occurred. Missing, ambiguous or unexpectedly skipped checks = UNKNOWN, never PASS. Example:
 ```js
 const pairs = [
   ["gotham-living-city", "feature/component-integration"],
   ["android-storage-manager", "feature/storage-ipc-v1"],
-  ["android-render-agent", "feature/sha256-ci"]
+  ["android-render-agent", "feature/sha256-ci"],
+  ["android-asset-factory", "feature/native-factory"]
 ];
 text(await Promise.all(pairs.map(async ([name, branch]) => {
   try {
@@ -94,3 +96,5 @@ APK only on explicit need; verify actual archive, SHA-256, manifest/package, ABI
 
 ## Build troubleshooting
 For failure, read exact failed step/log, record run URL, error, confirmed cause vs hypothesis, fix and verification in [BUILD_TROUBLESHOOTING](docs/BUILD_TROUBLESHOOTING.md). Fix root cause, do not weaken gates. Use [DEVELOPMENT_LOG](docs/DEVELOPMENT_LOG.md) for short substantial changes (date/task, decision, affected versions, base/PR, evidence/limitations, next step). Major architecture/security/public contract/gate changes need numbered ADR and required owner approval. Preserve history, append corrections, link evidence rather than copying. Validate Markdown links, ADR index and actual profile/contract declarations. Keep AGENTS short: amend the relevant rule in place, remove superseded prose, move transient status and history to their canonical documents; no repeated dated instruction blocks.
+
+- CI tool reuse across all four repos: enable Go compiler/dependency caches; trusted same-repository Gradle caches; reuse pinned vendor tools where cheaper than install. Verify tool identity and vendor hashes where available. Never cache signing material, credentials or signed APKs; keep required fresh tests and independent acceptance repeats. Record cold/warm timing before claiming speedup. Ordinary content remains data-only.

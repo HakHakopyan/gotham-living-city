@@ -68,7 +68,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
-          cache: false
+          cache: true
+          cache-dependency-path: sdk/go.mod
       - name: Verify component contract
         run: |
           set -euo pipefail
@@ -367,7 +368,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
-          cache: false
+          cache: true
+          cache-dependency-path: sdk/go.mod
       - name: Build and test SDK without product content
         run: python3 tools/integration/content_free_build.py --output build/content-free
       - uses: actions/upload-artifact@v4

@@ -45,7 +45,8 @@ jobs:
         if: env.REQUESTED_PROFILE != 'full'
         with:
           go-version: '1.23.12'
-          cache: false
+          cache: true
+          cache-dependency-path: sdk/go.mod
       - name: Select and verify tool profile
         id: select
         shell: bash
@@ -98,7 +99,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
-          cache: false
+          cache: true
+          cache-dependency-path: sdk/go.mod
       - name: Install diagnostic dependencies and build SDK
         shell: bash
         run: |
