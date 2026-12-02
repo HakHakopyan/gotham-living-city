@@ -62,8 +62,16 @@ class LayerTests(unittest.TestCase):
             a="depth_"+mode+"_candidate"; b="depth_"+mode+"_recheck"
             candidate.save(self.g/(a+".png")); im.save(self.g/(b+".png"))
             cases[mode]={"baseline_sha256":self.meta["frame_hashes"][mode+"_2.png"],"samples":{a:{"active":True,"stability":0.0,"sha256":sha(self.g/(a+".png"))},b:{"active":False,"stability":0.0,"sha256":sha(self.g/(b+".png"))},"restoration_drift":0.0}}
-        self.meta["depth_ab"]={"schema":1,"view":2,"method":"metric_pane_ray_box_sky","groups":manifest["reference_render"]["backing_pane_counts"],"cases":cases}
+        self.meta["depth_ab"]={"schema":2,"view":2,"method":"metric_aperture_ray_box_sky","groups":manifest["reference_render"]["backing_pane_counts"],"aperture_count":sum(manifest["reference_render"]["backing_pane_counts"].values()),"multi_aperture_count":0,"cases":cases}
         self.save()
+    def test_aperture_counts_invalid(self):
+        self.meta["depth_ab"]["aperture_count"]=sum(self.meta["depth_ab"]["groups"].values())+1
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Aperture count bounds"): validate(self.b,self.g,self.o)
+    def test_aperture_grouping_inconsistent(self):
+        self.meta["depth_ab"]["aperture_count"]-=1
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Aperture grouping inconsistent"): validate(self.b,self.g,self.o)
     def test_depth_hash(self):
         with (self.g/"depth_day_candidate.png").open("ab") as f: f.write(b"x")
         with self.assertRaisesRegex(AssertionError,"Depth frame hash"): validate(self.b,self.g,self.o)

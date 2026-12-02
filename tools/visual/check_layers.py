@@ -144,11 +144,16 @@ def glazing_comparison(godot,meta,output):
 def depth_comparison(godot,meta,manifest,output):
     """Fixed view 2 A/B. Independent of old mask and A/B/C gates."""
     ab=meta["depth_ab"]
-    assert ab["schema"]==1 and ab["view"]==2 and ab["method"]=="metric_pane_ray_box_sky"
+    assert ab["schema"]==2 and ab["view"]==2 and ab["method"]=="metric_aperture_ray_box_sky"
     assert ab["groups"]==manifest["reference_render"]["backing_pane_counts"]
     assert set(ab["groups"])=={"WarmWindows","CoolWindows","UnlitWindows"}
     # Godot JSON stores integral numeric values as numbers.
     assert all(type(v) in (int,float) and math.isfinite(v) and v>0 and int(v)==v for v in ab["groups"].values())
+    panes=sum(ab["groups"].values())
+    apertures,multi=ab["aperture_count"],ab["multi_aperture_count"]
+    assert all(type(v) in (float,int) and math.isfinite(v) and int(v)==v for v in (apertures,multi)), "Aperture count type"
+    assert 0<apertures<=panes and 0<=multi<=apertures and multi<=panes-apertures, "Aperture count bounds"
+    assert (multi==0)==(apertures==panes), "Aperture grouping inconsistent"
     assert set(ab["cases"])=={"day","night"}
     def bounded(v): return type(v) in (float,int) and math.isfinite(v) and 0<=v<=.5
     def mae(a,b): return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
@@ -180,11 +185,11 @@ def depth_comparison(godot,meta,manifest,output):
         assert difference>0, "Depth candidate identical frame"
         y=row*994
         draw.text((10,y+10),mode+" / baseline",fill="white")
-        draw.text((730,y+10),mode+" / virtual depth and sky",fill="white")
+        draw.text((730,y+10),mode+" / shared aperture depth and sky",fill="white")
         sheet.paste(baseline,(0,y+34));sheet.paste(images[names[0]],(720,y+34))
         cases[mode]={"baseline_sha256":case["baseline_sha256"],"samples":samples,"rgb_mae":difference,"restored_full_rgb_mae":drift}
     target=output/"depth-ab.png";sheet.save(target)
-    return {"schema":1,"groups":ab["groups"],"cases":cases,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
+    return {"schema":2,"groups":ab["groups"],"aperture_count":apertures,"multi_aperture_count":multi,"cases":cases,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
 
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())

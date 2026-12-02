@@ -40,11 +40,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "3f637a987f7064adcb9760f4ca3fe2e1579339eb"
+        "base_commit": "79da80899bbf9da5c2227ffb09cffe5b6d7f694b"
       },
       "dependencies": {
         "architecture": "0.1.12",
@@ -58,27 +58,27 @@
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "d966e82cf4b23e06a760e95489373d7aa61ffc38",
-        "tools/visual/capture_hero.gd": "95e493da41357f888a14bd8d9b8861219b3dc3c1",
+        "tools/visual/capture_hero.gd": "f34da58625c49bca3d0457de3543e3594edf39e0",
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
         "tools/blender/reference_studio.py": "cab918d9c76d86e153836932856c35b35a0d1d89",
         "tools/blender/test_reference_studio.py": "bccc3f261f8685423138ef0f4a206e2a0717e07d",
-        "tools/visual/glazing_depth.gd": "645f1ae5b92f1e74fcad2030e04222efcf7e2814",
+        "tools/visual/glazing_depth.gd": "64ce73c47e3d056496bd147413f2d19270be0e35",
         "tools/visual/glazing_depth.gdshader": "6b7c88639040ada16465caa397b4dcdbc6aa263b"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.33",
+      "version": "0.1.34",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "3f637a987f7064adcb9760f4ca3fe2e1579339eb"
+        "base_commit": "79da80899bbf9da5c2227ffb09cffe5b6d7f694b"
       },
       "dependencies": {
         "materials": "0.1.3",
-        "render": "0.1.36",
+        "render": "0.1.37",
         "runtime": "0.1.16"
       },
       "files": {
@@ -87,23 +87,23 @@
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
         "tools/visual/check_frames.py": "0a17ccb04337dd009ab6e9aad3f9ef594e07960a",
-        "tools/visual/check_layers.py": "6016358ffef6e7c9b6ad0b1b4a9c64847f629e22",
-        "tools/visual/test_check_layers.py": "ba9a5b102d399a008c76bb95011274b98bc385f4"
+        "tools/visual/check_layers.py": "cac9b46674a5cafb910476c08bbebb640ff29e1e",
+        "tools/visual/test_check_layers.py": "e8dcc6d3cd4ba2ef6baa96de5dc94f81ec6c49da"
       }
     },
     {
       "id": "core",
-      "version": "0.1.35",
+      "version": "0.1.36",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "3f637a987f7064adcb9760f4ca3fe2e1579339eb"
+        "base_commit": "79da80899bbf9da5c2227ffb09cffe5b6d7f694b"
       },
       "dependencies": {
         "architecture": "0.1.12",
         "materials": "0.1.3",
-        "render": "0.1.36",
-        "quality": "0.1.33",
+        "render": "0.1.37",
+        "quality": "0.1.34",
         "runtime": "0.1.16"
       },
       "files": {

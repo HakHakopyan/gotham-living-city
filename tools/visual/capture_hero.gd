@@ -85,7 +85,12 @@ func _capture() -> void:
 	var pane_counts: Dictionary = {}
 	for label: String in GlazingDepth.GROUPS:
 		pane_counts[label] = depth[label]["count"]
-	var depth_ab: Dictionary = {"schema":1,"view":2,"groups":pane_counts,"method":"metric_pane_ray_box_sky","cases":{}}
+	var aperture_count: int = 0
+	var multi_aperture_count: int = 0
+	for label: String in GlazingDepth.GROUPS:
+		aperture_count += int(depth[label]["rooms"])
+		multi_aperture_count += int(depth[label]["multi_rooms"])
+	var depth_ab: Dictionary = {"schema":2,"view":2,"groups":pane_counts,"method":"metric_aperture_ray_box_sky","aperture_count":aperture_count,"multi_aperture_count":multi_aperture_count,"cases":{}}
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
