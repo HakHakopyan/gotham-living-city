@@ -18,7 +18,8 @@ REQUIRED = {"test_weather.gd": "Weather reference tests PASS",
             "test_weather_surface.gd": "Weather surface tests PASS",
             "test_surface_memory.gd": "Weather surface memory tests PASS",
             "test_contact_grid.gd": "Weather contact grid tests PASS",
-            "test_cinematic_snow.gd": "Cinematic snow budget tests PASS"}
+            "test_cinematic_snow.gd": "Cinematic snow budget tests PASS",
+            "test_city_weather.gd": "City weather contract PASS"}
 TOOLS = {"asset_surface_handoff.py", "surface_aggregation.py"}
 
 

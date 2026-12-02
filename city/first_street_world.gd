@@ -25,8 +25,10 @@ var cinema: bool = false
 var light_field: Dictionary = {}
 var sky_material: ProceduralSkyMaterial
 var precipitation: Node3D
-var weather_intensity: float = 0.0
-var weather_snow: bool = false
+const WeatherModel = preload("res://weather-studio/addons/weather_studio/core/city_weather.gd")
+var weather_model = WeatherModel.new()
+var weather_live := false
+var weather_material_clock := 0.0
 var actor_definitions: Dictionary = {}
 var dynamic_batches: Dictionary = {}
 var vehicle_spots: Dictionary = {}
@@ -53,7 +55,7 @@ func _actor_position(e: Dictionary, seconds: float) -> Vector3:
 	return pos
 
 func _actor_visible(a: Dictionary) -> bool:
-	return a.get("weather")!="rain" or (weather_intensity>0.0 and not weather_snow)
+	return a.get("weather")!="rain" or (weather_model.phase=="rain" and weather_model.state.intensity>0.0)
 
 func _contact_transform(row: Dictionary, seconds: float) -> Transform3D:
 	var e: Dictionary = row["entry"]
@@ -267,7 +269,7 @@ func _signature() -> String:
 		data.append([str(batch.get_path()),str(batch.global_transform),str(batch.multimesh.mesh.get_aabb()),instances])
 	return JSON.stringify(data).sha256_text()
 
-func _conditions(hour: float, wet: float) -> void:
+func _conditions(hour: float) -> void:
 	var day := Clock.daylight(hour)
 	current_daylight=day
 	if contact_material!=null:
@@ -288,21 +290,10 @@ func _conditions(hour: float, wet: float) -> void:
 	for entry: Dictionary in factory_emissive:
 		var material: ShaderMaterial = entry["material"]
 		material.set_shader_parameter("emission_value",(1.0-day)*float(entry["strength"]))
-	road.set_shader_parameter("wetness",wet)
-	if absf(day-last_probe_day)>0.1 or absf(wet-last_probe_wet)>0.1:
-		for probe: ReflectionProbe in street_probes:
-			probe.visible=wet>0.0
-			probe.update_mode=ReflectionProbe.UPDATE_ONCE
-		last_probe_day=day
-		last_probe_wet=wet
-	for tile: ShaderMaterial in tile_materials:
-		tile.set_shader_parameter("wetness",wet)
-		if cinema:
-			tile.set_shader_parameter("field_night",1.0-day)
-			tile.set_shader_parameter("snow_cover",0.64 if weather_snow else 0.0)
+	_apply_surface_weather()
 	if cinema:
 		env.ambient_light_energy=lerpf(0.25,0.34,day)
-		env.fog_density=lerpf(0.0062+weather_intensity*0.002,0.0025,day)
+		env.fog_density=lerpf(0.0062+weather_model.fog_strength*0.002,0.0025,day)
 		env.fog_light_color=Color("#354D58").lerp(Color("#ABB6C2"),day).lerp(Color("#8E737D"),twilight*0.50)
 		sun.light_energy=lerpf(0.055,0.62,day)
 		sky_material.sky_top_color=Color("#101D27").lerp(Color("#607EA2"),day).lerp(Color("#4D465F"),twilight*0.55)
@@ -316,7 +307,23 @@ func _conditions(hour: float, wet: float) -> void:
 		for entry: Dictionary in factory_emissive:
 			var material: ShaderMaterial = entry["material"]
 			material.set_shader_parameter("emission_value",(1.0-day)*float(entry["strength"])*2.8)
-		precipitation.call("set_rain_mode",not weather_snow)
+		sun.light_energy *= lerpf(1.0,0.65,weather_model.cloud_cover)
+
+
+func _apply_surface_weather() -> void:
+	var wet: float = weather_model.wetness()
+	road.set_shader_parameter("wetness",wet)
+	if absf(current_daylight-last_probe_day)>0.1 or absf(wet-last_probe_wet)>0.1:
+		for probe: ReflectionProbe in street_probes:
+			probe.visible=wet>0.0
+			probe.update_mode=ReflectionProbe.UPDATE_ONCE
+		last_probe_day=current_daylight
+		last_probe_wet=wet
+	for tile: ShaderMaterial in tile_materials:
+		tile.set_shader_parameter("wetness",wet)
+		if cinema:
+			tile.set_shader_parameter("field_night",1.0-current_daylight)
+			tile.set_shader_parameter("snow_cover",weather_model.snow_cover())
 
 
 func _add_light(pos: Vector3, energy_scale: float = 1.0) -> void:
@@ -656,11 +663,19 @@ func build(layout_path: String, style_path: String, base: String, cinematic: boo
 	camera.current=true
 	return true
 
-func apply_condition(condition: Dictionary) -> void:
-	weather_snow=condition.get("precipitation","")=="snow"
-	weather_intensity=float(condition.get("weather_intensity",0.0))
-	_conditions(float(condition["hour"]),float(condition["wetness"]))
+# Fixed diagnostic presets reset surfaces; live selection and clock refresh preserve them.
+func apply_condition(condition: Dictionary, diagnostic: bool = true, reset_surface: bool = true) -> void:
+	if not weather_model.configure(condition, reset_surface):
+		push_error("Invalid weather condition")
+		return
+	weather_live=not diagnostic
+	_conditions(float(condition["hour"]))
+	if cinema and precipitation!=null:
+		precipitation.call("set_rain_mode",weather_model.phase!="snow")
 	materials["lamp_glass"].set_shader_parameter("emission_value",(1.0-Clock.daylight(float(condition["hour"])))*2.0)
+
+func weather_snapshot() -> Dictionary:
+	return weather_model.snapshot()
 
 func apply_view(view: Dictionary) -> void:
 	camera.position=_v(view["position"])
@@ -677,8 +692,16 @@ func set_route(distance_m: float) -> void:
 	camera.look_at(AvenueRoute.target_at(distance_m,length_m,radius,height,float(route.get("look_ahead_m",7.0)),float(route.get("aim_height_offset_m",0.85)),float(route.get("facade_look_degrees",0.0)),float(route.get("terminal_look_degrees",0.0))),Vector3.UP)
 
 func advance_weather(delta: float) -> void:
+	if not is_finite(delta) or delta<=0.0:
+		return
+	var step := minf(delta,0.1)
+	if weather_live and weather_model.advance(step):
+		weather_material_clock += step
+		if weather_material_clock>=0.5:
+			weather_material_clock=0.0
+			_apply_surface_weather()
 	if cinema and precipitation!=null:
 		var anchor := camera.position-camera.global_basis.z*8.0
 		anchor.y=0.5
 		precipitation.call("set_volume_anchor",anchor)
-		precipitation.call("advance",minf(delta,0.1),weather_intensity,Vector3(0.6,0.0,0.2),0.7)
+		precipitation.call("advance",step,weather_model.state.intensity,weather_model.state.wind,0.7)

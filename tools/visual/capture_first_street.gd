@@ -66,11 +66,13 @@ func _capture() -> void:
 	var sig: String = street._signature()
 	var frames: Dictionary = {}
 	var actor_frame_positions: Dictionary = {}
+	var weather_states: Dictionary = {}
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_dir))!=OK:
 		_fail("cannot create frames")
 		return
 	for condition: Dictionary in selected_conditions:
 		street.apply_condition(condition)
+		weather_states[condition["id"]]=street.weather_snapshot()
 		for view: Dictionary in selected_views:
 			street.apply_view(view)
 			street._advance_actors(float(view.get("time_seconds",0.0)))
@@ -94,6 +96,6 @@ func _capture() -> void:
 	if metadata==null:
 		_fail("cannot write metadata")
 		return
-	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","selection":"quick" if quick else "full","resolution":[vp.size.x,vp.size.y],"cinematic":cinema,"light_field_sha256":FileAccess.get_sha256(base+"/light-field.json") if cinema else "","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":street.geometry,"building_count":street.entity_counts.get("building",0),"entity_counts":street.entity_counts,"factory_mode":street.factory_mode,"factory_batches":street.factory_batches.size(),"actor_count":street.actor_definitions.size(),"actor_frames":actor_frame_positions,"surface_pack_sha256":FileAccess.get_sha256(street.pack_dir+"/manifest.json") if not street.surface_pack.is_empty() else "","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":selected_views,"conditions":selected_conditions},"\t"))
+	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","selection":"quick" if quick else "full","resolution":[vp.size.x,vp.size.y],"cinematic":cinema,"light_field_sha256":FileAccess.get_sha256(base+"/light-field.json") if cinema else "","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":street.geometry,"building_count":street.entity_counts.get("building",0),"entity_counts":street.entity_counts,"factory_mode":street.factory_mode,"factory_batches":street.factory_batches.size(),"actor_count":street.actor_definitions.size(),"actor_frames":actor_frame_positions,"weather_states":weather_states,"surface_pack_sha256":FileAccess.get_sha256(street.pack_dir+"/manifest.json") if not street.surface_pack.is_empty() else "","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":selected_views,"conditions":selected_conditions},"\t"))
 	metadata.close()
 	quit(0)

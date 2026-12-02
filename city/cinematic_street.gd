@@ -46,7 +46,7 @@ func _ready() -> void:
 
 func _refresh_light() -> void:
 	condition["hour"]=fixed_hour if fixed_hour>=0.0 else Clock.local_hour()
-	street.apply_condition(condition)
+	street.apply_condition(condition, false, false)
 
 func _process(delta: float) -> void:
 	if street==null or street.camera==null:

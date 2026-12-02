@@ -137,3 +137,6 @@ Storage v0.5.0 [319e9b1](https://github.com/HakHakopyan/android-storage-manager/
 
 ### 02.12.2026 — transport preflight repaired
 At 0798024c, all four checks stopped on stale visual receipt after the packaging-only input change. Fresh actual Go preflight reproduced 16/16 evidence hashes; inspected clay/slot sheets and generated/verified the new receipt. Local gate and 10 bundle tests PASS. No geometry change. Storage v0.5 and Render v0.6 current CI all PASS including pair 46912195399; physical test, owner signing credential and reachable TLS endpoint remain unverified. Fresh Gotham CI required.
+
+### WeatherState integration — 02.12.2026
+Current v3.7 geometry preserved. The portable WeatherState/SurfaceWeatherMemory now drive a shared city weather adapter; live transitions retain exposed-ground water/snow and diagnostic captures reset deterministically. GPU rain/snow, wetness, snow cover, fog and cloud attenuation share one snapshot; new Cinematic Effects may consume it without a second weather simulation. Local component/static imports PASS (67 Go, 17 Python, 42 Godot files), 19 bundle/factory tests PASS; fresh preflight all 16 geometry evidence hashes unchanged, clay/slot sheets inspected. New Godot/weather CI, actual Mobile and per-object weather, storm/cloud visuals pending. No new APK requested by content integration.

@@ -35,7 +35,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.27",
+      "version": "0.1.28",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -67,6 +67,9 @@
         "shaders/storm_sky.gdshader",
         "shaders/stylized_noir.gdshader",
         "shaders/wet_asphalt.gdshader",
+        "weather-studio/addons/weather_studio/core/city_weather.gd",
+        "weather-studio/addons/weather_studio/core/surface_weather_memory.gd",
+        "weather-studio/addons/weather_studio/core/weather_state.gd",
         "weather-studio/addons/weather_studio/effects/cinematic_snow.gd",
         "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader"
       ],
@@ -91,7 +94,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.30",
+      "version": "0.1.31",
       "files": [
         "tools/materials/bake_street_light_field.py",
         "tools/materials/fit_lighting.py",
@@ -106,7 +109,7 @@
       ],
       "dependencies": {
         "render.lab": "0.1.10",
-        "runtime.project": "0.1.27",
+        "runtime.project": "0.1.28",
         "world_definition.compiler": "0.2.16"
       },
       "task": "lighting_actual"
@@ -114,7 +117,7 @@
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
@@ -125,9 +128,9 @@
       ],
       "dependencies": {
         "render.lab": "0.1.10",
-        "render.lighting": "0.1.30",
+        "render.lighting": "0.1.31",
         "materials.studio": "0.1.10",
-        "runtime.project": "0.1.27"
+        "runtime.project": "0.1.28"
       }
     },
     {
@@ -222,7 +225,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -277,10 +280,10 @@
       ],
       "dependencies": {
         "world_definition.compiler": "0.2.16",
-        "quality.validators": "0.1.31",
-        "runtime.project": "0.1.27",
+        "quality.validators": "0.1.32",
+        "runtime.project": "0.1.28",
         "materials.studio": "0.1.10",
-        "render.lighting": "0.1.30",
+        "render.lighting": "0.1.31",
         "core.grac": "0.2.17"
       }
     },

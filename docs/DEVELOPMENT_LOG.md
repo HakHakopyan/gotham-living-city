@@ -387,3 +387,6 @@ Owner clarification: autonomous large increments, no routine confirmations, comp
 
 ### AD01 — private incremental delivery / 02.12.2026
 Remove seven hardcoded content paths from package builder and fixture; keep strict nested manifests, source checks and ratchet. Add deterministic bounded ZIP with exact member digests and atomic new-file publication; existing Godot capture job exports verified diagnostic city data with checkout and SHA. Ten local synthetic tests PASS; physical sync and complete CI pending. Storage 0.5/Render 0.6 independent pins recorded in CURRENT_STATE. No asset geometry, stage or prod change.
+
+### 02.12.2026 — integrate portable weather and effects state
+Adopt exact existing WeatherState and SurfaceWeatherMemory plus city_weather adapter in runtime.project; no new parallel weather simulation. Shared live and deterministic diagnostic paths, representative ground memory, bounded updates and weather snapshot per capture condition. Exact source/provenance and unit locks updated; local static check PASS (126 files), 19 Python factory/bundle tests PASS; inspected fresh 16/16 identical geometry evidence. New weather contract test wired into existing isolated suite; runtime CI and physical evaluation pending. No new geometry or release acceptance.

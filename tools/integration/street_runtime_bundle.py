@@ -108,6 +108,9 @@ REVIEW_FILES = (
     "shaders/stylized_noir.gdshader", "tools/visual/capture_first_street.gd",
     "weather-studio/addons/weather_studio/effects/cinematic_snow.gd",
     "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader",
+    "weather-studio/addons/weather_studio/core/weather_state.gd",
+    "weather-studio/addons/weather_studio/core/surface_weather_memory.gd",
+    "weather-studio/addons/weather_studio/core/city_weather.gd",
 )
 REVIEW_SCENE = 'run/main_scene="res://city/cinematic_street.tscn"'
 REVIEW_MANIFEST = "review-manifest.json"
