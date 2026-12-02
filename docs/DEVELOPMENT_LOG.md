@@ -379,3 +379,8 @@ Base 1e76b2936032bb6cbed6f16296dec8b4f5f7e481. Current candidate family entry 0.
 
 ### AD01 — repair v3.7 unit ownership / 02.12.2026
 Fixed 15 missing unit entries and exact portable snow source closure, declared already pinned NumPy. Local 123-file static scan and seven validator tests passed; all component pins verified. No geometry change. Migration-only module plan compares last valid inventory rather than exact malformed parent; other gates unchanged. CI pending.
+
+### 02.12.2026 — AGENTS editorial consolidation and Quick Check
+Owner requested concise English rules without loss of active constraints. Consolidated duplicate historical directives into six operating sections plus troubleshooting; preserved scope, owner/device gates, privacy, exact preflight, DI, locks, CI-01–14, machine-checked profile table, Go/GRAC and immutable evidence rules. Historical decisions remain in Git/ADR/journals; closed EC exceptions no longer presented as active. Quick/Delta/Deep/Full distinguish status from actual implementation checks. No code, CI configuration, profile/tool declaration or acceptance changes. Base 9f53f9d8888e923f7e9d763f0c072a1247967898.
+
+Owner clarification: autonomous large increments, no routine confirmations, complete routine actions before reporting; minimal outcome-oriented communication.
