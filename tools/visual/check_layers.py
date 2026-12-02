@@ -144,7 +144,9 @@ def glazing_comparison(godot,meta,output):
 def depth_comparison(godot,meta,manifest,output):
     """Fixed view 2 A/B. Independent of old mask and A/B/C gates."""
     ab=meta["depth_ab"]
-    assert ab["schema"]==2 and ab["view"]==2 and ab["method"]=="metric_aperture_ray_box_sky"
+    assert ab["schema"]==3 and ab["view"]==2 and ab["method"]=="metric_canonical_aperture_shared_radiance"
+    assert ab["source_glb_sha256"]==manifest["glb_sha256"], "Canonical glazing source hash"
+    assert ab["dark_transmission"]==0.25, "Shared radiance transmission"
     assert ab["groups"]==manifest["reference_render"]["backing_pane_counts"]
     assert set(ab["groups"])=={"WarmWindows","CoolWindows","UnlitWindows"}
     # Godot JSON stores integral numeric values as numbers.
@@ -154,23 +156,29 @@ def depth_comparison(godot,meta,manifest,output):
     assert all(type(v) in (float,int) and math.isfinite(v) and int(v)==v for v in (apertures,multi)), "Aperture count type"
     assert 0<apertures<=panes and 0<=multi<=apertures and multi<=panes-apertures, "Aperture count bounds"
     assert (multi==0)==(apertures==panes), "Aperture grouping inconsistent"
+    canonical,canonical_multi=ab["canonical_aperture_count"],ab["canonical_multi_aperture_count"]
+    assert all(type(v) in (float,int) and math.isfinite(v) and int(v)==v for v in (canonical,canonical_multi)), "Canonical aperture count type"
+    assert 0<canonical<=panes and 0<=canonical_multi<=canonical and canonical_multi<=panes-canonical, "Canonical aperture count bounds"
+    assert (canonical_multi==0)==(canonical==panes), "Canonical aperture grouping inconsistent"
     assert set(ab["cases"])=={"day","night"}
     def bounded(v): return type(v) in (float,int) and math.isfinite(v) and 0<=v<=.5
     def mae(a,b): return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
-    sheet=Image.new("RGB",(1440,1988),"#20242a")
+    sheet=Image.new("RGB",(2880,1988),"#20242a")
     draw=ImageDraw.Draw(sheet)
     cases={}
     for row,mode in enumerate(("day","night")):
         case=ab["cases"][mode]
         assert case["baseline_sha256"]==meta["frame_hashes"][mode+"_2.png"]
-        names=("depth_"+mode+"_candidate","depth_"+mode+"_recheck")
+        states=("candidate","canonical","shared","recheck") if mode=="night" else ("candidate","canonical","recheck")
+        names=tuple("depth_"+mode+"_"+state for state in states)
         samples=case["samples"]
         assert set(samples)==set(names)|{"restoration_drift"}
         assert bounded(samples["restoration_drift"])
         images={}
-        for name,active in zip(names,(True,False)):
+        for name,state in zip(names,states):
             entry=samples[name]; path=godot/(name+".png")
-            assert entry["active"] is active and bounded(entry["stability"])
+            assert entry["active"] is (state!="recheck") and bounded(entry["stability"])
+            assert entry["canonical"] is (state in ("canonical","shared")) and entry["shared_lighting"] is (state=="shared"), "Depth comparison state"
             assert sha(path)==entry["sha256"], "Depth frame hash mismatch"
             with Image.open(path) as im:
                 im.load()
@@ -179,17 +187,23 @@ def depth_comparison(godot,meta,manifest,output):
                 assert ImageStat.Stat(images[name].convert("L")).stddev[0]>3
         with Image.open(godot/(mode+"_2.png")) as im:
             baseline=im.convert("RGB")
-        drift=mae(baseline,images[names[1]])
+        drift=mae(baseline,images[names[-1]])
         difference=mae(baseline,images[names[0]])
+        geometry_delta=mae(images[names[0]],images[names[1]])
+        shared_delta=mae(images[names[1]],images[names[2]]) if mode=="night" else None
+        if mode=="night":
+            assert shared_delta>0, "Shared radiance candidate identical frame"
         assert drift<=1.0, "Depth full-resolution restoration drift"
         assert difference>0, "Depth candidate identical frame"
         y=row*994
         draw.text((10,y+10),mode+" / baseline",fill="white")
-        draw.text((730,y+10),mode+" / shared aperture depth and sky",fill="white")
-        sheet.paste(baseline,(0,y+34));sheet.paste(images[names[0]],(720,y+34))
-        cases[mode]={"baseline_sha256":case["baseline_sha256"],"samples":samples,"rgb_mae":difference,"restored_full_rgb_mae":drift}
+        sheet.paste(baseline,(0,y+34))
+        for col,state in enumerate(states[:-1],1):
+            draw.text((col*720+10,y+10),mode+" / "+state,fill="white")
+            sheet.paste(images["depth_"+mode+"_"+state],(col*720,y+34))
+        cases[mode]={"baseline_sha256":case["baseline_sha256"],"samples":samples,"rgb_mae":difference,"canonical_vs_compressed_rgb_mae":geometry_delta,"shared_vs_canonical_rgb_mae":shared_delta,"restored_full_rgb_mae":drift}
     target=output/"depth-ab.png";sheet.save(target)
-    return {"schema":2,"groups":ab["groups"],"aperture_count":apertures,"multi_aperture_count":multi,"cases":cases,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
+    return {"schema":3,"groups":ab["groups"],"aperture_count":apertures,"multi_aperture_count":multi,"canonical_aperture_count":canonical,"canonical_multi_aperture_count":canonical_multi,"source_glb_sha256":ab["source_glb_sha256"],"dark_transmission":ab["dark_transmission"],"cases":cases,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
 
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())

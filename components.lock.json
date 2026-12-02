@@ -40,11 +40,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.37",
+      "version": "0.1.38",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "79da80899bbf9da5c2227ffb09cffe5b6d7f694b"
+        "base_commit": "f855fa970171087af8369ba76b2fe356e41d0df6"
       },
       "dependencies": {
         "architecture": "0.1.12",
@@ -58,27 +58,27 @@
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "d966e82cf4b23e06a760e95489373d7aa61ffc38",
-        "tools/visual/capture_hero.gd": "f34da58625c49bca3d0457de3543e3594edf39e0",
+        "tools/visual/capture_hero.gd": "ae6ca756c6cac1812368b0eb75242c5c8d9f2ce3",
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
         "tools/blender/reference_studio.py": "cab918d9c76d86e153836932856c35b35a0d1d89",
         "tools/blender/test_reference_studio.py": "bccc3f261f8685423138ef0f4a206e2a0717e07d",
-        "tools/visual/glazing_depth.gd": "64ce73c47e3d056496bd147413f2d19270be0e35",
-        "tools/visual/glazing_depth.gdshader": "6b7c88639040ada16465caa397b4dcdbc6aa263b"
+        "tools/visual/glazing_depth.gd": "7abf35e5b57188b644d713d1db0a9f6a577f0d3e",
+        "tools/visual/glazing_depth.gdshader": "54d3b81161c17b0a5d0cd1156142b082504d8090"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.34",
+      "version": "0.1.35",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "79da80899bbf9da5c2227ffb09cffe5b6d7f694b"
+        "base_commit": "f855fa970171087af8369ba76b2fe356e41d0df6"
       },
       "dependencies": {
         "materials": "0.1.3",
-        "render": "0.1.37",
+        "render": "0.1.38",
         "runtime": "0.1.16"
       },
       "files": {
@@ -87,29 +87,29 @@
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
         "tools/visual/check_frames.py": "0a17ccb04337dd009ab6e9aad3f9ef594e07960a",
-        "tools/visual/check_layers.py": "cac9b46674a5cafb910476c08bbebb640ff29e1e",
-        "tools/visual/test_check_layers.py": "e8dcc6d3cd4ba2ef6baa96de5dc94f81ec6c49da"
+        "tools/visual/check_layers.py": "51845c905ec9ef5287c4698ea8e7a825bd31dea4",
+        "tools/visual/test_check_layers.py": "338e40ec5269602086b2b0878567746d26865408"
       }
     },
     {
       "id": "core",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "79da80899bbf9da5c2227ffb09cffe5b6d7f694b"
+        "base_commit": "f855fa970171087af8369ba76b2fe356e41d0df6"
       },
       "dependencies": {
         "architecture": "0.1.12",
         "materials": "0.1.3",
-        "render": "0.1.37",
-        "quality": "0.1.34",
+        "render": "0.1.38",
+        "quality": "0.1.35",
         "runtime": "0.1.16"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
-        "sdk/cmd/gotham/pipeline_adapters.go": "4c6b363b2a32de224fd0235a90b75e71572fc4e5",
+        "sdk/cmd/gotham/pipeline_adapters.go": "4f26e4c9641dc2924331189926def3aaf594977b",
         "sdk/cmd/gotham/pipeline_cli.go": "c4cc0b6d13c53e1d82d69e5624972a37059bc84b",
         "sdk/cmd/gotham/pipeline_core.go": "a780d3f9e03c571bd3f1d7bf5a7b7d6dd6ffad1b",
         "sdk/cmd/gotham/pipeline_core_test.go": "ba57ac68f6a741eb36f7db2c53df437f63fccc9b",

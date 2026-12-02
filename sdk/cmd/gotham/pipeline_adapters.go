@@ -20,7 +20,7 @@ func heroFrames(dir string)[]string{return paths(dir,"day.png","day_2.png","day_
 func streetShots(dir string)[]string{return paths(dir,"street_day.png","street_night.png")}
 func layerFrames(dir string)[]string{return combine(heroFrames(dir),paths(dir,"a_geometry.png","a_geometry_2.png","a_geometry_3.png","b_materials.png","b_materials_2.png","b_materials_3.png"))}
 func practicalFrames(dir string)[]string{return paths(dir,"practical_before.png","practical_recheck.png")}
-func glazingFrames(dir string)[]string{return paths(dir,"glazing_mask.png","glazing_candidate.png","glazing_recheck.png","depth_day_candidate.png","depth_day_recheck.png","depth_night_candidate.png","depth_night_recheck.png")}
+func glazingFrames(dir string)[]string{return paths(dir,"glazing_mask.png","glazing_candidate.png","glazing_recheck.png","depth_day_candidate.png","depth_day_canonical.png","depth_day_recheck.png","depth_night_candidate.png","depth_night_canonical.png","depth_night_shared.png","depth_night_recheck.png")}
 func labFrames(dir string)[]string{return paths(dir,"neutral.png","warm.png","night.png","metadata.json")}
 func sourceMaps()[]string{
  out:=paths("assets/pbr_downloaded","provenance.json")

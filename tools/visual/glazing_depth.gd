@@ -83,7 +83,96 @@ static func self_check() -> bool:
 	# L-shaped opening must not invent a rectangular room through opaque wall.
 	return _partition(panes).size() == 5
 
-static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
+# Coefficients conserve aperture-integrated source radiance before shading.
+# Dark transmission is an experiment, not a measured physical glass property.
+static func _room_weights(panes: Array[Dictionary], members: Array, dark_transmission: float) -> Vector2:
+	var lit := Vector2.ZERO
+	var dark: float = 0.0
+	for i: int in members:
+		var pane: Dictionary = panes[i]
+		var lo: Vector2 = pane["lo"]
+		var hi: Vector2 = pane["hi"]
+		var area: float = (hi.x - lo.x) * (hi.y - lo.y)
+		match pane["label"]:
+			"WarmWindows":
+				lit.x += area
+			"CoolWindows":
+				lit.y += area
+			_:
+				dark += area
+	var denominator: float = lit.x + lit.y + dark * dark_transmission
+	return lit / denominator if denominator > 0.0 else Vector2.ZERO
+
+# Lab-only: source positions/normals avoid import quantization breaking exact adjacency.
+# Map whole quads, then corners; never increase APERTURE_EPS or bridge a wall.
+# Reject ambiguous or stale source instead of guessing. Input is same hashed GLB.
+static func canonical_source(path: String, expected_sha: String) -> Dictionary:
+	if expected_sha.length() != 64 or FileAccess.get_sha256(path) != expected_sha:
+		return {}
+	var state := GLTFState.new()
+	var doc := GLTFDocument.new()
+	if doc.append_from_file(path, state) != OK:
+		return {}
+	var result: Dictionary = {}
+	for node: GLTFNode in state.get_nodes():
+		if node.original_name not in GROUPS:
+			continue
+		if node.mesh < 0 or result.has(node.original_name) or not node.xform.is_equal_approx(Transform3D.IDENTITY):
+			return {}
+		var mesh: ImporterMesh = state.get_meshes()[node.mesh].mesh
+		if mesh.get_surface_count() != 1:
+			return {}
+		result[node.original_name] = mesh.get_surface_arrays(0)
+	return result if result.size() == GROUPS.size() else {}
+
+static func _canonical_panes(actual: Array, source: Array) -> Dictionary:
+	var ap: PackedVector3Array = actual[Mesh.ARRAY_VERTEX]
+	var an: PackedVector3Array = actual[Mesh.ARRAY_NORMAL]
+	var sp: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
+	var sn: PackedVector3Array = source[Mesh.ARRAY_NORMAL]
+	if ap.size() != sp.size() or an.size() != sn.size() or ap.size() != an.size() or ap.size() % 4 != 0:
+		return {}
+	# 1 mm is a mapping guard, not an adjacency tolerance. Exact source data
+	# determines whether a room is connected; close but separate panes stay separate.
+	const MATCH_M := 0.001
+	var positions := PackedVector3Array()
+	var normals := PackedVector3Array()
+	positions.resize(ap.size())
+	normals.resize(ap.size())
+	var used: Dictionary = {}
+	for i: int in range(0, ap.size(), 4):
+		var match_offset: int = -1
+		var match_corners: Array[int] = []
+		for k: int in range(0, sp.size(), 4):
+			if used.has(k) or an[i].distance_to(sn[k]) > MATCH_M:
+				continue
+			var corners: Array[int] = []
+			for j: int in range(i, i + 4):
+				var found: int = -1
+				for t: int in range(k, k + 4):
+					if ap[j].distance_to(sp[t]) <= MATCH_M and an[j].distance_to(sn[t]) <= MATCH_M:
+						if found != -1:
+							return {}
+						found = t
+				if found == -1 or found in corners:
+					break
+				corners.append(found)
+			if corners.size() == 4:
+				if match_offset != -1:
+					return {}
+				match_offset = k
+				match_corners = corners
+		if match_offset == -1:
+			return {}
+		used[match_offset] = true
+		for j: int in range(4):
+			positions[i+j] = sp[match_corners[j]]
+			normals[i+j] = sn[match_corners[j]]
+	return {"positions":positions,"normals":normals} if used.size()*4 == sp.size() else {}
+
+static func prepare(building: Node3D, glazing: Dictionary, dark_transmission: float = 0.25, source_geometry: Dictionary = {}) -> Dictionary:
+	if not is_finite(dark_transmission) or dark_transmission < 0.0 or dark_transmission > 1.0:
+		return {}
 	var result: Dictionary = {}
 	var panes: Array[Dictionary] = []
 	var batches: Dictionary = {}
@@ -108,8 +197,18 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		if positions.is_empty() or positions.size() % 4 != 0 or normals.size() != positions.size() or indices.size() != positions.size() / 4 * 6:
 			return {}
+		if not source_geometry.is_empty():
+			if not source_geometry.has(label):
+				return {}
+			var canonical := _canonical_panes(arrays, source_geometry[label])
+			if canonical.is_empty():
+				return {}
+			positions = canonical["positions"]
+			normals = canonical["normals"]
 		var uv := PackedVector2Array()
 		var attributes := PackedColorArray()
+		var room_light := PackedVector2Array()
+		room_light.resize(positions.size())
 		uv.resize(positions.size())
 		attributes.resize(positions.size())
 		for i: int in range(0, positions.size(), 4):
@@ -147,7 +246,7 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 			if seen.size() != 4:
 				return {}
 			panes.append({"label":label,"offset":i,"normal":n,"right":right,"plane":center.dot(n),"lo":lo,"hi":hi})
-		batches[label] = {"node":node,"original":original,"arrays":arrays,"uv":uv,"attributes":attributes,"rooms":0,"multi_rooms":0}
+		batches[label] = {"node":node,"original":original,"arrays":arrays,"canonical_positions":positions,"uv":uv,"attributes":attributes,"room_light":room_light,"rooms":0,"multi_rooms":0}
 	var rooms: Array = _partition(panes)
 	var assigned: Dictionary = {}
 	for room: Dictionary in rooms:
@@ -165,6 +264,7 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 		var midpoint: Vector2 = (lo + hi) * 0.5
 		var center: Vector3 = n * float(first["plane"]) + right * midpoint.x + Vector3.UP * midpoint.y
 		var seed: float = float(absi(hash(Vector3i(roundi(center.x*100.0), roundi(center.y*100.0), roundi(center.z*100.0)))) % 997) / 996.0
+		var weights: Vector2 = _room_weights(panes, members, dark_transmission)
 		for pane_index: int in members:
 			if assigned.has(pane_index):
 				return {}
@@ -172,9 +272,11 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 			var pane: Dictionary = panes[pane_index]
 			var batch: Dictionary = batches[pane["label"]]
 			var arrays: Array = batch["arrays"]
-			var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var positions: PackedVector3Array = batch["canonical_positions"]
 			var uv: PackedVector2Array = batch["uv"]
 			var attributes: PackedColorArray = batch["attributes"]
+			var room_light: PackedVector2Array = batch["room_light"]
+			var transmission: float = dark_transmission if pane["label"] == "UnlitWindows" else 1.0
 			var offset: int = pane["offset"]
 			for j: int in range(offset, offset + 4):
 				var p := Vector2(positions[j].dot(right), positions[j].y)
@@ -183,8 +285,10 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 					return {}
 				uv[j] = local.clamp(Vector2.ZERO, Vector2.ONE)
 				attributes[j] = Color(dimensions.x / 5.0, dimensions.y / 5.0, seed, 1.0)
+				room_light[j] = weights * transmission
 			batch["uv"] = uv
 			batch["attributes"] = attributes
+			batch["room_light"] = room_light
 	if assigned.size() != panes.size():
 		return {}
 	for label: String in GROUPS:
@@ -194,6 +298,8 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 		var arrays: Array = batch["arrays"]
 		var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		# UV1 is unused by this lab shader; the original mesh is restored unchanged.
+		arrays[Mesh.ARRAY_TEX_UV] = batch["room_light"]
 		arrays[Mesh.ARRAY_TEX_UV2] = batch["uv"]
 		arrays[Mesh.ARRAY_COLOR] = batch["attributes"]
 		var candidate := ArrayMesh.new()
@@ -208,7 +314,9 @@ static func prepare(building: Node3D, glazing: Dictionary) -> Dictionary:
 		result[label] = {"node":node,"original":original,"override":node.material_override,"mesh":candidate,"material":mat,"count":int(positions.size()/4),"baseline":baseline,"rooms":batch["rooms"],"multi_rooms":batch["multi_rooms"]}
 	return result
 
-static func set_active(prepared: Dictionary, active: bool, day: bool) -> void:
+static func set_active(prepared: Dictionary, active: bool, day: bool, shared_lighting: bool = false) -> void:
+	var warm: StandardMaterial3D = prepared["WarmWindows"]["baseline"]
+	var cool: StandardMaterial3D = prepared["CoolWindows"]["baseline"]
 	for label: String in GROUPS:
 		var entry: Dictionary = prepared[label]
 		var node: MeshInstance3D = entry["node"]
@@ -216,5 +324,10 @@ static func set_active(prepared: Dictionary, active: bool, day: bool) -> void:
 		var baseline: StandardMaterial3D = entry["baseline"]
 		mat.set_shader_parameter("energy", baseline.emission_energy_multiplier if baseline.emission_enabled and not day else 0.0)
 		mat.set_shader_parameter("daylight", 1.0 if day else 0.0)
+		mat.set_shader_parameter("shared_lighting", shared_lighting)
+		mat.set_shader_parameter("warm_room_color", warm.emission)
+		mat.set_shader_parameter("cool_room_color", cool.emission)
+		mat.set_shader_parameter("warm_room_energy", warm.emission_energy_multiplier if warm.emission_enabled and not day else 0.0)
+		mat.set_shader_parameter("cool_room_energy", cool.emission_energy_multiplier if cool.emission_enabled and not day else 0.0)
 		node.mesh = entry["mesh"] if active else entry["original"]
 		node.material_override = mat if active else entry["override"]

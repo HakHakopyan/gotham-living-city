@@ -4,6 +4,11 @@ uniform vec4 pane_color : source_color = vec4(0.06,0.07,0.08,1.0);
 uniform vec4 lamp_color : source_color = vec4(1.,.65,.32,1.);
 uniform float energy = 0.0;
 uniform float daylight = 0.0;
+uniform bool shared_lighting = false;
+uniform vec4 warm_room_color : source_color = vec4(1.,.65,.32,1.);
+uniform vec4 cool_room_color : source_color = vec4(.32,.65,1.,1.);
+uniform float warm_room_energy = 0.0;
+uniform float cool_room_energy = 0.0;
 varying vec3 up_view;
 varying vec3 right_view;
 varying vec3 n_view;
@@ -39,5 +44,9 @@ void fragment(){
  vec3 reflection=mix(ground_col,sky_col,sky);
  vec3 indirect=vec3(.055,.053,.048)*daylight*lit;
  ALBEDO=pane_color.rgb*(.25+.50*lit); ROUGHNESS=.25; METALLIC=0.; SPECULAR=.5;
- EMISSION=(lamp_color.rgb*energy*lit+indirect)*(1.-fresnel)+reflection*fresnel;
+ vec3 room_radiance=lamp_color.rgb*energy;
+ if (shared_lighting){
+  room_radiance=warm_room_color.rgb*warm_room_energy*UV.x+cool_room_color.rgb*cool_room_energy*UV.y;
+ }
+ EMISSION=(room_radiance*lit+indirect)*(1.-fresnel)+reflection*fresnel;
 }

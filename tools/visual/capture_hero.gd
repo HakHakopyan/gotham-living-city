@@ -82,6 +82,15 @@ func _capture() -> void:
 	if depth.size() != 3:
 		_fail("Unsupported glazing quad layout")
 		return
+	var source_geometry: Dictionary = GlazingDepth.canonical_source("res://assets/generated/old_01.glb",str(manifest["glb_sha256"]))
+	if source_geometry.size() != GlazingDepth.GROUPS.size():
+		_fail("Missing exact canonical glazing source")
+		return
+	const DARK_TRANSMISSION := 0.25
+	var canonical: Dictionary = GlazingDepth.prepare(building,glazing,DARK_TRANSMISSION,source_geometry)
+	if canonical.size() != GlazingDepth.GROUPS.size():
+		_fail("Canonical glazing source mapping rejected")
+		return
 	var pane_counts: Dictionary = {}
 	for label: String in GlazingDepth.GROUPS:
 		pane_counts[label] = depth[label]["count"]
@@ -90,7 +99,15 @@ func _capture() -> void:
 	for label: String in GlazingDepth.GROUPS:
 		aperture_count += int(depth[label]["rooms"])
 		multi_aperture_count += int(depth[label]["multi_rooms"])
-	var depth_ab: Dictionary = {"schema":2,"view":2,"groups":pane_counts,"method":"metric_aperture_ray_box_sky","aperture_count":aperture_count,"multi_aperture_count":multi_aperture_count,"cases":{}}
+	var canonical_count: int = 0
+	var canonical_multi: int = 0
+	for label: String in GlazingDepth.GROUPS:
+		if canonical[label]["count"] != pane_counts[label]:
+			_fail("Canonical glazing pane count mismatch")
+			return
+		canonical_count += int(canonical[label]["rooms"])
+		canonical_multi += int(canonical[label]["multi_rooms"])
+	var depth_ab: Dictionary = {"schema":3,"view":2,"groups":pane_counts,"method":"metric_canonical_aperture_shared_radiance","aperture_count":aperture_count,"multi_aperture_count":multi_aperture_count,"canonical_aperture_count":canonical_count,"canonical_multi_aperture_count":canonical_multi,"source_glb_sha256":manifest["glb_sha256"],"dark_transmission":DARK_TRANSMISSION,"cases":{}}
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -348,9 +365,16 @@ func _capture() -> void:
 			# Additional independent day/night experiment. Preserve earlier diagnostics.
 			if (mode == "night" or mode == "day") and i == 1:
 				var depth_samples: Dictionary = {}
-				for active: bool in [true,false]:
-					GlazingDepth.set_active(depth, active, day)
-					var sample_name: String = "depth_"+mode+("_candidate" if active else "_recheck")
+				var depth_states: Array[String] = ["candidate","canonical"]
+				if not day:
+					depth_states.append("shared")
+				depth_states.append("recheck")
+				for state: String in depth_states:
+					var active: bool = state != "recheck"
+					var use_canonical: bool = state == "canonical" or state == "shared"
+					var shared: bool = state == "shared"
+					GlazingDepth.set_active(canonical if use_canonical else depth, active, day, shared)
+					var sample_name: String = "depth_"+mode+"_"+state
 					for frame: int in range(WARMUP_FRAMES):
 						await process_frame
 						await RenderingServer.frame_post_draw
@@ -370,7 +394,7 @@ func _capture() -> void:
 					if last.save_png(path) != OK:
 						_fail("Cannot save depth comparison")
 						return
-					depth_samples[sample_name] = {"sha256":FileAccess.get_sha256(path),"active":active,"stability":drift}
+					depth_samples[sample_name] = {"sha256":FileAccess.get_sha256(path),"active":active,"canonical":use_canonical,"shared_lighting":shared,"stability":drift}
 					if not active:
 						var restored: float = _frame_difference(second,last)
 						if restored > STABILITY_LIMIT:
