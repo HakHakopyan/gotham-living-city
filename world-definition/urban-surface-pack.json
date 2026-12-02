@@ -151,7 +151,7 @@
   "tiles": {
     "masonry": {
       "type": "brick",
-      "color": "#795343",
+      "color": "#80574D",
       "size_m": [
         2.4,
         1.44
@@ -159,7 +159,7 @@
     },
     "stone": {
       "type": "stone",
-      "color": "#8A8170",
+      "color": "#928676",
       "size_m": [
         3.6,
         2.4
@@ -167,7 +167,7 @@
     },
     "road": {
       "type": "asphalt",
-      "color": "#535B60",
+      "color": "#485258",
       "size_m": [
         4.8,
         4.8
@@ -175,7 +175,7 @@
     },
     "pavement": {
       "type": "paving",
-      "color": "#77736B",
+      "color": "#6F6D68",
       "size_m": [
         2.4,
         2.4
@@ -183,7 +183,7 @@
     },
     "masonry_dark": {
       "type": "brick",
-      "color": "#5C4D45",
+      "color": "#554841",
       "size_m": [
         2.4,
         1.44
@@ -191,7 +191,7 @@
     },
     "masonry_ochre": {
       "type": "brick",
-      "color": "#8B6C50",
+      "color": "#8C7057",
       "size_m": [
         2.4,
         1.44

@@ -38475,26 +38475,45 @@
     {
       "id": "day",
       "hour": 12,
-      "wetness": 0
+      "wetness": 0,
+      "cloud_cover": 0.18,
+      "fog_strength": 0.0,
+      "temperature_c": 12.0,
+      "wind_mps": [0.8, 0.0, 0.3]
     },
     {
       "id": "dusk",
       "hour": 18.5,
-      "wetness": 0.1
+      "wetness": 0.16,
+      "cloud_cover": 0.42,
+      "fog_strength": 0.12,
+      "temperature_c": 9.0,
+      "wind_mps": [1.1, 0.0, 0.4]
     },
     {
       "id": "wet_night",
       "hour": 0,
       "wetness": 1,
       "precipitation": "rain",
-      "weather_intensity": 0.65
+      "weather_intensity": 0.78,
+      "rain_rate_mm_s": 0.0035,
+      "cloud_cover": 0.88,
+      "fog_strength": 0.42,
+      "temperature_c": 7.0,
+      "wind_mps": [2.4, 0.0, 0.7]
     },
     {
       "id": "snow_night",
       "hour": 0,
       "wetness": 0.1,
       "precipitation": "snow",
-      "weather_intensity": 0.75
+      "weather_intensity": 0.75,
+      "snow_rate_mm_s": 0.0015,
+      "snow_cover": 0.57,
+      "cloud_cover": 0.73,
+      "fog_strength": 0.46,
+      "temperature_c": -5.0,
+      "wind_mps": [1.6, 0.0, 0.45]
     }
   ],
   "alleyways": [
@@ -38527,7 +38546,7 @@
         3.02,
         -9.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.84,
       "range": 8.0
     },
     {
@@ -38536,7 +38555,7 @@
         3.02,
         -9.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.56,
       "range": 8.0
     },
     {
@@ -38545,7 +38564,7 @@
         3.02,
         -9.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.43,
       "range": 8.0
     },
     {
@@ -38554,7 +38573,7 @@
         3.02,
         -10.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.91,
       "range": 8.0
     },
     {
@@ -38563,7 +38582,7 @@
         3.02,
         -10.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.54,
       "range": 8.0
     },
     {
@@ -38572,7 +38591,7 @@
         3.02,
         9.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.64,
       "range": 8.0
     },
     {
@@ -38581,7 +38600,7 @@
         3.02,
         9.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.83,
       "range": 8.0
     },
     {
@@ -38590,7 +38609,7 @@
         3.02,
         11.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.48,
       "range": 8.0
     },
     {
@@ -38599,7 +38618,7 @@
         3.02,
         10.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.87,
       "range": 8.0
     },
     {
@@ -38608,13 +38627,13 @@
         3.02,
         10.95
       ],
-      "energy_scale": 0.72,
+      "energy_scale": 0.55,
       "range": 8.0
     }
   ],
   "surface_pack": {
     "recipe": "world-definition/urban-surface-pack.json",
-    "recipe_sha256": "09b75dc543b60bd53722a1c519cd3c6b814474fc98941626f7d49214d1a250c8",
+    "recipe_sha256": "0f8bf3b8aded0ea13cc26bae09c3b46a72a3da759d663395e5c0efa644c50e8a",
     "producer": "tools/materials/bake_urban_surfaces.py",
     "producer_sha256": "eb628c75278f49a04e2aba304d9bf2231d2b0f3fdc7ead7447a66982fcd01d7b"
   },

@@ -77,7 +77,7 @@
       "tools/integration/street_runtime_bundle.py": "90d8d41948cabec424d62048809594082a62978e6753c9cc9de210a45285c23c",
       "tools/integration/validate_art_direction.py": "eecc0125781cf5815de20623b421232620103cb9a2af3f83ca679f566abf4c9e",
       "tools/integration/world_preflight.py": "5d087de9989603aea2a49a383bf3e8a25ca201bd7cfaf20a20fa627796c39ca8",
-      "tools/materials/bake_street_light_field.py": "5d4c7ad5277695f1bf8b660c29083bc819ccac37d0186c81701d3fe441844243",
+      "tools/materials/bake_street_light_field.py": "513167580dd716441a5d6f6ae2dd710cb7693ad5f9792d433f0a6c9585702c27",
       "tools/materials/bake_urban_surfaces.py": "eb628c75278f49a04e2aba304d9bf2231d2b0f3fdc7ead7447a66982fcd01d7b",
       "tools/visual/capture_first_street.gd": "253cb41b9907d7b64e27dddd45ca540b4a211d8033514a3dd3d0fb08604f8c12",
       "weather-studio/addons/weather_studio/core/city_weather.gd": "d9029f6c49567c2f16f7563b10b15fbd2b7288ac2c76af5363dde428e7f6505b",
@@ -112,7 +112,7 @@
       "world-definition/factory-window_sash-seated-r6.appearance.json": "cb5151903a0d275a26c0b0d14ce5c71e88fce6dd7d6a215b016fe42584cfa115",
       "world-definition/factory-window_sash-seated.appearance.json": "e85120d62052d054063bdbf3022d4a6f6f8e3046e848b4158c7d85b67b3eabae",
       "world-definition/factory-window_sash.appearance.json": "8d2ff88c6d47461aff471cc09b40e759782155a9bf3c32c0ce010ee490ff279b",
-      "world-definition/first-street.json": "e420b798735e8e8a69b4a6a972a3d3d746f2f7c7abdf6efcbb71f62271e8cd12",
+      "world-definition/first-street.json": "c1c92b8a7b7c2fd538bd12d8a44f503f314211e546968033da5ff91f3e54639e",
       "world-definition/lamp-family.assets.json": "cf7e1d55857130150fcb00b749bc20d29daa8d044a38eb1467c54541c5f5897c",
       "world-definition/lamp-single.appearance.json": "2fe5a20e3eef6624f6954b3913756f40c7dbba442bed69ba38adb22ca2fc65fc",
       "world-definition/lamp-twin.appearance.json": "a01529d13b345b653561ac9e212f5efe1f8232b1c0bff8b54ea10a56a1712cab",
@@ -150,7 +150,7 @@
       "world-definition/urban-pedestrian_umbrella.appearance.json": "74933ac1ea81c24254031d44324f39357101776ec750dbe39094d1c39ddcd521",
       "world-definition/urban-sedan_teal.appearance.json": "71a025c7ea2854757309715520a2f5706710b818b1d9bb7ee075752398354754",
       "world-definition/urban-sedan_wine.appearance.json": "053c2897f2d5261fbf29104a79aa1bd03642939a236d387d5628bd0bfaf81e39",
-      "world-definition/urban-surface-pack.json": "09b75dc543b60bd53722a1c519cd3c6b814474fc98941626f7d49214d1a250c8",
+      "world-definition/urban-surface-pack.json": "0f8bf3b8aded0ea13cc26bae09c3b46a72a3da759d663395e5c0efa644c50e8a",
       "world-definition/urban-union.appearance.json": "c34d79af6b2f13f241533a5a4d3afc828e675c5ce62e466c69cdae021d16644c"
     },
     "mesh_sha256": "c45537c73653154af118321da5dabb2c75ea138f90764482bbb31cee8ca5140d",
@@ -161,6 +161,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Inspected fresh clay and slot sheets: five masses per side, stepped tower crowns, service gaps and facade slot colors unchanged; all 16 geometry evidence digests match prior candidate. Weather-only integration; no visual lighting, device or release approval."
+    "observations": "Inspected fresh clay and slot sheets: both street rows, setbacks, alley gaps, towers and facade slot rhythm unchanged; 16/16 evidence hashes match the prior geometry preview. READY for geometry-only working candidate; baked lighting/material changes remain REWORK pending actual Mobile frames."
   }
 }

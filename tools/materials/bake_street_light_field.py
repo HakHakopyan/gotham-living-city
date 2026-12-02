@@ -78,19 +78,28 @@ def bake(layout, output):
             if lo[2]*side<=0: continue
             pane=role=="display_glazing"
             card=band(x,lo[0]-.12,hi[0]+.12,.28)*band(y,lo[1]-.08,hi[1]+.08,.22)
-            # Break up broad panes with a dark frame; don't depict interiors as mirrors.
+            # A softly graded aperture with mullions is an emissive approximation,
+            # not a literal reflected shop window. Keep signs subordinate to fixtures.
             if pane:
-                middle=(lo[0]+hi[0])*.5
-                card*=1-.30*np.exp(-.5*((x-middle)/.09)**2)
-            a+=card[:,:,None]*np.array([.59,.36,.19] if pane else [.20,.12,.065])
+                u=np.clip((x-lo[0])/max(hi[0]-lo[0],.01),0,1)
+                v=np.clip((y-lo[1])/max(hi[1]-lo[1],.01),0,1)
+                mullions=1-.48*np.exp(-.5*((u-.5)/.045)**2)
+                interior=(.48+.52*np.sin(np.pi*u))*(.60+.40*v)
+                card*=mullions*interior
+            a+=card[:,:,None]*np.array([.48,.29,.15] if pane else [.16,.095,.052])
         name='light_north' if side<0 else 'light_south'; path=output/(name+'.png'); Image.fromarray(np.uint8(np.clip(a,0,1)*255)).filter(ImageFilter.GaussianBlur(radius=2.2)).save(path); files[name]={'file':path.name,'sha256':digest(path)}
     rng=np.random.default_rng(20261201); n,m=1024,128
     # Long shallow films on the carriageway, small broken edges, no huge random islands.
     broad=np.asarray(Image.fromarray(np.uint8(rng.random((24,80))*255)).resize((n,m),Image.Resampling.BICUBIC)).astype(float)/255
     small=np.asarray(Image.fromarray(np.uint8(rng.random((64,512))*255)).resize((n,m),Image.Resampling.BILINEAR)).astype(float)/255
     lateral=np.abs(np.linspace(-z_plane-3,z_plane+3,m))[:,None]
-    edge=np.exp(-.5*((lateral-float(d['road_width_m'])/2)/.65)**2)
-    puddle=np.clip(.12+.62*broad+.23*small+.19*edge,.03,1.0)
+    half_road=float(d['road_width_m'])/2
+    edge=np.exp(-.5*((lateral-half_road)/.65)**2)
+    # Traffic tracks interrupt the retained water/snow film; gutters retain more.
+    # One shared coverage mask, not a physical drainage or snow simulation.
+    tracks=(np.exp(-.5*((lateral-half_road*.27)/.32)**2)
+            +np.exp(-.5*((lateral-half_road*.73)/.32)**2))
+    puddle=np.clip(.14+.53*broad+.22*small+.25*edge-.14*tracks,.03,1.0)
     # Packed road-space mask: red wet coverage, green faded lane paint, blue gutter grime.
     xx=np.linspace(-half,half,n)[None,:]; zz=np.linspace(-z_plane-3,z_plane+3,m)[:,None]
     # Dashed centre marking is baked in world metres, not repeated in tile UVs.

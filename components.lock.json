@@ -29,20 +29,20 @@
     },
     {
       "id": "render",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "da20bc55964e1116faef741988475615cb69b623"
+        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "runtime": "0.1.34",
-        "world_definition": "0.2.20"
+        "runtime": "0.1.35",
+        "world_definition": "0.2.21"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
-        "tools/materials/bake_street_light_field.py": "46735ba8a17f568e4a2dc36572bdb6bc73815a3e",
+        "tools/materials/bake_street_light_field.py": "502cbbf6180570b0d6905bea3e68e01f12dd3de3",
         "tools/materials/fit_lighting.py": "842ac5eb0746b5e61f80a2677831f56678db5bdd",
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_policy.json": "905f6e541cce6a357e60b3a39e50ba0fe146f382",
@@ -57,16 +57,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.37",
+      "version": "0.1.38",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "da20bc55964e1116faef741988475615cb69b623"
+        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "render": "0.1.36",
-        "runtime": "0.1.34"
+        "render": "0.1.37",
+        "runtime": "0.1.35"
       },
       "files": {
         "tests/avenue_route_test.gd": "8f1c66792f8508ce4cfc48cfa3b64f1532d1fd63",
@@ -79,18 +79,18 @@
     },
     {
       "id": "core",
-      "version": "0.2.24",
+      "version": "0.2.25",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "da20bc55964e1116faef741988475615cb69b623"
+        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "render": "0.1.36",
-        "quality": "0.1.37",
-        "runtime": "0.1.34",
-        "world_definition": "0.2.20"
+        "render": "0.1.37",
+        "quality": "0.1.38",
+        "runtime": "0.1.35",
+        "world_definition": "0.2.21"
       },
       "files": {
         "sdk/cmd/gotham/ci_profiles.go": "63feb3d501e17225e7abc47e05989198a9e06f4e",
@@ -161,15 +161,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.34",
+      "version": "0.1.35",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "da20bc55964e1116faef741988475615cb69b623"
+        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "world_definition": "0.2.20"
+        "world_definition": "0.2.21"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -211,11 +211,11 @@
     },
     {
       "id": "world_definition",
-      "version": "0.2.20",
+      "version": "0.2.21",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "9c3c916f9e1a93d504bc288b2b46ee5e7cde41f2"
+        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
       },
       "dependencies": {},
       "files": {
@@ -258,7 +258,7 @@
         "world-definition/factory-window_sash-seated-r6.appearance.json": "a0ff91954e4a4fb90f59f966cf5b118941d4c49c",
         "world-definition/factory-window_sash-seated.appearance.json": "049c3e1e0a80b06bf4a19123f2f6c832c3b876ee",
         "world-definition/factory-window_sash.appearance.json": "c70d4330c8fec1e067d20754f3bfbaed6e9f9c05",
-        "world-definition/first-street.json": "84f64976cbced6b2201ef851f4dd949661272fc0",
+        "world-definition/first-street.json": "5e3df2e835213af4a19f5ea45a5ccb591e5a3b36",
         "world-definition/lamp-family.assets.json": "375200ba0172aa81664cccf46ea8bef7722071dc",
         "world-definition/lamp-single.appearance.json": "a4e872ced76afee32e1f6aca814f3b9ba3650d55",
         "world-definition/lamp-twin.appearance.json": "5f7ae0f68fad71fcc1db82f06c5b6f2d3bf761ca",
@@ -297,7 +297,7 @@
         "world-definition/urban-pedestrian_umbrella.appearance.json": "4bc98e9bb77830e6e2b1d0254dc0fe97f919001b",
         "world-definition/urban-sedan_teal.appearance.json": "351df310dac52850e1f356b0d853cee507c16188",
         "world-definition/urban-sedan_wine.appearance.json": "0e0ecc02dd111aa13dbe497f46a16ec7b37d9c06",
-        "world-definition/urban-surface-pack.json": "942f295bba7ada74f8a64738a6ffd1a1c3c7ee58",
+        "world-definition/urban-surface-pack.json": "b0598efd41c1d96ef87953f6623a97ff4527574c",
         "world-definition/urban-union.appearance.json": "940b093e6be1c61137134bb480020a6d8d38515e",
         "world-definition/world-lab.json": "84809bf0f2779e6be4b7e0c271b31962d3b32c7f"
       }

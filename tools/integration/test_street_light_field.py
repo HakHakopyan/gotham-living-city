@@ -53,6 +53,11 @@ class LightFieldTest(unittest.TestCase):
             self.assertEqual(mask[80:,:,1].max(),0)
             self.assertGreater(mask[:,:,2].max(),40)
             self.assertGreater(np.std(mask[:,:,0]),8)
+            z=np.linspace(-12,12,128)
+            # Fixture plane is 9 m; road half-width 6 m, matching the bake.
+            gutter=mask[np.abs(np.abs(z)-6)<.4,:,0]
+            track=mask[np.abs(np.abs(z)-6*.73)<.25,:,0]
+            self.assertGreater(gutter.mean(),track.mean()+35)
 
     def test_asphalt_maps_are_reproducible_and_nonmetallic(self):
         import numpy as np
