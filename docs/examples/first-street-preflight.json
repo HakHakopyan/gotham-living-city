@@ -1,23 +1,23 @@
 {
   "preview": {
-    "entities": 158,
+    "entities": 161,
     "evidence": {
       "clay_axonometric.png": "dd9cbba325003b3e23ba31e7faa55401958dcacd5b8bc16daf45891306014d6c",
-      "clay_front.png": "1b91a2098d68c75e97a258e7f35efb380eb4689b295079e81c40d5a49f94b02b",
-      "clay_left.png": "617867f649e3043c09b9df0a884f4d27f7396d8fce0700aa43294ce2b885ae63",
-      "clay_rear.png": "70c98fc92f8fffdb94e38c189bbf235c6d8be011a1b3c60156f21f1882fe3516",
-      "clay_right.png": "9531cb528d60dd4fcb1881a65ff4ca00e2855a6f8be7181ba610db293393df69",
-      "clay_sheet.png": "e12e8b53c8a9e638b6287a8208fb2013bf2bb77f02895fc7d4ba2bea41ffd78b",
-      "clay_top.png": "2db910d0e52c500f7c9efcef749c7c13e358cba8aa94c2f670f3e742f7a64fc6",
-      "inspector.html": "a0b807f9e354c602d56746b234a8f1a91d2d441949503fca0bcf1abf4e2f7c3b",
-      "mesh.json": "c45537c73653154af118321da5dabb2c75ea138f90764482bbb31cee8ca5140d",
+      "clay_front.png": "4e35379d93c60166866de015ecef660559ae61b1c5a8fe1f81efb81f1ee14cdc",
+      "clay_left.png": "cdbdf42e27420a96e5e688227a207b4e6580d0432fe915f68706c0c80293042b",
+      "clay_rear.png": "e81682470d1d617dff2fba2dda94816b061387b8ebbea147047ab865947fc94e",
+      "clay_right.png": "bcb2ee8f0a306c0d6a491198624d7164e1cd496c264e22a32d89ed12a2b6a89e",
+      "clay_sheet.png": "a3b128f2fb90530ff54a5c24fadf6bfc93980575b15864366fdb7cc224c06dda",
+      "clay_top.png": "472683fb336c0e67a9c834a0595d053e19efa45b601fa9eb4460293af2ad5eda",
+      "inspector.html": "9c7dd843fb76c765ae12778bd6b4b88baea64c0fef75732fa555fdb7e8704e38",
+      "mesh.json": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
       "slots_axonometric.png": "47e2b5e87179fd6c919df81c4cc08c508e56ce0950edecbcdff345c95aedcaa2",
-      "slots_front.png": "8d929704ffa73921ea1673ae4d54194b90f69e5778fd41bcd7bd8ce6db6be2c9",
-      "slots_left.png": "a2630c27dd2afe659fa8a511ebded7a2598cf83475665ed74fae8627bb297b54",
-      "slots_rear.png": "448e93a1e9c61030450558e1a112aacca2ddc06c1e5fa82a1d0deaeaedea817f",
-      "slots_right.png": "4f6d1aa178e744ac0db32a01d0e84636b36536bea627f6ac582e0ca6d51202e3",
-      "slots_sheet.png": "8ca7dddec191e8885ef4f594d2c8743079835f91724a51134a580e4f2b3b6261",
-      "slots_top.png": "6f00656874ea0d7a8545c5e2fadbf8c02ea98436a9470ad1e8939a46944e7bdf"
+      "slots_front.png": "ea3a1cea26fc77c4f00ce29cd125ea8ca20f6f43bbc8e7dbca957d19c1db2e45",
+      "slots_left.png": "9bf6a72e92b40b81ce89a16c5e4ef950d965100e0ac4781f51041bd19fa3c585",
+      "slots_rear.png": "6fd3fe5c22bbc7720dd0e668fcad1d91352f81e9d2d26c60a13160716ac3400e",
+      "slots_right.png": "c069b9ee8498c53e7a542c69fe777176080c95b2604686fcd495d05563d77e2c",
+      "slots_sheet.png": "f315eb517bb1c89a8ad3358e426021dba56006e408f362a26e03f9c9ad71bfc0",
+      "slots_top.png": "e91d2570af7ee25ac40dc3bdb5c83cc4ef17f39ebba7ba14608ab8bda20289a1"
     },
     "input_hashes": {
       "city/cinematic_street.gd": "cb0137a81b6d9fa97587d7e0a3cf4aae0ed5b2462c7e8a1abaf818e7cafe0fdc",
@@ -27,7 +27,7 @@
       "docs/examples/concept-lock-v1.json": "615a9c3ac08331a8c40f66902fbb5dfe384e0a955b944b4dbc26b08e7d5cd7b5",
       "docs/examples/lamp-family.json": "9c0e04ec16d34751750890dfa066eaa4d3e32cb924331cacae82b5b1be15fcff",
       "docs/examples/library-v1-family.json": "533f053682f599cc68a71f51c5bbc994b5b0a7e5dcccf590c3c9d3a5659aadbe",
-      "docs/examples/street-factory-bindings.json": "433e9f539bc5a3c98e92b71a0b47d2bf397cc74c2f06d42fb6037f3750d0fb24",
+      "docs/examples/street-factory-bindings.json": "b46d50ea2fa3afed2bdb0325229b9691ab07a40dc03c81891a624d019dfcb62a",
       "docs/examples/street-openings-family.json": "8c8c05cb4a432995b264b0111bf42b3b493e820fc4d7d6c2f28686cb0dac29de",
       "docs/examples/urban-actors-family.json": "c959b51c5f9b536e66de5f31eacbc54dab6dbb30c3fdcddc6481a75eae9e38c4",
       "docs/examples/urban-commercial-family.json": "5e0c24e995c67f0b28103289bd79decf4ec267f1fb625d6a1b5370f376a69202",
@@ -112,7 +112,7 @@
       "world-definition/factory-window_sash-seated-r6.appearance.json": "cb5151903a0d275a26c0b0d14ce5c71e88fce6dd7d6a215b016fe42584cfa115",
       "world-definition/factory-window_sash-seated.appearance.json": "e85120d62052d054063bdbf3022d4a6f6f8e3046e848b4158c7d85b67b3eabae",
       "world-definition/factory-window_sash.appearance.json": "8d2ff88c6d47461aff471cc09b40e759782155a9bf3c32c0ce010ee490ff279b",
-      "world-definition/first-street.json": "c1c92b8a7b7c2fd538bd12d8a44f503f314211e546968033da5ff91f3e54639e",
+      "world-definition/first-street.json": "24d0e4e415976e72bcff95ad7df24f149ca42e6205d2ea18bfddcd6deb64f9dd",
       "world-definition/lamp-family.assets.json": "cf7e1d55857130150fcb00b749bc20d29daa8d044a38eb1467c54541c5f5897c",
       "world-definition/lamp-single.appearance.json": "2fe5a20e3eef6624f6954b3913756f40c7dbba442bed69ba38adb22ca2fc65fc",
       "world-definition/lamp-twin.appearance.json": "a01529d13b345b653561ac9e212f5efe1f8232b1c0bff8b54ea10a56a1712cab",
@@ -153,7 +153,7 @@
       "world-definition/urban-surface-pack.json": "0f8bf3b8aded0ea13cc26bae09c3b46a72a3da759d663395e5c0efa644c50e8a",
       "world-definition/urban-union.appearance.json": "c34d79af6b2f13f241533a5a4d3afc828e675c5ce62e466c69cdae021d16644c"
     },
-    "mesh_sha256": "c45537c73653154af118321da5dabb2c75ea138f90764482bbb31cee8ca5140d",
+    "mesh_sha256": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
     "release_authorized": false,
     "schema": 1,
     "scope": "placed_definition_geometry_only"
@@ -161,6 +161,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Inspected fresh clay and slot sheets: both street rows, setbacks, alley gaps, towers and facade slot rhythm unchanged; 16/16 evidence hashes match the prior geometry preview. READY for geometry-only working candidate; baked lighting/material changes remain REWORK pending actual Mobile frames."
+    "observations": "Inspected the placed top, sides, front, rear and axonometric clay and slot sheets plus an isolated facade slot sheet. Building footprints and clear through-alley are unchanged. Two new 3.10 m retail apertures read at ground level; three reused items line one alley edge. Geometry only is ready for Godot A/B; artistic and device acceptance remain REWORK."
   }
 }

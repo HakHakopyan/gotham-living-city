@@ -417,6 +417,22 @@
         "name": "storefront_cafe",
         "ref": "noir.storefront.display.cafe@1.0.0"
       }
+    },
+    "first_north_02/root/front.ground.0/opening.3.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_cafe",
+        "ref": "noir.storefront.display.cafe@1.0.0"
+      }
+    },
+    "first_north_02/root/front.ground.0/opening.4.0": {
+      "source_ref": "noir.storefront.display@0.1.0",
+      "binding": {
+        "family": "street-openings-family.json",
+        "name": "storefront_atelier",
+        "ref": "noir.storefront.display.atelier@1.0.0"
+      }
     }
   }
 }
