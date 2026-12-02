@@ -71,8 +71,11 @@ jobs:
           cache: false
       - name: Verify component contract
         run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/material-test-venv"
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
           python3 ../tools/integration/verify_components.py
-          python3 -m unittest discover -s ../tools/integration -p 'test_*.py'
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/integration -p 'test_*.py'
       - name: Validate static architecture import boundaries
         shell: bash
         env:
@@ -90,8 +93,6 @@ jobs:
           retention-days: 14
       - name: Test material catalog and calibration
         run: |
-          python3 -m venv "$RUNNER_TEMP/material-test-venv"
-          "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
       - name: Verify Material and Lighting Studio tests without product data
@@ -283,9 +284,9 @@ jobs:
           set -euo pipefail
           mkdir -p ../build/grac-evidence/library
           catalog=world-definition/library-v1.assets.json
-          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/window noir.window.office.authored@0.1.0
-          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/entrance noir.storefront.entrance.authored@0.4.0
-          ./gotham grac inspect "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/compare.html noir.storefront.entrance.authored@0.4.0 "$catalog" noir.window.office.authored@0.1.0 --style world-definition/stylized-noir.style.json
+          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/window noir.window.office.authored@0.1.1
+          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/entrance noir.storefront.entrance.authored@0.5.0
+          ./gotham grac inspect "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/compare.html noir.storefront.entrance.authored@0.5.0 "$catalog" noir.window.office.authored@0.1.1 --style world-definition/stylized-noir.style.json
       - name: Build recovered architectural Definition catalog and verify reuse
         shell: bash
         run: |

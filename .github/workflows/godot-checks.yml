@@ -140,7 +140,7 @@ jobs:
             ${{ runner.temp }}/author-native-bake-cas
             ${{ runner.temp }}/author-cas
             ${{ runner.temp }}/author-prepared-cas
-          key: author-art-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'world-definition/library-v1.entrance.appearance.json', 'world-definition/library-v1.window.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'sdk/cmd/gotham/grac_material_bake.go', 'sdk/cmd/gotham/grac_bake_atlas.go', 'sdk/cmd/gotham/grac/prepared.go', 'sdk/cmd/gotham/grac/compiled.go', 'sdk/go.mod', 'world-definition/first-street.json') }}
+          key: author-art-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'docs/examples/library-v1-family.json', 'world-definition/library-v1.entrance-v05.appearance.json', 'world-definition/library-v1.window-seated.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'sdk/cmd/gotham/grac_material_bake.go', 'sdk/cmd/gotham/grac_bake_atlas.go', 'sdk/cmd/gotham/grac/prepared.go', 'sdk/cmd/gotham/grac/compiled.go', 'sdk/go.mod', 'world-definition/first-street.json') }}
           restore-keys: |
             author-art-v2-${{ runner.os }}-${{ runner.arch }}-
       - name: Author v2 exact geometry and offline surface production
@@ -155,7 +155,7 @@ jobs:
           (cd sdk && go build -trimpath -o ../build/author-v2/gotham ./cmd/gotham)
           bin=build/author-v2/gotham
           catalog=world-definition/library-v1.assets.json
-          ref=noir.storefront.entrance.authored@0.4.0
+          ref=noir.storefront.entrance.authored@0.5.0
           family=docs/examples/library-v1-family.json
           python3 tools/integration/validate_art_direction.py
           "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family" both 4
@@ -182,7 +182,7 @@ jobs:
           cp "$RUNNER_TEMP/author-family/family.json" build/author-v2/batch-timing.json
           cp "$RUNNER_TEMP/author-family-warm/family.json" build/author-v2/family-warm.json
           "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0 --style world-definition/stylized-noir.style.json
-          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.0 world-definition/stylized-noir.assets.json noir.window.office@0.1.0 --style world-definition/stylized-noir.style.json
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.1 world-definition/stylized-noir.assets.json noir.window.office@0.1.0 --style world-definition/stylized-noir.style.json
           python3 -m venv "$RUNNER_TEMP/author-venv"
           "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
           python3 - <<'PY'
@@ -330,8 +330,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/window/preview/mesh.json world-definition/library-v1.window.appearance.json build/author-v2/native-atlas-ab.json --native-output build/author-v2/window/baked
-          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/preview/mesh.json world-definition/library-v1.entrance.appearance.json build/author-v2/native-entrance-ab.json --native-output build/author-v2/baked
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/window/preview/mesh.json world-definition/library-v1.window-seated.appearance.json build/author-v2/native-atlas-ab.json --native-output build/author-v2/window/baked
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/preview/mesh.json world-definition/library-v1.entrance-v05.appearance.json build/author-v2/native-entrance-ab.json --native-output build/author-v2/baked
       - name: Author v2 actual Godot Mobile wear comparison
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
         timeout-minutes: 12
@@ -544,7 +544,7 @@ jobs:
           mode=draft
           if [[ "${{ inputs.author_mode }}" == material ]]; then mode=aged; fi
           "$bin" author-family docs/examples/library-v1-family.json "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" build/author-draft/family "$mode" 4
-          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.0 --style world-definition/stylized-noir.style.json
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.1 --style world-definition/stylized-noir.style.json
       - name: Material only — assemble requested prepared resources, no render
         if: inputs.author_mode == 'material'
         shell: bash

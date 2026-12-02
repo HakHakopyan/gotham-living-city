@@ -29,16 +29,16 @@
     },
     {
       "id": "render",
-      "version": "0.1.33",
+      "version": "0.1.34",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6fcd5c62d26fdfe310be1d51a59f804697eb13d5"
+        "base_commit": "1e76b2936032bb6cbed6f16296dec8b4f5f7e481"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "runtime": "0.1.31",
-        "world_definition": "0.2.18"
+        "runtime": "0.1.32",
+        "world_definition": "0.2.19"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -57,16 +57,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.34",
+      "version": "0.1.35",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6fcd5c62d26fdfe310be1d51a59f804697eb13d5"
+        "base_commit": "1e76b2936032bb6cbed6f16296dec8b4f5f7e481"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "render": "0.1.33",
-        "runtime": "0.1.31"
+        "render": "0.1.34",
+        "runtime": "0.1.32"
       },
       "files": {
         "tests/avenue_route_test.gd": "8f1c66792f8508ce4cfc48cfa3b64f1532d1fd63",
@@ -79,18 +79,18 @@
     },
     {
       "id": "core",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6fcd5c62d26fdfe310be1d51a59f804697eb13d5"
+        "base_commit": "1e76b2936032bb6cbed6f16296dec8b4f5f7e481"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "render": "0.1.33",
-        "quality": "0.1.34",
-        "runtime": "0.1.31",
-        "world_definition": "0.2.18"
+        "render": "0.1.34",
+        "quality": "0.1.35",
+        "runtime": "0.1.32",
+        "world_definition": "0.2.19"
       },
       "files": {
         "sdk/cmd/gotham/ci_profiles.go": "63feb3d501e17225e7abc47e05989198a9e06f4e",
@@ -161,15 +161,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6fcd5c62d26fdfe310be1d51a59f804697eb13d5"
+        "base_commit": "1e76b2936032bb6cbed6f16296dec8b4f5f7e481"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "world_definition": "0.2.18"
+        "world_definition": "0.2.19"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -206,11 +206,11 @@
     },
     {
       "id": "world_definition",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "6fcd5c62d26fdfe310be1d51a59f804697eb13d5"
+        "base_commit": "1e76b2936032bb6cbed6f16296dec8b4f5f7e481"
       },
       "dependencies": {},
       "files": {
@@ -226,7 +226,7 @@
         "world-definition/bollard.appearance.json": "308b27009610af2870e11224a9c27eba7b2149d9",
         "world-definition/catalog.json": "7abf1dcbeaba5b5e23265fc323dc3dab65cc9b55",
         "world-definition/cities/city.schema.json": "5b5ec31eeea810a1bf96fb9039c02eed8848b21e",
-        "world-definition/cities/gotham.json": "91e61df1de05670c0c742882178964b83ea9f2f0",
+        "world-definition/cities/gotham.json": "b430371e4bbbfc3b3053e7f1e12d31867e7743fa",
         "world-definition/factory-entrance_portal_deco-r6.appearance.json": "81bc543d6ab98d84ab7731e6f5b9ef9c1c560700",
         "world-definition/factory-entrance_portal_deco.appearance.json": "a1db6a1d978dbd03716df4b7bcd60693bdd1d1f0",
         "world-definition/factory-entrance_residential.appearance.json": "1dc62baca2aa9482104cfb384f21113660212af2",
