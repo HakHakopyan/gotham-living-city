@@ -493,37 +493,49 @@ jobs:
           PY
       - name: Stylized Noir materials A/B on identical Mobile scene
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
-        timeout-minutes: 8
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
           out=build/first-street
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
-          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/material-ab-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
           backup="$RUNNER_TEMP/illustrated-surface-pack"
+          frames_backup="$RUNNER_TEMP/illustrated-frames"
           test ! -e "$backup"
+          test ! -e "$frames_backup"
           mkdir -p "$out/material-ab"
-          restore_pack() {
+          test ! -e "$out/material-ab/before"
+          restore_capture() {
+            if [ -d "$frames_backup" ]; then
+              if [ -d "$out/frames" ]; then mv "$out/frames" "$out/material-ab/before"; fi
+              mv "$frames_backup" "$out/frames"
+            fi
             if [ -d "$backup" ]; then
               rm -rf "$out/surface-pack"
               mv "$backup" "$out/surface-pack"
             fi
           }
-          trap restore_pack EXIT
+          trap restore_capture EXIT
+          cp "$out/surface-pack/manifest.json" "$out/material-ab/after-pack.json"
           mv "$out/surface-pack" "$backup"
           "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_urban_surfaces.py world-definition/urban-surface-pack.json "$out/surface-pack" --legacy-walls
-          for variant in before after; do
-            if [ "$variant" = after ]; then restore_pack; fi
-            cp "$out/surface-pack/manifest.json" "$out/material-ab/$variant-pack.json"
-            timeout 200 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" res://world-definition/stylized-noir.style.json "res://$out" --cinematic --review-quick --review-conditions=wet_night,dusk --review-views=street,reverse,alley,sidewalk_detail "--review-dir=res://$out/material-ab/$variant" 2>&1 | tee "$RUNNER_TEMP/material-$variant.log"
-            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/material-$variant.log"; then exit 1; fi
-          done
+          cp "$out/surface-pack/manifest.json" "$out/material-ab/before-pack.json"
+          mv "$out/frames" "$frames_backup"
+          # Match the already verified full illustrated capture, including weather/actor progression.
+          # Do not accept a timeout or nonzero renderer exit even if PNGs exist.
+          timeout --kill-after=20s 660 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" res://world-definition/stylized-noir.style.json "res://$out" --cinematic 2>&1 | tee "$RUNNER_TEMP/material-before.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/material-before.log"; then exit 1; fi
+          restore_capture
+          trap - EXIT
           python3 - <<'PY'
-          import hashlib,json,pathlib
+          import hashlib,json,pathlib,struct
           p=pathlib.Path("build/first-street/material-ab")
+          roots={"before":p/"before","after":p.parent/"frames"}
           def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
-          before,after=(json.loads((p/v/"metadata.json").read_text()) for v in ("before","after"))
+          before,after=(json.loads((roots[v]/"metadata.json").read_text()) for v in ("before","after"))
           a,b=(json.loads((p/(v+"-pack.json")).read_text()) for v in ("before","after"))
           assert before["noir_art_review"] is False and after["noir_art_review"] is False
           assert a["wall_finish"]=="legacy" and b["wall_finish"]=="illustrated-v1"
@@ -539,18 +551,26 @@ jobs:
                       assert tile["maps"][channel]!=candidate["maps"][channel], (key,channel)
               else:
                   assert tile==candidate, key
-          for key in ("renderer","driver","geometry_signature","assets","definition_sha256","style_sha256","light_field_sha256","conditions","views","weather_states","actor_frames","resolution"):
+          for key in ("renderer","driver","geometry_signature","assets","definition_sha256","style_sha256","light_field_sha256","conditions","views","weather_states","actor_frames","resolution","entity_counts","selection","cinematic","factory_mode","factory_batches","actor_count","building_count"):
               assert before[key]==after[key], key
           assert before["renderer"]=="mobile" and before["driver"]=="vulkan"
+          assert before["selection"]=="full" and before["cinematic"] and before["resolution"]==[1280,720]
           assert before["surface_pack_sha256"]!=after["surface_pack_sha256"]
-          assert set(before["frames"])==set(after["frames"])=={f"{c}_{v}.png" for c in ("wet_night","dusk") for v in ("street","reverse","alley","sidewalk_detail")}
+          expected={f'{c["id"]}_{v["id"]}.png' for c in after["conditions"] for v in after["views"]}
+          selected={f"{c}_{v}.png" for c in ("wet_night","dusk") for v in ("street","reverse","alley","sidewalk_detail")}
+          assert set(before["frames"])==set(after["frames"])==expected and selected<=expected
           for variant,metadata in (("before",before),("after",after)):
               assert digest(p/(variant+"-pack.json"))==metadata["surface_pack_sha256"]
               for name,h in metadata["frames"].items():
-                  assert digest(p/variant/name)==h, name
-          assert all(before["frames"][name]!=after["frames"][name] for name in before["frames"]), "missing frame delta"
+                  path=roots[variant]/name
+                  assert digest(path)==h, name
+                  with path.open("rb") as f:
+                      header=f.read(24)
+                  assert header[:8]==b"\x89PNG\r\n\x1a\n" and header[12:16]==b"IHDR" and struct.unpack(">II",header[16:24])==(1280,720), name
+          assert all(before["frames"][name]!=after["frames"][name] for name in selected), "missing frame delta"
           assert digest(p.parent/"surface-pack/manifest.json")==after["surface_pack_sha256"]
-          assert json.loads((p.parent/"frames/metadata.json").read_text())["surface_pack_sha256"]==after["surface_pack_sha256"]
+          report={"scope":"diagnostic_only","renderer":"mobile","driver":"vulkan","selection":"full","before":"material-ab/before","after":"frames","review_frames":sorted(selected),"verified_frames_per_variant":len(expected),"metadata_sha256":{v:digest(root/"metadata.json") for v,root in roots.items()}}
+          (p/"comparison.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
           PY
       - name: Produce verified data-only phone delivery
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
@@ -589,6 +609,7 @@ jobs:
             build/first-street/wet-mask.png
             build/first-street/surface-pack/
             ${{ runner.temp }}/first-street.log
+            ${{ runner.temp }}/material-before.log
           if-no-files-found: warn
           retention-days: 14
 
