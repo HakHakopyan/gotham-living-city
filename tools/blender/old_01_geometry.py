@@ -1,4 +1,4 @@
-"""S01 R2R19: articulated commercial facade with a recessed attic, in meters; no Blender dependency."""
+"""S01 R2R27: articulated commercial facade with a recessed attic, in meters; no Blender dependency."""
 from architecture import Architecture
 
 
@@ -47,7 +47,7 @@ def glazing_faces(arch, side, left, right, bottom, top, state):
         pane("UnlitWindows",left,right,bottom,sill)
 
 
-def rectangular_row(arch, side, low, high, openings, wall="Masonry", corner_width=.90):
+def rectangular_row(arch, side, low, high, openings, wall="Masonry", corner_width=.90, commercial=False, entrance_u=None):
     """Cut actual rectangular openings in a 0.9 m shell; glass faces outward."""
     half = (arch.w if side < 2 else arch.d) / 2
     # Corner blocks own the entire 0.90 m return; do not overlap their outer faces.
@@ -67,14 +67,19 @@ def rectangular_row(arch, side, low, high, openings, wall="Masonry", corner_widt
         fill(left, right, low, bottom)
         fill(left, right, top, high)
         # Window is behind the outer facade by 0.56 m, with a metal frame.
-        glazing_faces(arch,side,left,right,bottom,top,glass)
+        entrance = commercial and u == entrance_u
+        if commercial:
+            commercial_glazing(arch, side, u, bottom, width, height, glass, entrance)
+        else:
+            glazing_faces(arch,side,left,right,bottom,top,glass)
         for x in (left+.045,right-.045):
             arch.facade_box("Metal",side,x,(bottom+top)/2,.09,height,.12,-.50)
         for z in (bottom+.045,top-.045):
             arch.facade_box("Metal",side,u,z,width-.18,.09,.12,-.50)
-        arch.facade_box("Metal",side,u,(bottom+top)/2,.075,height-.18,.12,-.50)
-        if height > 2.8:
-            arch.facade_box("Metal",side,u,top-.55,width-.18,.09,.12,-.50)
+        if not commercial:
+            arch.facade_box("Metal",side,u,(bottom+top)/2,.075,height-.18,.12,-.50)
+            if height > 2.8:
+                arch.facade_box("Metal",side,u,top-.55,width-.18,.09,.12,-.50)
         if bottom > low+.14:
             arch.facade_box("Stone",side,u,bottom-.065,width+.12,.13,.94,-.39)
         edge = right
@@ -82,35 +87,44 @@ def rectangular_row(arch, side, low, high, openings, wall="Masonry", corner_widt
         arch.facade_box(wall,side,(edge+end)/2,(low+high)/2,end-edge,high-low,.9,-.45)
 
 
-def commercial_joinery(arch, side, u, bottom, width, height, entrance=False):
-    """Public ground floor: bronze/steel shop base and paired entrance leaves.
-
-    Add only opaque joinery in front of recessed glazing. Keep the existing
-    window groups, shell cutouts and material contract. Dimensions in meters.
-    """
+def commercial_transom(width, height, entrance=False):
+    """Clear leaf/display height and wide-bay split, in metres above sill."""
     if width < 2.0 or height < 3.0:
         raise ValueError("commercial bay too small")
+    return (2.35 if entrance else 2.45), (entrance or width >= 3.5)
+
+
+def commercial_glazing(arch, side, u, bottom, width, height, state, entrance=False):
+    """Partition glass at the actual transom and lower meeting stile."""
+    rise, split = commercial_transom(width, height, entrance)
+    left, right, head = u-width/2, u+width/2, bottom+rise
+    labels = (state, state) if isinstance(state, str) else state[:2]
+    if split:
+        glazing_faces(arch, side, left, u, bottom, head, labels[0])
+        glazing_faces(arch, side, u, right, bottom, head, labels[1])
+    else:
+        label = next((name for name in labels if name != "UnlitWindows"), labels[0])
+        glazing_faces(arch, side, left, right, bottom, head, label)
+    glazing_faces(arch, side, left, right, head, bottom+height, "UnlitWindows")
+
+
+def commercial_joinery(arch, side, u, bottom, width, height, entrance=False):
+    """Human-scale paired doors or wide display glass with a stone stallriser."""
+    rise, split = commercial_transom(width, height, entrance)
     fb = arch.facade_box
-    # Inset panels avoid the existing perimeter and centre mullion.
-    for sign in (-1, 1):
-        centre = u + sign * width / 4
-        panel_width = width / 2 - .16
-        panel_height = .48 if entrance else .62
-        fb("Metal", side, centre, bottom + .12 + panel_height / 2,
-           panel_width, panel_height, .075, -.39)
-        # A shallow raised rail: visible metalwork, not an emissive stripe.
-        fb("Metal", side, centre, bottom + .12 + panel_height + .045,
-           panel_width, .09, .11, -.365)
-        if entrance:
-            # Pair of vertical pull handles near the meeting stile.
-            fb("Metal", side, u + sign * .17, bottom + .91,
-               .052, .33, .11, -.28)
-        else:
-            # Slender secondary mullion makes each shop display a readable bay.
-            fb("Metal", side, centre, bottom + (height + .84) / 2 - .28,
-               .052, height - 1.40, .10, -.43)
+    fb("Metal", side, u, bottom+rise, width-.18, .10, .12, -.50)
+    if split:
+        fb("Metal", side, u, bottom+(rise+.04)/2, .075, rise-.14, .12, -.50)
     if entrance:
-        fb("Stone", side, u, bottom + .045, width - .18, .09, .22, -.36)
+        for sign in (-1, 1):
+            centre = u+sign*width/4
+            fb("Metal", side, centre, bottom+.28, width/2-.16, .40, .075, -.39)
+            fb("Metal", side, u+sign*.17, bottom+.91, .052, .33, .11, -.28)
+        fb("Stone", side, u, bottom+.045, width-.18, .09, .22, -.36)
+    else:
+        # Continuous stone stallriser instead of two identical opaque brown leaves.
+        fb("Stone", side, u, bottom+.30, width-.18, .42, .16, -.43)
+        fb("Metal", side, u, bottom+.55, width-.18, .08, .11, -.41)
 
 
 def restrained_piers(arch, side, columns, public=False, min_gap=0.0, pier_width=.42, stepped=False):
@@ -154,6 +168,33 @@ def public_office_columns(side):
     if side == 3:
         return [-9.3,-6.9,-2.8,0,2.8,6.9,9.3]
     raise ValueError("not a public elevation")
+
+
+def public_ground_openings(side):
+    """Shop bays align with the upper structural rhythm; only the main side has an entry."""
+    if side == 0:
+        return [(-7.3,.45,4.50,3.60,PANE_STATES["w"]),
+                (-2.65,.45,2.00,3.60,"UnlitWindows"),
+                (0,.30,2.65,3.80,"UnlitWindows"),
+                (2.65,.45,2.00,3.60,"UnlitWindows"),
+                (7.3,.45,4.50,3.60,PANE_STATES["r"])]
+    if side == 3:
+        return [(u,.45,width,3.50,PANE_STATES["w"] if i in (0,2) else "UnlitWindows")
+                for i,(u,width) in enumerate(((-8.2,4.65),(-2.4,3.65),(2.4,3.65),(8.2,4.65)))]
+    raise ValueError("not a public elevation")
+
+
+def public_ground_piers(arch, side, columns, openings):
+    """Carry upper pilasters to the stone base without crossing the actual glazing."""
+    for left,right in zip(columns,columns[1:]):
+        if right-left < 3.25:
+            continue
+        u = (left+right)/2
+        if any(abs(u-x) < (width+1.08)/2 for x,_,width,_,_ in openings):
+            raise ValueError("ground pier crosses storefront")
+        arch.facade_box("Stone",side,u,.52,1.08,.44,.34,.15)
+        arch.facade_box("Stone",side,u,2.54,.94,3.60,.28,.12)
+        arch.facade_box("Stone",side,u,4.52,1.08,.36,.34,.15)
 
 
 def public_office_opening(floor, bay):
@@ -217,20 +258,19 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         length=(W if side<2 else D)-.90
         fb("Stone",side,0,25.79,length,.50,.22,-.11)
     for side in range(4):
-        if side==0:
-            ground=[(-8,.45,2.85,3.60,PANE_STATES["w"]),(-4,.45,2.85,3.60,"UnlitWindows"),(0,.30,2.65,3.80,"UnlitWindows"),(4,.45,2.85,3.60,PANE_STATES["r"]),(8,.45,2.85,3.60,"UnlitWindows")]
-            cols=public_office_columns(side)
-        elif side==3:
-            ground=[(u,.45,2.45,3.50,PANE_STATES["w"] if i in (0,3) else "UnlitWindows") for i,u in enumerate((-9,-5.4,-1.8,1.8,5.4,9))]
+        if side in (0,3):
+            ground=public_ground_openings(side)
             cols=public_office_columns(side)
         else:
             # Less public rear and west elevations: service opening, smaller windows.
             ground=[(-8,.30,2.45,3.10,"UnlitWindows"),(-3.2,1.2,1.45,2.10,"UnlitWindows"),(0,1.2,1.45,2.10,"UnlitWindows"),(3.2,1.2,1.45,2.10,PANE_STATES["r"]),(8,1.2,1.45,2.10,"UnlitWindows")]
             cols=[-8,-4.8,-1.6,1.6,4.8,8]
-        rectangular_row(arch,side,.30,4.68,ground,"Stone")
+        rectangular_row(arch,side,.30,4.68,ground,"Stone",
+                        commercial=side in (0,3), entrance_u=0 if side==0 else None)
         if side in (0,3):
             for u, bottom, width, height, _ in ground:
                 commercial_joinery(arch,side,u,bottom,width,height,entrance=(side==0 and u==0))
+            public_ground_piers(arch,side,cols,ground)
         # Mid-rise office floors: regular vertical rhythm with real spandrels.
         for floor in range(6):
             low=5.25+floor*3.34
@@ -249,10 +289,10 @@ def build_geometry(W=23.0,D=25.0,H=29.0):
         restrained_piers(arch, side, cols, public=side in (0,3), min_gap=3.25, pier_width=.94, stepped=True)
  
     # Only the main street gets the oversized central portal and canopy.
-    for u in (-1.62,1.62):
-        fb("Stone",0,u,2.44,.46,4.30,.66,.23)
-    fb("Stone",0,0,4.37,3.90,.38,.76,.30)
-    fb("Metal",0,0,3.86,3.55,.14,1.55,.64)
+    for u in (-1.48,1.48):
+        fb("Stone",0,u,2.44,.30,4.30,.66,.23)
+    fb("Stone",0,0,4.37,3.30,.38,.76,.30)
+    fb("Metal",0,0,3.86,3.30,.14,1.55,.64)
     entrance_steps(arch,0,0,2.65)
     # Small service-side vents above the ground-floor openings.
     for side in (1,2):

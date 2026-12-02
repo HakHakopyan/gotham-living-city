@@ -134,20 +134,64 @@ class ArchitectureTests(unittest.TestCase):
     def test_commercial_joinery(self):
         from old_01_geometry import commercial_joinery
         for side in (0,3):
-            for entrance in (False,True):
+            for width,entrance,metal in ((2.65,True,36),(2.0,False,12),(4.5,False,18)):
                 groups={}
-                commercial_joinery(Architecture(23,25,groups),side,0,.3,2.65,3.8,entrance)
-                self.assertEqual(set(groups),{"Metal","Stone"} if entrance else {"Metal"})
-                self.assertEqual(len(groups["Metal"][1]),36)
+                commercial_joinery(Architecture(23,25,groups),side,0,.3,width,3.8,entrance)
+                self.assertEqual(set(groups),{"Metal","Stone"})
+                self.assertEqual(len(groups["Metal"][1]),metal)
+                self.assertEqual(len(groups["Stone"][1]),6)
                 for verts,faces in groups.values():
                     for x,y,z in verts:
                         u,dep=(-x,-y-12.5) if side==0 else (-y,x-11.5)
-                        self.assertLessEqual(abs(u),2.65/2)
-                        self.assertTrue(-.56<dep<0)
+                        self.assertLessEqual(abs(u),width/2)
+                        self.assertTrue(-.56-1e-8<=dep<0)
                         self.assertTrue(.3-1e-8<=z<=4.1)
                     self.assertTrue(all(0<=idx<len(verts) for face in faces for idx in face))
         with self.assertRaises(ValueError):
             commercial_joinery(Architecture(23,25,{}),0,0,.3,1.0,3.8)
+
+    def test_ground_composition_and_glazing(self):
+        from old_01_geometry import (commercial_glazing, commercial_transom,
+            public_ground_openings, public_ground_piers, public_office_columns, rectangular_row)
+        for side in (0,3):
+            openings=public_ground_openings(side)
+            self.assertEqual(len(openings),5 if side==0 else 4)
+            self.assertGreater(max(x[2] for x in openings),4.4)
+            self.assertEqual(sum(u==0 for u,*_ in openings),1 if side==0 else 0)
+            cols=public_office_columns(side)
+            groups={}
+            public_ground_piers(Architecture(23,25,groups),side,cols,openings)
+            self.assertEqual(len(groups["Stone"][1]),36)
+            for x,y,z in groups["Stone"][0]:
+                u=-x if side==0 else -y
+                self.assertTrue(all(abs(u-c)>=width/2-1e-8 for c,_,width,_,_ in openings))
+            rectangular_row(Architecture(23,25,{}),side,.30,4.68,openings,"Stone",
+                            commercial=True,entrance_u=0 if side==0 else None)
+            for u,b,w,h,state in openings:
+                entrance=side==0 and u==0
+                rise,split=commercial_transom(w,h,entrance)
+                groups={}
+                commercial_glazing(Architecture(23,25,groups),side,u,b,w,h,state,entrance)
+                rects=[]
+                for label,(verts,faces) in groups.items():
+                    for face in faces:
+                        points=[verts[i] for i in face]
+                        us=[-x if side==0 else -y for x,y,z in points]
+                        zs=[z for x,y,z in points]
+                        rect=(min(us),max(us),min(zs),max(zs));rects.append(rect)
+                        if rect[2]>=b+rise-1e-8:
+                            self.assertEqual(label,"UnlitWindows")
+                        self.assertTrue(all(abs((-y-12.5 if side==0 else x-11.5)+.56)<1e-8 for x,y,z in points))
+                self.assertEqual(len(rects),3 if split else 2)
+                self.assertAlmostEqual(sum((r-l)*(t-b0) for l,r,b0,t in rects),w*h)
+                for i,(l,r,b0,t) in enumerate(rects):
+                    for L,R,B,T in rects[i+1:]:
+                        if min(t,T)>max(b0,B)+1e-8:
+                            self.assertLessEqual(min(r,R)-max(l,L),1e-8)
+        with self.assertRaises(ValueError):
+            public_ground_openings(2)
+        with self.assertRaises(ValueError):
+            public_ground_piers(Architecture(23,25,{}),0,[-4,4],[(0,.45,4.5,3.6,"UnlitWindows")])
 
     def test_restrained_piers(self):
         from old_01_geometry import restrained_piers
