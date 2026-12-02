@@ -1,5 +1,16 @@
 # Agent instructions
 
+## Owner-approved unified delivery — 02.12.2026
+
+Integration (`feature/component-integration`) is the single active Gotham content workstream. Preserve the history of PR #14 and facade-quality-lab; do not develop their rejected legacy geometry independently or merge it wholesale. Select only proven reusable improvements compatible with the current Definition/GRAC contracts. Current Product Direction and S01 diagnostic street/owner/device gates remain binding.
+
+The Android platform is maintained independently in HakHakopyan/android-storage-manager (`feature/storage-ipc-v1`) and HakHakopyan/android-render-agent (`feature/sha256-ci`). No parent repo, new orchestrator, prod changes, or redundant component implementations. Gotham produces versioned data-only packages; the renderer and storage APKs change only for actual runtime/IPC/UI capability changes. Use exact source/package digests, independently versioned contracts and actual Mobile device evidence. A city-content edit is not an APK release request.
+
+Never automatically read/write/scan Downloads or other shared phone folders. Exchange packages, reports and temporary data only through app-private CAS/cache and authenticated TLS Relay with owner-controlled endpoint/trust. No downloaded executable scripts. Explicit SAF export/selected-document cleanup requires owner action; do not auto-delete referenced resources, active versions, reports, or personal files. Retention/lease, safe rollback and durable shared signing must be proven, not inferred.
+
+Use one coherent task at a time: restore current reproducible content sources, local preflight and review, build a compatible data-only package through the existing pipeline, publish via the existing Go Relay, inspect actual device evidence, then iterate on the whole street. Do not silently substitute the older v2 diagnostic street for the v3.5 package tested on the phone. Preserve source, receipts, hashes and current decisions in Git; local ZIPs/chat links are not durable source control. For communication, report only meaningful verified deliverables, decisions requiring the owner or new actionable blockers; routine CI/tests stay in journals. Do not repeat unchanged blocker reports or claim a scheduled invocation is continuous work.
+
+
 ## Mandatory execution rule — direct delivery in large increments (owner, 01.12.2026)
 
 Optimize time to the requested result, not the amount of engineering activity. This rule takes precedence over older instructions that prescribe small increments or preservation of rejected, unused implementations.
