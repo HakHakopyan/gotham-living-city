@@ -39646,9 +39646,9 @@
   ],
   "surface_pack": {
     "recipe": "world-definition/urban-surface-pack.json",
-    "recipe_sha256": "0f8bf3b8aded0ea13cc26bae09c3b46a72a3da759d663395e5c0efa644c50e8a",
+    "recipe_sha256": "8bb6f819241becd90e9a249a9f0d192c8793bf6be4addb9b4d2358f7fce0a0c9",
     "producer": "tools/materials/bake_urban_surfaces.py",
-    "producer_sha256": "eb628c75278f49a04e2aba304d9bf2231d2b0f3fdc7ead7447a66982fcd01d7b"
+    "producer_sha256": "d68015dd3d02ebd181abfd8d93f2c6feb63c25dfb3572323fc4057d76de2bdbb"
   },
   "commercial_light_profile": {
     "seed": "S01-commercial-v1",

@@ -112,7 +112,7 @@
       "world-definition/factory-window_sash-seated-r6.appearance.json": "cb5151903a0d275a26c0b0d14ce5c71e88fce6dd7d6a215b016fe42584cfa115",
       "world-definition/factory-window_sash-seated.appearance.json": "e85120d62052d054063bdbf3022d4a6f6f8e3046e848b4158c7d85b67b3eabae",
       "world-definition/factory-window_sash.appearance.json": "8d2ff88c6d47461aff471cc09b40e759782155a9bf3c32c0ce010ee490ff279b",
-      "world-definition/first-street.json": "24d0e4e415976e72bcff95ad7df24f149ca42e6205d2ea18bfddcd6deb64f9dd",
+      "world-definition/first-street.json": "925f863d7c4dce23177e47041fa6c3891cc1dddd9ede65020fb786d7ea693a22",
       "world-definition/lamp-family.assets.json": "cf7e1d55857130150fcb00b749bc20d29daa8d044a38eb1467c54541c5f5897c",
       "world-definition/lamp-single.appearance.json": "2fe5a20e3eef6624f6954b3913756f40c7dbba442bed69ba38adb22ca2fc65fc",
       "world-definition/lamp-twin.appearance.json": "a01529d13b345b653561ac9e212f5efe1f8232b1c0bff8b54ea10a56a1712cab",
@@ -161,6 +161,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "All 14 clay/slot PNG hashes and mesh.json match the reviewed parent (15/16), with 161 entities; inspected sheets show unchanged silhouette, gaps and placement. Fresh inspector.html differs; cause not verified. Geometry-only readiness, artistic Mobile A/B pending."
+    "observations": "Surface pack recipe and producer pins only; fresh preflight has all 16 evidence hashes identical to the already reviewed geometry, including mesh and inspector. No geometry or placement changes; painted material Mobile art remains unaccepted."
   }
 }
