@@ -489,6 +489,25 @@ jobs:
                   draw.text((x*480+8,y*288+3),name,fill="white")
           sheet.save(root/"contact-sheet.jpg",quality=95)
           PY
+      - name: Produce verified data-only phone delivery
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/phone-delivery
+          python3 tools/integration/street_runtime_bundle.py build/first-street build/phone-bundle \
+            --kit world-definition/stylized-noir.assets.json --layout world-definition/first-street.json \
+            --bindings docs/examples/street-factory-bindings.json --style world-definition/stylized-noir.style.json \
+            --capture tools/visual/capture_first_street.gd --zip build/phone-delivery/city.zip
+          printf '%s\n' "$(git rev-parse HEAD)" > build/phone-delivery/checkout.txt
+          (cd build/phone-delivery && sha256sum city.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        with:
+          name: gotham-city-data
+          path: build/phone-delivery/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
         with:

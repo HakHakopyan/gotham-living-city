@@ -2,7 +2,7 @@
 Raw GLB and PNG are stored with .bin suffix to prevent Godot import rewriting.
 Not APK signing, release, or owner artistic acceptance.
 """
-import argparse, hashlib, json, re, shutil
+import argparse, hashlib, json, re, shutil, os, tempfile, zipfile
 from pathlib import PurePosixPath
 from pathlib import Path
 from factory_world import verify
@@ -54,7 +54,7 @@ def verify_inventory(root, manifest, manifest_name):
     return files
 
 
-def verify_bundle(bundle, root=None):
+def verify_bundle(bundle, root=None, style_path=None):
     """Verify packed raw assets, their exact nested references, and optionally source identity."""
     bundle = bundle.resolve()
     m = read(checked_file(bundle, "bundle.json"))
@@ -94,7 +94,8 @@ def verify_bundle(bundle, root=None):
     if root is not None:
         source_hashes = factory["source_hashes"]
         require(source_hashes and all(digest(checked_file(root, name)) == h for name, h in source_hashes.items()), "stale factory source")
-        require(digest(checked_file(root, "world-definition/stylized-noir.style.json")) == files["style.json"], "stale style")
+        require(style_path is not None, "explicit style path required for source verification")
+        require(digest(checked_file(root, style_path)) == files["style.json"], "stale style")
         require(digest(checked_file(root, "tools/materials/bake_street_light_field.py")) == field["producer_sha256"], "stale light-field producer")
     return m
 
@@ -112,10 +113,10 @@ REVIEW_SCENE = 'run/main_scene="res://city/cinematic_street.tscn"'
 REVIEW_MANIFEST = "review-manifest.json"
 
 
-def stage_review(root, bundle, out):
+def stage_review(root, bundle, out, style_path):
     root, bundle, out = root.resolve(), bundle.resolve(), out.resolve()
     require(not out.exists(), "new review directory required")
-    m = verify_bundle(bundle, root)
+    m = verify_bundle(bundle, root, style_path)
     # The closed set is intentionally small. Missing/ignored weather scripts and stale
     # source pins fail before the viewer is run. No Android export preset is copied.
     project = checked_file(root, "project.godot").read_text(encoding="utf-8")
@@ -142,14 +143,14 @@ def stage_review(root, bundle, out):
                   "bundle_manifest_sha256": digest(bundle / "bundle.json"),
                   "files": entries, "bytes": sum((out / n).stat().st_size for n in entries)}
         (out / REVIEW_MANIFEST).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-        verify_review(out, root)
+        verify_review(out, root, style_path)
         return result
     except BaseException:
         shutil.rmtree(out)
         raise
 
 
-def verify_review(out, root=None):
+def verify_review(out, root=None, style_path=None):
     out = out.resolve()
     m = read(checked_file(out, REVIEW_MANIFEST))
     require(m.get("schema") == 1 and m.get("scope") == "local_mobile_review_only" and m.get("release_authorized") is False and m.get("renderer_verified") is False and m.get("renderer_requested") == "mobile", "invalid review contract")
@@ -157,7 +158,7 @@ def verify_review(out, root=None):
     project = checked_file(out, "project.godot").read_text(encoding="utf-8")
     require(REVIEW_SCENE in project and 'renderer/rendering_method="mobile"' in project and 'renderer/rendering_method.mobile="mobile"' in project, "incorrect review startup")
     bundle = out / "assets/generated/street"
-    nested = verify_bundle(bundle, root)
+    nested = verify_bundle(bundle, root, style_path)
     require(m["bundle_manifest_sha256"] == digest(bundle / "bundle.json"), "wrong embedded bundle")
     expected = set(REVIEW_FILES) | {"project.godot"} | {"assets/generated/street/" + p for p in [*nested["files"], "bundle.json"]}
     require(set(files) == expected, "unexpected review files")
@@ -168,17 +169,17 @@ def verify_review(out, root=None):
     return m
 
 
-def package(root,source,out):
+def package(root,source,out,kit,layout_path,bindings,style_path,capture):
     root=root.resolve();source=source.resolve();out=out.resolve()
     if out.exists():raise ValueError('new output directory required')
-    verify(root,source,'world-definition/stylized-noir.assets.json','world-definition/first-street.json','docs/examples/street-factory-bindings.json','world-definition/stylized-noir.style.json','tools/visual/capture_first_street.gd')
+    verify(root,source,kit,layout_path,bindings,style_path,capture)
     layout=read(source/'runtime-layout.json');rec=layout['factory'];pack=read(source/'surface-pack/manifest.json');field=read(source/'light-field.json')
     require(field['layout_sha256']==digest(source/'runtime-layout.json'), 'stale light field')
     require(pack['recipe_sha256']==layout['surface_pack']['recipe_sha256'] and pack['producer_sha256']==layout['surface_pack']['producer_sha256'], 'stale surface pack')
     entries={}
     def add(src,rel,h=None):
         h=h or digest(src);copy_verified(src,out/rel,h);entries[rel]=h
-    add(source/'runtime-layout.json','runtime-layout.json');add(root/'world-definition/stylized-noir.style.json','style.json');add(source/'surface-pack/manifest.json','surface-pack/manifest.json');add(source/'light-field.json','light-field.json')
+    add(source/'runtime-layout.json','runtime-layout.json');add(checked_file(root,style_path),'style.json');add(source/'surface-pack/manifest.json','surface-pack/manifest.json');add(source/'light-field.json','light-field.json')
     for asset,h in rec['residual_glbs'].items():add(source/(asset+'.glb'),asset+'.glb.bin',h)
     for asset,v in rec['resources'].items():add(source/(asset+'.glb'),asset+'.glb.bin',v['glb_sha256'])
     for t in pack['tiles'].values():
@@ -186,7 +187,38 @@ def package(root,source,out):
     for v in pack['signs'].values():add(source/'surface-pack'/v['file'],'surface-pack/'+v['file']+'.bin',v['sha256'])
     for v in field['files'].values():add(source/v['file'],v['file']+'.bin',v['sha256'])
     result={'schema':1,'scope':'diagnostic_runtime_candidate','release_authorized':False,'files':entries,'bytes':sum((out/p).stat().st_size for p in entries),'layout_sha256':entries['runtime-layout.json']}
-    (out/'bundle.json').write_text(json.dumps(result,indent=2)+'\n');verify_bundle(out,root);print('STREET_BUNDLE_PASS',len(entries),result['bytes'])
+    (out/'bundle.json').write_text(json.dumps(result,indent=2)+'\n');verify_bundle(out,root,style_path);print('STREET_BUNDLE_PASS',len(entries),result['bytes'])
+
+def write_zip(bundle, destination):
+    """Publish a deterministic data-only transport; never include review scripts."""
+    bundle = bundle.resolve()
+    m = verify_bundle(bundle)
+    files = {**m["files"], "bundle.json": digest(bundle / "bundle.json")}
+    require(len(files) <= 513 and sum((bundle / n).stat().st_size for n in files) <= 96 << 20, "expanded transport limit")
+    destination = destination.resolve()
+    require(not destination.exists() and not destination.is_relative_to(bundle), "new external ZIP path required")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp = tempfile.mkstemp(prefix=".bundle-", suffix=".zip", dir=destination.parent)
+    os.close(fd)
+    try:
+        with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+            for name in sorted(files):
+                require(re.fullmatch(r"(?:surface-pack/)?[a-zA-Z0-9_.@-]+\.(?:json|glb\.bin|png\.bin)", name) and ".." not in name, "invalid transport path")
+                data = checked_file(bundle, name).read_bytes()
+                require(data and hashlib.sha256(data).hexdigest() == files[name], "transport input changed")
+                info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = 0o100600 << 16
+                z.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+        require(0 < Path(temp).stat().st_size <= 64 << 20, "transport size limit")
+        with zipfile.ZipFile(temp) as z:
+            require(set(z.namelist()) == set(files) and len(z.namelist()) == len(files), "transport inventory")
+            require(all(hashlib.sha256(z.read(n)).hexdigest() == h for n,h in files.items()), "transport digest")
+        os.link(temp, destination)
+    finally:
+        Path(temp).unlink(missing_ok=True)
+    return {"sha256": digest(destination), "bytes": destination.stat().st_size, "files": len(files)}
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
@@ -195,17 +227,29 @@ if __name__ == "__main__":
     modes.add_argument("--verify-bundle", action="store_true")
     modes.add_argument("--stage-review", action="store_true")
     modes.add_argument("--verify-review", action="store_true")
+    p.add_argument("--style", required=True)
+    p.add_argument("--kit")
+    p.add_argument("--layout")
+    p.add_argument("--bindings")
+    p.add_argument("--capture")
+    p.add_argument("--zip", type=Path)
     a = p.parse_args()
+    if a.zip and (a.verify_bundle or a.verify_review or a.stage_review):
+        p.error("--zip is only valid for package production")
     root = Path(__file__).resolve().parents[2]
     if a.verify_bundle or a.verify_review:
         if a.out is not None:
             p.error("verification takes one directory")
-        m = verify_review(a.source, root) if a.verify_review else verify_bundle(a.source, root)
+        m = verify_review(a.source, root, a.style) if a.verify_review else verify_bundle(a.source, root, a.style)
         print("STREET_REVIEW_PASS" if a.verify_review else "STREET_BUNDLE_PASS", len(m["files"]), m["bytes"])
     elif a.out is None:
         p.error("output directory is required")
     elif a.stage_review:
-        m = stage_review(root, a.source, a.out)
+        m = stage_review(root, a.source, a.out, a.style)
         print("STREET_REVIEW_PASS", len(m["files"]), m["bytes"], "Mobile not run; no release authorization")
     else:
-        package(root, a.source, a.out)
+        if not all((a.kit, a.layout, a.bindings, a.capture)):
+            p.error("package production requires explicit kit, layout, bindings and capture")
+        package(root, a.source, a.out, a.kit, a.layout, a.bindings, a.style, a.capture)
+        if a.zip:
+            print(json.dumps(write_zip(a.out, a.zip), sort_keys=True))

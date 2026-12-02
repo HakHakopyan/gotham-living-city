@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from street_runtime_bundle import (REVIEW_FILES, REVIEW_MANIFEST, digest, stage_review,
-                                   verify_bundle, verify_review)
+                                   verify_bundle, verify_review, write_zip)
 
 
 def put(root, name, data):
@@ -31,7 +31,8 @@ class BundleTest(unittest.TestCase):
         put(self.root, "project.godot", b'[application]\nrun/main_scene="res://city/preview.tscn"\n[rendering]\nrenderer/rendering_method="mobile"\nrenderer/rendering_method.mobile="mobile"\n')
         put(self.root, "export_presets.cfg", b"should never enter review")
         style = b"{}"
-        put(self.root, "world-definition/stylized-noir.style.json", style)
+        self.style_path = "synthetic/style.json"
+        put(self.root, self.style_path, style)
         put(self.bundle, "style.json", style)
         producer = put(self.root, "tools/materials/bake_street_light_field.py", b"producer")
         source_name = "synthetic/input.txt"
@@ -54,9 +55,9 @@ class BundleTest(unittest.TestCase):
 
     def test_stage_exact_review_without_export_or_ignored_weather(self):
         source_before = digest(self.root / "project.godot")
-        original = verify_bundle(self.bundle, self.root)
-        result = stage_review(self.root, self.bundle, self.out)
-        self.assertEqual(result, verify_review(self.out, self.root))
+        original = verify_bundle(self.bundle, self.root, self.style_path)
+        result = stage_review(self.root, self.bundle, self.out, self.style_path)
+        self.assertEqual(result, verify_review(self.out, self.root, self.style_path))
         self.assertEqual(result["bundle_manifest_sha256"], digest(self.bundle / "bundle.json"))
         self.assertEqual(digest(self.root / "project.godot"), source_before)
         self.assertIn('run/main_scene="res://city/cinematic_street.tscn"', (self.out / "project.godot").read_text())
@@ -89,17 +90,17 @@ class BundleTest(unittest.TestCase):
     def test_stale_source_rejected_before_staging(self):
         put(self.root, "synthetic/input.txt", b"changed")
         with self.assertRaisesRegex(ValueError, "stale factory source"):
-            stage_review(self.root, self.bundle, self.out)
+            stage_review(self.root, self.bundle, self.out, self.style_path)
         self.assertFalse(self.out.exists())
 
     def test_changed_review_source_rejected(self):
-        stage_review(self.root, self.bundle, self.out)
+        stage_review(self.root, self.bundle, self.out, self.style_path)
         put(self.root, REVIEW_FILES[0], b"changed")
         with self.assertRaisesRegex(ValueError, "stale review source"):
-            verify_review(self.out, self.root)
+            verify_review(self.out, self.root, self.style_path)
 
     def test_review_cannot_claim_release_or_renderer_verification(self):
-        stage_review(self.root, self.bundle, self.out)
+        stage_review(self.root, self.bundle, self.out, self.style_path)
         m = json.loads((self.out / REVIEW_MANIFEST).read_text())
         m["renderer_verified"] = True
         put(self.out, REVIEW_MANIFEST, m)
@@ -113,12 +114,24 @@ class BundleTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected symlink"):
             verify_bundle(self.bundle)
 
+    def test_transport_determinism_and_source_style(self):
+        a, b = self.root / "a.zip", self.root / "b.zip"
+        self.assertEqual(write_zip(self.bundle, a), write_zip(self.bundle, b))
+        self.assertEqual(a.read_bytes(), b.read_bytes())
+        with self.assertRaisesRegex(ValueError, "new external ZIP"):
+            write_zip(self.bundle, a)
+        with self.assertRaisesRegex(ValueError, "explicit style path"):
+            verify_bundle(self.bundle, self.root)
+        put(self.root, self.style_path, b"changed")
+        with self.assertRaisesRegex(ValueError, "stale style"):
+            verify_bundle(self.bundle, self.root, self.style_path)
+
     def test_existing_destination_rejected(self):
         self.out.mkdir()
         sentinel = self.out / "keep.txt"
         sentinel.write_text("do not modify")
         with self.assertRaisesRegex(ValueError, "new review directory required"):
-            stage_review(self.root, self.bundle, self.out)
+            stage_review(self.root, self.bundle, self.out, self.style_path)
         self.assertEqual(sentinel.read_text(), "do not modify")
 
 
