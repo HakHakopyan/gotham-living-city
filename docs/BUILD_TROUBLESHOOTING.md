@@ -222,3 +222,7 @@ textures/vram_compression/import_etc2_astc=true
 
 
 #221 follow-up: clean exact-SHA attempt 2 completed both artwork and APK successfully (142780550640 / 142787477391); actual APK checksum, CRC, ABI and CI signing step verified, see STAGE_VALIDATION. Re-read original failed job log: multiple Maven 429 responses including javawriter 2.5.0 and jsr305 3.0.2; BUILD FAILED in 3m 47s. No dependency or CI source fix needed, no gate changed. Initial attempt remains failed; no claim of two complete successful attempts.
+
+
+### 02.12.2026 — #234 attempt 1 dependency availability / repeat
+[#234 attempt 1 APK job](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46822563814/job/143262893717) at c98f2fe95609f541775fbdfe7953d457c9eef565, Export signed debug APK: exact log `Could not find com.google.errorprone:error_prone_annotations:2.3.1.` searched Google Maven, Maven Central, Gradle Plugin Portal and Sonatype snapshots; `BUILD FAILED in 10s`; `ERROR: Project export for preset "Android" failed.` Confirmed dependency resolution failed, underlying cause unknown, no source defect established. No dependency or gate change. [Attempt 2](https://github.com/HakHakopyan/gotham-living-city/actions/runs/46822563814/attempts/2) exact SHA succeeded, APK job 143283667842; actual APK SHA/name/CRC/ABI and CI v2 signing log confirmed; all 16 integration evidence hashes verified. Attempt 1 remains failed; no claim of two complete successful APK exports.

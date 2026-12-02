@@ -59,20 +59,23 @@ class LayerTests(unittest.TestCase):
         self.meta["glazing_ab"]={"schema":1,"view":2,"mode":"night","baseline_sha256":self.meta["frame_hashes"]["night_2.png"],"mask_sha256":sha(self.g/"glazing_mask.png"),"mask_size":[64,64],"groups":["WarmWindows","CoolWindows"],"uv":"existing_metric_tiled","samples":{"glazing_candidate":{"sha256":sha(self.g/"glazing_candidate.png"),"mask_enabled":True,"stability":0.0},"glazing_recheck":{"sha256":sha(self.g/"glazing_recheck.png"),"mask_enabled":False,"stability":0.0},"restoration_drift":0.0}}
         cases={}
         for mode in ("day","night"):
-            states=("candidate","canonical","shared","recheck") if mode=="night" else ("candidate","canonical","recheck")
+            states=("candidate","canonical","shared","shop","shared_recheck","recheck")
             depth_samples={}
             for state in states:
                 name="depth_"+mode+"_"+state
                 frame=im.copy() if state=="recheck" else candidate.copy()
                 if state=="canonical":
                     ImageDraw.Draw(frame).rectangle((220,230,260,300),fill="#969696")
-                if state=="shared":
+                if state in ("shared","shared_recheck"):
                     ImageDraw.Draw(frame).rectangle((220,230,260,300),fill="#a0a0a0")
+                if state=="shop":
+                    ImageDraw.Draw(frame).rectangle((220,230,260,300),fill="#b08060")
                 frame.save(self.g/(name+".png"))
-                depth_samples[name]={"active":state!="recheck","canonical":state in ("canonical","shared"),"shared_lighting":state=="shared","stability":0.0,"sha256":sha(self.g/(name+".png"))}
+                depth_samples[name]={"active":state!="recheck","canonical":state in ("canonical","shared","shop","shared_recheck"),"shared_lighting":state in ("shared","shop","shared_recheck"),"shop_furnishing":state=="shop","stability":0.0,"sha256":sha(self.g/(name+".png"))}
             depth_samples["restoration_drift"]=0.0
+            depth_samples["shop_restoration_drift"]=0.0
             cases[mode]={"baseline_sha256":self.meta["frame_hashes"][mode+"_2.png"],"samples":depth_samples}
-        self.meta["depth_ab"]={"schema":3,"view":2,"method":"metric_canonical_aperture_shared_radiance","groups":manifest["reference_render"]["backing_pane_counts"],"aperture_count":sum(manifest["reference_render"]["backing_pane_counts"].values()),"multi_aperture_count":0,"canonical_aperture_count":5,"canonical_multi_aperture_count":1,"source_glb_sha256":glb,"dark_transmission":0.25,"cases":cases}
+        self.meta["depth_ab"]={"schema":4,"view":2,"method":"metric_canonical_aperture_shared_radiance","groups":manifest["reference_render"]["backing_pane_counts"],"aperture_count":sum(manifest["reference_render"]["backing_pane_counts"].values()),"multi_aperture_count":0,"canonical_aperture_count":5,"canonical_multi_aperture_count":1,"source_glb_sha256":glb,"dark_transmission":0.25,"cases":cases}
         self.save()
     def test_aperture_counts_invalid(self):
         self.meta["depth_ab"]["aperture_count"]=sum(self.meta["depth_ab"]["groups"].values())+1
@@ -100,6 +103,25 @@ class LayerTests(unittest.TestCase):
         self.meta["depth_ab"]["cases"]["night"]["samples"][name]["sha256"]=sha(self.g/(name+".png"))
         self.save()
         with self.assertRaisesRegex(AssertionError,"Shared radiance candidate identical"): validate(self.b,self.g,self.o)
+    def test_shop_state(self):
+        self.meta["depth_ab"]["cases"]["night"]["samples"]["depth_night_shop"]["shop_furnishing"]=False
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Shop comparison state"): validate(self.b,self.g,self.o)
+    def test_shop_identical(self):
+        name="depth_day_shop"
+        (self.g/(name+".png")).write_bytes((self.g/"depth_day_shared.png").read_bytes())
+        self.meta["depth_ab"]["cases"]["day"]["samples"][name]["sha256"]=sha(self.g/(name+".png"))
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Shop furnishing candidate identical"): validate(self.b,self.g,self.o)
+    def test_shop_restore(self):
+        name="depth_night_shared_recheck"
+        path=self.g/(name+".png")
+        with Image.open(path) as im: frame=im.convert("RGB")
+        ImageDraw.Draw(frame).rectangle((0,0,350,400),fill="#ffffff")
+        frame.save(path)
+        self.meta["depth_ab"]["cases"]["night"]["samples"][name]["sha256"]=sha(path)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Shop full-resolution restoration drift"): validate(self.b,self.g,self.o)
     def test_depth_hash(self):
         with (self.g/"depth_day_candidate.png").open("ab") as f: f.write(b"x")
         with self.assertRaisesRegex(AssertionError,"Depth frame hash"): validate(self.b,self.g,self.o)

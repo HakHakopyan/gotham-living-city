@@ -107,7 +107,7 @@ func _capture() -> void:
 			return
 		canonical_count += int(canonical[label]["rooms"])
 		canonical_multi += int(canonical[label]["multi_rooms"])
-	var depth_ab: Dictionary = {"schema":3,"view":2,"groups":pane_counts,"method":"metric_canonical_aperture_shared_radiance","aperture_count":aperture_count,"multi_aperture_count":multi_aperture_count,"canonical_aperture_count":canonical_count,"canonical_multi_aperture_count":canonical_multi,"source_glb_sha256":manifest["glb_sha256"],"dark_transmission":DARK_TRANSMISSION,"cases":{}}
+	var depth_ab: Dictionary = {"schema":4,"view":2,"groups":pane_counts,"method":"metric_canonical_aperture_shared_radiance","aperture_count":aperture_count,"multi_aperture_count":multi_aperture_count,"canonical_aperture_count":canonical_count,"canonical_multi_aperture_count":canonical_multi,"source_glb_sha256":manifest["glb_sha256"],"dark_transmission":DARK_TRANSMISSION,"cases":{}}
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -365,15 +365,14 @@ func _capture() -> void:
 			# Additional independent day/night experiment. Preserve earlier diagnostics.
 			if (mode == "night" or mode == "day") and i == 1:
 				var depth_samples: Dictionary = {}
-				var depth_states: Array[String] = ["candidate","canonical"]
-				if not day:
-					depth_states.append("shared")
-				depth_states.append("recheck")
+				var depth_states: Array[String] = ["candidate","canonical","shared","shop","shared_recheck","recheck"]
+				var shared_frame: Image
 				for state: String in depth_states:
 					var active: bool = state != "recheck"
-					var use_canonical: bool = state == "canonical" or state == "shared"
-					var shared: bool = state == "shared"
-					GlazingDepth.set_active(canonical if use_canonical else depth, active, day, shared)
+					var use_canonical: bool = state in ["canonical","shared","shop","shared_recheck"]
+					var shared: bool = state in ["shared","shop","shared_recheck"]
+					var shop: bool = state == "shop"
+					GlazingDepth.set_active(canonical if use_canonical else depth, active, day, shared, shop)
 					var sample_name: String = "depth_"+mode+"_"+state
 					for frame: int in range(WARMUP_FRAMES):
 						await process_frame
@@ -394,7 +393,15 @@ func _capture() -> void:
 					if last.save_png(path) != OK:
 						_fail("Cannot save depth comparison")
 						return
-					depth_samples[sample_name] = {"sha256":FileAccess.get_sha256(path),"active":active,"canonical":use_canonical,"shared_lighting":shared,"stability":drift}
+					depth_samples[sample_name] = {"sha256":FileAccess.get_sha256(path),"active":active,"canonical":use_canonical,"shared_lighting":shared,"shop_furnishing":shop,"stability":drift}
+					if state == "shared":
+						shared_frame = last
+					if state == "shared_recheck":
+						var shop_restored: float = _frame_difference(shared_frame,last)
+						if shop_restored > STABILITY_LIMIT:
+							_fail("Shop baseline failed restoration: "+str(shop_restored))
+							return
+						depth_samples["shop_restoration_drift"] = shop_restored
 					if not active:
 						var restored: float = _frame_difference(second,last)
 						if restored > STABILITY_LIMIT:

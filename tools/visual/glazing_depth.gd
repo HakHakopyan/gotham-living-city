@@ -311,10 +311,12 @@ static func prepare(building: Node3D, glazing: Dictionary, dark_transmission: fl
 		mat.shader = SHADER
 		mat.set_shader_parameter("pane_color", baseline.albedo_color)
 		mat.set_shader_parameter("lamp_color", baseline.emission)
+		mat.set_shader_parameter("pane_transmission", dark_transmission if label == "UnlitWindows" else 1.0)
+		mat.set_shader_parameter("dark_transmission", dark_transmission)
 		result[label] = {"node":node,"original":original,"override":node.material_override,"mesh":candidate,"material":mat,"count":int(positions.size()/4),"baseline":baseline,"rooms":batch["rooms"],"multi_rooms":batch["multi_rooms"]}
 	return result
 
-static func set_active(prepared: Dictionary, active: bool, day: bool, shared_lighting: bool = false) -> void:
+static func set_active(prepared: Dictionary, active: bool, day: bool, shared_lighting: bool = false, shop_furnishing: bool = false) -> void:
 	var warm: StandardMaterial3D = prepared["WarmWindows"]["baseline"]
 	var cool: StandardMaterial3D = prepared["CoolWindows"]["baseline"]
 	for label: String in GROUPS:
@@ -325,6 +327,7 @@ static func set_active(prepared: Dictionary, active: bool, day: bool, shared_lig
 		mat.set_shader_parameter("energy", baseline.emission_energy_multiplier if baseline.emission_enabled and not day else 0.0)
 		mat.set_shader_parameter("daylight", 1.0 if day else 0.0)
 		mat.set_shader_parameter("shared_lighting", shared_lighting)
+		mat.set_shader_parameter("shop_furnishing", active and shared_lighting and shop_furnishing)
 		mat.set_shader_parameter("warm_room_color", warm.emission)
 		mat.set_shader_parameter("cool_room_color", cool.emission)
 		mat.set_shader_parameter("warm_room_energy", warm.emission_energy_multiplier if warm.emission_enabled and not day else 0.0)

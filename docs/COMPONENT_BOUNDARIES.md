@@ -168,3 +168,7 @@ Materials owns authored periodic running-bond generator and candidate output map
 
 ### R2R21 / S01 weathered architectural PBR candidate
 Materials retains v1 profiles and adds v2 wrapping deterministic material variation in the existing authored surface generator; same map roles, physical UV, source locks, stable material IDs, file paths and reporting schema. Render selects explicit v2 candidate identities; Quality requires those identities and existing evidence checks. Core and Runtime compatibility versions only; no new dependencies, runtime state mechanism, new component, or workflow change. R2R20 actual evidence and v2 matched render/clean repeat remain distinct; no lab-factor transfer or art/device approval.
+
+
+## R2R31c — virtual storefront diagnostic
+Render owns metric 3.8 m ray-box furniture and the optional shop flag in existing lab-only glazing adapter. Depth diagnostic schema 4 adds fixed day/night view2 shared, shop, shared_recheck states (five additional PNGs over schema 3), per-state boolean shop_furnishing, and shop_restoration_drift reduced RGB MAE <=0.5. Quality requires all previous states, exact hashes/PNG/dimensions, visible nonidentical shop and shared restoration full RGB MAE <=1; existing final original baseline restoration remains. Depth-ab sheet and metrics hash are bound through existing layer-metrics.json, Core IO includes extra paths. No new edge, component, runtime transfer, geometry, material IDs, control cameras or weather layer. Actual Mobile and repeat required; no acceptance implied.
