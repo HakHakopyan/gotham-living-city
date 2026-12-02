@@ -491,9 +491,9 @@ jobs:
                   draw.text((x*480+8,y*288+3),name,fill="white")
           sheet.save(root/"contact-sheet.jpg",quality=95)
           PY
-      - name: Stylized Noir A/B on identical Mobile scene
+      - name: Stylized Noir materials A/B on identical Mobile scene
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
-        timeout-minutes: 5
+        timeout-minutes: 8
         shell: bash
         run: |
           set -euo pipefail
@@ -501,25 +501,56 @@ jobs:
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
           export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
+          backup="$RUNNER_TEMP/illustrated-surface-pack"
+          test ! -e "$backup"
+          mkdir -p "$out/material-ab"
+          restore_pack() {
+            if [ -d "$backup" ]; then
+              rm -rf "$out/surface-pack"
+              mv "$backup" "$out/surface-pack"
+            fi
+          }
+          trap restore_pack EXIT
+          mv "$out/surface-pack" "$backup"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_urban_surfaces.py world-definition/urban-surface-pack.json "$out/surface-pack" --legacy-walls
           for variant in before after; do
-            flags=()
-            if [ "$variant" = after ]; then flags+=(--noir-art-review); fi
-            timeout 115 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" res://world-definition/stylized-noir.style.json "res://$out" --cinematic --review-quick --review-conditions=wet_night --review-views=street,reverse,alley,sidewalk_detail "--review-dir=res://$out/noir-ab/$variant" "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/noir-$variant.log"
-            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/noir-$variant.log"; then exit 1; fi
+            if [ "$variant" = after ]; then restore_pack; fi
+            cp "$out/surface-pack/manifest.json" "$out/material-ab/$variant-pack.json"
+            timeout 200 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" res://world-definition/stylized-noir.style.json "res://$out" --cinematic --review-quick --review-conditions=wet_night,dusk --review-views=street,reverse,alley,sidewalk_detail "--review-dir=res://$out/material-ab/$variant" 2>&1 | tee "$RUNNER_TEMP/material-$variant.log"
+            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/material-$variant.log"; then exit 1; fi
           done
           python3 - <<'PY'
           import hashlib,json,pathlib
-          p=pathlib.Path("build/first-street/noir-ab")
+          p=pathlib.Path("build/first-street/material-ab")
+          def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
           before,after=(json.loads((p/v/"metadata.json").read_text()) for v in ("before","after"))
-          assert before["noir_art_review"] is False and after["noir_art_review"] is True
-          for key in ("renderer","driver","geometry_signature","definition_sha256","style_sha256","conditions","views","weather_states","resolution"):
+          a,b=(json.loads((p/(v+"-pack.json")).read_text()) for v in ("before","after"))
+          assert before["noir_art_review"] is False and after["noir_art_review"] is False
+          assert a["wall_finish"]=="legacy" and b["wall_finish"]=="illustrated-v1"
+          for key in ("recipe_sha256","producer_sha256","font_sha256","signs"):
+              assert a[key]==b[key], key
+          assert a["tiles"].keys()==b["tiles"].keys()
+          for key,tile in a["tiles"].items():
+              candidate=b["tiles"][key]
+              assert tile["size_m"]==candidate["size_m"]
+              if key=="stone" or key.startswith("masonry"):
+                  assert tile["maps"]["orm"]==candidate["maps"]["orm"]
+                  for channel in ("albedo","normal"):
+                      assert tile["maps"][channel]!=candidate["maps"][channel], (key,channel)
+              else:
+                  assert tile==candidate, key
+          for key in ("renderer","driver","geometry_signature","assets","definition_sha256","style_sha256","light_field_sha256","conditions","views","weather_states","actor_frames","resolution"):
               assert before[key]==after[key], key
           assert before["renderer"]=="mobile" and before["driver"]=="vulkan"
-          assert set(before["frames"])==set(after["frames"])=={f"wet_night_{v}.png" for v in ("street","reverse","alley","sidewalk_detail")}
-          for name,digest in before["frames"].items():
-              assert digest!=after["frames"][name], name
-              for variant,metadata in (("before",before),("after",after)):
-                  assert hashlib.sha256((p/variant/name).read_bytes()).hexdigest()==metadata["frames"][name], name
+          assert before["surface_pack_sha256"]!=after["surface_pack_sha256"]
+          assert set(before["frames"])==set(after["frames"])=={f"{c}_{v}.png" for c in ("wet_night","dusk") for v in ("street","reverse","alley","sidewalk_detail")}
+          for variant,metadata in (("before",before),("after",after)):
+              assert digest(p/(variant+"-pack.json"))==metadata["surface_pack_sha256"]
+              for name,h in metadata["frames"].items():
+                  assert digest(p/variant/name)==h, name
+          assert all(before["frames"][name]!=after["frames"][name] for name in before["frames"]), "missing frame delta"
+          assert digest(p.parent/"surface-pack/manifest.json")==after["surface_pack_sha256"]
+          assert json.loads((p.parent/"frames/metadata.json").read_text())["surface_pack_sha256"]==after["surface_pack_sha256"]
           PY
       - name: Produce verified data-only phone delivery
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
@@ -546,7 +577,7 @@ jobs:
           name: gotham-first-street-review
           path: |
             build/first-street/frames/
-            build/first-street/noir-ab/
+            build/first-street/material-ab/
             build/first-street/contact-sheet.jpg
             build/first-street/factory-world-receipt.json
             build/first-street/runtime-layout.json

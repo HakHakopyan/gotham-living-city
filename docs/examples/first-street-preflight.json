@@ -9,7 +9,7 @@
       "clay_right.png": "bcb2ee8f0a306c0d6a491198624d7164e1cd496c264e22a32d89ed12a2b6a89e",
       "clay_sheet.png": "a3b128f2fb90530ff54a5c24fadf6bfc93980575b15864366fdb7cc224c06dda",
       "clay_top.png": "472683fb336c0e67a9c834a0595d053e19efa45b601fa9eb4460293af2ad5eda",
-      "inspector.html": "9c7dd843fb76c765ae12778bd6b4b88baea64c0fef75732fa555fdb7e8704e38",
+      "inspector.html": "8b5a0cd52597718c83aec0298af483555175418084ec1ee69d464299c5be58e2",
       "mesh.json": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
       "slots_axonometric.png": "47e2b5e87179fd6c919df81c4cc08c508e56ce0950edecbcdff345c95aedcaa2",
       "slots_front.png": "ea3a1cea26fc77c4f00ce29cd125ea8ca20f6f43bbc8e7dbca957d19c1db2e45",
@@ -78,7 +78,7 @@
       "tools/integration/validate_art_direction.py": "eecc0125781cf5815de20623b421232620103cb9a2af3f83ca679f566abf4c9e",
       "tools/integration/world_preflight.py": "5d087de9989603aea2a49a383bf3e8a25ca201bd7cfaf20a20fa627796c39ca8",
       "tools/materials/bake_street_light_field.py": "513167580dd716441a5d6f6ae2dd710cb7693ad5f9792d433f0a6c9585702c27",
-      "tools/materials/bake_urban_surfaces.py": "eb628c75278f49a04e2aba304d9bf2231d2b0f3fdc7ead7447a66982fcd01d7b",
+      "tools/materials/bake_urban_surfaces.py": "d68015dd3d02ebd181abfd8d93f2c6feb63c25dfb3572323fc4057d76de2bdbb",
       "tools/visual/capture_first_street.gd": "eb6fdcd1d05d59dd2b0794bc2d7f02248233b28de49a39ab2d918b8c99b16d77",
       "weather-studio/addons/weather_studio/core/city_weather.gd": "d9029f6c49567c2f16f7563b10b15fbd2b7288ac2c76af5363dde428e7f6505b",
       "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "99396aa5ec8a9ece206738048f03e1477ac077747ef9bbd5efd6ebcfb9bd2d89",
@@ -150,7 +150,7 @@
       "world-definition/urban-pedestrian_umbrella.appearance.json": "74933ac1ea81c24254031d44324f39357101776ec750dbe39094d1c39ddcd521",
       "world-definition/urban-sedan_teal.appearance.json": "71a025c7ea2854757309715520a2f5706710b818b1d9bb7ee075752398354754",
       "world-definition/urban-sedan_wine.appearance.json": "053c2897f2d5261fbf29104a79aa1bd03642939a236d387d5628bd0bfaf81e39",
-      "world-definition/urban-surface-pack.json": "0f8bf3b8aded0ea13cc26bae09c3b46a72a3da759d663395e5c0efa644c50e8a",
+      "world-definition/urban-surface-pack.json": "8bb6f819241becd90e9a249a9f0d192c8793bf6be4addb9b4d2358f7fce0a0c9",
       "world-definition/urban-union.appearance.json": "c34d79af6b2f13f241533a5a4d3afc828e675c5ce62e466c69cdae021d16644c"
     },
     "mesh_sha256": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
@@ -161,6 +161,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "All 16 exact geometry evidence hashes and placement count match the reviewed North Passage candidate, including clay and slot sheets. No street geometry, camera, or weather preset changes in this A/B. Geometry-only readiness retained; art acceptance still pending actual Mobile frames."
+    "observations": "All 14 clay/slot PNG hashes and mesh.json match the reviewed parent (15/16), with 161 entities; inspected sheets show unchanged silhouette, gaps and placement. Fresh inspector.html differs; cause not verified. Geometry-only readiness, artistic Mobile A/B pending."
   }
 }

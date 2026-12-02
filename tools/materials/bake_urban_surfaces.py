@@ -25,8 +25,11 @@ def asphalt_maps(rng,n,color):
  orm=np.stack([np.clip(.96+.10*(fine-.5),0,1),rough,np.zeros_like(rough)],-1)*255
  return a,normal,orm
 
-def bake(spec,out,fontdir):
+def bake(spec,out,fontdir,legacy_walls=False):
  spec=Path(spec);out=Path(out);out.mkdir(parents=True,exist_ok=False);d=json.loads(spec.read_text()); n=512
+ wall_finish=d.get('wall_finish','legacy')
+ if wall_finish not in ('legacy','illustrated-v1'):raise ValueError('unknown wall finish')
+ if legacy_walls:wall_finish='legacy'
  rng=np.random.default_rng(d['seed']); y,x=np.mgrid[:n,:n]/n
  maps={}; signs={}
  for key,v in d['tiles'].items():
@@ -61,6 +64,16 @@ def bake(spec,out,fontdir):
    a=color[None,None,:]*f[:,:,None]*(1-.24*seam[:,:,None])
    a=a*(1-.12*patina[:,:,None])+np.array([4,6,5])*patina[:,:,None]
    height=.12*rim-.05*seam+grain*.006+tone*.05
+   if wall_finish=='illustrated-v1':
+    # Broad, softly stepped paint masses, not photographic grain or hard posterization.
+    mass=periodic_noise(prng,n,4)*.72+periodic_noise(prng,n,9)*.28
+    bands=np.clip((mass-.29)/.42,0,1)*3
+    frac=bands%1; soft=np.clip((frac-.25)/.50,0,1)
+    stepped=(np.floor(bands)+soft*soft*(3-2*soft))/3
+    f=1+.25*(stepped-.5)+.055*tone-.11*patina
+    a=color[None,None,:]*f[:,:,None]*(1-.15*seam[:,:,None])
+    a+=np.array([-2,1,7])*(1-stepped[:,:,None])
+    height=.043*rim-.017*seam+tone*.009
   else:
    a=color[None,None,:]*f[:,:,None]*(1-.40*seam[:,:,None]); a+=np.array([4,3,2])*seam[:,:,None]
    height=.18*rim-.09*seam+grain*.008+tone*.09
@@ -89,7 +102,7 @@ def bake(spec,out,fontdir):
   else: text(v['title'],72,w-100,f1,90);text(v['subtitle'],142,w-110,f2,34)
   a=np.asarray(im).astype(float);a*=1+rng.normal(0,.015,(h,w,1));p=out/f'sign-{name}.png';save(p,a)
   signs[name]={'file':p.name,'sha256':sha(p),'width_cm':v['width_cm'],'height_cm':v['height_cm'],'center_z_cm':v.get('center_z_cm',0),**({'double_sided':True} if blade else {})}
- manifest={'schema':1,'recipe_sha256':sha(spec),'producer_sha256':sha(__file__),'font_sha256':[sha(f1),sha(f2)],'tiles':maps,'signs':signs}
+ manifest={'schema':1,'wall_finish':wall_finish,'recipe_sha256':sha(spec),'producer_sha256':sha(__file__),'font_sha256':[sha(f1),sha(f2)],'tiles':maps,'signs':signs}
  (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');return manifest
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('spec');p.add_argument('out');p.add_argument('--font-dir',default='/usr/share/fonts/truetype/dejavu');a=p.parse_args();bake(a.spec,a.out,a.font_dir)
+ p=argparse.ArgumentParser();p.add_argument('spec');p.add_argument('out');p.add_argument('--font-dir',default='/usr/share/fonts/truetype/dejavu');p.add_argument('--legacy-walls',action='store_true');a=p.parse_args();bake(a.spec,a.out,a.font_dir,a.legacy_walls)

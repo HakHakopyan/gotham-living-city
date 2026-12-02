@@ -4,11 +4,11 @@
   "components": [
     {
       "id": "materials",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "c13fec955c1be91d4f071c57c2962bc3b02182c6"
+        "base_commit": "951b16cac79ce00b638e4e43e3027aae57c62ba7"
       },
       "dependencies": {},
       "files": {
@@ -17,28 +17,29 @@
         "tools/fetch_pbr_assets.py": "55d2a9de720d6e570f5f07b5b97bf1a2f3d37596",
         "tools/materials/author_bake_cache.py": "894a1a13fbec278d09cce0dc4cecd838180d739a",
         "tools/materials/bake_author_weathering.py": "8e1df15749934a1882b61ae21ae10ad7d62ece5f",
-        "tools/materials/bake_urban_surfaces.py": "86108b7238994ee7e955a50141fa9d4814426b2b",
+        "tools/materials/bake_urban_surfaces.py": "8efb371cb9aa0375e420ef8e69748bed51f515ce",
         "tools/materials/benchmark_author_atlas.py": "7604cfed229f82738be9b2a9e5d96051004649aa",
         "tools/materials/recipe.json": "3cf714c9e7ec7c5b159784bfbeb8a1bc891da270",
         "tools/materials/studio.py": "4f0a94d4d6b0422a9f51b2957f406bfcf64da3ff",
         "tools/materials/test_author_weathering.py": "d63108b8a0ff7432709e19552c319a0706474a02",
         "tools/materials/test_source_seed.py": "1d6fbb702e976eec7633a685f901dbe4d5cc8c61",
         "tools/materials/test_studio.py": "9b2c6e34bed9ab2daf56ec1ddbece94088cbbc73",
+        "tools/materials/test_urban_surfaces.py": "a7caa7871e55bc6f1a0c5ee39f77d8f46823583f",
         "tools/materials/validate_catalog.py": "4d51d96723815ecabf7caa685922a9375562ffc0"
       }
     },
     {
       "id": "render",
-      "version": "0.1.38",
+      "version": "0.1.39",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
+        "base_commit": "951b16cac79ce00b638e4e43e3027aae57c62ba7"
       },
       "dependencies": {
-        "materials": "0.1.13",
-        "runtime": "0.1.36",
-        "world_definition": "0.2.22"
+        "materials": "0.1.14",
+        "runtime": "0.1.37",
+        "world_definition": "0.2.23"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -57,16 +58,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.39",
+      "version": "0.1.40",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
+        "base_commit": "951b16cac79ce00b638e4e43e3027aae57c62ba7"
       },
       "dependencies": {
-        "materials": "0.1.13",
-        "render": "0.1.38",
-        "runtime": "0.1.36"
+        "materials": "0.1.14",
+        "render": "0.1.39",
+        "runtime": "0.1.37"
       },
       "files": {
         "tests/avenue_route_test.gd": "8f1c66792f8508ce4cfc48cfa3b64f1532d1fd63",
@@ -79,18 +80,18 @@
     },
     {
       "id": "core",
-      "version": "0.2.26",
+      "version": "0.2.27",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
+        "base_commit": "951b16cac79ce00b638e4e43e3027aae57c62ba7"
       },
       "dependencies": {
-        "materials": "0.1.13",
-        "render": "0.1.38",
-        "quality": "0.1.39",
-        "runtime": "0.1.36",
-        "world_definition": "0.2.22"
+        "materials": "0.1.14",
+        "render": "0.1.39",
+        "quality": "0.1.40",
+        "runtime": "0.1.37",
+        "world_definition": "0.2.23"
       },
       "files": {
         "sdk/cmd/gotham/ci_profiles.go": "63feb3d501e17225e7abc47e05989198a9e06f4e",
@@ -161,15 +162,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
+        "base_commit": "951b16cac79ce00b638e4e43e3027aae57c62ba7"
       },
       "dependencies": {
-        "materials": "0.1.13",
-        "world_definition": "0.2.22"
+        "materials": "0.1.14",
+        "world_definition": "0.2.23"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -211,11 +212,11 @@
     },
     {
       "id": "world_definition",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
+        "base_commit": "951b16cac79ce00b638e4e43e3027aae57c62ba7"
       },
       "dependencies": {},
       "files": {
@@ -297,7 +298,7 @@
         "world-definition/urban-pedestrian_umbrella.appearance.json": "4bc98e9bb77830e6e2b1d0254dc0fe97f919001b",
         "world-definition/urban-sedan_teal.appearance.json": "351df310dac52850e1f356b0d853cee507c16188",
         "world-definition/urban-sedan_wine.appearance.json": "0e0ecc02dd111aa13dbe497f46a16ec7b37d9c06",
-        "world-definition/urban-surface-pack.json": "b0598efd41c1d96ef87953f6623a97ff4527574c",
+        "world-definition/urban-surface-pack.json": "c6b029660ba74115f6fd5e08a08057b0dc5e953c",
         "world-definition/urban-union.appearance.json": "940b093e6be1c61137134bb480020a6d8d38515e",
         "world-definition/world-lab.json": "84809bf0f2779e6be4b7e0c271b31962d3b32c7f"
       }

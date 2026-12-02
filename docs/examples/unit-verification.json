@@ -20,7 +20,8 @@
         "files": [
           "tools/materials/test_source_seed.py",
           "tools/materials/test_studio.py",
-          "tools/materials/test_author_weathering.py"
+          "tools/materials/test_author_weathering.py",
+          "tools/materials/test_urban_surfaces.py"
         ]
       }
     ],

@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "seed": 20261201,
+  "wall_finish": "illustrated-v1",
   "signs": {
     "atlas": {
       "title": "ATLAS",
