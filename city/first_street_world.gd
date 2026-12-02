@@ -22,6 +22,8 @@ var texture_cache: Dictionary = {}
 var pack_dir: String = ""
 var street_probes: Array[ReflectionProbe] = []
 var cinema: bool = false
+# Opt-in comparison only; the normal runtime keeps the existing look.
+var noir_art_review: bool = false
 var light_field: Dictionary = {}
 var sky_material: ProceduralSkyMaterial
 var precipitation: Node3D
@@ -211,6 +213,7 @@ func _apply_tile(m: ShaderMaterial, kind: String) -> bool:
 		m.set_shader_parameter("tile_"+key,tex)
 	m.set_shader_parameter("tile_size_m",Vector2(float(item["size_m"][0]),float(item["size_m"][1])))
 	m.set_shader_parameter("use_surface_pack",true)
+	m.set_shader_parameter("noir_art_review",noir_art_review)
 	tile_materials.append(m)
 	return true
 
@@ -308,6 +311,24 @@ func _conditions(hour: float) -> void:
 			var material: ShaderMaterial = entry["material"]
 			material.set_shader_parameter("emission_value",(1.0-day)*float(entry["strength"])*2.8)
 		sun.light_energy *= lerpf(1.0,0.65,weather_model.cloud_cover)
+		if noir_art_review:
+			var night := 1.0-day
+			var neutral_haze := Color("#48555D")
+			env.adjustment_enabled = true
+			env.adjustment_saturation=lerpf(1.0,0.86,night)
+			env.adjustment_contrast=lerpf(1.0,1.08,night)
+			env.ambient_light_color=env.ambient_light_color.lerp(Color("#A1A7B0"),night*0.68)
+			env.ambient_light_energy *= lerpf(1.0,0.73,night)
+			env.fog_light_color=env.fog_light_color.lerp(neutral_haze,night*0.82)
+			env.fog_density *= lerpf(1.0,0.74,night)
+			sky_material.sky_top_color=sky_material.sky_top_color.lerp(Color("#222B34"),night*0.75)
+			sky_material.sky_horizon_color=sky_material.sky_horizon_color.lerp(neutral_haze,night*0.82)
+			sky_material.ground_horizon_color=sky_material.sky_horizon_color
+			for lamp: OmniLight3D in lamps:
+				lamp.light_energy *= lerpf(1.0,0.86,night)
+			for entry: Dictionary in factory_emissive:
+				var glow: ShaderMaterial = entry["material"]
+				glow.set_shader_parameter("emission_value",night*float(entry["strength"])*2.1)
 
 
 func _apply_surface_weather() -> void:

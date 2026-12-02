@@ -29,16 +29,16 @@
     },
     {
       "id": "render",
-      "version": "0.1.37",
+      "version": "0.1.38",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
+        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "runtime": "0.1.35",
-        "world_definition": "0.2.21"
+        "runtime": "0.1.36",
+        "world_definition": "0.2.22"
       },
       "files": {
         "tools/blender/build_material_lab.py": "6d650bb32ca1af963c86c5f57beefb81323cc45b",
@@ -49,7 +49,7 @@
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "a4708674969fb019d0a36132af0f7051c03f8789",
         "tools/visual/capture_author_v2.gd": "0f3891ad99e4a2c59e03753d4f3baf232585b2f1",
-        "tools/visual/capture_first_street.gd": "2a4c8a221dae2cafb5fff671b16fb16029c7af0a",
+        "tools/visual/capture_first_street.gd": "feaccfcf4a346a779742025e0ef450c21d34366a",
         "tools/visual/capture_lighting_sweep.gd": "a8dfbed51377cf3cefc093617f0878fb633137c0",
         "tools/visual/capture_material_lab.gd": "690a8a997e1357c9e042661a4c42b165171f58bc",
         "tools/visual/capture_world_lab.gd": "4b45623b0e26c3a5e75e904cb8505ea302ac0272"
@@ -57,16 +57,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.38",
+      "version": "0.1.39",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
+        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "render": "0.1.37",
-        "runtime": "0.1.35"
+        "render": "0.1.38",
+        "runtime": "0.1.36"
       },
       "files": {
         "tests/avenue_route_test.gd": "8f1c66792f8508ce4cfc48cfa3b64f1532d1fd63",
@@ -79,18 +79,18 @@
     },
     {
       "id": "core",
-      "version": "0.2.25",
+      "version": "0.2.26",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
+        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "render": "0.1.37",
-        "quality": "0.1.38",
-        "runtime": "0.1.35",
-        "world_definition": "0.2.21"
+        "render": "0.1.38",
+        "quality": "0.1.39",
+        "runtime": "0.1.36",
+        "world_definition": "0.2.22"
       },
       "files": {
         "sdk/cmd/gotham/ci_profiles.go": "63feb3d501e17225e7abc47e05989198a9e06f4e",
@@ -161,15 +161,15 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.35",
+      "version": "0.1.36",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
+        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
       },
       "dependencies": {
         "materials": "0.1.13",
-        "world_definition": "0.2.21"
+        "world_definition": "0.2.22"
       },
       "files": {
         "assets/app_icon.svg": "c0b2943bc055953a989e0305651d9cc18e487307",
@@ -179,7 +179,7 @@
         "city/cinematic_street.tscn": "067d32b2faa4ba1e8f89fafc8250f621501682d8",
         "city/district_layout.gd": "7969541eee14c88e2f66dad1ae7778534e86c1ac",
         "city/district_preview.gd": "e01eb5ca6212dc62214565c8b2a17834837ad395",
-        "city/first_street_world.gd": "693e0eff1ff80e63112955510da850b8256972f5",
+        "city/first_street_world.gd": "6236c4279a87755900f33d9393de168bfcf161b2",
         "city/graphics_details.gd": "d952a6ba6e61766e8b5745aada0fa3aa2f094966",
         "city/hero_materials.gd": "ba7b637c812887e5e461445a0e032d9d3ddf7e01",
         "city/horizon.gd": "ac999651571f7e41dbbe17f9237f331aa5d37b55",
@@ -200,7 +200,7 @@
         "shaders/masonry.gdshader": "f3055d7274cf16721c3f52cdbdba2a44a3edb06a",
         "shaders/storm_rain.gdshader": "b749e3c7a566cb69d6d2c0f1960d7e7a4855246b",
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
-        "shaders/stylized_noir.gdshader": "6bd58dfca31b155ad8445be18208ad305d4e0cd6",
+        "shaders/stylized_noir.gdshader": "2158383831984660e4413ebdbdaf54e41393d8b5",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e",
         "weather-studio/addons/weather_studio/core/city_weather.gd": "eb047fe3688c82b7715964825214b735b24fb384",
         "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "7c6d7a3273bd685780ade6c221b6089bbeced58b",
@@ -211,11 +211,11 @@
     },
     {
       "id": "world_definition",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "dc9684666596db2242b149522cc2c24bb44a6218"
+        "base_commit": "f50d8075861a27c3f0abb84fa3f7bd08bf203605"
       },
       "dependencies": {},
       "files": {
@@ -258,7 +258,7 @@
         "world-definition/factory-window_sash-seated-r6.appearance.json": "a0ff91954e4a4fb90f59f966cf5b118941d4c49c",
         "world-definition/factory-window_sash-seated.appearance.json": "049c3e1e0a80b06bf4a19123f2f6c832c3b876ee",
         "world-definition/factory-window_sash.appearance.json": "c70d4330c8fec1e067d20754f3bfbaed6e9f9c05",
-        "world-definition/first-street.json": "5e3df2e835213af4a19f5ea45a5ccb591e5a3b36",
+        "world-definition/first-street.json": "f3f396247f89428d9d93a7ddd36ebb6aeb3ae4c8",
         "world-definition/lamp-family.assets.json": "375200ba0172aa81664cccf46ea8bef7722071dc",
         "world-definition/lamp-single.appearance.json": "a4e872ced76afee32e1f6aca814f3b9ba3650d55",
         "world-definition/lamp-twin.appearance.json": "5f7ae0f68fad71fcc1db82f06c5b6f2d3bf761ca",

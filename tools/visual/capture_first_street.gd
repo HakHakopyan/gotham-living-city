@@ -30,6 +30,10 @@ func _capture() -> void:
 	var style_path: String = args[1]
 	var base: String = args[2]
 	var quick: bool = args.has("--review-quick")
+	var noir_art_review: bool = args.has("--noir-art-review")
+	if noir_art_review and (not quick or not cinema or compat):
+		_fail("Noir art comparison requires quick cinematic Mobile capture")
+		return
 	var review_views: String = ""
 	var review_conditions: String = ""
 	var output_dir: String = base+"/frames"
@@ -53,6 +57,7 @@ func _capture() -> void:
 	vp.msaa_3d=Viewport.MSAA_2X
 	root.add_child(vp)
 	var street := StreetWorld.new()
+	street.noir_art_review = noir_art_review
 	vp.add_child(street)
 	if not street.build(layout_path,style_path,base,cinema,args.has("--draft-geometry")):
 		_fail("shared world construction failed")
@@ -96,6 +101,6 @@ func _capture() -> void:
 	if metadata==null:
 		_fail("cannot write metadata")
 		return
-	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","selection":"quick" if quick else "full","resolution":[vp.size.x,vp.size.y],"cinematic":cinema,"light_field_sha256":FileAccess.get_sha256(base+"/light-field.json") if cinema else "","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":street.geometry,"building_count":street.entity_counts.get("building",0),"entity_counts":street.entity_counts,"factory_mode":street.factory_mode,"factory_batches":street.factory_batches.size(),"actor_count":street.actor_definitions.size(),"actor_frames":actor_frame_positions,"weather_states":weather_states,"surface_pack_sha256":FileAccess.get_sha256(street.pack_dir+"/manifest.json") if not street.surface_pack.is_empty() else "","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":selected_views,"conditions":selected_conditions},"\t"))
+	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","selection":"quick" if quick else "full","noir_art_review":noir_art_review,"resolution":[vp.size.x,vp.size.y],"cinematic":cinema,"light_field_sha256":FileAccess.get_sha256(base+"/light-field.json") if cinema else "","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":street.geometry,"building_count":street.entity_counts.get("building",0),"entity_counts":street.entity_counts,"factory_mode":street.factory_mode,"factory_batches":street.factory_batches.size(),"actor_count":street.actor_definitions.size(),"actor_frames":actor_frame_positions,"weather_states":weather_states,"surface_pack_sha256":FileAccess.get_sha256(street.pack_dir+"/manifest.json") if not street.surface_pack.is_empty() else "","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":selected_views,"conditions":selected_conditions},"\t"))
 	metadata.close()
 	quit(0)

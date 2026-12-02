@@ -491,6 +491,36 @@ jobs:
                   draw.text((x*480+8,y*288+3),name,fill="white")
           sheet.save(root/"contact-sheet.jpg",quality=95)
           PY
+      - name: Stylized Noir A/B on identical Mobile scene
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/first-street
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
+          for variant in before after; do
+            flags=()
+            if [ "$variant" = after ]; then flags+=(--noir-art-review); fi
+            timeout 115 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" res://world-definition/stylized-noir.style.json "res://$out" --cinematic --review-quick --review-conditions=wet_night --review-views=street,reverse,alley,sidewalk_detail "--review-dir=res://$out/noir-ab/$variant" "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/noir-$variant.log"
+            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/noir-$variant.log"; then exit 1; fi
+          done
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("build/first-street/noir-ab")
+          before,after=(json.loads((p/v/"metadata.json").read_text()) for v in ("before","after"))
+          assert before["noir_art_review"] is False and after["noir_art_review"] is True
+          for key in ("renderer","driver","geometry_signature","definition_sha256","style_sha256","conditions","views","weather_states","resolution"):
+              assert before[key]==after[key], key
+          assert before["renderer"]=="mobile" and before["driver"]=="vulkan"
+          assert set(before["frames"])==set(after["frames"])=={f"wet_night_{v}.png" for v in ("street","reverse","alley","sidewalk_detail")}
+          for name,digest in before["frames"].items():
+              assert digest!=after["frames"][name], name
+              for variant,metadata in (("before",before),("after",after)):
+                  assert hashlib.sha256((p/variant/name).read_bytes()).hexdigest()==metadata["frames"][name], name
+          PY
       - name: Produce verified data-only phone delivery
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
         shell: bash
@@ -516,6 +546,7 @@ jobs:
           name: gotham-first-street-review
           path: |
             build/first-street/frames/
+            build/first-street/noir-ab/
             build/first-street/contact-sheet.jpg
             build/first-street/factory-world-receipt.json
             build/first-street/runtime-layout.json

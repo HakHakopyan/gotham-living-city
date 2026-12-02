@@ -20,6 +20,7 @@ uniform sampler2D baked_albedo : source_color, filter_linear;
 uniform sampler2D baked_normal : hint_normal, filter_linear;
 uniform sampler2D baked_orm : filter_linear;
 uniform bool use_surface_pack = false;
+uniform bool noir_art_review = false;
 uniform sampler2D tile_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tile_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D tile_orm : filter_linear_mipmap, repeat_enable;
@@ -129,6 +130,13 @@ void fragment() {
             float fresnel = pow(1.0-abs(normalize(CAMERA_POSITION_WORLD-world_p).y),2.0);
             ROUGHNESS = mix(orm.g,0.28,film);
             float breakup = mix(0.35,1.0,smoothstep(0.35,0.74,orm.g));
+            if (noir_art_review) {
+                // World-space breakup preserves patches of rough wet stone.
+                float patches = smoothstep(0.31,0.70,value_noise(world_p.xz*1.35));
+                film *= mix(0.42,1.0,patches);
+                ROUGHNESS = mix(orm.g,0.35,film);
+                breakup *= mix(0.52,1.0,patches);
+            }
             EMISSION += field * film * field_night * (0.16+1.05*fresnel)*breakup*(1.0-snow_cover);
             float snow = snow_cover*smoothstep(0.2,0.75,coverage);
             ALBEDO=mix(ALBEDO,vec3(0.68,0.73,0.78),snow);
