@@ -76,7 +76,33 @@ class LayerTests(unittest.TestCase):
             depth_samples["shop_restoration_drift"]=0.0
             cases[mode]={"baseline_sha256":self.meta["frame_hashes"][mode+"_2.png"],"samples":depth_samples}
         self.meta["depth_ab"]={"schema":4,"view":2,"method":"metric_canonical_aperture_shared_radiance","groups":manifest["reference_render"]["backing_pane_counts"],"aperture_count":sum(manifest["reference_render"]["backing_pane_counts"].values()),"multi_aperture_count":0,"canonical_aperture_count":5,"canonical_multi_aperture_count":1,"source_glb_sha256":glb,"dark_transmission":0.25,"cases":cases}
+        for mode in ("a_geometry","b_materials"):
+            self.meta["lighting"][mode]["rim_energy"]=0.45
+        samples={}
+        for name,key,rim,shadow in (("key_off",0.0,0.45,True),("shadow_off",1,0.45,False),("rim_off",1,0.0,True),("restore",1,0.45,True)):
+            name="light_probe_"+name
+            im.save(self.g/(name+".png"))
+            samples[name]={"sha256":sha(self.g/(name+".png")),"key_energy":key,"rim_energy":rim,"key_shadow":shadow,"stability":0.0}
+        self.meta["light_probe"]={"schema":1,"view":2,"mode":"a_geometry","baseline_sha256":self.meta["frame_hashes"]["a_geometry_2.png"],"samples":samples,"restoration_drift":0.0}
         self.save()
+    def test_light_probe_hash(self):
+        self.meta["light_probe"]["samples"]["light_probe_key_off"]["sha256"]="0"*64
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Light probe hash mismatch"): validate(self.b,self.g,self.o)
+    def test_light_probe_wrong_state(self):
+        self.meta["light_probe"]["samples"]["light_probe_shadow_off"]["key_shadow"]=True
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Light probe state mismatch"): validate(self.b,self.g,self.o)
+    def test_light_probe_unstable(self):
+        self.meta["light_probe"]["samples"]["light_probe_key_off"]["stability"]=0.7
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Light probe unstable"): validate(self.b,self.g,self.o)
+    def test_light_probe_restore(self):
+        path=self.g/"light_probe_restore.png"
+        Image.new("RGB",(720,960),"white").save(path)
+        self.meta["light_probe"]["samples"]["light_probe_restore"]["sha256"]=sha(path)
+        self.save()
+        with self.assertRaisesRegex(AssertionError,"Light probe restoration failed"): validate(self.b,self.g,self.o)
     def test_aperture_counts_invalid(self):
         self.meta["depth_ab"]["aperture_count"]=sum(self.meta["depth_ab"]["groups"].values())+1
         self.save()

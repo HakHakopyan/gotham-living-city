@@ -243,6 +243,46 @@ func _capture() -> void:
 				_fail("Failed writing screenshot")
 				return
 			frame_hashes[mode+suffix+".png"] = FileAccess.get_sha256(out+"/"+mode+suffix+".png")
+			# S01 repeat diagnosis: isolate directional contributions, not a new art layer.
+			if mode == "a_geometry" and i == 1:
+				if not moon.shadow_enabled:
+					_fail("Light probe expected canonical shadowed key")
+					return
+				var probe_key_energy: float = moon.light_energy
+				var probe_rim_energy: float = rim.light_energy
+				var probe_samples: Dictionary = {}
+				var probe_restoration: float = 0.0
+				for probe_state: String in ["key_off","shadow_off","rim_off","restore"]:
+					moon.light_energy = 0.0 if probe_state == "key_off" else probe_key_energy
+					moon.shadow_enabled = probe_state != "shadow_off"
+					rim.light_energy = 0.0 if probe_state == "rim_off" else probe_rim_energy
+					for frame: int in range(WARMUP_FRAMES):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var probe_first := viewport.get_texture().get_image()
+					for frame: int in range(4):
+						await process_frame
+						await RenderingServer.frame_post_draw
+					var probe_last := viewport.get_texture().get_image()
+					if probe_first.is_empty() or probe_last.is_empty():
+						_fail("Empty light probe")
+						return
+					var probe_drift: float = _frame_difference(probe_first,probe_last)
+					if probe_drift > STABILITY_LIMIT:
+						_fail("Unstable light probe "+probe_state)
+						return
+					var probe_name: String = "light_probe_"+probe_state
+					var probe_path: String = out+"/"+probe_name+".png"
+					if probe_last.save_png(probe_path) != OK:
+						_fail("Failed writing light probe")
+						return
+					probe_samples[probe_name] = {"sha256":FileAccess.get_sha256(probe_path),"key_energy":moon.light_energy,"rim_energy":rim.light_energy,"key_shadow":moon.shadow_enabled,"stability":probe_drift}
+					if probe_state == "restore":
+						probe_restoration = _frame_difference(second,probe_last)
+						if probe_restoration > STABILITY_LIMIT:
+							_fail("Light probe restoration failed: "+str(probe_restoration))
+							return
+				info["light_probe"] = {"schema":1,"view":2,"mode":"a_geometry","baseline_sha256":frame_hashes["a_geometry_2.png"],"samples":probe_samples,"restoration_drift":probe_restoration}
 			# One controlled C-lighting experiment, not a new art layer. Capture the
 			# old direction and then restore the candidate in the same process/view.
 			if mode == "night" and i == 0:

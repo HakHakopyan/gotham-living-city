@@ -210,6 +210,52 @@ def depth_comparison(godot,meta,manifest,output):
     target=output/"depth-ab.png";sheet.save(target)
     return {"schema":4,"groups":ab["groups"],"aperture_count":apertures,"multi_aperture_count":multi,"canonical_aperture_count":canonical,"canonical_multi_aperture_count":canonical_multi,"source_glb_sha256":ab["source_glb_sha256"],"dark_transmission":ab["dark_transmission"],"cases":cases,"sheet_sha256":sha(target),"status":"DIAGNOSTIC_ONLY"}
 
+
+def light_probe_comparison(godot, meta, output):
+    """Diagnostic only: a zero direct-light response is meaningful, not success."""
+    probe = meta['light_probe']
+    assert probe['schema'] == 1 and probe['mode'] == 'a_geometry' and probe['view'] == 2
+    baseline = 'a_geometry_2.png'
+    assert probe['baseline_sha256'] == meta['frame_hashes'][baseline] == sha(godot / baseline)
+    lighting = meta['lighting']['a_geometry']
+    key, rim = lighting['key_energy'], lighting['rim_energy']
+    expected = {'light_probe_key_off': (0.0, rim, True),
+                'light_probe_shadow_off': (key, rim, False),
+                'light_probe_rim_off': (key, 0.0, True),
+                'light_probe_restore': (key, rim, True)}
+    samples = probe['samples']
+    assert set(samples) == set(expected), 'Unexpected light probe states'
+    def bounded(x):
+        return type(x) in (float, int) and math.isfinite(x) and 0 <= x <= 0.5
+    def load(name, digest):
+        path = godot / name
+        assert sha(path) == digest, 'Light probe hash mismatch'
+        with Image.open(path) as im:
+            assert im.format == 'PNG' and im.size == (720, 960), 'Light probe dimensions'
+            return im.convert('RGB')
+    base = load(baseline, probe['baseline_sha256'])
+    frames = {}
+    metrics = {}
+    for name, state in expected.items():
+        sample = samples[name]
+        assert (sample['key_energy'], sample['rim_energy'], sample['key_shadow']) == state, 'Light probe state mismatch'
+        assert type(sample['key_shadow']) is bool and bounded(sample['stability']), 'Light probe unstable sample'
+        frame = load(name + '.png', sample['sha256'])
+        frames[name] = frame
+        metrics[name] = {'sha256': sample['sha256'], 'rgb_mae': sum(ImageStat.Stat(ImageChops.difference(base, frame)).mean) / 3}
+    assert bounded(probe['restoration_drift']), 'Light probe restoration drift'
+    assert metrics['light_probe_restore']['rgb_mae'] <= 1, 'Light probe restoration failed'
+    sheet = Image.new('RGB', (5*300, 424), '#20242a')
+    draw = ImageDraw.Draw(sheet)
+    for i, (name, frame) in enumerate([(baseline, base), *frames.items()]):
+        draw.text((i*300+5, 5), name.replace('light_probe_', ''), fill='white')
+        thumb = ImageOps.contain(frame, (294, 392))
+        sheet.paste(thumb, (i*300+(300-thumb.width)//2, 24))
+    path = output / 'light-probe.png'
+    sheet.save(path)
+    return {'schema': 1, 'baseline_sha256': probe['baseline_sha256'], 'frames': metrics,
+            'sheet_sha256': sha(path), 'note': 'Zero response is diagnostic; no art or device acceptance.'}
+
 def validate(blender,godot,output):
     manifest=json.loads((blender/"manifest.json").read_text())
     meta_path=godot/"metadata.json"
@@ -260,6 +306,7 @@ def validate(blender,godot,output):
     report["surface_ab"]=surface_comparison(godot,meta,output)
     report["glazing_ab"]=glazing_comparison(godot,meta,output)
     report["depth_ab"]=depth_comparison(godot,meta,manifest,output)
+    report["light_probe"]=light_probe_comparison(godot,meta,output)
     (output/"layer-metrics.json").write_text(json.dumps(report,indent=2)+"\n")
     return report
 

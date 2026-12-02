@@ -40,11 +40,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.40",
+      "version": "0.1.41",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "278b382a92f0c197cfad9d1ef6639e2e7e7e235b"
+        "base_commit": "a94020e4a6484efd7d6101244f7cc0084a9ec68f"
       },
       "dependencies": {
         "architecture": "0.1.12",
@@ -58,7 +58,7 @@
         "tools/materials/lab_spec.json": "c93b0848e98fc48d8621febb00c1713ccd874ba0",
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "d966e82cf4b23e06a760e95489373d7aa61ffc38",
-        "tools/visual/capture_hero.gd": "a5a91ece774c6eb5cfaf4efecfd7a88216d30dbf",
+        "tools/visual/capture_hero.gd": "0d1999a95e1b868cb1f29573cf4d334265b39a42",
         "tools/visual/capture_lighting_sweep.gd": "0615456a84374bfbe2f5bfe2ed48c4451af58550",
         "tools/visual/capture_material_lab.gd": "50f3ae05cebfd7509157b77c2abe927db82e0036",
         "tools/materials/lighting_policy.json": "a5b96e8186b7a470c20b54bab1a2be61a9366993",
@@ -70,15 +70,15 @@
     },
     {
       "id": "quality",
-      "version": "0.1.37",
+      "version": "0.1.38",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "278b382a92f0c197cfad9d1ef6639e2e7e7e235b"
+        "base_commit": "a94020e4a6484efd7d6101244f7cc0084a9ec68f"
       },
       "dependencies": {
         "materials": "0.1.3",
-        "render": "0.1.40",
+        "render": "0.1.41",
         "runtime": "0.1.16"
       },
       "files": {
@@ -87,32 +87,32 @@
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
         "tools/visual/check_frames.py": "7045c23184e6dcd2cbb0ce4344f95a404b480917",
-        "tools/visual/check_layers.py": "07600f9370ae8d6132385b1e95101c3664b99860",
-        "tools/visual/test_check_layers.py": "ba45c9070844315b4f21afaf6b9863f67e283795"
+        "tools/visual/check_layers.py": "0b54da9718685d093e867cc2d4d18b224f7f771f",
+        "tools/visual/test_check_layers.py": "d14197484e7de4eb03b95bb3fa2a127da76fe864"
       }
     },
     {
       "id": "core",
-      "version": "0.1.39",
+      "version": "0.1.40",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "278b382a92f0c197cfad9d1ef6639e2e7e7e235b"
+        "base_commit": "a94020e4a6484efd7d6101244f7cc0084a9ec68f"
       },
       "dependencies": {
         "architecture": "0.1.12",
         "materials": "0.1.3",
-        "render": "0.1.40",
-        "quality": "0.1.37",
+        "render": "0.1.41",
+        "quality": "0.1.38",
         "runtime": "0.1.16"
       },
       "files": {
         "sdk/cmd/gotham/main.go": "866a2e950e231d34aed7dc5fb2a0be5d37a8d80e",
         "sdk/cmd/gotham/main_test.go": "f15b309e0b4b46122c2e7a6f4364bae14facce9b",
-        "sdk/cmd/gotham/pipeline_adapters.go": "401250fb187aea4122a99bbb2c122b633f06fc24",
+        "sdk/cmd/gotham/pipeline_adapters.go": "a397b1c9d4221aaa4dcac4cf671aeb1ef0674366",
         "sdk/cmd/gotham/pipeline_cli.go": "c4cc0b6d13c53e1d82d69e5624972a37059bc84b",
         "sdk/cmd/gotham/pipeline_core.go": "a780d3f9e03c571bd3f1d7bf5a7b7d6dd6ffad1b",
-        "sdk/cmd/gotham/pipeline_core_test.go": "ba57ac68f6a741eb36f7db2c53df437f63fccc9b",
+        "sdk/cmd/gotham/pipeline_core_test.go": "2d1ef6cc3fa4cb9443df394ff995b898f761b356",
         "sdk/go.mod": "6f13411bfda03664393480c1559d80651de10d09",
         "sdk/registry.json": "cf21f8f7d22ce2b149e980e834315f3502e47366"
       }
