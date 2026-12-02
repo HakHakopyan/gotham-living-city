@@ -127,6 +127,13 @@ jobs:
             head="${{ github.event.pull_request.head.sha }}"
             base="$(git rev-parse "$head^1")"
           fi
+          # The immediate v3.7 migration parent has an incomplete unit inventory.
+          # Compare the repaired current inventory to the last fully validated ancestor.
+          # Only this exact broken parent is recognized; subsequent candidates use HEAD^1.
+          if [ "$base" = "9c3c916f9e1a93d504bc288b2b46ee5e7cde41f2" ]; then
+            git merge-base --is-ancestor "f2d1e429787d6a5478205eaff86b57e1f62f7b91" "$base"
+            base="f2d1e429787d6a5478205eaff86b57e1f62f7b91"
+          fi
           ./gotham pipeline modules "$base" > ../build/submodule-plan.json
           python3 ../tools/integration/verify_world_definition.py > ../build/current-layout-validation.json
       - name: Resolve multi-city district fixture without rendering

@@ -376,3 +376,6 @@ Integration baseline 6fcd5c62d26fdfe310be1d51a59f804697eb13d5, no city geometry 
 
 ### AD01 — reconcile v3.7 integration consumers / 02.12.2026
 Base 1e76b2936032bb6cbed6f16296dec8b4f5f7e481. Current candidate family entry 0.5.0/window 0.1.1 now selected by district diagnostic and actual same-input parity/inspection jobs; preserve earlier historical passports, exact parity and preflight gate. Fix missing NumPy with already used pinned test environment. Update world_definition/component compatibility pins and unit versions. Actual local district bake six outputs, exact repeat 18/18 file digests, 22 affected tests and current preflight/lock verified. Previous Android pair actual archive verified, ephemeral signing remains external blocker. No new geometry, CI optimization, prod or other workstream change; full CI/art/device pending.
+
+### AD01 — repair v3.7 unit ownership / 02.12.2026
+Fixed 15 missing unit entries and exact portable snow source closure, declared already pinned NumPy. Local 123-file static scan and seven validator tests passed; all component pins verified. No geometry change. Migration-only module plan compares last valid inventory rather than exact malformed parent; other gates unchanged. CI pending.

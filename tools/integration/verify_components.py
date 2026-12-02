@@ -74,6 +74,12 @@ def resolve(root, lock):
             if p.is_file() and p.suffix in (".py",".go",".gd",".gdshader",".tscn",".json"):
                 tracked.add(p.relative_to(root).as_posix())
     tracked.update(("tools/fetch_pbr_assets.py","sdk/go.mod","assets/materials/catalog.json","project.godot","export_presets.cfg","assets/app_icon.svg"))
+    # Two explicitly adopted diagnostic runtime resources from the portable addon.
+    # No lab, test or other research source is admitted to the production lock.
+    tracked.update((
+        "weather-studio/addons/weather_studio/effects/cinematic_snow.gd",
+        "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader",
+    ))
     require(tracked==set(owners), f"Unowned or unexpected component files: {sorted(tracked^set(owners))}")
     report=[]
     for mid in order:

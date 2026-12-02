@@ -35,7 +35,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.26",
+      "version": "0.1.27",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -66,11 +66,13 @@
         "shaders/storm_rain.gdshader",
         "shaders/storm_sky.gdshader",
         "shaders/stylized_noir.gdshader",
-        "shaders/wet_asphalt.gdshader"
+        "shaders/wet_asphalt.gdshader",
+        "weather-studio/addons/weather_studio/effects/cinematic_snow.gd",
+        "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader"
       ],
       "dependencies": {
         "materials.studio": "0.1.10",
-        "world_definition.compiler": "0.2.15"
+        "world_definition.compiler": "0.2.16"
       }
     },
     {
@@ -89,7 +91,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.29",
+      "version": "0.1.30",
       "files": [
         "tools/materials/bake_street_light_field.py",
         "tools/materials/fit_lighting.py",
@@ -104,33 +106,34 @@
       ],
       "dependencies": {
         "render.lab": "0.1.10",
-        "runtime.project": "0.1.26",
-        "world_definition.compiler": "0.2.15"
+        "runtime.project": "0.1.27",
+        "world_definition.compiler": "0.2.16"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.30",
+      "version": "0.1.31",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
+        "tests/street_contacts_test.gd",
         "tools/materials/validate_lab.py",
         "tools/materials/verify_lighting_reference.py",
         "tools/visual/check_prepared_runtime.gd"
       ],
       "dependencies": {
         "render.lab": "0.1.10",
-        "render.lighting": "0.1.29",
+        "render.lighting": "0.1.30",
         "materials.studio": "0.1.10",
-        "runtime.project": "0.1.26"
+        "runtime.project": "0.1.27"
       }
     },
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "files": [
         "sdk/worlddefinition/assets.go",
         "sdk/worlddefinition/assets_test.go",
@@ -149,8 +152,14 @@
         "world-definition/factory-entrance_portal_deco.appearance.json",
         "world-definition/factory-entrance_residential.appearance.json",
         "world-definition/factory-entrance_service.appearance.json",
+        "world-definition/factory-storefront_display-atelier.appearance.json",
+        "world-definition/factory-storefront_display-books.appearance.json",
+        "world-definition/factory-storefront_display-cafe.appearance.json",
         "world-definition/factory-storefront_display-hotel-r6.appearance.json",
+        "world-definition/factory-storefront_display-hotel.appearance.json",
         "world-definition/factory-storefront_display-market-r6.appearance.json",
+        "world-definition/factory-storefront_display-market.appearance.json",
+        "world-definition/factory-storefront_display-pharmacy.appearance.json",
         "world-definition/factory-storefront_display-seated.appearance.json",
         "world-definition/factory-storefront_display.appearance.json",
         "world-definition/factory-window_attic-seated.appearance.json",
@@ -181,6 +190,14 @@
         "world-definition/urban-actors.assets.json",
         "world-definition/urban-arcade.appearance.json",
         "world-definition/urban-atlas.appearance.json",
+        "world-definition/urban-blade_arcade.appearance.json",
+        "world-definition/urban-blade_atlas.appearance.json",
+        "world-definition/urban-blade_central.appearance.json",
+        "world-definition/urban-blade_crown.appearance.json",
+        "world-definition/urban-blade_ember.appearance.json",
+        "world-definition/urban-blade_marquee.appearance.json",
+        "world-definition/urban-blade_metro.appearance.json",
+        "world-definition/urban-blade_union.appearance.json",
         "world-definition/urban-cafe_planter.appearance.json",
         "world-definition/urban-canopy_olive.appearance.json",
         "world-definition/urban-canopy_teal.appearance.json",
@@ -205,7 +222,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -259,18 +276,18 @@
         "sdk/go.mod"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.15",
-        "quality.validators": "0.1.30",
-        "runtime.project": "0.1.26",
+        "world_definition.compiler": "0.2.16",
+        "quality.validators": "0.1.31",
+        "runtime.project": "0.1.27",
         "materials.studio": "0.1.10",
-        "render.lighting": "0.1.29",
-        "core.grac": "0.2.16"
+        "render.lighting": "0.1.30",
+        "core.grac": "0.2.17"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.2.16",
+      "version": "0.2.17",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -288,7 +305,7 @@
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.15"
+        "world_definition.compiler": "0.2.16"
       }
     }
   ]

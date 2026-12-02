@@ -19,7 +19,7 @@ from pathlib import Path
 from verify_components import ROOT, read_file, resolve
 from definition_independence import validate_independence
 
-PY_EXTERNAL = {"bpy", "bmesh", "mathutils", "PIL"}
+PY_EXTERNAL = {"bpy", "bmesh", "mathutils", "PIL", "numpy"}
 SOURCE_SUFFIXES = (".gd", ".gdshader", ".gdshaderinc", ".tscn", ".tres", ".py", ".go")
 GODOT_FILES = (".gd", ".gdshader", ".gdshaderinc", ".tscn", ".tres", ".godot")
 # Generated artifact paths are deliberately excluded from static source edges.
