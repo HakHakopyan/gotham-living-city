@@ -14,11 +14,12 @@ build/gotham-sdk check
 build/gotham-sdk stage
 build/gotham-sdk ci profiles
 build/gotham-sdk ci verify-asset docs/examples/ci-content-proof.json
-# fast: Python/Pillow validators, no graphics tools
-build/gotham-sdk pipeline run old_01 fast
+# Asset-ID-based legacy runner examples are historical; use explicit jobs below.
 ```
 
-## Граф и выполнение
+## Исторический интерфейс исполнения (не запускать для активного мира)
+
+The following asset-ID commands document retired compatibility paths, not active authoring. Do not execute them or restore their removed inputs. Use the explicit content-independent job and current integration workflow below.
 
 ```sh
 build/gotham-sdk pipeline plan old_01 review
@@ -43,7 +44,7 @@ build/gotham-sdk apk-name 73 2
 
 Полные параметры: [GOTHAM_SDK](GOTHAM_SDK.md), [PIPELINE_CORE](PIPELINE_CORE.md), [LIGHTING_STUDIO_ICD](LIGHTING_STUDIO_ICD.md), [STAGE_VALIDATION](STAGE_VALIDATION.md).
 
-## Диагностика затронутых задач (C05a)
+## Историческая диагностика затронутых задач (C05a)
 
 ```sh
 build/gotham-sdk pipeline affected old_01 review EXACT_BASE_COMMIT_SHA
@@ -51,7 +52,7 @@ build/gotham-sdk pipeline affected old_01 review EXACT_BASE_COMMIT_SHA
 
 Подставить полный SHA предка текущего HEAD. Команда показывает известные изменения входов, зависимые задачи и причины полного плана. Это read-only диагностика: не запускает сборку, не пропускает проверки и не разрешает кеширование результатов.
 
-## C04b — A/B isolated Blender tasks
+## C04b — historical A/B isolated Blender tasks (retired fixture)
 
 From a provisioned clean workspace:
 ```sh
@@ -61,19 +62,20 @@ GOTHAM_ART_WORKERS=2 build/gotham-sdk pipeline run old_01 art
 Use a separate clean checkout per acceptance run. 1 (default, including unset) = isolated serial, 2 = isolated pair. Legacy non-isolated default was retired by EC11. The same validators and fresh generated resources apply. CI PR and manual dispatch default to 1; manual dispatch can choose 2 for diagnostics. Affected plan remains diagnostic only.
 
 ### GRAC diagnostic commands
-From the repository root, using the existing built SDK:
+From the repository root, using the existing built SDK and explicit approved catalog selected for the diagnostic:
 ```sh
-build/gotham-sdk grac plan world-definition/old_01.assets.json
-build/gotham-sdk grac ab world-definition/old_01.assets.json /tmp/grac-cas /tmp/grac-out
-build/gotham-sdk grac pack world-definition/old_01.assets.json /tmp/grac-cas /tmp/grac-package
-build/gotham-sdk grac unpack world-definition/old_01.assets.json /tmp/grac-import /tmp/grac-package
+: "${CATALOG:?Select an exact existing catalog}"
+build/gotham-sdk grac plan "$CATALOG"
+build/gotham-sdk grac ab "$CATALOG" /tmp/grac-cas /tmp/grac-out
+build/gotham-sdk grac pack "$CATALOG" /tmp/grac-cas /tmp/grac-package
+build/gotham-sdk grac unpack "$CATALOG" /tmp/grac-import /tmp/grac-package
 ```
 `grac pull` accepts a verified immutable GHCR digest; only trusted CI publication. GRAC geometry is active in the art producer since EC11; these commands are local/diagnostic, not release authorization. Prepared static GLB export: `build/gotham-sdk grac export-compiled INPUT_JSON OUTPUT_GLB` (new output path; explicit prepared triangles/normal/UV/PBR, not raw Mesh IR).
 
 ### CI profiles
 `gotham ci profiles`; `gotham ci route auto EXACT_BASE_SHA`; `gotham ci route asset-build`; `gotham ci verify-asset PROOF_MANIFEST`. The last command builds and restores the current S01 mesh without Blender/Godot and checks the approved baseline; no release authority.
 
-Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup. Only the approved cache-only scope can skip graphics after exact baseline proof. Prepared consumer blocks on missing/invalid package; ordinary mixed PR and APK still use fresh art. See [CURRENT_STATE](CURRENT_STATE.md).
+Android workflow dispatch `profile`: `asset-build` (Go only), `art-production` (offline candidate generation, no Godot), `engine-integration` (prepared package, Go/Godot), `apk-release` (signed APK, current fresh gates), `full` (all integration checks, APK only if explicitly requested). PR auto route is conservative and emits profile evidence before tool setup. Only the approved cache-only scope can skip graphics after exact baseline proof. Prepared consumer blocks on missing/invalid package; use the actual selected profile and current permitted producers, not retired content commands. See [CURRENT_STATE](CURRENT_STATE.md).
 
 ## Documentation validation
 
@@ -88,7 +90,7 @@ python3 -m unittest discover -s tools/integration -p 'test_validate_docs.py'
 
 No network, Blender or Godot. Stage newly added documents in Git before local validation; the CI checks the committed tracked inventory. The report lists each broken link/contract with a source path and, where applicable, a line number.
 
-### Architecture unit verification
+### Architecture unit verification (historical fixture commands; use existing SDK CI for current contract)
 After producing `build/submodule-plan.json` via `gotham pipeline modules old_01 fast EXACT_BASE_SHA` and `sdk/pipeline-{fast,art,engine,review,lighting,definition}.json` via `gotham pipeline plan old_01 MODE`, run:
 
 ```sh

@@ -2,13 +2,12 @@
 
 Статус: нормативный регламент для всей дальнейшей разработки. Модель: **модульный монолит в одном Git-репозитории, готовый к поэтапному выделению репозиториев**. Физическое размещение не определяет архитектуру. `components.lock.json` — машиночитаемый реестр владения и версий; этот документ — обязательный ICD (Interface Control Document) верхнего уровня. `AGENTS.md` требует его соблюдения. Стадии из DEVELOPMENT_STAGES.md и проверки STAGE_VALIDATION.md остаются обязательными.
 
-> Актуализация 30.11.2026: EC11/EC16 и CI-14. Ниже основной ICD актуализирован; датированные дополнения описывают этапы развития, а не заменяют более поздний [GRAC ICD](RECURSIVE_ASSET_COMPILER.md), [ADR-0028](adr/0028-blender-free-assembly.md) и [ADR-0029](adr/0029-ci-profiles.md). Точные владельцы — lock-файлы. Статус реализации — [CURRENT_STATE](CURRENT_STATE.md).
+> Актуализация 30.11.2026: EC11/EC16 и CI-14. Основной граф и владельцы сверены с действующими locks 03.12.2026; датированные дополнения — исторические свидетельства и прежние контракты, а не заменяют более поздний [GRAC ICD](RECURSIVE_ASSET_COMPILER.md), [ADR-0028](adr/0028-blender-free-assembly.md) и [ADR-0029](adr/0029-ci-profiles.md). Точные владельцы — lock-файлы. Статус реализации — [CURRENT_STATE](CURRENT_STATE.md).
 
 ## 1. Владение и запреты
 
 | ID | Единственная ответственность | Внешний контракт | Что не делать |
 |---|---|---|---|
-| architecture | Доменные инварианты геометрии и подтверждённый регрессионный эталон | Канонические ID, размеры, baseline SHA/face/material groups | Не генерировать вторую реализацию, не скачивать текстуры, не управлять светом |
 | materials | Каталог, лицензии, исходные карты, рецепты обработки, PBR-адаптер | catalog.json, recipe.json, provenance.json, material-studio.json, карты с SHA-256, material_adapter | Не строить здания, не менять сцену/свет, не управлять городом |
 | render | Blender-экспорт, лабораторные сцены, камеры, освещение, рендеры | GLB + manifest, lab_spec, PNG + metadata, отчёт эксперимента освещения | Не утверждать художественное качество, не менять топологию города или исходные материалы |
 | quality | Независимые проверки геометрии, ресурсов, визуальных свидетельств, интеграционных тестов | Валидаторы, отчёты, ошибки, метрики, вердикт эксперимента | Не исправлять чужие ресурсы незаметно, не подменять проверку генерацией |
@@ -17,16 +16,17 @@
 | core | Оркестрация, зависимости, исполнение, журнал, безопасность путей; отдельный unit core.grac — алгоритмы компиляции | CLI, profiles, DAG/CAS, Mesh IR v2, prepared static GLB, journal | Оркестратор не содержит доменных алгоритмов; GRAC отделён как package; не смешивать PBR/renderer/art approval |
 | central integration | Сборка продукта, версии компонентов, доставка и проверка артефактов | components.lock.json, verify_components, CI, integration-manifest.json | Не содержать реализацию предметной логики компонентов |
 
-Файлы могут пока оставаться на прежних путях. **Владелец каждого исходника ровно один**, определяется lock-файлом, а не названием каталога. Например, build_old_01.py и build_material_lab.py принадлежат render, material_adapter.py — materials, old_01.baseline.json — architecture; sdk/cmd/gotham/grac/ — core.grac. `tools/integration/`, CI и глобальные регламенты принадлежат центральному интегратору. Не использовать безымянные common/utils как обход границ. Выделять общий контракт только при наличии реальных потребителей; за ним закрепляется один владелец.
+Файлы могут пока оставаться на прежних путях. **Владелец каждого исходника ровно один**, определяется lock-файлом, а не названием каталога. Например, material_adapter.py принадлежит materials, capture adapters — render, конкретные Definition — world_definition; алгоритмы GRAC выделены в core.grac. Исторический компонент architecture и его удалённые исходники не являются активными владельцами. `tools/integration/`, CI и глобальные регламенты принадлежат центральному интегратору. Не использовать безымянные common/utils как обход границ. Выделять общий контракт только при наличии реальных потребителей; за ним закрепляется один владелец.
 
 ## 2. Зависимости и взаимодействие
 
 Разрешённый граф потребления (стрелка означает «потребитель зависит от поставщика»):
-- architecture, materials, world_definition: без зависимостей на другие компоненты Gotham.
-- runtime → architecture, materials (контракты данных, а не Python-код).
-- render → architecture, materials, runtime (runtime используется для фактического Godot-рендера).
+- materials, world_definition: без зависимостей на другие компоненты.
+- runtime → materials, world_definition (контракты данных, а не Python-код).
+- render → materials, runtime, world_definition.
 - quality → materials, render, runtime.
-- core → все шесть остальных компонентов через объявленные зависимости; core.grac → world_definition.compiler.
+- core → materials, render, quality, runtime, world_definition; core.grac → world_definition.compiler.
+- Точные прямые зависимости submodules и версии — `docs/examples/submodules.lock.json`; граф выше отражает component lock, не разрешение новых импортов.
 - central integration → core и контракты всех компонентов; обратных зависимостей нет.
 
 Граф должен быть ациклическим; добавление нового ребра требует обоснованного ADR, обновления ICD, версий и проверок. Запрещены импорт приватной реализации чужого компонента, неявное чтение/запись чужих файлов, обратные вызовы оркестратора из компонентов и обход валидаторов. Существующие прямые импорты разрешены лишь как временные публичные адаптеры: material_adapter для render; validate_lab для quality. Старый architecture/recipe удалён EC11; Mesh IR передаётся по явному контракту. Не наращивать привязку к абсолютным путям, структуре соседнего репозитория и глобальному состоянию. Перед выделением компонента заменить оставшиеся жёсткие пути явными аргументами/адаптерами. Для Godot пути res:// остаются внутри смонтированного проекта; это не контракт произвольного внешнего каталога.
@@ -36,12 +36,12 @@
 | Поставщик → потребитель | Интерфейс | Инварианты и проверка |
 |---|---|---|
 | world_definition → core.grac | AssetNode v2, resolved graph, recipe keys | Сантиметры, typed refs, наследование отдельно от композиции; валидировать циклы/границы/placements |
-| core.grac → render / prepared export | Mesh IR v2 / compiled static surface | cm, Z-up; GLB metres/Y-up; canonical old_01 23×25×29 m; exact baseline; normal/UV/PBR в prepared surface; нет Python geometry fallback |
-| architecture → quality / core | old_01.baseline.json | Регрессионный SHA, 20128 faces, 7 slots; изменение требует явного review |
+| core.grac → render / prepared export | Mesh IR v2 / compiled static surface | cm, Z-up; GLB metres/Y-up; canonical dimensions from selected Definition; exact baseline where required; normal/UV/PBR в prepared surface; нет Python geometry fallback |
+| world_definition → quality / core | Explicit versioned geometry contract / regression baseline | Exact SHA, topology, slots, dimensions; изменение утвержденных инвариантов требует явного review |
 | central integration → engine | Prepared package facets + OCI digest + receipt | Проверить closure и хеши, exact model/material reference relation; отсутствует совместимый пакет → BLOCKED_ASSET; не запускать Blender |
 | materials → render/runtime | catalog.json, recipe.json, material_adapter, source maps | Стабильный material ID/revision; sRGB albedo, линейные normal/roughness; физический UV scale; pin SHA-256 и CC0 provenance; validate_catalog/test_studio |
 | materials → quality | material-studio.json + provenance.json | Исходные и производные хеши, размеры и лицензия; не считать обработанный цвет утверждённым |
-| render → runtime | assets/generated/old_01.glb + manifest.json | SHA GLB, catalog/studio hash, размеры, группы материалов, версия схемы; validate_asset и registry budget |
+| render → runtime | Verified prepared GLB inventory + layout + manifest | SHA GLB, catalog/studio hash, размеры, группы материалов, версия схемы; validate_asset и registry budget |
 | render ↔ quality | Blender/Godot PNG и metadata, lab.glb + lab manifest | Один GLB/catalog/spec/camera; реальные кадры, режим рендера, проверяемые размеры, RGB-метрики и хеши; check_frames/validate_lab |
 | render → core | Lighting sweep, candidate, actual validation | Сопоставимые входы; результат эксперимента не изменяет runtime автоматически; отдельная визуальная проверка |
 | core → central integration | План, art/engine/lighting journals | Объявленные входы/выходы, владелец выходного файла, SHA-256, статус, ошибка; TECHNICAL_PASS не равен художественной приемке |

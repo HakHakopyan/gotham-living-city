@@ -35,6 +35,21 @@ world_contract: world-definition/noir_01/world-contract.md
 world_contract_git_blob: 917c49368d6494afe2f89207c28bd6e3b1fcb6a4
 <!-- active-direction:end -->
 
+### Active world inputs (composition boundary)
+
+| Role | Current file |
+|---|---|
+| Preflight policy (`WORLD_PREFLIGHT_POLICY`) | [first-street-preflight-policy.json](examples/first-street-preflight-policy.json) |
+| Preflight review receipt (`WORLD_PREFLIGHT_RECEIPT`) | [first-street-preflight.json](examples/first-street-preflight.json) |
+| Layout (`SELECTED_LAYOUT`) | [first-street.json](../world-definition/first-street.json) |
+| Asset kit (`SELECTED_KIT`) | [stylized-noir.assets.json](../world-definition/stylized-noir.assets.json) |
+| Existing runtime appearance (`SELECTED_STYLE`) | [stylized-noir.style.json](../world-definition/stylized-noir.style.json) |
+| Prepared bindings (`SELECTED_BINDINGS`) | [street-factory-bindings.json](examples/street-factory-bindings.json) |
+| Capture (`SELECTED_CAPTURE`) | [capture_first_street.gd](../tools/visual/capture_first_street.gd) |
+
+These are the existing runtime inputs, not an assertion that the new authoring profile is wired. Resolve all pins through the existing locks and preflight; use a fresh output directory. Review status and stage gates are unchanged.
+
+
 [Product Direction / ADR-0049](PRODUCT_DIRECTION.md) задаёт приоритет. AD01: явный художественный профиль и проверка уже подготовленных районных окон, входов, дорожных карт на соответствие Concept Lock. AD02: реальные сравнительные кадры и непрерывный обзор в существующем World Lab с пространственным светом/погодой. AD03: исправление наблюдаемых дефектов и приемка. Не начинать новые районы, не возвращаться к тюнингу old_01 и закрытым CP/EC/C/O1 экспериментам. Старые технические команды и CI сохраняются. Следующий указатель менять только с записью доказательств или явным решением владельца.
 
 ## Источники
@@ -200,3 +215,6 @@ Current v3.7 geometry preserved. The portable WeatherState/SurfaceWeatherMemory 
 
 ### 2026-12-03 — world-independent authoring and documentation boundary
 Owner requires reference-first human-approved world authoring: references, visual rules and world architecture map before implementation. Concrete decisions remain in selected Definition. Existing world contract records approvals and pins; architecture map documents existing approved scope, not a separately reviewed diagram. Category families are authoring specifications, not seven new compilers. Shared documentation/validator generalized; historical records retained. No changes to geometry, materials, weather/runtime, Android or CI workflows; S01 REWORK.
+
+### 2026-12-03 — documentation audit receipt
+Exact published `d6102e9a2df16c748a79abf98b137a7e92d11e59`: all five reported Gotham workflows PASS. [SDK 47034055023](https://github.com/HakHakopyan/gotham-living-city/actions/runs/47034055023) actual [documentation-validation 15685991218](https://github.com/HakHakopyan/gotham-living-city/actions/runs/47034055023/artifacts/15685991218) ZIP SHA-256 `a44e697672e17737af9a5ef48e0b49a7c151b5dc07ebea58e77fb36d79588703`, CRC PASS; report: 118 Markdown files, 431 local links, 59 ADR across namespaces (51 central), 28 required docs, 5 profiles, zero errors. Independently inspected exact SDK source archive 15685447153 (ZIP SHA-256 `aa376dea0def04768a034b704f96e366cae2926ab10acf28fdff4683910fa340`, inner tar SHA-256 `78a9d87157ecbea21f96ccf930e2d100f2cd87647851845c741f03cab5cc81de`, source identity and CRC match). Shared normative docs contain no selected style identifiers; historical records and redirect stubs remain content-specific. Clarify legacy command examples, current preflight inputs, actual lock dependencies and retained evidence gates. This is documentation only, not a new artistic or device result. S01 REWORK.

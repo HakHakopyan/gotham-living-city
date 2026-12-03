@@ -1,7 +1,7 @@
 # Gotham — Agent Rules
 
 ## 1. Scope and authority
-Before implementation, read [Product Direction](docs/PRODUCT_DIRECTION.md), [CURRENT_STATE](docs/CURRENT_STATE.md), [stage gates](docs/DEVELOPMENT_STAGES.md) the [world authoring contract](docs/WORLD_AUTHORING.md) and the affected [component ICD](docs/COMPONENT_BOUNDARIES.md). Use the [documentation index](docs/README.md) and [ADR index](docs/adr/README.md) for details. Later explicit owner decisions supersede contradictory historical instructions. History is evidence, not a task queue.
+Before implementation, read [Product Direction](docs/PRODUCT_DIRECTION.md), [CURRENT_STATE](docs/CURRENT_STATE.md), [stage gates](docs/DEVELOPMENT_STAGES.md), the [world authoring contract](docs/WORLD_AUTHORING.md) and the affected [component ICD](docs/COMPONENT_BOUNDARIES.md). Use the [documentation index](docs/README.md) and [ADR index](docs/adr/README.md) for details. Later explicit owner decisions supersede contradictory historical instructions. History is evidence, not a task queue.
 
 Allowed working refs:
 - HakHakopyan/gotham-living-city: `feature/component-integration` (PR #13), sole content workstream.
@@ -63,11 +63,13 @@ Asset Factory supplies exact prepared geometry/normals/UVs/albedo/normal/ORM. Mi
 
 Preview First: persistent local Go SDK/CAS. For changes to the selected world's Definition, use its pinned preflight policy and receipt from CURRENT_STATE:
 ```sh
-python3 tools/integration/world_preflight.py --policy <world-preflight-policy> preview --workspace build/local-author --out build/local-review/<new-id>
+# Set these variables from the active world inputs in CURRENT_STATE.
+: "${WORLD_PREFLIGHT_POLICY:?Select the pinned policy}" "${WORLD_PREFLIGHT_RECEIPT:?Select the receipt}" "${REVIEW_OUT:?Select a fresh output directory}"
+python3 tools/integration/world_preflight.py --policy "$WORLD_PREFLIGHT_POLICY" preview --workspace build/local-author --out "$REVIEW_OUT"
 ```
-Inspect actual top/oblique/front/rear/clay/slot views against the selected approved reference roles (silhouette, gaps, variety, service depth). Same tool/policy: `review --out <preview-dir> --receipt <world-preflight-receipt> --decision ready|rework --notes "<observations>"`; READY only after inspection, REWORK requires correction. Before moving ref: `verify --receipt docs/examples/first-street-preflight.json --out <preview-dir>`, commit exact receipt. Retain preflight CI gate and existing pre-push hook; grandfathered bootstrap alone is UNREVIEWED, never repin to bypass. Reuse verified SDK source snapshot if clone unavailable. Do not use CI as an artistic preview loop.
+Inspect actual top/oblique/front/rear/clay/slot views against the selected approved reference roles (silhouette, gaps, variety, service depth). Same tool/policy: `review --out "$REVIEW_OUT" --receipt "$WORLD_PREFLIGHT_RECEIPT" --decision DECISION --notes "$OBSERVATIONS"` (replace DECISION with ready or rework); READY only after inspection, REWORK requires correction. Before moving ref: `verify --receipt "$WORLD_PREFLIGHT_RECEIPT" --out "$REVIEW_OUT"`, commit exact receipt. Retain preflight CI gate and existing pre-push hook; grandfathered bootstrap alone is UNREVIEWED, never repin to bypass. Reuse verified SDK source snapshot if clone unavailable. Do not use CI as an artistic preview loop.
 
-Review actual comparable Godot/Blender evidence where required, matched geometry/cameras/light and representative weather, all-sided and continuous valid views. Record exact hashes and observations, not concept art. Technical working candidates can be published with explicit REWORK if art unaccepted, but never bypass required preflight or call it READY/release. Record REWORK/BLOCKED/CANDIDATE and owner/device acceptance in [STAGE_VALIDATION](docs/STAGE_VALIDATION.md). Fresh required technical/visual checks and clean repeat on exact commit before final acceptance; no stage advance without gate. Desktop Vulkan/Compatibility is not physical Mobile; no battery/performance claims without measurement.
+Review actual comparable Godot/Blender evidence where required, matched geometry/cameras/light and all canonical weather/time conditions, all-sided and continuous valid views. Record exact hashes and observations, not concept art. Technical working candidates can be published with explicit REWORK if art unaccepted, but never bypass required preflight or call it READY/release. Record REWORK/BLOCKED/CANDIDATE and owner/device acceptance in [STAGE_VALIDATION](docs/STAGE_VALIDATION.md). Fresh required technical/visual checks and clean repeat on exact commit before final acceptance; no stage advance without gate. Desktop Vulkan/Compatibility is not physical Mobile; no battery/performance claims without measurement.
 
 ## 5. CI and immutable evidence
 [Component CI](docs/COMPONENT_CI.md), [Component Integration](docs/COMPONENT_INTEGRATION.md), [CI evidence](docs/CI_OPTIMIZATION.md), ADR-0015–0034:
