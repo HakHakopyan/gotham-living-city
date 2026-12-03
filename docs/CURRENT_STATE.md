@@ -40,6 +40,8 @@ Frame identities, `tonal-review/fixed/profile_full`: `dusk_street.png` 3a801f315
 
 **03.12.2026 — front entry doors (contract rev 9):** [Vehicles RULES.md](../world-definition/noir_01/vehicles/RULES.md) V08 requires separate articulated front entry doors where present, simple cabin proxy, reserved driver access anchors; detailed interior/character seating deferred. Applies to new vehicle candidates and inherited generation rules, not a claim of implemented motion. S01 unchanged; 58 local rules, unchanged reference approvals. No geometry, engine, APK or production placement changed.
 
+**03.12.2026 — isolated vehicle bake pilot:** [recipe and evidence](examples/noir01-vehicle-pilot/README.md), exact GRAC source 431c331. Eight independently baked parts; two static assembled GLBs verified, all map hashes, 8 warm hits and 0 new prepared nodes on repeat. Actual offline GLB previews inspected (VTK, not Godot). Tractor art REWORK (cab/track form, glass, flat pigment); motorcycle technical prototype BLOCKED_REFERENCE/REWORK (frame, supports, wheel profile, seat/hand/foot contacts). Motion/doors/rider/Godot/device NOT_RUN. Next: improve the reusable ring/arc/frame/door support and material inputs, dedicated motorcycle leaf sheet, then actual controlled engine capture. No production placement, stage, scene geometry or APK changes. V08 entry-door rules included in rev 9; no claim of implementation.
+
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
