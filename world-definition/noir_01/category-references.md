@@ -64,6 +64,19 @@ Cats, dogs, pigeons, corvids, horses and other appropriate urban animals; readab
 - Conversation image: `file_00000000aecc8210aa801b803119da22`
 - Original SHA-256: `87ada4f6c67e32a08c60bbe2039e31bca8d50742b5420bef9e8f69fb66fb7616`
 
+## 9–12. Later conditionally approved category boards (03.12.2026)
+
+Owner response «да норм» after the four full boards were displayed. These extend the existing categories only; no new primary target, placement, production asset or art/device acceptance. Preserve the earlier eight boards and all locked roles. The recovered full-resolution WebP copies match the displayed boards; the exact original generation-message attachment identity was not independently established. Do not assign new conversation IDs or substitute previews. The four images are archived byte-for-byte, 1448×1086; binary files are not yet tracked in Git. Archive v2 `noir_01_reference_archive_v2.zip`, SHA-256 `f065e3ad59fdc8c04360cc524aacad5f40ae24cf511281bcaf1b4a110e569b7b`, 16/16 image SHA-256 and ZIP CRC verified. The archive retains the previous twelve image bytes unchanged.
+
+| Category board | Archive path (relative to Noir_01) | SHA-256 | Git blob identity (computed, not uploaded) |
+|---|---|---|---|
+| Vehicles v2 — civilian and military | `vehicles/references/vehicles-v2.webp` | `7d2c31838e274e7867fd9913096607ff0571c3e1c265caf9f3d7fe44e66aeb53` | `8a64f7b7972a963cf73ebe3d97dd3181b09bc42f` |
+| Characters v3 — civilians, children and adult uniforms | `characters/references/characters-v3.webp` | `9de2ab5cf52f652df64f79010a7e77cf50636b3195b8adc3229824a03edd16de` | `500ab943b14b057c7c86e4a74a673c284283cc50` |
+| Animals v2 — urban and service | `animals/references/animals-v2.webp` | `2246e9cd9717be2b2fda4750e1c9f19935901dadb5456cdc8b91495e10544b7c` | `19b5c6af664b31c4a59a8a6dd1154e67a53366df` |
+| Vegetation v2 — seasonal trees, vines, shrubs, flowers and grasses | `vegetation/references/vegetation-v2.webp` | `6723c9d9c3693a47b109672fed9048ba82897df73b2733e78cf042f1b7e0c31a` | `becb6a4e971176e4aad9230730c24d94b0c138c9` |
+
+Use these boards for broad painted form, color and category vocabulary, not literal asset blueprints. Service animals remain plausible non-anthropomorphic forms; the stylized raccoon is not an approved service role. Aviation, watercraft and tracked vehicles are still coverage gaps; no automatic generation or placement is approved. All existing world-specific conditions, generic assembly and frozen S01 geography remain binding.
+
 ## Definition and assembly boundaries
 
 Seven domain families: architecture, vehicles (civilian and military), vegetation, street furniture, characters (civilian/adult military/children), animals, urban surfaces. Family presets and assembly recipes belong to the content Definition layer, share the same Material Studio, GRAC/DAG/CAS and portable runtime contracts. No separate category compiler, renderer, APK, new Git branch or parallel geometry pipeline. Distinguish shared prepared modules from new family authoring. Version category recipes separately under noir_01 as implemented; this registry defines art scope, not implementation of seven new modules.

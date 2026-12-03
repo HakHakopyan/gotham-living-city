@@ -1,4 +1,4 @@
-# Gotham world authoring contract — Noir_01 / 1
+# Gotham world authoring contract — Noir_01 / 2
 
 This is the selected **world-specific** contract. Universal rules: [world authoring](../../docs/WORLD_AUTHORING.md).
 
@@ -7,13 +7,13 @@ This is the selected **world-specific** contract. Universal rules: [world author
 - [World architecture map](architecture-map.md) — derived from approved existing scope, not separate approval of diagram pixels.
 - [Historical art decisions](https://github.com/HakHakopyan/gotham-living-city/blob/253a71f19648dbca31a89c003e73c0e46d0609f2/docs/PRODUCT_DIRECTION.md) and [Art Bible history](art-bible-history.md) / [Concept Lock history](concept-lock-history.md) are world-specific historical records, superseded where the current lock or owner decision differs.
 
-Approval concerns reference roles, rules and existing architecture scope, not new runtime assets, physical-device acceptance or a new direction. All newly proposed category boards remain candidates until human approval. The full originals are in the conversation; reduced images in Git identify them, but cannot replace full visual inspection.
+Approval concerns reference roles, rules and existing architecture scope, not new runtime assets, physical-device acceptance or a new direction. Newly proposed category boards remain candidates until human approval. Four later boards are conditionally approved only within the existing categories; see the registry. The full originals are in the conversation; reduced images in Git identify them, but cannot replace full visual inspection.
 
 <!-- world-contract:start -->
 ```json
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "world_id": "gotham",
   "direction": {
     "art_direction": "stylized_noir",
@@ -32,7 +32,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "references": {
       "path": "world-definition/noir_01/category-references.md",
-      "git_blob": "e92012a8bca8a0a96decfe7f87c5179eb8ad8ee3"
+      "git_blob": "9ff4fb549a69340ddb786eb6dfab3647faec9e1c"
     },
     "architecture": {
       "path": "world-definition/noir_01/architecture-map.md",
@@ -57,7 +57,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
       "role": "owner",
       "authority": "project owner",
       "date": "2026-12-03",
-      "decision_ref": "Conversation: owner selected 3403, 2325 supporting, 3405 comparison and rejected 3406; then approved category boards: «Да отлично - рендеры мне нравятся», «Да, отлично мне нравится»."
+      "decision_ref": "Conversation: owner selected 3403, 2325 supporting, 3405 comparison and rejected 3406; then approved category boards: «Да отлично - рендеры мне нравятся», «Да, отлично мне нравится». Later four category boards conditionally approved in chat («да норм», 2026-12-03); archive hashes recorded, exact generation-message attachment provenance not established. Existing primary and scope unchanged."
     },
     "visual_rules": {
       "status": "APPROVED",
