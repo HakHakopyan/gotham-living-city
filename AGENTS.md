@@ -56,6 +56,8 @@ Deliver one substantial coherent increment. Add only work that delivers the resu
 ## 4. Visual workflow and acceptance
 [Art Bible](docs/STYLIZED_NOIR_ART_BIBLE.md), [Concept Lock](docs/CONCEPT_LOCK.md), [Art Pipeline](docs/ART_PIPELINE.md) P01–P10, [World Lab](docs/WORLD_LAB.md), [Art Standard](docs/WORLD_LAB_ART_STANDARD.md). Fully 3D view-independent Stylized Noir; motivated world-space light/weather; whole-street composition, no castle-like legacy or photorealistic detour. Declare purpose, placement, version, reference role and reuse rationale in passports. Keep fixed geography and approved references.
 
+**Noir_01 — binding owner direction (03.12.2026):** [versioned art Definition and illustrated do/don't](world-definition/noir_01/README.md) is the target for new art work. Stylization First, Large Color Masses, Frame First, No Photorealism Drift. Preserve existing Definition revisions as negative appearance baseline and reusable geometry; do not silently promote them or copy the concept geography. Reject photographic micro-detail, flat gray fill and mirror glare even with green CI. Require actual controlled Mobile/Vulkan multi-view and passage review; no automatic art acceptance, no weakened existing gates. New profile is an authoring candidate until wired and proven. Use CURRENT_STATE as sole task pointer.
+
 Asset Factory supplies exact prepared geometry/normals/UVs/albedo/normal/ORM. Missing/corrupt required binding = BLOCKED_ASSET, no implicit box fallback. Geometry drafts are not material/light approval.
 
 Preview First: persistent local Go SDK/CAS. For street Definition changes:

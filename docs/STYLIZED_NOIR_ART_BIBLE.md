@@ -3,6 +3,10 @@
 01.12.2026 · направление утверждено владельцем · S01 / World Lab.
 Нормативный художественный профиль Gotham, не только для следующего эксперимента. [Product Direction / ADR-0049](PRODUCT_DIRECTION.md) уточняет обязательную независимость от камеры и активный порядок работ. Численные значения ниже — стартовые ориентиры, не измеренные оптимумы и не новый критерий технической приемки.
 
+## Owner-approved update — Noir_01 (03.12.2026)
+
+[Noir_01 Definition, reference and illustrated material comparison](../world-definition/noir_01/README.md) is binding for new artistic work. It supersedes any earlier artistic preference for photographic micro-detail or muted realism; existing physical dimensions, geometry, scope and technical gates stay intact. Old appearance definitions remain the negative baseline, not a target. The original reference hierarchy still guides city function and architecture; Visual Target 01 governs painterly expression and cinematic richness. No numerical aesthetic score substitutes for actual multi-view and motion review.
+
 ## 1. Художественная цель
 
 Авторский трехмерный рисованный нуар: монументальность Gotham, холодная городская меланхолия и бытовая убедительность Max Payne 1/2. Графически выразительный мир, а не неудачная имитация фотографии. Вдохновение: выразительная архитектурная иллюстрация, живописные поверхности, световые отношения и четкие силуэты. Не копировать конкретные франшизные объекты, персонажей, карты, логотипы или музыку.

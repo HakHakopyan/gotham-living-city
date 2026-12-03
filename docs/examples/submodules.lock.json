@@ -36,7 +36,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.32",
+      "version": "0.1.33",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -76,7 +76,7 @@
       ],
       "dependencies": {
         "materials.studio": "0.1.11",
-        "world_definition.compiler": "0.2.19"
+        "world_definition.compiler": "0.2.20"
       }
     },
     {
@@ -95,7 +95,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.35",
+      "version": "0.1.36",
       "files": [
         "tools/materials/bake_street_light_field.py",
         "tools/materials/fit_lighting.py",
@@ -111,15 +111,15 @@
       ],
       "dependencies": {
         "render.lab": "0.1.11",
-        "runtime.project": "0.1.32",
-        "world_definition.compiler": "0.2.19"
+        "runtime.project": "0.1.33",
+        "world_definition.compiler": "0.2.20"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.37",
+      "version": "0.1.38",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
@@ -132,15 +132,15 @@
       ],
       "dependencies": {
         "render.lab": "0.1.11",
-        "render.lighting": "0.1.35",
+        "render.lighting": "0.1.36",
         "materials.studio": "0.1.11",
-        "runtime.project": "0.1.32"
+        "runtime.project": "0.1.33"
       }
     },
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.2.19",
+      "version": "0.2.20",
       "files": [
         "sdk/worlddefinition/assets.go",
         "sdk/worlddefinition/assets_test.go",
@@ -190,6 +190,7 @@
         "world-definition/library-v1.entrance.appearance.json",
         "world-definition/library-v1.window-seated.appearance.json",
         "world-definition/library-v1.window.appearance.json",
+        "world-definition/noir_01/art-direction.json",
         "world-definition/schema.json",
         "world-definition/street-openings-family.assets.json",
         "world-definition/stylized-noir.assets.json",
@@ -229,7 +230,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.28",
+      "version": "0.2.29",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -283,18 +284,18 @@
         "sdk/go.mod"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.19",
-        "quality.validators": "0.1.37",
-        "runtime.project": "0.1.32",
+        "world_definition.compiler": "0.2.20",
+        "quality.validators": "0.1.38",
+        "runtime.project": "0.1.33",
         "materials.studio": "0.1.11",
-        "render.lighting": "0.1.35",
-        "core.grac": "0.2.20"
+        "render.lighting": "0.1.36",
+        "core.grac": "0.2.21"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.2.20",
+      "version": "0.2.21",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -312,7 +313,7 @@
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.19"
+        "world_definition.compiler": "0.2.20"
       }
     }
   ]
