@@ -1,8 +1,9 @@
-# Gotham world authoring contract — Noir_01 / 3
+# Gotham world authoring contract — Noir_01 / 4
 
 This is the selected **world-specific** contract. Universal rules: [world authoring](../../docs/WORLD_AUTHORING.md).
 
 - [Approved category references](category-references.md)
+- [Hierarchical reference library](reference-hierarchy.md) — binding node/ancestor rule, proposed descendant coverage.
 - [Visual rules / full condition matrix](visual-direction-lock.md)
 - [World architecture map](architecture-map.md) — derived from approved existing scope, not separate approval of diagram pixels.
 - [Historical art decisions](https://github.com/HakHakopyan/gotham-living-city/blob/253a71f19648dbca31a89c003e73c0e46d0609f2/docs/PRODUCT_DIRECTION.md) and [Art Bible history](art-bible-history.md) / [Concept Lock history](concept-lock-history.md) are world-specific historical records, superseded where the current lock or owner decision differs.
@@ -13,7 +14,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
 ```json
 {
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "world_id": "gotham",
   "direction": {
     "art_direction": "stylized_noir",
@@ -32,7 +33,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "references": {
       "path": "world-definition/noir_01/category-references.md",
-      "git_blob": "9ff4fb549a69340ddb786eb6dfab3647faec9e1c"
+      "git_blob": "e5e366fb092815c266bbf60091f9f5cf1a53f4c1"
     },
     "architecture": {
       "path": "world-definition/noir_01/architecture-map.md",
@@ -53,6 +54,10 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     "presentation_candidate": {
       "path": "world-definition/noir_01/street-presentation.json",
       "git_blob": "3f1a92db8c7ae2805e02669a3384c287184408f1"
+    },
+    "reference_hierarchy": {
+      "path": "world-definition/noir_01/reference-hierarchy.md",
+      "git_blob": "12fb61734e63459af508f105e6a81cdfa55e3080"
     }
   },
   "approvals": {
@@ -61,7 +66,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
       "role": "owner",
       "authority": "project owner",
       "date": "2026-12-03",
-      "decision_ref": "Conversation: owner selected 3403, 2325 supporting, 3405 comparison and rejected 3406; then approved category boards: «Да отлично - рендеры мне нравятся», «Да, отлично мне нравится». Later four category boards conditionally approved in chat («да норм», 2026-12-03); archive hashes recorded, exact generation-message attachment provenance not established. Existing primary and scope unchanged."
+      "decision_ref": "Conversation: owner selected 3403, 2325 supporting, 3405 comparison and rejected 3406; then approved category boards: «Да отлично - рендеры мне нравятся», «Да, отлично мне нравится». Later four category boards conditionally approved in chat («да норм», 2026-12-03); archive hashes recorded, exact generation-message attachment provenance not established. Existing primary and scope unchanged. Owner approved recursive reference hierarchy (03.12.2026, «Хорошо закрепи»); approval covers the structure and inheritance policy only, not future descendant sheets or latest four candidates."
     },
     "visual_rules": {
       "status": "APPROVED",

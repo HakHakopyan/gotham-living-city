@@ -36,7 +36,7 @@ camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: 3b67b0d48c97545990c6c5c717606d9dc7baf896
+world_contract_git_blob: d54b3526d93666e036f498c75085cdd82040a79a
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)
@@ -225,3 +225,6 @@ Exact published `d6102e9a2df16c748a79abf98b137a7e92d11e59`: all five reported Go
 
 ### Reference originals — publication handoff
 Full-resolution archive verified locally (12/12 originals; 16,106,146 bytes). [Mac / GitHub CLI publication instructions](../world-definition/noir_01/IMPORT_REFERENCES.md). Actual original transfer remains pending; do not claim complete Git archival or change the reference roles until publication verifies exact bytes. No runtime or Definition JSON changes.
+
+### 03.12.2026 — recursive reference hierarchy
+Owner approved a sheet and local rules at every active category, subgroup and concrete type, inheriting approved ancestor constraints. [Reference hierarchy](../world-definition/noir_01/reference-hierarchy.md) pinned in world contract revision 4; root boards preserved. The complete local archive contains 20 byte-verified images, latest four CANDIDATE. Full binaries not published; descendant coverage not created. Existing archive publisher targets an earlier contract and must be reconciled before use; no force or silent repin. No runtime, Definition JSON, layout or release changes.

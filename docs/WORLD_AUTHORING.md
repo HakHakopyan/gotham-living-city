@@ -30,6 +30,19 @@ flowchart TD
 
 Keep the reference registry, art rules, world architecture map and evidence in the selected Definition directory. A structured world-authoring manifest pins them and the active direction invariants. Update the general architecture map only for actual shared architecture changes; update the world map for content-specific changes. Keep historical versions and rejected references for comparison. No silent replacement of approved sources.
 
+### Hierarchical reference library (mandatory)
+
+```mermaid
+flowchart TD
+    W["World rules and reference"] --> F["Category sheet + local rules"]
+    F --> S["Subgroup sheet + local rules"]
+    S --> T["Concrete type sheet + local rules"]
+    T --> V["Variants / assembly recipes"]
+    T --> Q["Review entire ancestor chain"]
+```
+
+Every active node, including intermediate groups and leaf types, owns a versioned full-resolution reference sheet and local rules. Store original bytes in its reference directory, with provenance, identity hashes, role, approval and version; keep candidates and rejected examples separate. Root category sheets remain valid across all descendants. Child rules refine, never override the approved ancestor constraints; a conflict requires explicit human resolution. No arbitrary depth limit. Subdivide by semantic function and genuine appearance differences; variants need not become new types. Maintain a world-specific tree/coverage registry pinned in the world contract. Missing or unapproved node/ancestor references block production adoption (BLOCKED_REFERENCE); permitted exploratory reference creation does not grant asset approval. A parent board alone is not evidence that a leaf has its own reference. Inspect the complete chain and validate each accepted asset under the canonical weather/time matrix. Keep the shared compiler, data contracts, material library and runtime independent of the taxonomy.
+
 ## 3. Validate
 
 Read original references and previous actual frames before proposing visual changes. Review actual matched views and motion across the entire canonical condition matrix, including supported transitions; missing evidence is NOT_RUN/BLOCKED, any hard visual regression is REWORK. Green CI, metrics, generated concept art and metadata validation do not establish aesthetic or physical acceptance. Existing stage, safety, device and release gates are unchanged. The documentation validator checks manifest structure, tracked file identities and active-state consistency; it cannot authenticate human decisions or see images.

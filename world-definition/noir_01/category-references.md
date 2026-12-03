@@ -77,6 +77,21 @@ Owner response «да норм» after the four full boards were displayed. Thes
 
 Use these boards for broad painted form, color and category vocabulary, not literal asset blueprints. Service animals remain plausible non-anthropomorphic forms; the stylized raccoon is not an approved service role. Aviation, watercraft and tracked vehicles are still coverage gaps; no automatic generation or placement is approved. All existing world-specific conditions, generic assembly and frozen S01 geography remain binding.
 
+## 13–16. Latest expanded category boards — CANDIDATE
+
+The complete local archive `noir_01_references_complete.zip` contains 20 files, including the four locked world references and sixteen category boards. Archive SHA-256 `db4627260350ccc52d94b9f5cbbebe12eb924dd74d71a78679bfcda34a4cf84b`; all 20 SHA-256 and Git blob identities and archive CRC verified. No claim of Git upload or approval of the latest four.
+
+| Candidate | Archive path relative to Noir_01 | SHA-256 |
+|---|---|---|
+| Vehicles v3 | `vehicles/references/candidates/vehicles-v3.webp` | `1a239881fb93fc6695ba32248d9673a0521c3ebd8d91fda3d223602b2d66816e` |
+| Characters v4 | `characters/references/candidates/characters-v4.webp` | `494005c5d20f07cf27e10bf9b2e77cedab45436c515669542950967d7be30de0` |
+| Animals v3 | `animals/references/candidates/animals-v3.webp` | `de2ea1b2bad482710a4cfafc7bc8b93f11224431ed04b7ea127af77366fd7e2c` |
+| Vegetation v3 | `vegetation/references/candidates/vegetation-v3.webp` | `6db9e25f37b7e8617170afb47506099df1884c861e448b81ed83afd96eb7c01b` |
+
+## Hierarchical organization
+
+[Reference hierarchy](reference-hierarchy.md) is the owner-approved organization rule. Existing category boards remain at their roots. Each child group and leaf must acquire its own reference and rules; parent approvals do not approve descendants. The full tree is not yet populated.
+
 ## Definition and assembly boundaries
 
 Seven domain families: architecture, vehicles (civilian and military), vegetation, street furniture, characters (civilian/adult military/children), animals, urban surfaces. Family presets and assembly recipes belong to the content Definition layer, share the same Material Studio, GRAC/DAG/CAS and portable runtime contracts. No separate category compiler, renderer, APK, new Git branch or parallel geometry pipeline. Distinguish shared prepared modules from new family authoring. Version category recipes separately under noir_01 as implemented; this registry defines art scope, not implementation of seven new modules.
