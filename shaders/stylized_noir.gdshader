@@ -116,10 +116,12 @@ vec3 presentation_pigment(vec3 source, float occ) {
     float y = dot(source, vec3(0.2126, 0.7152, 0.0722));
     vec3 ink = mix(pigment_cool.rgb, pigment_warm.rgb, mass);
     // Gain preserves pigment variation and joints from the original maps.
-    float gain = clamp(0.38 + 1.58 * sqrt(max(y, 0.0)), 0.38, 1.7);
+    float gain = clamp(0.18 + 1.65 * sqrt(max(y, 0.0)), 0.18, 1.7);
     float saturation = max(source.r, max(source.g, source.b)) - min(source.r, min(source.g, source.b));
     // Strongly colored source details retain their color rather than becoming gray-blue.
+    // Do not lift dark mortar, recesses or already painted shadow into a uniform tint.
     float amount = pigment_mix * mix(1.0, 0.42, smoothstep(0.13, 0.48, saturation));
+    amount *= mix(0.35, 1.0, smoothstep(0.025, 0.16, y));
     vec3 painted = ink * gain * mix(0.72, 1.0, occ);
     return clamp(mix(source, painted, amount) * mix(1.0, mix(0.84, 1.12, mass), pigment_mass_strength), vec3(0.0), vec3(1.0));
 }
@@ -312,7 +314,14 @@ void light() {
         vec3 half_hue = presentation_half_tone.rgb / max(max(presentation_half_tone.r, max(presentation_half_tone.g, presentation_half_tone.b)), 0.001);
         vec3 ink = mix(shadow_hue * 0.28, half_hue * 0.72, half_band);
         ink = mix(ink, vec3(1.0), direct_band);
-        tone = ink * smoothstep(0.0, 0.09, ndl);
+        // Preserve the chroma of warm local emitters instead of tinting every
+        // half-tone with the same cool daylight ink. Direction and attenuation remain real.
+        float warm_local = 0.0;
+        if (!LIGHT_IS_DIRECTIONAL) {
+            float max_channel = max(max(LIGHT_COLOR.r, LIGHT_COLOR.g), max(LIGHT_COLOR.b, 0.001));
+            warm_local = smoothstep(0.10, 0.45, (LIGHT_COLOR.r - LIGHT_COLOR.b) / max_channel);
+        }
+        tone = mix(ink * smoothstep(0.0, 0.09, ndl), vec3(bands), warm_local);
     }
     DIFFUSE_LIGHT += tone*ATTENUATION*LIGHT_COLOR/PI;
     vec3 half_vec = normalize(LIGHT+VIEW);

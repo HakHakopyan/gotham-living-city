@@ -373,13 +373,15 @@ func _conditions(hour: float) -> void:
 			var top := Color(p["night_sky"]).lerp(Color(p["day_sky"]),day).lerp(Color(p["dusk_sky"]),twilight)
 			env.ambient_light_color=Color(p["night_ambient"]).lerp(Color(p["day_ambient"]),day)
 			env.ambient_light_energy=lerpf(float(p["night_fill"]),float(p["day_fill"]),day)
-			env.fog_light_color=horizon
+			# Separate sky pigment from volume scattering; legacy profiles keep their original response.
+			env.fog_light_color=Color(p.get("night_fog_color",p["night_horizon"])).lerp(Color(p.get("day_fog_color",p["day_horizon"])),day).lerp(Color(p.get("dusk_fog_color",p["dusk_horizon"])),twilight)
 			env.fog_density=lerpf(float(p["night_fog_density"])+weather_model.fog_strength*0.002,float(p["day_fog_density"]),day)
 			sky_material.sky_top_color=top
 			sky_material.sky_horizon_color=horizon
 			sky_material.ground_horizon_color=horizon
 			for lamp: OmniLight3D in lamps:
 				lamp.light_energy *= float(p["practical_energy_scale"])
+				lamp.omni_attenuation = float(p.get("practical_attenuation",1.0))
 			for entry: Dictionary in factory_emissive:
 				var glow: ShaderMaterial = entry["material"]
 				glow.set_shader_parameter("emission_value",(1.0-day)*float(entry["strength"])*2.8*float(p["emission_scale"]))

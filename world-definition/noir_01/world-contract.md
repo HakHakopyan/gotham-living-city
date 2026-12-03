@@ -52,7 +52,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "presentation_candidate": {
       "path": "world-definition/noir_01/street-presentation.json",
-      "git_blob": "163c2bdc5eb09637dfd762dab8644cce055f1661"
+      "git_blob": "3f1a92db8c7ae2805e02669a3384c287184408f1"
     }
   },
   "approvals": {

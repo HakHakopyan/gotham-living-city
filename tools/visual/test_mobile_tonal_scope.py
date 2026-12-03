@@ -73,6 +73,16 @@ class PresentationTests(unittest.TestCase):
             for group,key,value in (("wet","peak",2),("light","shadow","bad"),("material","prepared_mix",1),("material","mass_size_m",0),("wet","gap",True)):
                 bad=copy.deepcopy(row);bad[group][key]=value;p.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):validate_profile(a,p)
+            depth=copy.deepcopy(row)
+            depth["light"].update(night_fog_color=c,dusk_fog_color=c,day_fog_color=c,practical_attenuation=1.65)
+            p.write_text(json.dumps(depth))
+            self.assertEqual(validate_profile(a,p)["presentation_profile_sha256"],hashlib.sha256(p.read_bytes()).hexdigest())
+            for k,value in (("night_fog_color",None),("day_fog_color","bad"),("practical_attenuation",0),("practical_attenuation",True)):
+                bad=copy.deepcopy(depth)
+                if value is None: del bad["light"][k]
+                else: bad["light"][k]=value
+                p.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):validate_profile(a,p)
             p.write_text(json.dumps(row));a.write_text(json.dumps({**art,"view_independent":False}))
             with self.assertRaises(ValueError):validate_profile(a,p)
             self.assertEqual(review_modes(False,True),("baseline","profile_material","profile_lighting","profile_full"))

@@ -49,7 +49,16 @@ def validate_profile(authoring, presentation):
     require(a["road"]["cells"] in (4,8), "authoring road cells violate existing producer contract")
     bound(author["palette_mix"],0,1)
     fields(p["material"], ("masonry_warm", "masonry_cool", "ground_cool"), {"prepared_mix": (0,0.5), "mass_strength": (0,1), "mass_size_m": (0.25,8), "normal_scale": (0,1), "specular_scale": (0,1)})
-    fields(p["light"], ("shadow", "half_tone", "night_ambient", "day_ambient", "night_horizon", "dusk_horizon", "day_horizon", "night_sky", "dusk_sky", "day_sky"), {"night_fill": (0,1), "day_fill": (0,1), "night_fog_density": (0,0.02), "day_fog_density": (0,0.02), "practical_energy_scale": (0.1,2), "emission_scale": (0.1,2)})
+    light_colors = ("shadow", "half_tone", "night_ambient", "day_ambient", "night_horizon", "dusk_horizon", "day_horizon", "night_sky", "dusk_sky", "day_sky")
+    light_ranges = {"night_fill": (0,1), "day_fill": (0,1), "night_fog_density": (0,0.02), "day_fog_density": (0,0.02), "practical_energy_scale": (0.1,2), "emission_scale": (0.1,2)}
+    # Optional complete depth palette; old profiles remain admissible.
+    fog_colors = ("night_fog_color", "dusk_fog_color", "day_fog_color")
+    light = p["light"]
+    if any(k in light for k in fog_colors):
+        light_colors += fog_colors
+    if "practical_attenuation" in light:
+        light_ranges["practical_attenuation"] = (0.5, 4.0)
+    fields(light, light_colors, light_ranges)
     fields(p["wet"], (), {"patch_size_m": (0.1,4), "peak": (0.1,1), "gap": (0,0.5), "specular_scale": (0,1), "roughness": (0.1,1)})
     return {"presentation_profile_sha256":digest(presentation), "authoring_profile_sha256":digest(authoring)}
 
