@@ -30,13 +30,15 @@ EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c2
 
 Frame identities, `tonal-review/fixed/profile_full`: `dusk_street.png` 3a801f31578dfbb831c7255ea6f5ce09976d6ba9cd9e42aba673a3bbcda2bae5; `wet_night_reverse.png` 5671504bec8ab5f277c6f63abacdb9f9b98efd2d429e1993d8c4c3d73db0c389; `wet_night_alley.png` 36465a4bbf2e6fc2818031ad2aee6ed9da39c32f93a8997117678460f5742039; `day_street.png` d13ef657f768d9e4ea88d9c64e30f1b47749a6aa572559caed9c9af3d530941e; `snow_night_street.png` c39b8b408283d9fee7e648680bee43a9e5bc83eb1d49978e4c5f8eda2cdeaba0; `dusk_sidewalk_detail.png` 7d668034e4d76b5282aea30e51b716a5f7c70c4391ed710ceb5434e5150421e8.
 
+**03.12.2026 — reference taxonomy audit (contract rev 5):** [Hierarchy](../world-definition/noir_01/reference-hierarchy.md) expanded 133 → 520 nodes, including civilian tracked tractors, agricultural implements, construction, municipal and industrial machinery, personal mobility, rail, architecture, people, animals, plants, furnishings and surfaces. Four additional roots are proposed, not accepted. Existing paths and reference approvals preserved; descendant sheets and rules still BLOCKED_REFERENCE. Documentation only: no changed world geometry, runtime, renderer, APK, stage or visual acceptance.
+
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: d54b3526d93666e036f498c75085cdd82040a79a
+world_contract_git_blob: d2230879bc6cd78ebb30757f45f6815c4b0b40b7
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)

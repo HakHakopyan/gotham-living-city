@@ -1,4 +1,4 @@
-# Gotham world authoring contract — Noir_01 / 4
+# Gotham world authoring contract — Noir_01 / 5
 
 This is the selected **world-specific** contract. Universal rules: [world authoring](../../docs/WORLD_AUTHORING.md).
 
@@ -14,7 +14,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
 ```json
 {
   "schema": 1,
-  "revision": 4,
+  "revision": 5,
   "world_id": "gotham",
   "direction": {
     "art_direction": "stylized_noir",
@@ -57,7 +57,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "reference_hierarchy": {
       "path": "world-definition/noir_01/reference-hierarchy.md",
-      "git_blob": "12fb61734e63459af508f105e6a81cdfa55e3080"
+      "git_blob": "9686ed3537f88e828b187263b546cbc676e53711"
     }
   },
   "approvals": {
@@ -66,7 +66,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
       "role": "owner",
       "authority": "project owner",
       "date": "2026-12-03",
-      "decision_ref": "Conversation: owner selected 3403, 2325 supporting, 3405 comparison and rejected 3406; then approved category boards: «Да отлично - рендеры мне нравятся», «Да, отлично мне нравится». Later four category boards conditionally approved in chat («да норм», 2026-12-03); archive hashes recorded, exact generation-message attachment provenance not established. Existing primary and scope unchanged. Owner approved recursive reference hierarchy (03.12.2026, «Хорошо закрепи»); approval covers the structure and inheritance policy only, not future descendant sheets or latest four candidates."
+      "decision_ref": "Conversation: owner selected 3403, 2325 supporting, 3405 comparison and rejected 3406; then approved category boards: «Да отлично - рендеры мне нравятся», «Да, отлично мне нравится». Later four category boards conditionally approved in chat («да норм», 2026-12-03); archive hashes recorded, exact generation-message attachment provenance not established. Existing primary and scope unchanged. Owner approved recursive reference hierarchy (03.12.2026, «Хорошо закрепи»); approval covers the structure and inheritance policy only, not future descendant sheets or latest four candidates. Owner requested expanded taxonomy and omission audit (03.12.2026: «Расширил и чекни где ещё что упустил»); additions are proposed reference coverage only, not approval of any new sheet, placement, or world scope."
     },
     "visual_rules": {
       "status": "APPROVED",
