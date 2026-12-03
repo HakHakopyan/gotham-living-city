@@ -101,4 +101,61 @@ if __name__ == '__main__':
     print(json.dumps(plan(a.archive, tree), indent=2))
 ```
 
+## Measured mobile Definition delivery budget — candidate only (03.12.2026)
+
+This is a separate, read-only transport-sizing experiment, not a change to the original archive, the reference hierarchy, visual approval, or runtime city. Exact input is the recovered archive SHA-256 `db4627260350ccc52d94b9f5cbbebe12eb924dd74d71a78679bfcda34a4cf84b` (identity checked on this copy); 16 actual generated category boards, each 1448×1086, excluding the four world-level images and private screenshots. Their raw original image payload is 32,277,380 bytes; median 2,040,809, maximum 2,297,706 bytes. The sample includes candidate boards, not 16 new accepted references.
+
+**Concrete transport constraint:** Storage Manager [DefinitionArchive.kt](https://github.com/HakHakopyan/android-storage-manager/blob/1e18db349d0825a7bff94f03d3cc0ae2e8afcaa44d3a05bf3dc43e05b41a534c/app/src/main/java/lab/storage/DefinitionArchive.kt) limits expanded archives to 128 MiB, index to 2 MiB and inventory to 4000 files; [DefinitionCache.kt](https://github.com/HakHakopyan/android-storage-manager/blob/1e18db349d0825a7bff94f03d3cc0ae2e8afcaa44d3a05bf3dc43e05b41a534c/app/src/main/java/lab/storage/DefinitionCache.kt) limits the private Definition cache to 512 MiB and preserves existing archives. At the observed mean image size, 520 independent originals alone would occupy approximately 1000.42 MiB expanded (1139.46 MiB if each were the observed maximum). These are extrapolations, not measured sizes of the uncreated 520 sheets. A single full-original phone Definition archive would not fit at this density; source originals still must be full-resolution and immutable.
+
+Measured in memory with Pillow 12.3.0 / libwebp 1.6.0; RGB, aspect-preserving LANCZOS thumbnail, WebP method 4, every output decoded and dimensions verified (48/48). No derived bytes were added to Git or the accepted registry.
+
+| Maximum edge / WebP quality | Mean bytes (rounded) | Maximum bytes | 520 at mean, MiB | 520 at sample maximum, MiB |
+|---|---:|---:|---:|---:|
+| 1448 / 85 | 278186 | 360534 | 137.96 | 178.79 |
+| 1200 / 85 | 216720 | 278908 | 107.47 | 138.31 |
+| 1024 / 80 | 145679 | 188240 | 72.24 | 93.35 |
+
+Opened the 1024/80 vehicle and character derivatives: large vehicle and clothing silhouettes and color relationships remain readable, but small linework is less crisp than the original. This is a **navigation preview candidate**, never source material for construction, final visual review, or evidence that a node owns an approved reference. Small annotations and fine-detail comparisons require the original. No claim about actual Android WebView display, zoom, performance or acceptance.
+
+**Candidate delivery policy, not enabled:** retain original bytes and approved source hashes in the authoring library; a mobile derivative has a separate filename, explicit preview role, source SHA-256, derivative SHA-256, codec settings and dimensions. Never point a source pin to a derivative. A starting budget of 192,000 bytes per preview and at most 96 MiB aggregate preview bytes allows one preview for each of 520 nodes with room for index/rules and metadata under the existing 128 MiB hard expanded bound. Check actual inventory and expanded sizes (including index), count all variants, and check remaining private cache capacity before any publication. A real package exceeding any bound is BLOCKED, not truncated, silently re-encoded, or counted complete. Additional historical boards consume budget too. The proposal does not relax Android checks, introduce a new archive format or require a new APK. If legibility is insufficient, keep originals available privately for exact review and reconsider delivery selection explicitly, not the art direction.
+
+Existing diagnostic schema-1 archive `gotham-definition-diagnostic-728f79f4-v1.zip` SHA-256 `7b182e070ede4c1f838d8886e52ab23e5fc09182562a9467d4420379591468b4`: measured 1,822,184 ZIP bytes, 1,847,157 expanded bytes, 8,181 index bytes, 18 nodes, 18 inventory files, 19 entries including index. Bound to the existing runtime package SHA `728f79f45a60dbaf085ae687e58b4852e7c85cf9cae3d2c8afcaeababccd9def`; unchanged. This check is sizing only, not a repetition of its previous content/inventory validation. Android exact-version, latest, offline, UI and upgrade tests NOT_RUN (no ADB, emulator or device in the execution environment). No new private diagnostic data was published.
+
+Reproduction (explicit local archive path only; no extraction, network, publication or writing to originals):
+
+```python
+import hashlib, io, statistics, sys
+from pathlib import Path
+from zipfile import ZipFile
+from PIL import Image, features
+
+p = Path(sys.argv[1])
+assert hashlib.sha256(p.read_bytes()).hexdigest() == (
+    'db4627260350ccc52d94b9f5cbbebe12eb924dd74d71a78679bfcda34a4cf84b'
+)
+with ZipFile(p) as z:
+    images = [z.read(x) for x in z.infolist()
+              if '/references/' in x.filename
+              and '/noir_01/references/' not in x.filename
+              and x.filename.lower().endswith(('.png', '.webp', '.jpg', '.jpeg'))]
+assert len(images) == 16
+print(Image.__version__, features.version('webp'))
+print(sum(map(len, images)), statistics.median(map(len, images)), max(map(len, images)))
+for edge, quality in [(1448, 85), (1200, 85), (1024, 80)]:
+    sizes = []
+    for data in images:
+        im = Image.open(io.BytesIO(data)).convert('RGB')
+        im.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        im.save(out, 'WEBP', quality=quality, method=4)
+        raw = out.getvalue()
+        with Image.open(io.BytesIO(raw)) as decoded:
+            decoded.load()
+            assert decoded.size == im.size
+        sizes.append(len(raw))
+    mean, maximum = statistics.mean(sizes), max(sizes)
+    print(edge, quality, round(mean), maximum,
+          round(mean * 520 / 2**20, 2), round(maximum * 520 / 2**20, 2))
+```
+
 [Category registry](category-references.md) · [World contract](world-contract.md) · [CURRENT_STATE](../../docs/CURRENT_STATE.md).
