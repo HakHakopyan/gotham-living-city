@@ -599,7 +599,7 @@ Original generation IDs: civilian `1aec0f16-d8f6-4f3b-9f55-a3905cf67bb7`; tracke
 
 | Node document | Git blob |
 |---|---|
-| [vehicles/RULES.md](vehicles/RULES.md) | `553c006473e58d2b3367dea56bd815d325a5df1c` |
+| [vehicles/RULES.md](vehicles/RULES.md) | `d0f2fc1ab14fd10f6d9fa6929100212f6f0cfbb6` |
 | [vehicles/civilian/RULES.md](vehicles/civilian/RULES.md) | `d2e398b77e3de9ac596c88774328027bd79ef1f8` |
 | [vehicles/civilian/agriculture/RULES.md](vehicles/civilian/agriculture/RULES.md) | `3b6b40f04eedfabfeb7773b1d29d0411d570615d` |
 | [vehicles/civilian/agriculture/combine_harvester/RULES.md](vehicles/civilian/agriculture/combine_harvester/RULES.md) | `6e45b0e964952168bc3e893921140e73fb9fccdb` |
@@ -630,7 +630,7 @@ Independent description-only increment for five complete existing road/personal-
 | personal_mobility | 5 | 0 | 0 | 0 |
 | New total | 41 | 0 | 0 | 0 |
 
-Across the 520-node taxonomy: **58** pinned local rules, two previously reviewed descendant candidate sheets and two corresponding pairs; zero newly approved full descendant chains. Existing category-root boards remain separately registered, not counted as new sheets. Keep the 15 agricultural node rules and two ancestor rules unchanged. No promotion or binary upload. All authoring directions remain subordinate to the locked primary reference.
+Across the 520-node taxonomy: **58** pinned local rules, two previously reviewed descendant candidate sheets and two corresponding pairs; zero newly approved full descendant chains. Existing category-root boards remain separately registered, not counted as new sheets. The 15 agricultural node rules and civilian ancestor remain unchanged; the vehicles root is superseded by the owner-approved generation/motion rules below. No promotion or binary upload. All authoring directions remain subordinate to the locked primary reference.
 
 ### New exact local-rules pins
 
@@ -677,3 +677,7 @@ Across the 520-node taxonomy: **58** pinned local rules, two previously reviewed
 | [vehicles/civilian/public_transport/taxi/RULES.md](vehicles/civilian/public_transport/taxi/RULES.md) | `924734d7bb7688f0543f9df9ffaa98f8d1a142f3` |
 | [vehicles/civilian/public_transport/tram/RULES.md](vehicles/civilian/public_transport/tram/RULES.md) | `30522b836d6b92df356766ad03ffea0e26304df9` |
 | [vehicles/civilian/public_transport/trolleybus/RULES.md](vehicles/civilian/public_transport/trolleybus/RULES.md) | `1e4a5d45a1de1bc36d58b0209a7d2b1683390e39` |
+
+## Vehicle generation and motion policy — 03 December 2026
+
+The owner approved general rules for the entire vehicles family: [Vehicles RULES.md](vehicles/RULES.md), sections V01–V07. Root rules are inherited by every descendant; keep all existing node-specific rules, approvals and original image identities. Minimal moving decomposition, independent pivots/contact, procedural body response and bounded effects apply by capability, not by class-specific compiler. This revision changes one existing local-rule pin; coverage stays 58/520, two reviewed descendant candidate pairs and zero newly approved full chains. No new model, bake, runtime capability, render or approval is claimed.

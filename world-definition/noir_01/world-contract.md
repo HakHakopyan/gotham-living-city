@@ -1,9 +1,10 @@
-# Gotham world authoring contract — Noir_01 / 7
+# Gotham world authoring contract — Noir_01 / 8
 
 This is the selected **world-specific** contract. Universal rules: [world authoring](../../docs/WORLD_AUTHORING.md).
 
 - [Approved category references](category-references.md)
 - [Hierarchical reference library](reference-hierarchy.md) — binding node/ancestor rule, proposed descendant coverage.
+- [Vehicle generation and motion rules](vehicles/RULES.md) — inherited by all vehicle types; exact root blob pinned via the hierarchy.
 - [Visual rules / full condition matrix](visual-direction-lock.md)
 - [World architecture map](architecture-map.md) — derived from approved existing scope, not separate approval of diagram pixels.
 - [Historical art decisions](https://github.com/HakHakopyan/gotham-living-city/blob/253a71f19648dbca31a89c003e73c0e46d0609f2/docs/PRODUCT_DIRECTION.md) and [Art Bible history](art-bible-history.md) / [Concept Lock history](concept-lock-history.md) are world-specific historical records, superseded where the current lock or owner decision differs.
@@ -14,7 +15,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
 ```json
 {
   "schema": 1,
-  "revision": 7,
+  "revision": 8,
   "world_id": "gotham",
   "direction": {
     "art_direction": "stylized_noir",
@@ -57,7 +58,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "reference_hierarchy": {
       "path": "world-definition/noir_01/reference-hierarchy.md",
-      "git_blob": "f3e38219e898b7094338c5f86764bb766bce806e"
+      "git_blob": "e97f08c0ea06892c1b5e5fc75643a5133ee39437"
     }
   },
   "approvals": {
@@ -80,7 +81,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
       "role": "owner",
       "authority": "project owner",
       "date": "2026-12-03",
-      "decision_ref": "Conversation: owner approved shared GRAC with category-specific Definition rules («Хорошо делай») and requested a separate architecture map. Diagram derives already approved boundaries; exact diagram has not been separately reviewed. No new dependency, placement or runtime is approved by it."
+      "decision_ref": "Conversation: owner approved shared GRAC with category-specific Definition rules («Хорошо делай») and requested a separate architecture map. Diagram derives already approved boundaries; exact diagram has not been separately reviewed. No new dependency, placement or runtime is approved by it. Owner requested common vehicle generation/motion rules for all Vehicles (03.12.2026); scope is minimal moving decomposition, procedural liveliness and shared interfaces for candidate authoring, not implementation or production acceptance."
     }
   },
   "content_only_terms": [

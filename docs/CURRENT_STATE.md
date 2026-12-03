@@ -36,13 +36,15 @@ Frame identities, `tonal-review/fixed/profile_full`: `dusk_street.png` 3a801f315
 
 **03.12.2026 — civilian road-transport rule coverage (contract rev 7):** [Local-rule coverage](../world-definition/noir_01/reference-hierarchy.md#civilian-road-transport--local-rule-coverage-03-december-2026). 41 additional exact node descriptions in the five existing passenger/public transport/commercial/emergency/personal mobility subtrees, 58/520 local rule pins total. New sheets/pairs/approvals: 0. Existing two descendant candidates and approvals unchanged. Agriculture and implements parent sheets remain the next visual work. No changes to scene, runtime, stage or APK; device acceptance remains NOT_RUN.
 
+**03.12.2026 — owner-approved vehicle generation/motion rules (contract rev 8):** [Vehicles RULES.md](../world-definition/noir_01/vehicles/RULES.md) V01–V07 govern all vehicle descendants: minimal moving part groups, reusable pivots and ground support, bounded procedural engine/body motion and effects, family-specific capabilities, actual bake/import/motion evidence. Tractor tuning values are provisional artistic parameters. New diagnostic bake only from available exact references, candidate until full approval chain and gates. 58 local-rule pins unchanged in count; one root pin updated. No new model, runtime capability, frame, APK or production placement. Existing S01 REWORK.
+
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: f2a0a338123b3fad50708194efd48a3ba305d02f
+world_contract_git_blob: 59b87c5aa707627441e2fb06b45f016f431ac924
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)
