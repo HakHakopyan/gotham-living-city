@@ -17,13 +17,22 @@ import (
 // Prepared leaf identity is the SHA256 of the supplied JSON bytes.
 type PreparedCompiler struct { InputDir string }
 
-func decodePrepared(data []byte)(CompiledMesh,error){
- var m CompiledMesh
+func decodePrepared(data []byte)(preparedMesh,error){
+ var m preparedMesh
  if len(data)==0||len(data)>MaxPayload{return m,fmt.Errorf("prepared payload size")}
+ var header struct{Schema int `json:"schema"`}
+ if e:=json.Unmarshal(data,&header);e!=nil{return m,e}
  d:=json.NewDecoder(bytes.NewReader(data));d.DisallowUnknownFields()
- if e:=d.Decode(&m);e!=nil{return m,e}
+ switch header.Schema{
+ case 1:
+  var old CompiledMesh
+  if e:=d.Decode(&old);e!=nil{return m,e};m=legacyPrepared(old)
+ case 2:
+  if e:=d.Decode(&m);e!=nil{return m,e}
+ default:return m,fmt.Errorf("unsupported prepared schema")
+ }
  if e:=d.Decode(new(any));e!=io.EOF{return m,fmt.Errorf("trailing prepared payload")}
- return m,m.Validate()
+ return m,m.validate()
 }
 func (c PreparedCompiler) Compile(ctx context.Context,r Recipe,deps []Artifact)([]byte,error){
  if r.Output!="prepared"||len(r.Parameters)!=0{return nil,fmt.Errorf("invalid prepared recipe")}
@@ -38,11 +47,11 @@ func (c PreparedCompiler) Compile(ctx context.Context,r Recipe,deps []Artifact)(
   if _,e=decodePrepared(b);e!=nil{return nil,e};return b,nil
  }
  if r.Compiler!="prepared-assembly/v1"||len(deps)==0||len(deps)!=len(r.Edges){return nil,fmt.Errorf("invalid prepared assembly")}
- result:=CompiledMesh{Schema:1,Units:"cm",Materials:map[string]PBRMaterial{},Textures:map[string]Texture{}}
- children:=make([]CompiledMesh,len(deps))
+ result:=preparedMesh{Schema:1,Units:"cm",Materials:map[string]preparedMaterial{},Textures:map[string]Texture{}}
+ children:=make([]preparedMesh,len(deps))
  for i,a:=range deps{
   if a.Record.Key!=r.Edges[i].Key||a.Record.Output!="prepared"||digest(a.Data)!=a.Record.Digest{return nil,fmt.Errorf("invalid prepared dependency")}
-  m,e:=decodePrepared(a.Data);if e!=nil{return nil,e};children[i]=m
+  m,e:=decodePrepared(a.Data);if e!=nil{return nil,e};children[i]=m;if m.Schema==2{result.Schema=2}
   for k,v:=range m.Materials{if old,ok:=result.Materials[k];ok&&!reflect.DeepEqual(old,v){return nil,fmt.Errorf("material identity conflict %s",k)};result.Materials[k]=v}
   for k,v:=range m.Textures{if old,ok:=result.Textures[k];ok&&!reflect.DeepEqual(old,v){return nil,fmt.Errorf("texture identity conflict %s",k)};result.Textures[k]=v}
  }
@@ -58,8 +67,8 @@ func (c PreparedCompiler) Compile(ctx context.Context,r Recipe,deps []Artifact)(
    for _,s:=range m.Surfaces{
     vertexCount+=len(s.Vertices);indexCount+=len(s.Indices)
     if vertexCount>maxVertices||indexCount>maxFaces*3{return nil,fmt.Errorf("prepared geometry budget")}
-    placed:=Surface{Name:fmt.Sprintf("%d:%s:%d/%s",i,edge.Role,j,s.Name),Material:s.Material,
-                    Vertices:make([]SurfaceVertex,len(s.Vertices)),Indices:append([]uint32(nil),s.Indices...)}
+    placed:=preparedSurface{Surface:Surface{Name:fmt.Sprintf("%d:%s:%d/%s",i,edge.Role,j,s.Name),Material:s.Material,
+                    Vertices:make([]SurfaceVertex,len(s.Vertices)),Indices:append([]uint32(nil),s.Indices...)},UVAbsent:s.UVAbsent}
     if replacement,ok:=edge.Slots[s.Material];ok{placed.Material=replacement}
     for v,p:=range s.Vertices{
      p.PositionCM=rotate(p.PositionCM,edge.Transform.QuarterTurns)
@@ -71,11 +80,11 @@ func (c PreparedCompiler) Compile(ctx context.Context,r Recipe,deps []Artifact)(
    }
   }
  }
- if e:=result.Validate();e!=nil{return nil,e}
+ if e:=result.validate();e!=nil{return nil,e}
  data,e:=json.Marshal(result);if e!=nil{return nil,e};if len(data)>MaxPayload{return nil,fmt.Errorf("prepared result too large")};return data,nil
 }
 
 // PreparedGLB exports a validated prepared CAS payload, with explicit units.
 func PreparedGLB(data []byte)([]byte,error){
- m,e:=decodePrepared(data);if e!=nil{return nil,e};return ExportCompiledGLB(m)
+ m,e:=decodePrepared(data);if e!=nil{return nil,e};return exportPreparedGLB(m)
 }

@@ -23,3 +23,18 @@ func TestPreparedComposition(t *testing.T){
  if e=os.Remove(filepath.Join(dir,h+".json"));e!=nil{t.Fatal(e)}
  if _,e=c.Compile(context.Background(),leaf,nil);e==nil{t.Fatal("missing resource accepted")}
 }
+
+func TestPreparedAuthoredMetadataComposition(t *testing.T){
+ m:=legacyPrepared(preparedFixture());m.Schema=2;s:=&m.Surfaces[0];s.UVAbsent=true;for i:=range s.Vertices{s.Vertices[i].UV=[2]float64{}}
+ mat:=m.Materials["stone"];mat.DoubleSided=true;m.Materials["stone"]=mat
+ raw,e:=json.Marshal(m);if e!=nil{t.Fatal(e)};h:=digest(raw);k:=Key(h)
+ c:=PreparedCompiler{};art:=Artifact{Record:Record{Key:k,Output:"prepared",Digest:h},Data:raw}
+ r:=Recipe{Schema:2,Compiler:"prepared-assembly/v1",Output:"prepared",Edges:[]Edge{{Role:"part",Key:k,Repeat:&worlddefinition.Repeat{Count:2}}}}
+ out,e:=c.Compile(context.Background(),r,[]Artifact{art});if e!=nil{t.Fatal(e)}
+ got,e:=decodePrepared(out);if e!=nil{t.Fatal(e)};if got.Schema!=2||len(got.Surfaces)!=2||!got.Materials["stone"].DoubleSided||!got.Surfaces[0].UVAbsent||!got.Surfaces[1].UVAbsent{t.Fatal("authored metadata lost in assembly")}
+ old:=preparedFixture();old.Surfaces[0].Name="other";old.Materials["stone"]=PBRMaterial{BaseColor:[4]float64{1,1,1,1},Roughness:1};old.Surfaces[0].Material="other";old.Materials["other"]=old.Materials["stone"];delete(old.Materials,"stone")
+ oldRaw,e:=json.Marshal(old);if e!=nil{t.Fatal(e)};oldHash:=digest(oldRaw);oldKey:=Key(oldHash);oldArt:=Artifact{Record:Record{Key:oldKey,Output:"prepared",Digest:oldHash},Data:oldRaw};mixed:=r;mixed.Edges=append(append([]Edge(nil),r.Edges...),Edge{Role:"legacy",Key:oldKey});mixedRaw,e:=c.Compile(context.Background(),mixed,[]Artifact{art,oldArt});if e!=nil{t.Fatal(e)};mixedMesh,e:=decodePrepared(mixedRaw);if e!=nil||mixedMesh.Schema!=2||len(mixedMesh.Surfaces)!=3||mixedMesh.Surfaces[2].UVAbsent||!mixedMesh.Surfaces[0].UVAbsent{t.Fatal("mixed schema assembly mismatch",e)}
+ m.Textures=map[string]Texture{"map":{MIME:"image/png",Data:[]byte{137,80,78,71,13,10,26,10}}};mat.BaseTexture="map";m.Materials["textured"]=mat
+ raw,e=json.Marshal(m);if e!=nil{t.Fatal(e)};h=digest(raw);k=Key(h);art=Artifact{Record:Record{Key:k,Output:"prepared",Digest:h},Data:raw};r.Edges[0].Key=k;r.Edges[0].Slots=map[string]string{"stone":"textured"}
+ if _,e=c.Compile(context.Background(),r,[]Artifact{art});e==nil{t.Fatal("UV-less surface accepted textured replacement")}
+}

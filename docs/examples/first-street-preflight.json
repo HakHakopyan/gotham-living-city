@@ -41,12 +41,12 @@
       "sdk/cmd/gotham/city_cli.go": "f55cc2f6385876800c26d2b4658ac28b64f39726980a3790e255d0756d87ba23",
       "sdk/cmd/gotham/city_road.go": "26de25bf935c12f2b3328736d8ee3133b818d43a556087a026b755bb36c48238",
       "sdk/cmd/gotham/grac/build.go": "9d4a99a018f86ca6bb6fda07478823ee66aa61077f75f3e05ea4ac63ba6416f9",
-      "sdk/cmd/gotham/grac/compiled.go": "76ec2ee5d422c009e3c2823c7c5337abcb5c054ca5e3b2d7eed4f9d51203c4bc",
+      "sdk/cmd/gotham/grac/compiled.go": "a5bd90b6d863915f95057467108baddec5a9ce1a036c5ce0ee1d7548182824c8",
       "sdk/cmd/gotham/grac/graph.go": "cbd9b0d7797e43a8227aad743808ec5946f76b07f0f3afe78bcb54e988a69498",
       "sdk/cmd/gotham/grac/mesh.go": "84d66b738021570151c8c6f572981215fabbe5125e525acbbbade64fe412be6c",
       "sdk/cmd/gotham/grac/node_registry.go": "2102ba5002964ffbdbe3b475e8b9cf48e364319e7f18b1352cfbeeded9c2d14d",
       "sdk/cmd/gotham/grac/pack.go": "61e805ad0ef61b10ff3ce16197a6d6972edb3412aa5f175eb184001466d5b611",
-      "sdk/cmd/gotham/grac/prepared.go": "7f55b278b0bf740d5123d2395f4c551aec9be96f47015f42f0174b37f74af14e",
+      "sdk/cmd/gotham/grac/prepared.go": "827708764a9b2bd6da9b99f1cf972610e9c4fe3aa890853c9c686f49d79d00c6",
       "sdk/cmd/gotham/grac/publish_android.go": "ab69275cbeaf749df1666ac17d854447a1452e4209a7e8b64370eeb5c3e17812",
       "sdk/cmd/gotham/grac/publish_other.go": "6c541564d5fd299add7596258ba72a49c6fc0296cf1ec9eaaff4fa515aa33dc1",
       "sdk/cmd/gotham/grac/store.go": "c98f1e8db1b97fcafa26e4e52031b6609e227a4d237beca0700fe87888ef4411",
@@ -165,6 +165,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Geometry-only review: inspected fresh clay and slot sheets; 161 entities, all 16 evidence hashes and mesh SHA identical to exact 3e7d0d8 receipt, Go 1.23.2. No new geometry, material slots or placements. Presentation not evaluated by this gate; S01 art remains REWORK."
+    "observations": "Geometry-only review: inspected fresh clay and slot sheets; same building silhouettes, gaps, roof hierarchy, service depth and slot distribution. 161 entities and 16/16 evidence hashes identical to exact 133e78c receipt; only compiled.go and prepared.go input hashes changed. Go 1.23.2. No geometry or placement change, no artistic acceptance; S01 REWORK."
   }
 }
