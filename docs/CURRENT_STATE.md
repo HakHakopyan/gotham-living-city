@@ -38,13 +38,15 @@ Frame identities, `tonal-review/fixed/profile_full`: `dusk_street.png` 3a801f315
 
 **03.12.2026 — owner-approved vehicle generation/motion rules (contract rev 8):** [Vehicles RULES.md](../world-definition/noir_01/vehicles/RULES.md) V01–V07 govern all vehicle descendants: minimal moving part groups, reusable pivots and ground support, bounded procedural engine/body motion and effects, family-specific capabilities, actual bake/import/motion evidence. Tractor tuning values are provisional artistic parameters. New diagnostic bake only from available exact references, candidate until full approval chain and gates. 58 local-rule pins unchanged in count; one root pin updated. No new model, runtime capability, frame, APK or production placement. Existing S01 REWORK.
 
+**03.12.2026 — front entry doors (contract rev 9):** [Vehicles RULES.md](../world-definition/noir_01/vehicles/RULES.md) V08 requires separate articulated front entry doors where present, simple cabin proxy, reserved driver access anchors; detailed interior/character seating deferred. Applies to new vehicle candidates and inherited generation rules, not a claim of implemented motion. S01 unchanged; 58 local rules, unchanged reference approvals. No geometry, engine, APK or production placement changed.
+
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: 59b87c5aa707627441e2fb06b45f016f431ac924
+world_contract_git_blob: 08e767febae67791a0f6ed647dc56d20a9cff96b
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)

@@ -1,4 +1,4 @@
-# Reference archive recovery — read-only dry-run (rev 8 source pins)
+# Reference archive recovery — read-only dry-run (rev 9 source pins)
 
 03.12.2026. Scope: PR13 / `feature/component-integration` only. Replaces the obsolete Mac/Downloads instructions. Do not execute the archived `publish.py`: it assumes contract revision 1 and would overwrite later approvals and coverage. No owner-side commands, shared-folder access, or new service are required by this plan.
 
@@ -16,7 +16,7 @@ Obtain the exact current branch HEAD and full tree through the existing connecto
 
 ## Tested read-only planner
 
-The original archive/inventory and six case results above are the historical rev 6 receipt. Rev 8 updates the three contract/hierarchy/state source-pin constants to match the vehicle generation policy; the original planner logic and archive identity are unchanged. Reconcile all 58 local-rule pins independently before any actual transfer. No new archive execution or publication is claimed by this pin refresh.
+The original archive/inventory and six case results above are the historical rev 6 receipt. Rev 9 updates the three contract/hierarchy/state source-pin constants to match the front-entry policy; the original planner logic and archive identity are unchanged. Reconcile all 58 local-rule pins independently before any actual transfer. No new archive execution or publication is claimed by this pin refresh.
 
 The following source is the tested offline planner, retained here as documentation rather than a new production tool or CI workflow. It accepts explicit paths only and has no network or publication mode.
 
@@ -31,9 +31,9 @@ from zipfile import ZipFile
 ARCHIVE_SHA = 'db4627260350ccc52d94b9f5cbbebe12eb924dd74d71a78679bfcda34a4cf84b'
 PREFIX = 'world-definition/noir_01/'
 PINS = {
-    PREFIX + 'world-contract.md': '59b87c5aa707627441e2fb06b45f016f431ac924',
-    'docs/CURRENT_STATE.md': 'b6b80c2816d1e494cbdac9b25334e7a06ed31fbf',
-    PREFIX + 'reference-hierarchy.md': 'e97f08c0ea06892c1b5e5fc75643a5133ee39437',
+    PREFIX + 'world-contract.md': '08e767febae67791a0f6ed647dc56d20a9cff96b',
+    'docs/CURRENT_STATE.md': 'b99a4ef8cb0ca3008e225b0efffdf86a9f36bd3e',
+    PREFIX + 'reference-hierarchy.md': 'eaf8f539e80cc3a550bf3dbdbe1dea1601a75c46',
     PREFIX + 'visual-direction-lock.md': '29f923cc0325e74de752a7737c02e103ef7e9c00',
     PREFIX + 'category-references.md': 'e5e366fb092815c266bbf60091f9f5cf1a53f4c1',
     PREFIX + 'architecture-map.md': 'd9c05e76fe2bf8cc7836c0e6823aaf9c6299d419',

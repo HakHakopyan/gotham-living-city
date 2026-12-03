@@ -599,7 +599,7 @@ Original generation IDs: civilian `1aec0f16-d8f6-4f3b-9f55-a3905cf67bb7`; tracke
 
 | Node document | Git blob |
 |---|---|
-| [vehicles/RULES.md](vehicles/RULES.md) | `d0f2fc1ab14fd10f6d9fa6929100212f6f0cfbb6` |
+| [vehicles/RULES.md](vehicles/RULES.md) | `2f859b8ec956324b781d6a67d1fa9933adae97ae` |
 | [vehicles/civilian/RULES.md](vehicles/civilian/RULES.md) | `d2e398b77e3de9ac596c88774328027bd79ef1f8` |
 | [vehicles/civilian/agriculture/RULES.md](vehicles/civilian/agriculture/RULES.md) | `3b6b40f04eedfabfeb7773b1d29d0411d570615d` |
 | [vehicles/civilian/agriculture/combine_harvester/RULES.md](vehicles/civilian/agriculture/combine_harvester/RULES.md) | `6e45b0e964952168bc3e893921140e73fb9fccdb` |
@@ -680,4 +680,8 @@ Across the 520-node taxonomy: **58** pinned local rules, two previously reviewed
 
 ## Vehicle generation and motion policy — 03 December 2026
 
-The owner approved general rules for the entire vehicles family: [Vehicles RULES.md](vehicles/RULES.md), sections V01–V07. Root rules are inherited by every descendant; keep all existing node-specific rules, approvals and original image identities. Minimal moving decomposition, independent pivots/contact, procedural body response and bounded effects apply by capability, not by class-specific compiler. This revision changes one existing local-rule pin; coverage stays 58/520, two reviewed descendant candidate pairs and zero newly approved full chains. No new model, bake, runtime capability, render or approval is claimed.
+The owner approved general rules for the entire vehicles family: [Vehicles RULES.md](vehicles/RULES.md), sections V01–V08. Root rules are inherited by every descendant; keep all existing node-specific rules, approvals and original image identities. Minimal moving decomposition, independent pivots/contact, procedural body response and bounded effects apply by capability, not by class-specific compiler. This revision changes one existing local-rule pin; coverage stays 58/520, two reviewed descendant candidate pairs and zero newly approved full chains. No new model, bake, runtime capability, render or approval is claimed.
+
+## Front entry doors — owner decision (03 December 2026)
+
+[Vehicles RULES.md](vehicles/RULES.md) V08 requires functional front entry doors on applicable enclosed vehicles, a minimal cabin proxy and reserved driver-access anchors. No detailed interior or character boarding at this stage. All 58 node rules remain in scope; only the root rule pin changes. No reference approval, model, runtime implementation or new placement is claimed.

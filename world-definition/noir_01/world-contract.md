@@ -1,4 +1,4 @@
-# Gotham world authoring contract — Noir_01 / 8
+# Gotham world authoring contract — Noir_01 / 9
 
 This is the selected **world-specific** contract. Universal rules: [world authoring](../../docs/WORLD_AUTHORING.md).
 
@@ -15,7 +15,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
 ```json
 {
   "schema": 1,
-  "revision": 8,
+  "revision": 9,
   "world_id": "gotham",
   "direction": {
     "art_direction": "stylized_noir",
@@ -58,7 +58,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "reference_hierarchy": {
       "path": "world-definition/noir_01/reference-hierarchy.md",
-      "git_blob": "e97f08c0ea06892c1b5e5fc75643a5133ee39437"
+      "git_blob": "eaf8f539e80cc3a550bf3dbdbe1dea1601a75c46"
     }
   },
   "approvals": {
@@ -81,7 +81,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
       "role": "owner",
       "authority": "project owner",
       "date": "2026-12-03",
-      "decision_ref": "Conversation: owner approved shared GRAC with category-specific Definition rules («Хорошо делай») and requested a separate architecture map. Diagram derives already approved boundaries; exact diagram has not been separately reviewed. No new dependency, placement or runtime is approved by it. Owner requested common vehicle generation/motion rules for all Vehicles (03.12.2026); scope is minimal moving decomposition, procedural liveliness and shared interfaces for candidate authoring, not implementation or production acceptance."
+      "decision_ref": "Conversation: owner approved shared GRAC with category-specific Definition rules («Хорошо делай») and requested a separate architecture map. Diagram derives already approved boundaries; exact diagram has not been separately reviewed. No new dependency, placement or runtime is approved by it. Owner requested common vehicle generation/motion rules for all Vehicles (03.12.2026); scope is minimal moving decomposition, procedural liveliness and shared interfaces for candidate authoring, not implementation or production acceptance. Owner approved opening existing front entry doors, minimal cabin proxy and future driver access anchors (03.12.2026), with detailed interior and boarding deferred."
     }
   },
   "content_only_terms": [
