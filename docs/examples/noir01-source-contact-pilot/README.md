@@ -1,6 +1,6 @@
 # Noir_01 source-first motorcycle — isolated contact diagnostic
 
-Status 2026-12-03: CANDIDATE / prepared handoff BLOCKED_CAPABILITY; static rider fit audited offline, remaining contacts REWORK; artistic and physical acceptance NOT_RUN. The initial no-rider Godot diagnostic below is historical; see [RECOMPOSITION](RECOMPOSITION.md) for the later actual skin-only snapshots, corrected source attributes and new limitations. This is not a production asset or a separate compiler. Source-first policy is published at 48d73f35283be8f2fc417687f38ac3b00a1dc148. No production scene, geometry, runtime, registry, release, or APK changes.
+Status 2026-12-03: CANDIDATE / prepared handoff BLOCKED_CAPABILITY; static rider fit audited offline, remaining contacts REWORK; artistic and physical acceptance NOT_RUN. The initial no-rider Godot diagnostic below is historical; see [RECOMPOSITION](RECOMPOSITION.md) for the later actual skin-only snapshots, corrected source attributes and new limitations. Latest private v2 fit and independent measured grip clearance: [GRIP_CLEARANCE](GRIP_CLEARANCE.md); use this instead of the older v1 skin snapshots. This is not a production asset or a separate compiler. Source-first policy is published at 48d73f35283be8f2fc417687f38ac3b00a1dc148. No production scene, geometry, runtime, registry, release, or APK changes.
 
 ## Inputs and provenance
 
