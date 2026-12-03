@@ -230,7 +230,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.29",
+      "version": "0.2.30",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -289,13 +289,13 @@
         "runtime.project": "0.1.33",
         "materials.studio": "0.1.11",
         "render.lighting": "0.1.36",
-        "core.grac": "0.2.21"
+        "core.grac": "0.2.22"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -310,6 +310,9 @@
         "sdk/cmd/gotham/grac/pack_test.go",
         "sdk/cmd/gotham/grac/prepared.go",
         "sdk/cmd/gotham/grac/prepared_test.go",
+        "sdk/cmd/gotham/grac/publish_android.go",
+        "sdk/cmd/gotham/grac/publish_other.go",
+        "sdk/cmd/gotham/grac/publish_test.go",
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {

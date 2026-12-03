@@ -83,7 +83,7 @@
     },
     {
       "id": "core",
-      "version": "0.2.31",
+      "version": "0.2.32",
       "contract": 1,
       "source": {
         "kind": "local",
@@ -120,7 +120,10 @@
         "sdk/cmd/gotham/grac/pack_test.go": "f3bde331a9f6c2986b598f1b796c115e3c889a26",
         "sdk/cmd/gotham/grac/prepared.go": "280951cb224d169ce372ca67014af10421b15bcd",
         "sdk/cmd/gotham/grac/prepared_test.go": "1e31e59143608b064e184d8a69aef18a8dda2290",
-        "sdk/cmd/gotham/grac/store.go": "0e98d3aa0e0e620109bbd1db94972420a2677fd6",
+        "sdk/cmd/gotham/grac/publish_android.go": "34457a57bb3638b444c3dc7095b95647d175e290",
+        "sdk/cmd/gotham/grac/publish_other.go": "b5702d79740f2e3baa00569b96239426c5302020",
+        "sdk/cmd/gotham/grac/publish_test.go": "a141d9e52aae3be9f41850557588cda4c06fc647",
+        "sdk/cmd/gotham/grac/store.go": "4067d2a4e713f6fce189455586b69ca5d0dd1099",
         "sdk/cmd/gotham/grac_author.go": "fc1d46a562e9465fc3984e01df5fddd5125efb6f",
         "sdk/cmd/gotham/grac_author_test.go": "c6f49a33ffa715c0dc330ec25dd258158053041c",
         "sdk/cmd/gotham/grac_bake_atlas.go": "b9695fdd9e0653e429f031f827aab5d65ab7dec6",

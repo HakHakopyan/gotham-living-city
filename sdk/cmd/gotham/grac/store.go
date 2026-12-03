@@ -56,11 +56,15 @@ func (c *CAS) Load(r Record)([]byte,error){
  if !hexKey.MatchString(r.Digest)||r.Size<1||r.Size>MaxPayload{return nil,fmt.Errorf("invalid digest")}
  b,e:=readRegular(c.path("objects",r.Digest),MaxPayload);if e!=nil{return nil,e};if len(b)!=r.Size||digest(b)!=r.Digest{return nil,fmt.Errorf("corrupt payload")};return b,nil
 }
-// Link publishes a complete file without replacing a concurrent writer.
+// PublishFileOnce atomically publishes a complete file without replacing the destination.
+// The source may no longer exist after success.
+func PublishFileOnce(src, dst string) error { return publishFileOnce(src, dst) }
+
+// Publish a complete file without replacing a concurrent writer.
 func putImmutable(path string,b []byte)error{
  f,e:=os.CreateTemp(filepath.Dir(path),".tmp-");if e!=nil{return e};defer os.Remove(f.Name())
  if _,e=f.Write(b);e!=nil{f.Close();return e};if e=f.Sync();e!=nil{f.Close();return e};if e=f.Close();e!=nil{return e}
- if e=os.Link(f.Name(),path);e!=nil{
+ if e=PublishFileOnce(f.Name(),path);e!=nil{
   if !os.IsExist(e){return e};old,e:=readRegular(path,int64(len(b)));if e!=nil||!bytes.Equal(old,b){return fmt.Errorf("immutable file conflict %s",filepath.Base(path))}
  };return nil
 }

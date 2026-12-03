@@ -9,14 +9,14 @@
       "clay_right.png": "bcb2ee8f0a306c0d6a491198624d7164e1cd496c264e22a32d89ed12a2b6a89e",
       "clay_sheet.png": "a3b128f2fb90530ff54a5c24fadf6bfc93980575b15864366fdb7cc224c06dda",
       "clay_top.png": "472683fb336c0e67a9c834a0595d053e19efa45b601fa9eb4460293af2ad5eda",
-      "inspector.html": "8b5a0cd52597718c83aec0298af483555175418084ec1ee69d464299c5be58e2",
+      "inspector.html": "8499bab091eaaf012e6611c69a577b68e95829967bd7e290604e480a65dc01b1",
       "mesh.json": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
-      "slots_axonometric.png": "47e2b5e87179fd6c919df81c4cc08c508e56ce0950edecbcdff345c95aedcaa2",
+      "slots_axonometric.png": "379d11459d20e579780eefa15b104808846ff8d4731b0894f1292f6c138a2e11",
       "slots_front.png": "ea3a1cea26fc77c4f00ce29cd125ea8ca20f6f43bbc8e7dbca957d19c1db2e45",
       "slots_left.png": "9bf6a72e92b40b81ce89a16c5e4ef950d965100e0ac4781f51041bd19fa3c585",
       "slots_rear.png": "6fd3fe5c22bbc7720dd0e668fcad1d91352f81e9d2d26c60a13160716ac3400e",
       "slots_right.png": "c069b9ee8498c53e7a542c69fe777176080c95b2604686fcd495d05563d77e2c",
-      "slots_sheet.png": "f315eb517bb1c89a8ad3358e426021dba56006e408f362a26e03f9c9ad71bfc0",
+      "slots_sheet.png": "f29d05b67348fffb45c089cc692855b6fceef8d3b9e2eca3f4133dd45aef298b",
       "slots_top.png": "e91d2570af7ee25ac40dc3bdb5c83cc4ef17f39ebba7ba14608ab8bda20289a1"
     },
     "input_hashes": {
@@ -47,7 +47,9 @@
       "sdk/cmd/gotham/grac/node_registry.go": "2102ba5002964ffbdbe3b475e8b9cf48e364319e7f18b1352cfbeeded9c2d14d",
       "sdk/cmd/gotham/grac/pack.go": "61e805ad0ef61b10ff3ce16197a6d6972edb3412aa5f175eb184001466d5b611",
       "sdk/cmd/gotham/grac/prepared.go": "7f55b278b0bf740d5123d2395f4c551aec9be96f47015f42f0174b37f74af14e",
-      "sdk/cmd/gotham/grac/store.go": "1e56bcde8c0589e1df922c0871c68c41bc9d690afd8c05c0cc21a9e05a3411c2",
+      "sdk/cmd/gotham/grac/publish_android.go": "ab69275cbeaf749df1666ac17d854447a1452e4209a7e8b64370eeb5c3e17812",
+      "sdk/cmd/gotham/grac/publish_other.go": "6c541564d5fd299add7596258ba72a49c6fc0296cf1ec9eaaff4fa515aa33dc1",
+      "sdk/cmd/gotham/grac/store.go": "c98f1e8db1b97fcafa26e4e52031b6609e227a4d237beca0700fe87888ef4411",
       "sdk/cmd/gotham/grac_author.go": "605b7e16a84d9e6244c8e04cad2430e80f0feba9addb1b1754d182855fc61946",
       "sdk/cmd/gotham/grac_bake_atlas.go": "1aa002ec67a1052ad31b6050643e6b989f11e6e24106ed4dad72bb8d47bdf911",
       "sdk/cmd/gotham/grac_cli.go": "dc94a31b48c019dfc2b970faea7c26da47c1df27a95498159f69c80ab827944f",
@@ -161,6 +163,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Inspected clay and slot composition; all 16 geometry evidence hashes unchanged from reviewed parent. Geometry only; local tonal diagnostic remains REWORK, not artistic acceptance."
+    "observations": "Inspected the clay and slot sheets. All sixteen geometry evidence files are byte-identical to a fresh run of the unmodified parent with the same toolchain. This records unchanged placement geometry for an Android file-publication fix. Art, release and device acceptance remain separate."
   }
 }
