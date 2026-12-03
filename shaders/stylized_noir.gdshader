@@ -21,6 +21,10 @@ uniform sampler2D baked_normal : hint_normal, filter_linear;
 uniform sampler2D baked_orm : filter_linear;
 uniform bool use_surface_pack = false;
 uniform bool noir_art_review = false;
+// Diagnostic material-local treatment; existing runtime default stays unchanged.
+uniform bool illustrated_tones = false;
+uniform bool illustrated_wet = false;
+uniform bool illustrated_opaque = true;
 uniform sampler2D tile_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tile_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D tile_orm : filter_linear_mipmap, repeat_enable;
@@ -71,6 +75,17 @@ vec3 reflected_light(vec3 p, vec3 r, float side, vec2 distortion) {
     if (t <= 0.0 || uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return vec3(0.0); }
     return side < 0.0 ? texture(light_north,uv).rgb : texture(light_south,uv).rgb;
 }
+// Compress pigment contrast rather than posterizing texture noise. The
+// stepped separation belongs to incident light (see light()), not albedo.
+vec3 painted_pigment(vec3 color, float occlusion) {
+    float y = dot(color,vec3(0.2126,0.7152,0.0722));
+    float q = mix(y,0.12 + 0.64*y,0.46*smoothstep(0.025,0.14,y));
+    vec3 hue = color / max(y,0.035);
+    vec3 base = hue*q;
+    vec3 blue_ink = vec3(0.48,0.65,0.96);
+    float shadow = (1.0-smoothstep(0.22,0.64,y)) * mix(0.42,1.0,1.0-occlusion);
+    return clamp(mix(base,base*blue_ink,0.48*shadow),vec3(0.0),vec3(1.0));
+}
 void fragment() {
     if (use_baked_maps) {
         ALBEDO = texture(baked_albedo, UV).rgb;
@@ -110,7 +125,14 @@ void fragment() {
         vec2 t = uv / tile_size_m;
         vec3 orm = texture(tile_orm,t).rgb;
         float wet = surface_kind==4 || surface_kind==5 ? wetness : wetness*0.12;
-        ALBEDO = texture(tile_albedo,t).rgb * mix(1.0,0.76,wet);
+        vec3 tile_color = texture(tile_albedo,t).rgb;
+        if (illustrated_tones && (surface_kind==0 || surface_kind==1)) {
+            // Reduce the existing coarse blotches as well as fine relief; retain
+            // original pigment and seam rhythm instead of a different material.
+            vec3 mean_pigment = textureLod(tile_albedo,vec2(0.5),10.0).rgb;
+            tile_color = mix(tile_color,mean_pigment,0.46);
+        }
+        ALBEDO = tile_color * mix(1.0,0.76,wet);
         NORMAL_MAP = texture(tile_normal,t).rgb;
         NORMAL_MAP_DEPTH = surface_kind==4 ? mix(0.48,0.2,wet) : 0.30;
         AO = orm.r; ROUGHNESS = mix(orm.g,0.24,wet); METALLIC = orm.b; SPECULAR = 0.48;
@@ -137,7 +159,20 @@ void fragment() {
                 ROUGHNESS = mix(orm.g,0.35,film);
                 breakup *= mix(0.52,1.0,patches);
             }
-            EMISSION += field * film * field_night * (0.16+1.05*fresnel)*breakup*(1.0-snow_cover);
+            vec3 reflected = field * film * field_night * (0.16+1.05*fresnel)*breakup*(1.0-snow_cover);
+            if (illustrated_wet) {
+                // Bound the ADDITIVE field itself, not only PBR roughness. Stable
+                // world-space interruptions, elongated across the direction of travel.
+                float patches = smoothstep(0.41,0.68,value_noise(world_p.xz*vec2(1.7,0.62)));
+                float seams = smoothstep(0.27,0.55,value_noise(world_p.xz*vec2(4.0,1.1)));
+                float strength = mix(0.18,0.82,patches*seams);
+                reflected *= strength;
+                float peak = max(reflected.r,max(reflected.g,reflected.b));
+                reflected *= min(1.0,0.42/max(peak,0.0001));
+                ROUGHNESS = mix(orm.g,0.53,film*patches);
+                SPECULAR *= mix(0.48,0.76,patches);
+            }
+            EMISSION += reflected;
             float snow = snow_cover*smoothstep(0.2,0.75,coverage);
             ALBEDO=mix(ALBEDO,vec3(0.68,0.73,0.78),snow);
             ROUGHNESS=mix(ROUGHNESS,0.85,snow);
@@ -191,6 +226,11 @@ void fragment() {
     SPECULAR = 0.45;
     EMISSION = base_tint.rgb*emiss;
     }
+    if (illustrated_tones && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3) {
+        ALBEDO = painted_pigment(ALBEDO,AO);
+        NORMAL_MAP_DEPTH *= 0.48;
+        SPECULAR *= 0.58;
+    }
 }
 void light() {
     float ndl = max(dot(NORMAL,LIGHT),0.0);
@@ -199,12 +239,24 @@ void light() {
         + 0.20*smoothstep(0.70,0.93,ndl);
     vec3 colored = mix(shadow_tint.rgb,vec3(1.0),smoothstep(0.0,0.7,ndl));
     vec3 tone = mix(vec3(ndl),bands*colored,stylize_light);
+    bool paint = illustrated_tones && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3;
+    if (paint) {
+        // Three broad local light masses. Preserve actual light direction,
+        // occlusion, colored emitters and attenuation, rather than a global tint.
+        float half_tone = smoothstep(0.20,0.34,ndl);
+        float light_tone = smoothstep(0.57,0.73,ndl);
+        vec3 ink = mix(vec3(0.40,0.58,0.95)*0.20,vec3(0.74,0.80,0.98)*0.60,half_tone);
+        ink = mix(ink,vec3(1.0),light_tone);
+        tone = ink*smoothstep(0.0,0.08,ndl);
+    }
     DIFFUSE_LIGHT += tone*ATTENUATION*LIGHT_COLOR/PI;
     vec3 half_vec = normalize(LIGHT+VIEW);
     float ndh = max(dot(NORMAL,half_vec),0.0);
     float exponent = mix(9.0,96.0,1.0-ROUGHNESS);
     float spec = pow(ndh,exponent)*ndl;
     float rim = pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0)*ndl;
-    SPECULAR_LIGHT += (spec*mix(0.18,0.58,METALLIC)*(surface_kind==4 ? mix(1.0,2.4,wetness) : 1.0)+rim*0.075*stylize_light)
-        * ATTENUATION*LIGHT_COLOR;
+    float highlight = spec*mix(0.18,0.58,METALLIC)*(surface_kind==4 ? mix(1.0,2.4,wetness) : 1.0)+rim*0.075*stylize_light;
+    if (paint) { highlight *= 0.50; }
+    if (illustrated_wet && (surface_kind==4 || surface_kind==5)) { highlight *= 0.45; }
+    SPECULAR_LIGHT += highlight * ATTENUATION*LIGHT_COLOR;
 }

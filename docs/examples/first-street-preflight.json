@@ -22,7 +22,7 @@
     "input_hashes": {
       "city/cinematic_street.gd": "cb0137a81b6d9fa97587d7e0a3cf4aae0ed5b2462c7e8a1abaf818e7cafe0fdc",
       "city/cinematic_street.tscn": "7991724c3db2404e3efbf8efca6d0175b9950d65d66293bd935789ba06c962d8",
-      "city/first_street_world.gd": "53bf9e806ab11c065fe5cb17031528fb041202910bd120c509f0c87623bcc534",
+      "city/first_street_world.gd": "b6fe37e30391c027110d5080ce6c1c22d0ee6e8b4cca79197f10dc59250f47ed",
       "docs/examples/asset-art-passports.json": "0aecd05d05a67b7163e9e1b81b7aabb9ce77a8e17512651391791a09828e8320",
       "docs/examples/concept-lock-v1.json": "615a9c3ac08331a8c40f66902fbb5dfe384e0a955b944b4dbc26b08e7d5cd7b5",
       "docs/examples/lamp-family.json": "9c0e04ec16d34751750890dfa066eaa4d3e32cb924331cacae82b5b1be15fcff",
@@ -72,14 +72,14 @@
       "sdk/worlddefinition/assets.go": "e474091da10e19f56e14f8ebc7169763a62a20042f2c011ec53c85a3c170e05a",
       "sdk/worlddefinition/city.go": "e7b51280f39676598e45934e834959930809a6b8a9ca64df6aef9aeaa7ec8dd6",
       "sdk/worlddefinition/resolver.go": "6b7f5054b4e2883fd99e1e45298c126bef771e1eab1e06493260971003aa3f50",
-      "shaders/stylized_noir.gdshader": "ab4f37712b9a8a0d2fd63fa0d48afa808bab9c97a332b016677fe85f5da6d940",
+      "shaders/stylized_noir.gdshader": "8aa04251b76e181a4f852b1becb9a20195fba7a1d666565915cb418ce207d324",
       "tools/integration/factory_world.py": "966ddf836d54e543c8e62936cb891fbee228892bfffba0a714c86de05e6755d9",
       "tools/integration/street_runtime_bundle.py": "90d8d41948cabec424d62048809594082a62978e6753c9cc9de210a45285c23c",
       "tools/integration/validate_art_direction.py": "eecc0125781cf5815de20623b421232620103cb9a2af3f83ca679f566abf4c9e",
       "tools/integration/world_preflight.py": "5d087de9989603aea2a49a383bf3e8a25ca201bd7cfaf20a20fa627796c39ca8",
       "tools/materials/bake_street_light_field.py": "513167580dd716441a5d6f6ae2dd710cb7693ad5f9792d433f0a6c9585702c27",
       "tools/materials/bake_urban_surfaces.py": "d68015dd3d02ebd181abfd8d93f2c6feb63c25dfb3572323fc4057d76de2bdbb",
-      "tools/visual/capture_first_street.gd": "eb6fdcd1d05d59dd2b0794bc2d7f02248233b28de49a39ab2d918b8c99b16d77",
+      "tools/visual/capture_first_street.gd": "7abbc6a3032c95738910a8b9afd6c0f7d369087d62880ae0ba8105e75ddf65b3",
       "weather-studio/addons/weather_studio/core/city_weather.gd": "d9029f6c49567c2f16f7563b10b15fbd2b7288ac2c76af5363dde428e7f6505b",
       "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "99396aa5ec8a9ece206738048f03e1477ac077747ef9bbd5efd6ebcfb9bd2d89",
       "weather-studio/addons/weather_studio/core/weather_state.gd": "b063829a245ba13f9125362ce52000d810c57322a1c17efee9d42af1fa9ef33f",
@@ -161,6 +161,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Surface pack recipe and producer pins only; fresh preflight has all 16 evidence hashes identical to the already reviewed geometry, including mesh and inspector. No geometry or placement changes; painted material Mobile art remains unaccepted."
+    "observations": "Inspected clay and slot composition; all 16 geometry evidence hashes unchanged from reviewed parent. Geometry only; local tonal diagnostic remains REWORK, not artistic acceptance."
   }
 }

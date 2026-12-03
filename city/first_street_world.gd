@@ -24,6 +24,8 @@ var street_probes: Array[ReflectionProbe] = []
 var cinema: bool = false
 # Opt-in comparison only; the normal runtime keeps the existing look.
 var noir_art_review: bool = false
+# Candidate only; normal runtime keeps the established material path.
+var surface_treatment: String = "baseline"
 var light_field: Dictionary = {}
 var sky_material: ProceduralSkyMaterial
 var precipitation: Node3D
@@ -227,6 +229,8 @@ func _v(a: Array) -> Vector3:
 func _mat(c: Color, kind: int, rough: float, metal: float = 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
+	m.set_shader_parameter("illustrated_tones",surface_treatment!="baseline")
+	m.set_shader_parameter("illustrated_wet",surface_treatment=="tones_wet")
 	m.set_shader_parameter("base_tint",c)
 	m.set_shader_parameter("surface_kind",kind)
 	m.set_shader_parameter("roughness_value",rough)
@@ -448,6 +452,10 @@ func _load_factory(layout: Dictionary, base: String) -> bool:
 					return false
 				var noir := ShaderMaterial.new()
 				noir.shader=SHADER
+				var semantic := String(surface.name)
+				var opaque := not (semantic.begins_with("glass") or semantic.begins_with("display_") or semantic.begins_with("sign_face") or semantic=="tail_red")
+				noir.set_shader_parameter("illustrated_tones",surface_treatment!="baseline")
+				noir.set_shader_parameter("illustrated_opaque",opaque)
 				noir.set_shader_parameter("use_baked_maps",true)
 				noir.set_shader_parameter("baked_albedo",baked.albedo_texture)
 				noir.set_shader_parameter("baked_normal",baked.normal_texture)

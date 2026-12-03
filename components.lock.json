@@ -30,15 +30,15 @@
     },
     {
       "id": "render",
-      "version": "0.1.40",
+      "version": "0.1.41",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "59f9aae9d67545486b71bebcdf826bcdad0ae252"
+        "base_commit": "268f9859295ed34adc58f144532708bb8cdff281"
       },
       "dependencies": {
         "materials": "0.1.14",
-        "runtime": "0.1.38",
+        "runtime": "0.1.39",
         "world_definition": "0.2.24"
       },
       "files": {
@@ -50,24 +50,25 @@
         "tools/materials/lighting_reference.lock.json": "139675e8294f0ba62d214fd5acc01b2483cfc8fb",
         "tools/materials/test_fit_lighting.py": "a4708674969fb019d0a36132af0f7051c03f8789",
         "tools/visual/capture_author_v2.gd": "0f3891ad99e4a2c59e03753d4f3baf232585b2f1",
-        "tools/visual/capture_first_street.gd": "feaccfcf4a346a779742025e0ef450c21d34366a",
+        "tools/visual/capture_first_street.gd": "ab5b5beb80b6154609c18266d8e2eab682cb8f1a",
         "tools/visual/capture_lighting_sweep.gd": "a8dfbed51377cf3cefc093617f0878fb633137c0",
         "tools/visual/capture_material_lab.gd": "690a8a997e1357c9e042661a4c42b165171f58bc",
-        "tools/visual/capture_world_lab.gd": "4b45623b0e26c3a5e75e904cb8505ea302ac0272"
+        "tools/visual/capture_world_lab.gd": "4b45623b0e26c3a5e75e904cb8505ea302ac0272",
+        "tools/visual/verify_tonal_ab.py": "8d82fa92872cddc368432ffa7f2673658e6f8adb"
       }
     },
     {
       "id": "quality",
-      "version": "0.1.41",
+      "version": "0.1.42",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "59f9aae9d67545486b71bebcdf826bcdad0ae252"
+        "base_commit": "268f9859295ed34adc58f144532708bb8cdff281"
       },
       "dependencies": {
         "materials": "0.1.14",
-        "render": "0.1.40",
-        "runtime": "0.1.38"
+        "render": "0.1.41",
+        "runtime": "0.1.39"
       },
       "files": {
         "tests/avenue_route_test.gd": "8f1c66792f8508ce4cfc48cfa3b64f1532d1fd63",
@@ -80,17 +81,17 @@
     },
     {
       "id": "core",
-      "version": "0.2.28",
+      "version": "0.2.29",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "59f9aae9d67545486b71bebcdf826bcdad0ae252"
+        "base_commit": "268f9859295ed34adc58f144532708bb8cdff281"
       },
       "dependencies": {
         "materials": "0.1.14",
-        "render": "0.1.40",
-        "quality": "0.1.41",
-        "runtime": "0.1.38",
+        "render": "0.1.41",
+        "quality": "0.1.42",
+        "runtime": "0.1.39",
         "world_definition": "0.2.24"
       },
       "files": {
@@ -162,11 +163,11 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.38",
+      "version": "0.1.39",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "59f9aae9d67545486b71bebcdf826bcdad0ae252"
+        "base_commit": "268f9859295ed34adc58f144532708bb8cdff281"
       },
       "dependencies": {
         "materials": "0.1.14",
@@ -180,7 +181,7 @@
         "city/cinematic_street.tscn": "067d32b2faa4ba1e8f89fafc8250f621501682d8",
         "city/district_layout.gd": "7969541eee14c88e2f66dad1ae7778534e86c1ac",
         "city/district_preview.gd": "e01eb5ca6212dc62214565c8b2a17834837ad395",
-        "city/first_street_world.gd": "6236c4279a87755900f33d9393de168bfcf161b2",
+        "city/first_street_world.gd": "912d064c266d87f6b0f3c9a6d68da7245c2cb500",
         "city/graphics_details.gd": "d952a6ba6e61766e8b5745aada0fa3aa2f094966",
         "city/hero_materials.gd": "ba7b637c812887e5e461445a0e032d9d3ddf7e01",
         "city/horizon.gd": "ac999651571f7e41dbbe17f9237f331aa5d37b55",
@@ -201,7 +202,7 @@
         "shaders/masonry.gdshader": "f3055d7274cf16721c3f52cdbdba2a44a3edb06a",
         "shaders/storm_rain.gdshader": "b749e3c7a566cb69d6d2c0f1960d7e7a4855246b",
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
-        "shaders/stylized_noir.gdshader": "2158383831984660e4413ebdbdaf54e41393d8b5",
+        "shaders/stylized_noir.gdshader": "8ac5c5cf634951204635e3b64c923538537d7159",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e",
         "weather-studio/addons/weather_studio/core/city_weather.gd": "eb047fe3688c82b7715964825214b735b24fb384",
         "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "7c6d7a3273bd685780ade6c221b6089bbeced58b",
