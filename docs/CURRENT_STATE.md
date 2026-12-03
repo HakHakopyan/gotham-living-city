@@ -32,13 +32,15 @@ Frame identities, `tonal-review/fixed/profile_full`: `dusk_street.png` 3a801f315
 
 **03.12.2026 — reference taxonomy audit (contract rev 5):** [Hierarchy](../world-definition/noir_01/reference-hierarchy.md) expanded 133 → 520 nodes, including civilian tracked tractors, agricultural implements, construction, municipal and industrial machinery, personal mobility, rail, architecture, people, animals, plants, furnishings and surfaces. Four additional roots are proposed, not accepted. Existing paths and reference approvals preserved; descendant sheets and rules still BLOCKED_REFERENCE. Documentation only: no changed world geometry, runtime, renderer, APK, stage or visual acceptance.
 
+**03.12.2026 — agricultural reference coverage (contract rev 6):** [Exact rules and candidate receipt](../world-definition/noir_01/reference-hierarchy.md#candidate-coverage-receipt--03-december-2026). 17 node-local rules published (15 agriculture, civilian and vehicles ancestors), two existing independent candidate originals recovered and identified; two reviewed candidate pairs, zero new approved chains. Full binary publication not verified, agriculture/implements group sheets and remaining 14 agriculture sheets missing. Existing stage/geometry/runtime unchanged; S01 REWORK.
+
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: d2230879bc6cd78ebb30757f45f6815c4b0b40b7
+world_contract_git_blob: 15528f7601def56c4e8cbd037d3a907b0a95888a
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)

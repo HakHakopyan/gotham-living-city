@@ -573,6 +573,46 @@ Owner requested civilian tracked field tractors and a full review of omissions. 
 | small_props | None | PROPOSED / BLOCKED_REFERENCE |
 | terrain | None | PROPOSED / BLOCKED_REFERENCE |
 
-Existing root images are preserved at their archive paths; full-size binaries have not been published to Git. The new subgroup and leaf sheets, local rules and approvals are **NOT_RUN / BLOCKED_REFERENCE** for production adoption. Do not copy root boards into descendant directories to fake coverage or call a directory name an approved reference. Register nodes as they receive actual references. Latest four boards are candidates, not approvals. See [category registry](category-references.md) and [visual rules](visual-direction-lock.md).
+Existing root images are preserved at their archive paths; full-size binaries have not been published to Git. New subgroup and leaf coverage is tracked in the receipt below; all remain **BLOCKED_REFERENCE** for production adoption until complete approved chains exist. Do not copy root boards into descendant directories to fake coverage or call a directory name an approved reference. Register nodes as they receive actual references. Latest four boards are candidates, not approvals. See [category registry](category-references.md) and [visual rules](visual-direction-lock.md).
 
 Approval: owner approved hierarchical reference policy in conversation («Хорошо закрепи»). This records agreement on structure and inheritance; no separate approval of future images, proposed leaf designs or new world placements.
+
+## Candidate coverage receipt — 03 December 2026
+
+This increment records the existing agricultural passport archive and recovered independent civilian board; it adds a root vehicle local-rules document. No new visual generation or art acceptance is claimed. Existing category approvals are unchanged. The archive `noir01_agriculture_increment.zip` SHA-256 `3f4527feb289e51e1dcc9b201be3bf1ab876fd3c07be5fa633a000c10108655c` was verified previously; 16 descriptions are incorporated here with explicit missing-reference status and the new civilian evidence. The two full-resolution candidate originals are recoverable from the conversation; neither binary is yet published in Git. Private Library copy of civilian board was attempted and returned AccessDeny; do not claim a successful copy. Original primary 3403 and vehicles-v2 byte hashes match the locked identities. No new inspection of engine frames is claimed.
+
+| Scope | RULES.md | Own reviewed candidate sheets | Candidate rule/sheet pairs | Complete newly approved chains |
+|---|---:|---:|---:|---:|
+| Vehicles root + civilian + agriculture subtree | 17 | 2 | 2 | 0 |
+| Agriculture subtree alone | 15 | 1 | 1 | 0 |
+
+Existing vehicles root boards are recorded separately and are not counted as new candidate sheets. The 520-node taxonomy is unchanged. Every other node still needs its own rules/sheet where not already registered; these counts do not infer coverage from a directory or a parent board.
+
+| Exact node | Original / size | SHA-256 | Git blob (computed, NOT uploaded) | Status |
+|---|---|---|---|---|
+| vehicles/civilian | noir_civilian_vehicles_showcase.png, 1672×941 | `bd8f1e86d1b8f5ef415eefa854af510a1abec4edcdef8d5fa3f5c7de08818756` | `5bfe5e2206846379bdec8c2ad81a6e3deb7a9f60` | CANDIDATE / BLOCKED_REFERENCE |
+| vehicles/civilian/agriculture/tracked_tractor | tracked-tractor-v1.png, 1536×1024 | `d3e0928e3e3be7e46a324b61d70a0c8a99eaed454869b693b02c11479bc9f451` | `34c68ed09ae0c923bf2426e964223dac10e4ef25` | CANDIDATE / BLOCKED_REFERENCE |
+
+Original generation IDs: civilian `1aec0f16-d8f6-4f3b-9f55-a3905cf67bb7`; tracked tractor `e4cc2218-c96a-49ad-92b2-781da6efd873`. The three general overview drafts are excluded. The agriculture parent sheet and implements parent sheet are missing. Next author agriculture group sheet and implements group sheet, then the remaining distinct individual machines/implements; no duplicate tractor generation. All descendants remain blocked for production until owner approval and available approved ancestors. No stage advance or engine change.
+
+### Exact local-rules pins
+
+| Node document | Git blob |
+|---|---|
+| [vehicles/RULES.md](vehicles/RULES.md) | `553c006473e58d2b3367dea56bd815d325a5df1c` |
+| [vehicles/civilian/RULES.md](vehicles/civilian/RULES.md) | `d2e398b77e3de9ac596c88774328027bd79ef1f8` |
+| [vehicles/civilian/agriculture/RULES.md](vehicles/civilian/agriculture/RULES.md) | `3b6b40f04eedfabfeb7773b1d29d0411d570615d` |
+| [vehicles/civilian/agriculture/combine_harvester/RULES.md](vehicles/civilian/agriculture/combine_harvester/RULES.md) | `6e45b0e964952168bc3e893921140e73fb9fccdb` |
+| [vehicles/civilian/agriculture/forage_harvester/RULES.md](vehicles/civilian/agriculture/forage_harvester/RULES.md) | `a065ec50c81ff17ff9c7a276a363fb16685ee87f` |
+| [vehicles/civilian/agriculture/implements/RULES.md](vehicles/civilian/agriculture/implements/RULES.md) | `c03457d3e39751ed8b3f7abe8d6a95c1d6747f3a` |
+| [vehicles/civilian/agriculture/implements/agricultural_trailer/RULES.md](vehicles/civilian/agriculture/implements/agricultural_trailer/RULES.md) | `7e7e4d2a14104fb395b4551403e75ac6f040708e` |
+| [vehicles/civilian/agriculture/implements/baler/RULES.md](vehicles/civilian/agriculture/implements/baler/RULES.md) | `5ebd3a02f398b924410cca6c8d5faf45e033c1a2` |
+| [vehicles/civilian/agriculture/implements/cultivator/RULES.md](vehicles/civilian/agriculture/implements/cultivator/RULES.md) | `898d12ccb8efa60ef4cb3632937dca729d348649` |
+| [vehicles/civilian/agriculture/implements/harrow/RULES.md](vehicles/civilian/agriculture/implements/harrow/RULES.md) | `88f939dfb05805ec3f542a43e149b6619aa4cd9a` |
+| [vehicles/civilian/agriculture/implements/mower/RULES.md](vehicles/civilian/agriculture/implements/mower/RULES.md) | `366be2fdd001739251ab723ab7e7df184b5dbaad` |
+| [vehicles/civilian/agriculture/implements/planter/RULES.md](vehicles/civilian/agriculture/implements/planter/RULES.md) | `d5a99405e7863b2322c2bcd7dc2b303d2a0deb5a` |
+| [vehicles/civilian/agriculture/implements/plough/RULES.md](vehicles/civilian/agriculture/implements/plough/RULES.md) | `92cd946b094cf207537f4be2a7e0594502764c40` |
+| [vehicles/civilian/agriculture/implements/seeder/RULES.md](vehicles/civilian/agriculture/implements/seeder/RULES.md) | `53c7d87c320cdfbc5724a01cf96d9015ba9321c6` |
+| [vehicles/civilian/agriculture/sprayer/RULES.md](vehicles/civilian/agriculture/sprayer/RULES.md) | `5241b581274a61d026bfbbc3d89037da45b5706a` |
+| [vehicles/civilian/agriculture/tracked_tractor/RULES.md](vehicles/civilian/agriculture/tracked_tractor/RULES.md) | `31023409d14dc5118ceb872261e49a610f4bf7be` |
+| [vehicles/civilian/agriculture/wheeled_tractor/RULES.md](vehicles/civilian/agriculture/wheeled_tractor/RULES.md) | `c562e4720f1512a49788c203600ceb9ad8d1568b` |
