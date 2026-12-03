@@ -96,6 +96,9 @@ jobs:
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
+      - name: Verify exact Mobile tonal review scope
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_mobile_tonal_scope.py'
       - name: Verify Material and Lighting Studio tests without product data
         run: |
           set -euo pipefail

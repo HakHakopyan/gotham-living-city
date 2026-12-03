@@ -75,6 +75,14 @@
         "files": [
           "tools/visual/check_prepared_runtime.gd"
         ]
+      },
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Verify exact Mobile tonal review scope",
+        "files": [
+          "tools/visual/test_mobile_tonal_scope.py"
+        ]
       }
     ],
     "world_definition.compiler": [

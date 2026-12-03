@@ -119,14 +119,16 @@
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
         "tests/street_contacts_test.gd",
         "tools/materials/validate_lab.py",
         "tools/materials/verify_lighting_reference.py",
-        "tools/visual/check_prepared_runtime.gd"
+        "tools/visual/check_prepared_runtime.gd",
+        "tools/visual/test_mobile_tonal_scope.py",
+        "tools/visual/verify_mobile_tonal_scope.py"
       ],
       "dependencies": {
         "render.lab": "0.1.11",
@@ -227,7 +229,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.27",
+      "version": "0.2.28",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -282,7 +284,7 @@
       ],
       "dependencies": {
         "world_definition.compiler": "0.2.19",
-        "quality.validators": "0.1.36",
+        "quality.validators": "0.1.37",
         "runtime.project": "0.1.32",
         "materials.studio": "0.1.11",
         "render.lighting": "0.1.35",
