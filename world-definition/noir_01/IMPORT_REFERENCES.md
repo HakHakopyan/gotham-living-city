@@ -1,4 +1,4 @@
-# Reference archive recovery — read-only dry-run (rev 6)
+# Reference archive recovery — read-only dry-run (rev 7 source pins)
 
 03.12.2026. Scope: PR13 / `feature/component-integration` only. Replaces the obsolete Mac/Downloads instructions. Do not execute the archived `publish.py`: it assumes contract revision 1 and would overwrite later approvals and coverage. No owner-side commands, shared-folder access, or new service are required by this plan.
 
@@ -16,6 +16,8 @@ Obtain the exact current branch HEAD and full tree through the existing connecto
 
 ## Tested read-only planner
 
+The original archive/inventory and six case results above are the historical rev 6 receipt. Rev 7 updates only the three changed source-pin constants to match the expanded local-rule registry; the original planner logic and archive identity are unchanged. Reconcile all 58 local-rule pins independently before any actual transfer. No new archive execution or publication is claimed by this pin refresh.
+
 The following source is the tested offline planner, retained here as documentation rather than a new production tool or CI workflow. It accepts explicit paths only and has no network or publication mode.
 
 ```python
@@ -29,9 +31,9 @@ from zipfile import ZipFile
 ARCHIVE_SHA = 'db4627260350ccc52d94b9f5cbbebe12eb924dd74d71a78679bfcda34a4cf84b'
 PREFIX = 'world-definition/noir_01/'
 PINS = {
-    PREFIX + 'world-contract.md': '15528f7601def56c4e8cbd037d3a907b0a95888a',
-    'docs/CURRENT_STATE.md': 'b9a2ccf706e14966e3a407d78bac1dfce2194808',
-    PREFIX + 'reference-hierarchy.md': '4f096ddf5474a1896a1eaeeb042446bbe5eeed3f',
+    PREFIX + 'world-contract.md': 'f2a0a338123b3fad50708194efd48a3ba305d02f',
+    'docs/CURRENT_STATE.md': '39b3aff7b816d7b8e3557edf7b2d1871e1aa37c2',
+    PREFIX + 'reference-hierarchy.md': 'f3e38219e898b7094338c5f86764bb766bce806e',
     PREFIX + 'visual-direction-lock.md': '29f923cc0325e74de752a7737c02e103ef7e9c00',
     PREFIX + 'category-references.md': 'e5e366fb092815c266bbf60091f9f5cf1a53f4c1',
     PREFIX + 'architecture-map.md': 'd9c05e76fe2bf8cc7836c0e6823aaf9c6299d419',

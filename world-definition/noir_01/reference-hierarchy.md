@@ -616,3 +616,64 @@ Original generation IDs: civilian `1aec0f16-d8f6-4f3b-9f55-a3905cf67bb7`; tracke
 | [vehicles/civilian/agriculture/sprayer/RULES.md](vehicles/civilian/agriculture/sprayer/RULES.md) | `5241b581274a61d026bfbbc3d89037da45b5706a` |
 | [vehicles/civilian/agriculture/tracked_tractor/RULES.md](vehicles/civilian/agriculture/tracked_tractor/RULES.md) | `31023409d14dc5118ceb872261e49a610f4bf7be` |
 | [vehicles/civilian/agriculture/wheeled_tractor/RULES.md](vehicles/civilian/agriculture/wheeled_tractor/RULES.md) | `c562e4720f1512a49788c203600ceb9ad8d1568b` |
+
+## Civilian road transport — local-rule coverage (03 December 2026)
+
+Independent description-only increment for five complete existing road/personal-mobility subtrees. The agricultural visual chain remains the first pending visual task; this batch does not claim that its missing sheets have been generated. No taxonomy nodes added or removed; no prior rule or visual pin changed. Source `4e662b16c386dcb226378621fab4c8af19d11238`. All new local descriptions are PROPOSED / BLOCKED_REFERENCE and distinguish functional forms, material families, reusable modules and node-specific sheet requirements. The proposed period-compatible visual details are authoring hypotheses, not accepted model geometry or engineering specifications. No visual art, new approvals, stage changes or runtime assets.
+
+| Subtree | Own RULES.md | New own visual sheets | New reviewed pairs | New approved chains |
+|---|---:|---:|---:|---:|
+| passenger | 12 | 0 | 0 | 0 |
+| public_transport | 6 | 0 | 0 | 0 |
+| commercial | 12 | 0 | 0 | 0 |
+| emergency | 6 | 0 | 0 | 0 |
+| personal_mobility | 5 | 0 | 0 | 0 |
+| New total | 41 | 0 | 0 | 0 |
+
+Across the 520-node taxonomy: **58** pinned local rules, two previously reviewed descendant candidate sheets and two corresponding pairs; zero newly approved full descendant chains. Existing category-root boards remain separately registered, not counted as new sheets. Keep the 15 agricultural node rules and two ancestor rules unchanged. No promotion or binary upload. All authoring directions remain subordinate to the locked primary reference.
+
+### New exact local-rules pins
+
+| Node document | Git blob |
+|---|---|
+| [vehicles/civilian/commercial/bakery/RULES.md](vehicles/civilian/commercial/bakery/RULES.md) | `799e22ef8729e3876effad992d4d4b82cf4f5ccf` |
+| [vehicles/civilian/commercial/box_truck/RULES.md](vehicles/civilian/commercial/box_truck/RULES.md) | `066a1eb2648e19f6e5754df07a0ab842fc6ef21c` |
+| [vehicles/civilian/commercial/cargo/RULES.md](vehicles/civilian/commercial/cargo/RULES.md) | `b3b7163beeb85ccde606d86e351dc74e26e1c12a` |
+| [vehicles/civilian/commercial/delivery/RULES.md](vehicles/civilian/commercial/delivery/RULES.md) | `e5def6664fdc97c7943cb58a70d3e8c34bfe0abb` |
+| [vehicles/civilian/commercial/flatbed_truck/RULES.md](vehicles/civilian/commercial/flatbed_truck/RULES.md) | `10e78707d7c89562130ed3845eb68d6bf0be89ca` |
+| [vehicles/civilian/commercial/postal/RULES.md](vehicles/civilian/commercial/postal/RULES.md) | `284fec4d71f9578779c9045f4924a4d6a642a309` |
+| [vehicles/civilian/commercial/refrigerated_truck/RULES.md](vehicles/civilian/commercial/refrigerated_truck/RULES.md) | `3213d3b31c91577a07c10fae6f0503758c8b48d9` |
+| [vehicles/civilian/commercial/RULES.md](vehicles/civilian/commercial/RULES.md) | `f894bf0211680b84789516b282f10b4c472b5e2d` |
+| [vehicles/civilian/commercial/semi_tractor/RULES.md](vehicles/civilian/commercial/semi_tractor/RULES.md) | `d40b7c2ede500de16d550a2ca8d5fe3ad7818467` |
+| [vehicles/civilian/commercial/tanker/RULES.md](vehicles/civilian/commercial/tanker/RULES.md) | `f79d211de107c99f5865fee8accc6f7f5cc00e0b` |
+| [vehicles/civilian/commercial/tow_truck/RULES.md](vehicles/civilian/commercial/tow_truck/RULES.md) | `c3058a1da959df421dc74a8e16a8e171aa47a03a` |
+| [vehicles/civilian/commercial/trailer/RULES.md](vehicles/civilian/commercial/trailer/RULES.md) | `477eec5d9baecc5a157ddb10ecf35cef1c05e9ed` |
+| [vehicles/civilian/emergency/ambulance/RULES.md](vehicles/civilian/emergency/ambulance/RULES.md) | `2c7800157e0c0d4c621813b749e49cb95009c364` |
+| [vehicles/civilian/emergency/fire_engine/RULES.md](vehicles/civilian/emergency/fire_engine/RULES.md) | `eff49d125f732cb01e29f07a95c1b5fc55ce5889` |
+| [vehicles/civilian/emergency/police/RULES.md](vehicles/civilian/emergency/police/RULES.md) | `706447f05c1a1293e286fc5e17bd598c82577039` |
+| [vehicles/civilian/emergency/rescue_vehicle/RULES.md](vehicles/civilian/emergency/rescue_vehicle/RULES.md) | `0c78e8db80ca4f6cf6f26309ab28c630f976e91d` |
+| [vehicles/civilian/emergency/RULES.md](vehicles/civilian/emergency/RULES.md) | `655ecd2126f16ca2d81452826a61a8527ef9e167` |
+| [vehicles/civilian/emergency/utility/RULES.md](vehicles/civilian/emergency/utility/RULES.md) | `4c1a5ee74021f234bc41c4eeae3e8aef540f245e` |
+| [vehicles/civilian/passenger/compact/RULES.md](vehicles/civilian/passenger/compact/RULES.md) | `28c3e28ce1831dd3643270e98ae2d10f8e790617` |
+| [vehicles/civilian/passenger/convertible/RULES.md](vehicles/civilian/passenger/convertible/RULES.md) | `5ee2ecc3335fa221c1c2284fe8e567a1a20afe4d` |
+| [vehicles/civilian/passenger/coupe/RULES.md](vehicles/civilian/passenger/coupe/RULES.md) | `bd307d8d3c9efea5b1405c3e0e677e9ed68d2c73` |
+| [vehicles/civilian/passenger/executive/RULES.md](vehicles/civilian/passenger/executive/RULES.md) | `e84f592bd64ea959b350b358fd7b7482b537ca5d` |
+| [vehicles/civilian/passenger/limousine/RULES.md](vehicles/civilian/passenger/limousine/RULES.md) | `5f87dbf55b2864fa8d2733c74df4624357bc66f8` |
+| [vehicles/civilian/passenger/minivan/RULES.md](vehicles/civilian/passenger/minivan/RULES.md) | `d7775b59dc013e7deb2af48c653834df4c85614e` |
+| [vehicles/civilian/passenger/pickup/RULES.md](vehicles/civilian/passenger/pickup/RULES.md) | `b6326c102290d3fd4f67c88ae1081996e080519f` |
+| [vehicles/civilian/passenger/RULES.md](vehicles/civilian/passenger/RULES.md) | `0a97b7df13b0966eb531c55ab794c52cc53aaa66` |
+| [vehicles/civilian/passenger/sedan/RULES.md](vehicles/civilian/passenger/sedan/RULES.md) | `190d47155cbf61e5369d858cf52eb77e2914e26b` |
+| [vehicles/civilian/passenger/station_wagon/RULES.md](vehicles/civilian/passenger/station_wagon/RULES.md) | `9727310c1d5bb4b768df737cbad60c0e3acc604c` |
+| [vehicles/civilian/passenger/suv/RULES.md](vehicles/civilian/passenger/suv/RULES.md) | `ec80dc479ecb28d3020edb58654580a1ada4867f` |
+| [vehicles/civilian/passenger/van/RULES.md](vehicles/civilian/passenger/van/RULES.md) | `2549d552ef37a227e82b9ef8c7de92558f26ef31` |
+| [vehicles/civilian/personal_mobility/bicycle/RULES.md](vehicles/civilian/personal_mobility/bicycle/RULES.md) | `7ece5579dccbedfd683c59c45928bbfa7817df3d` |
+| [vehicles/civilian/personal_mobility/cargo_bicycle/RULES.md](vehicles/civilian/personal_mobility/cargo_bicycle/RULES.md) | `a80c33d6b55396d61ba189555b610c27eb66b857` |
+| [vehicles/civilian/personal_mobility/motorcycle/RULES.md](vehicles/civilian/personal_mobility/motorcycle/RULES.md) | `41c9cd307df442160054e5233f75db782ac43f4b` |
+| [vehicles/civilian/personal_mobility/RULES.md](vehicles/civilian/personal_mobility/RULES.md) | `5f4ef6686012b3380eaa0f1037c6d4404c5337f6` |
+| [vehicles/civilian/personal_mobility/scooter/RULES.md](vehicles/civilian/personal_mobility/scooter/RULES.md) | `2511b7b25279587766b888141cd5e4cf031c5687` |
+| [vehicles/civilian/public_transport/bus/RULES.md](vehicles/civilian/public_transport/bus/RULES.md) | `3d6b78dfaec042729806b3d3af066b2e39725d70` |
+| [vehicles/civilian/public_transport/minibus/RULES.md](vehicles/civilian/public_transport/minibus/RULES.md) | `62928bf17ac138b5a4b5d0d07536c7adde202dc8` |
+| [vehicles/civilian/public_transport/RULES.md](vehicles/civilian/public_transport/RULES.md) | `85cfb8353c83810f14d61256f6404f72ade009f0` |
+| [vehicles/civilian/public_transport/taxi/RULES.md](vehicles/civilian/public_transport/taxi/RULES.md) | `924734d7bb7688f0543f9df9ffaa98f8d1a142f3` |
+| [vehicles/civilian/public_transport/tram/RULES.md](vehicles/civilian/public_transport/tram/RULES.md) | `30522b836d6b92df356766ad03ffea0e26304df9` |
+| [vehicles/civilian/public_transport/trolleybus/RULES.md](vehicles/civilian/public_transport/trolleybus/RULES.md) | `1e4a5d45a1de1bc36d58b0209a7d2b1683390e39` |

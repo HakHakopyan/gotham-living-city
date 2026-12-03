@@ -34,13 +34,15 @@ Frame identities, `tonal-review/fixed/profile_full`: `dusk_street.png` 3a801f315
 
 **03.12.2026 — agricultural reference coverage (contract rev 6):** [Exact rules and candidate receipt](../world-definition/noir_01/reference-hierarchy.md#candidate-coverage-receipt--03-december-2026). 17 node-local rules published (15 agriculture, civilian and vehicles ancestors), two existing independent candidate originals recovered and identified; two reviewed candidate pairs, zero new approved chains. Full binary publication not verified, agriculture/implements group sheets and remaining 14 agriculture sheets missing. Existing stage/geometry/runtime unchanged; S01 REWORK.
 
+**03.12.2026 — civilian road-transport rule coverage (contract rev 7):** [Local-rule coverage](../world-definition/noir_01/reference-hierarchy.md#civilian-road-transport--local-rule-coverage-03-december-2026). 41 additional exact node descriptions in the five existing passenger/public transport/commercial/emergency/personal mobility subtrees, 58/520 local rule pins total. New sheets/pairs/approvals: 0. Existing two descendant candidates and approvals unchanged. Agriculture and implements parent sheets remain the next visual work. No changes to scene, runtime, stage or APK; device acceptance remains NOT_RUN.
+
 <!-- active-direction:start -->
 art_direction: stylized_noir
 camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: 15528f7601def56c4e8cbd037d3a907b0a95888a
+world_contract_git_blob: f2a0a338123b3fad50708194efd48a3ba305d02f
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)
