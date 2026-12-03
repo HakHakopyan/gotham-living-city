@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "art.stylized_noir.noir_01@1.0.0",
+  "id": "art.stylized_noir.noir_01@1.0.1",
   "concept": "gotham-stylized-noir@1.0.0",
   "view_independent": true,
   "shape_language": "View-independent illustrated cinematic 3D; coherent broad pigment masses and selective functional detail before fine surface detail; preserve world geometry.",
@@ -22,7 +22,7 @@
   },
   "road": {
     "color": "#343451",
-    "cells": 3,
+    "cells": 4,
     "crack_width_px": 2.1,
     "grain_strength": 0.5,
     "tone_strength": 15,

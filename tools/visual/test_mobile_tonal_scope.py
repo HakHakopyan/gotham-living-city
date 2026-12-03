@@ -2,6 +2,11 @@
 import copy
 import math
 import unittest
+import json
+import hashlib
+import tempfile
+from pathlib import Path
+from verify_tonal_ab import validate_profile, review_modes
 from verify_mobile_tonal_scope import check_scope, passage
 
 
@@ -53,6 +58,26 @@ class ScopeTests(unittest.TestCase):
             mutate(meta)
             with self.assertRaises(ValueError):
                 check_scope(layout,meta,["a"],["dusk","rain"],"lane")
+
+
+class PresentationTests(unittest.TestCase):
+    def test_explicit_profile_and_negative_contracts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, p = Path(tmp)/"art.json", Path(tmp)/"presentation.json"
+            art={"schema":1,"view_independent":True,"material":{"palette":{"stone":"#47526F","stone_base":"#293246","metal":"#25405B"},"palette_mix":0.6},"road":{"color":"#303A55","cells":4}}
+            a.write_text(json.dumps(art))
+            c="#789ABC"
+            row={"schema":1,"id":"presentation.fixture@1.0.0","art_profile_sha256":hashlib.sha256(a.read_bytes()).hexdigest(),"material":{"masonry_warm":c,"masonry_cool":c,"ground_cool":c,"prepared_mix":0.29,"mass_strength":0.7,"mass_size_m":1.5,"normal_scale":0.5,"specular_scale":0.6},"light":{**{k:c for k in ("shadow","half_tone","night_ambient","day_ambient","night_horizon","dusk_horizon","day_horizon","night_sky","dusk_sky","day_sky")},"night_fill":0.2,"day_fill":0.3,"night_fog_density":0.004,"day_fog_density":0.0025,"practical_energy_scale":0.8,"emission_scale":1.1},"wet":{"patch_size_m":0.7,"peak":0.6,"gap":0.1,"specular_scale":0.6,"roughness":0.5}}
+            p.write_text(json.dumps(row))
+            self.assertEqual(validate_profile(a,p)["authoring_profile_sha256"],row["art_profile_sha256"])
+            for group,key,value in (("wet","peak",2),("light","shadow","bad"),("material","prepared_mix",1),("material","mass_size_m",0),("wet","gap",True)):
+                bad=copy.deepcopy(row);bad[group][key]=value;p.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):validate_profile(a,p)
+            p.write_text(json.dumps(row));a.write_text(json.dumps({**art,"view_independent":False}))
+            with self.assertRaises(ValueError):validate_profile(a,p)
+            self.assertEqual(review_modes(False,True),("baseline","profile_material","profile_lighting","profile_full"))
+            self.assertEqual(review_modes(True,True),("baseline","profile_full"))
+            self.assertEqual(review_modes(False,False),("baseline","tones","tones_wet"))
 
 
 if __name__ == "__main__":

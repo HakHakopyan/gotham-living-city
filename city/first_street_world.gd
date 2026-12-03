@@ -26,6 +26,8 @@ var cinema: bool = false
 var noir_art_review: bool = false
 # Candidate only; normal runtime keeps the established material path.
 var surface_treatment: String = "baseline"
+var presentation_profile: Dictionary = {}
+var authoring_profile: Dictionary = {}
 var light_field: Dictionary = {}
 var sky_material: ProceduralSkyMaterial
 var precipitation: Node3D
@@ -226,11 +228,60 @@ func _fail(msg: String) -> void:
 func _v(a: Array) -> Vector3:
 	return Vector3(float(a[0]),float(a[1]),float(a[2]))
 
+func _presentation_enabled() -> bool:
+	return surface_treatment in ["profile_material", "profile_lighting", "profile_full"]
+
+func _presentation_light_enabled() -> bool:
+	return surface_treatment in ["profile_lighting", "profile_full"]
+
+func _bind_presentation(m: ShaderMaterial, kind: int, prepared: bool = false) -> void:
+	if not _presentation_enabled():
+		return
+	var policy: Dictionary = presentation_profile["material"]
+	var author: Dictionary = authoring_profile["material"]
+	var palette: Dictionary = author["palette"]
+	var warm := Color(palette["stone"])
+	var cool := Color(palette["stone_base"])
+	if kind == 1:
+		warm=Color(policy["masonry_warm"])
+		cool=Color(policy["masonry_cool"])
+	elif kind == 2:
+		warm=Color(palette["metal"])
+		cool=Color(palette["stone_base"])
+	elif kind == 4 or kind == 5:
+		warm=Color(authoring_profile["road"]["color"])
+		cool=Color(policy["ground_cool"])
+	if prepared:
+		# Prepared atlases are mixed semantic surfaces. Do not assign a wall
+		# palette at full strength to coats, cars, doors or other details.
+		warm=Color(policy["masonry_warm"])
+		cool=Color(palette["stone_base"])
+	m.set_shader_parameter("presentation_material",true)
+	m.set_shader_parameter("presentation_lighting",_presentation_light_enabled())
+	m.set_shader_parameter("presentation_wet",surface_treatment=="profile_full")
+	m.set_shader_parameter("pigment_warm",warm)
+	m.set_shader_parameter("pigment_cool",cool)
+	m.set_shader_parameter("pigment_mix",float(policy["prepared_mix"]) if prepared else float(author["palette_mix"]))
+	m.set_shader_parameter("pigment_mass_strength",float(policy["mass_strength"]))
+	m.set_shader_parameter("pigment_mass_size_m",float(policy["mass_size_m"]))
+	m.set_shader_parameter("presentation_normal_scale",float(policy["normal_scale"]))
+	m.set_shader_parameter("presentation_specular_scale",float(policy["specular_scale"]))
+	var light: Dictionary = presentation_profile["light"]
+	m.set_shader_parameter("presentation_shadow",Color(light["shadow"]))
+	m.set_shader_parameter("presentation_half_tone",Color(light["half_tone"]))
+	var wet: Dictionary = presentation_profile["wet"]
+	m.set_shader_parameter("wet_patch_size_m",float(wet["patch_size_m"]))
+	m.set_shader_parameter("wet_peak",float(wet["peak"]))
+	m.set_shader_parameter("wet_gap",float(wet["gap"]))
+	m.set_shader_parameter("wet_specular_scale",float(wet["specular_scale"]))
+	m.set_shader_parameter("wet_roughness",float(wet["roughness"]))
+
 func _mat(c: Color, kind: int, rough: float, metal: float = 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
-	m.set_shader_parameter("illustrated_tones",surface_treatment!="baseline")
+	m.set_shader_parameter("illustrated_tones",surface_treatment in ["tones", "tones_wet"])
 	m.set_shader_parameter("illustrated_wet",surface_treatment=="tones_wet")
+	_bind_presentation(m,kind)
 	m.set_shader_parameter("base_tint",c)
 	m.set_shader_parameter("surface_kind",kind)
 	m.set_shader_parameter("roughness_value",rough)
@@ -315,6 +366,23 @@ func _conditions(hour: float) -> void:
 			var material: ShaderMaterial = entry["material"]
 			material.set_shader_parameter("emission_value",(1.0-day)*float(entry["strength"])*2.8)
 		sun.light_energy *= lerpf(1.0,0.65,weather_model.cloud_cover)
+		if _presentation_light_enabled():
+			var p: Dictionary = presentation_profile["light"]
+			# Spatial illumination and depth, not a viewport color filter.
+			var horizon := Color(p["night_horizon"]).lerp(Color(p["day_horizon"]),day).lerp(Color(p["dusk_horizon"]),twilight)
+			var top := Color(p["night_sky"]).lerp(Color(p["day_sky"]),day).lerp(Color(p["dusk_sky"]),twilight)
+			env.ambient_light_color=Color(p["night_ambient"]).lerp(Color(p["day_ambient"]),day)
+			env.ambient_light_energy=lerpf(float(p["night_fill"]),float(p["day_fill"]),day)
+			env.fog_light_color=horizon
+			env.fog_density=lerpf(float(p["night_fog_density"])+weather_model.fog_strength*0.002,float(p["day_fog_density"]),day)
+			sky_material.sky_top_color=top
+			sky_material.sky_horizon_color=horizon
+			sky_material.ground_horizon_color=horizon
+			for lamp: OmniLight3D in lamps:
+				lamp.light_energy *= float(p["practical_energy_scale"])
+			for entry: Dictionary in factory_emissive:
+				var glow: ShaderMaterial = entry["material"]
+				glow.set_shader_parameter("emission_value",(1.0-day)*float(entry["strength"])*2.8*float(p["emission_scale"]))
 		if noir_art_review:
 			var night := 1.0-day
 			var neutral_haze := Color("#48555D")
@@ -454,7 +522,8 @@ func _load_factory(layout: Dictionary, base: String) -> bool:
 				noir.shader=SHADER
 				var semantic := String(surface.name)
 				var opaque := not (semantic.begins_with("glass") or semantic.begins_with("display_") or semantic.begins_with("sign_face") or semantic=="tail_red")
-				noir.set_shader_parameter("illustrated_tones",surface_treatment!="baseline")
+				noir.set_shader_parameter("illustrated_tones",surface_treatment in ["tones", "tones_wet"])
+				_bind_presentation(noir,0,true)
 				noir.set_shader_parameter("illustrated_opaque",opaque)
 				noir.set_shader_parameter("use_baked_maps",true)
 				noir.set_shader_parameter("baked_albedo",baked.albedo_texture)
@@ -528,6 +597,9 @@ func _load_factory(layout: Dictionary, base: String) -> bool:
 
 func build(layout_path: String, style_path: String, base: String, cinematic: bool, draft: bool = false) -> bool:
 	cinema=cinematic
+	if _presentation_enabled() and (not cinema or presentation_profile.is_empty() or authoring_profile.is_empty()):
+		_fail("explicit validated presentation inputs required")
+		return false
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
 	var style: Variant = JSON.parse_string(FileAccess.get_file_as_string(style_path))
 	if not raw is Dictionary or not style is Dictionary or raw.get("units")!="m":

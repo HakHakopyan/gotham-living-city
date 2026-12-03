@@ -574,37 +574,40 @@ jobs:
           PY
       - name: Material-local tones and sampled through-passage on Mobile
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
-        timeout-minutes: 22
+        timeout-minutes: 28
         shell: bash
         run: |
           set -euo pipefail
           out=build/first-street
           review="$out/tonal-review"
           style=world-definition/stylized-noir.style.json
+          authoring=world-definition/noir_01/art-direction.json
+          presentation=world-definition/noir_01/street-presentation.json
           py="$RUNNER_TEMP/author-venv/bin/python"
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
           export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/tonal-review-xdg"
           mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
           test ! -e "$review"
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review" "$style" --views street --conditions day --authoring-profile "$authoring" --presentation-profile "$presentation" --validate-profile-only
           capture() {
             local group="$1" mode="$2" views="$3" conditions="$4" seconds="$5"
             shift 5
             local log="$RUNNER_TEMP/tonal-$group-$mode.log"
-            timeout --kill-after=20s "$seconds" xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" "res://$style" "res://$out" --cinematic --review-quick --tone-review "--surface-treatment=$mode" "--review-views=$views" "--review-conditions=$conditions" "--review-dir=res://$review/$group/$mode" "$@" 2>&1 | tee "$log"
+            timeout --kill-after=20s "$seconds" xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" "res://$style" "res://$out" --cinematic --review-quick --tone-review "--surface-treatment=$mode" "--review-views=$views" "--review-conditions=$conditions" "--review-dir=res://$review/$group/$mode" "--authoring-profile=res://$authoring" "--presentation-profile=res://$presentation" "$@" 2>&1 | tee "$log"
             if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$log"; then return 1; fi
             printf 'Clean renderer exit: %s/%s\n' "$group" "$mode" | tee -a "$log"
           }
-          views=street,reverse,overview,alley,sidewalk_detail
-          conditions=dusk,wet_night
-          for mode in baseline tones tones_wet; do
-            capture fixed "$mode" "$views" "$conditions" 180
+          views=street,reverse,alley,sidewalk_detail
+          conditions=day,dusk,wet_night,snow_night
+          for mode in baseline profile_material profile_lighting profile_full; do
+            capture fixed "$mode" "$views" "$conditions" 240
           done
-          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/fixed" "$style" --views "$views" --conditions "$conditions"
-          for mode in baseline tones_wet; do
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/fixed" "$style" --views "$views" --conditions "$conditions" --authoring-profile "$authoring" --presentation-profile "$presentation"
+          for mode in baseline profile_full; do
             capture passage "$mode" alley wet_night 300 --review-passage=north_through
           done
-          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/passage" "$style" --views alley --conditions wet_night --passage north_through
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/passage" "$style" --views alley --conditions wet_night --passage north_through --authoring-profile "$authoring" --presentation-profile "$presentation"
       - name: Produce verified data-only phone delivery
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
         shell: bash

@@ -93,7 +93,7 @@ def check_scope(layout, meta, view_ids, condition_ids, passage_id=None):
 
 
 def main():
-    from verify_tonal_ab import verify
+    from verify_tonal_ab import verify, review_modes, validate_profile
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("review", type=Path)
@@ -101,13 +101,26 @@ def main():
     p.add_argument("--views", required=True)
     p.add_argument("--conditions", required=True)
     p.add_argument("--passage")
+    p.add_argument("--authoring-profile", type=Path)
+    p.add_argument("--presentation-profile", type=Path)
+    p.add_argument("--validate-profile-only", action="store_true")
     args = p.parse_args()
+    require((args.authoring_profile is None) == (args.presentation_profile is None), "both profile inputs required")
+    if args.validate_profile_only:
+        require(args.presentation_profile is not None, "explicit profiles required")
+        print(json.dumps(validate_profile(args.authoring_profile, args.presentation_profile), sort_keys=True))
+        return
     layout = json.loads((args.root / "runtime-layout.json").read_text())
-    modes = ("baseline", "tones_wet") if args.passage else ("baseline", "tones", "tones_wet")
+    modes = review_modes(bool(args.passage), args.presentation_profile is not None)
     scopes = [check_scope(layout, json.loads((args.review / mode / "metadata.json").read_text()),
                           args.views.split(","), args.conditions.split(","), args.passage) for mode in modes]
     require(all(s == scopes[0] for s in scopes), "scope mismatch")
-    receipt = verify(args.root, args.review, args.style, passage=bool(args.passage))
+    receipt = verify(args.root, args.review, args.style, passage=bool(args.passage), authoring=args.authoring_profile, presentation=args.presentation_profile)
+    if args.presentation_profile and not args.passage:
+        # The complete supported condition inventory is required. Target-only
+        # conditions are explicitly unproven in the selected Definition.
+        require(set(args.conditions.split(",")) == {c["id"] for c in layout["conditions"]}, "missing supported condition")
+        receipt["condition_evidence"] = {c["id"]: "CAPTURED_NOT_ART_ACCEPTED" for c in layout["conditions"]}
     receipt["exact_scope"] = scopes[0]
     (args.review / "comparison.json").write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")
     print(json.dumps(receipt, sort_keys=True))

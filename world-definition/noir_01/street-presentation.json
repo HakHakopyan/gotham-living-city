@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "presentation.street.noir_01@0.1.0",
+  "art_profile_sha256": "462c10bfe2678a469e20d9acdf924bcf0917b8da187e214eb7423dc0da0cd65e",
+  "material": {
+    "masonry_warm": "#7B414E",
+    "masonry_cool": "#414464",
+    "ground_cool": "#303856",
+    "prepared_mix": 0.29,
+    "mass_strength": 0.78,
+    "mass_size_m": 1.45,
+    "normal_scale": 0.42,
+    "specular_scale": 0.68
+  },
+  "light": {
+    "shadow": "#353A79",
+    "half_tone": "#A299D1",
+    "night_ambient": "#7B83CE",
+    "day_ambient": "#B3C4E4",
+    "night_horizon": "#4C477D",
+    "dusk_horizon": "#8F76C2",
+    "day_horizon": "#A6B6D7",
+    "night_sky": "#25234C",
+    "dusk_sky": "#5E5298",
+    "day_sky": "#7296BD",
+    "night_fill": 0.21,
+    "day_fill": 0.35,
+    "night_fog_density": 0.0039,
+    "day_fog_density": 0.0025,
+    "practical_energy_scale": 0.82,
+    "emission_scale": 1.1
+  },
+  "wet": {
+    "patch_size_m": 0.72,
+    "peak": 0.62,
+    "gap": 0.09,
+    "specular_scale": 0.6,
+    "roughness": 0.48
+  }
+}

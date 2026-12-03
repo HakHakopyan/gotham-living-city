@@ -9,20 +9,20 @@
       "clay_right.png": "bcb2ee8f0a306c0d6a491198624d7164e1cd496c264e22a32d89ed12a2b6a89e",
       "clay_sheet.png": "a3b128f2fb90530ff54a5c24fadf6bfc93980575b15864366fdb7cc224c06dda",
       "clay_top.png": "472683fb336c0e67a9c834a0595d053e19efa45b601fa9eb4460293af2ad5eda",
-      "inspector.html": "8499bab091eaaf012e6611c69a577b68e95829967bd7e290604e480a65dc01b1",
+      "inspector.html": "8b5a0cd52597718c83aec0298af483555175418084ec1ee69d464299c5be58e2",
       "mesh.json": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
-      "slots_axonometric.png": "379d11459d20e579780eefa15b104808846ff8d4731b0894f1292f6c138a2e11",
+      "slots_axonometric.png": "47e2b5e87179fd6c919df81c4cc08c508e56ce0950edecbcdff345c95aedcaa2",
       "slots_front.png": "ea3a1cea26fc77c4f00ce29cd125ea8ca20f6f43bbc8e7dbca957d19c1db2e45",
       "slots_left.png": "9bf6a72e92b40b81ce89a16c5e4ef950d965100e0ac4781f51041bd19fa3c585",
       "slots_rear.png": "6fd3fe5c22bbc7720dd0e668fcad1d91352f81e9d2d26c60a13160716ac3400e",
       "slots_right.png": "c069b9ee8498c53e7a542c69fe777176080c95b2604686fcd495d05563d77e2c",
-      "slots_sheet.png": "f29d05b67348fffb45c089cc692855b6fceef8d3b9e2eca3f4133dd45aef298b",
+      "slots_sheet.png": "f315eb517bb1c89a8ad3358e426021dba56006e408f362a26e03f9c9ad71bfc0",
       "slots_top.png": "e91d2570af7ee25ac40dc3bdb5c83cc4ef17f39ebba7ba14608ab8bda20289a1"
     },
     "input_hashes": {
       "city/cinematic_street.gd": "cb0137a81b6d9fa97587d7e0a3cf4aae0ed5b2462c7e8a1abaf818e7cafe0fdc",
       "city/cinematic_street.tscn": "7991724c3db2404e3efbf8efca6d0175b9950d65d66293bd935789ba06c962d8",
-      "city/first_street_world.gd": "b6fe37e30391c027110d5080ce6c1c22d0ee6e8b4cca79197f10dc59250f47ed",
+      "city/first_street_world.gd": "a479a6269910b17327022ce97a076bbe8f8a0476156ef25116a394904e15718a",
       "docs/examples/asset-art-passports.json": "0aecd05d05a67b7163e9e1b81b7aabb9ce77a8e17512651391791a09828e8320",
       "docs/examples/concept-lock-v1.json": "615a9c3ac08331a8c40f66902fbb5dfe384e0a955b944b4dbc26b08e7d5cd7b5",
       "docs/examples/lamp-family.json": "9c0e04ec16d34751750890dfa066eaa4d3e32cb924331cacae82b5b1be15fcff",
@@ -74,14 +74,14 @@
       "sdk/worlddefinition/assets.go": "e474091da10e19f56e14f8ebc7169763a62a20042f2c011ec53c85a3c170e05a",
       "sdk/worlddefinition/city.go": "e7b51280f39676598e45934e834959930809a6b8a9ca64df6aef9aeaa7ec8dd6",
       "sdk/worlddefinition/resolver.go": "6b7f5054b4e2883fd99e1e45298c126bef771e1eab1e06493260971003aa3f50",
-      "shaders/stylized_noir.gdshader": "8aa04251b76e181a4f852b1becb9a20195fba7a1d666565915cb418ce207d324",
+      "shaders/stylized_noir.gdshader": "e813b08881898dcdddf09231eb186c7a76bc93c343410aa66120983f049058eb",
       "tools/integration/factory_world.py": "966ddf836d54e543c8e62936cb891fbee228892bfffba0a714c86de05e6755d9",
       "tools/integration/street_runtime_bundle.py": "90d8d41948cabec424d62048809594082a62978e6753c9cc9de210a45285c23c",
       "tools/integration/validate_art_direction.py": "eecc0125781cf5815de20623b421232620103cb9a2af3f83ca679f566abf4c9e",
       "tools/integration/world_preflight.py": "5d087de9989603aea2a49a383bf3e8a25ca201bd7cfaf20a20fa627796c39ca8",
       "tools/materials/bake_street_light_field.py": "513167580dd716441a5d6f6ae2dd710cb7693ad5f9792d433f0a6c9585702c27",
       "tools/materials/bake_urban_surfaces.py": "d68015dd3d02ebd181abfd8d93f2c6feb63c25dfb3572323fc4057d76de2bdbb",
-      "tools/visual/capture_first_street.gd": "7abbc6a3032c95738910a8b9afd6c0f7d369087d62880ae0ba8105e75ddf65b3",
+      "tools/visual/capture_first_street.gd": "07e91088fe846bfd0343e10b75d35e8b59564e6b7a2d902dc9a3c6e8939d92ee",
       "weather-studio/addons/weather_studio/core/city_weather.gd": "d9029f6c49567c2f16f7563b10b15fbd2b7288ac2c76af5363dde428e7f6505b",
       "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "99396aa5ec8a9ece206738048f03e1477ac077747ef9bbd5efd6ebcfb9bd2d89",
       "weather-studio/addons/weather_studio/core/weather_state.gd": "b063829a245ba13f9125362ce52000d810c57322a1c17efee9d42af1fa9ef33f",
@@ -123,6 +123,8 @@
       "world-definition/library-v1.entrance.appearance.json": "9b2659f2a40691d64ec5e06d9bc5c89a492470964010f3f44678b337af140425",
       "world-definition/library-v1.window-seated.appearance.json": "2a76cf3a44a8d456ef8848a50eb3d8da5691d2f8833cb6878cf1be49dc14877b",
       "world-definition/library-v1.window.appearance.json": "4b2ea25c0bbf0ef14ee6fa6f8d5dbb66cbd260e494ba6f7a9e13e95b460f144c",
+      "world-definition/noir_01/art-direction.json": "462c10bfe2678a469e20d9acdf924bcf0917b8da187e214eb7423dc0da0cd65e",
+      "world-definition/noir_01/street-presentation.json": "169b035bccdb964f17645961dd8300da476b454fad6eff8db8d787ce689f330d",
       "world-definition/street-openings-family.assets.json": "679811a50de87d5a477809f1ee67bec5258b56dd3e6aa88448f34f6fc5af8d41",
       "world-definition/stylized-noir.assets.json": "5921d8a4156b15e917d6803f93b91a2cf215a3bd9394e34d4e3d2d220d6f54f0",
       "world-definition/stylized-noir.style.json": "c7e0c01b2e1eabfd047e4d73e410281b14cb468687555e4e2660516059be3f49",
@@ -163,6 +165,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Inspected the clay and slot sheets. All sixteen geometry evidence files are byte-identical to a fresh run of the unmodified parent with the same toolchain. This records unchanged placement geometry for an Android file-publication fix. Art, release and device acceptance remain separate."
+    "observations": "Geometry-only review: inspected clay and slot sheets; same 161 entities and mesh SHA as baseline cb736fc, all 16 fresh local baseline/candidate evidence hashes identical with Go 1.23.2. Presentation not evaluated here; S01 art remains REWORK."
   }
 }

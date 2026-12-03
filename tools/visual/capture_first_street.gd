@@ -71,6 +71,10 @@ func _capture() -> void:
 		return
 	var surface_treatment: String = "baseline"
 	var tone_review: bool = args.has("--tone-review")
+	var presentation_path: String = ""
+	var authoring_path: String = ""
+	var presentation: Dictionary = {}
+	var authoring: Dictionary = {}
 	var passage_id: String = ""
 	var review_views: String = ""
 	var review_conditions: String = ""
@@ -82,13 +86,30 @@ func _capture() -> void:
 			review_conditions=arg.trim_prefix("--review-conditions=")
 		elif arg.begins_with("--surface-treatment="):
 			surface_treatment=arg.trim_prefix("--surface-treatment=")
+		elif arg.begins_with("--presentation-profile="):
+			presentation_path=arg.trim_prefix("--presentation-profile=")
+		elif arg.begins_with("--authoring-profile="):
+			authoring_path=arg.trim_prefix("--authoring-profile=")
 		elif arg.begins_with("--review-passage="):
 			passage_id=arg.trim_prefix("--review-passage=")
 		elif arg.begins_with("--review-dir="):
 			output_dir=arg.trim_prefix("--review-dir=")
-	if (not surface_treatment in ["baseline","tones","tones_wet"]) or (tone_review and (not quick or not cinema or noir_art_review)) or (not tone_review and (surface_treatment!="baseline" or not passage_id.is_empty())):
+	var profile_review: bool = not presentation_path.is_empty() or not authoring_path.is_empty()
+	var modes: Array = ["baseline","profile_material","profile_lighting","profile_full"] if profile_review else ["baseline","tones","tones_wet"]
+	if (not surface_treatment in modes) or (tone_review and (not quick or not cinema or noir_art_review)) or (not tone_review and (surface_treatment!="baseline" or not passage_id.is_empty() or profile_review)):
 		_fail("invalid isolated tonal treatment")
 		return
+	if profile_review:
+		if presentation_path.is_empty() or authoring_path.is_empty() or compat:
+			_fail("both profile inputs and Mobile renderer required")
+			return
+		var p: Variant = JSON.parse_string(FileAccess.get_file_as_string(presentation_path))
+		var a: Variant = JSON.parse_string(FileAccess.get_file_as_string(authoring_path))
+		if not p is Dictionary or not a is Dictionary or p.get("schema")!=1 or a.get("schema")!=1 or a.get("view_independent")!=true or p.get("art_profile_sha256")!=FileAccess.get_sha256(authoring_path):
+			_fail("invalid or stale presentation profile")
+			return
+		presentation=p
+		authoring=a
 	if quick and (review_views.is_empty() or review_conditions.is_empty() or output_dir==base+"/frames" or DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(output_dir))):
 		_fail("quick comparison needs explicit views, conditions and a new review directory")
 		return
@@ -104,6 +125,8 @@ func _capture() -> void:
 	var street := StreetWorld.new()
 	street.noir_art_review = noir_art_review
 	street.surface_treatment=surface_treatment
+	street.presentation_profile=presentation
+	street.authoring_profile=authoring
 	vp.add_child(street)
 	if not street.build(layout_path,style_path,base,cinema,args.has("--draft-geometry")):
 		_fail("shared world construction failed")
@@ -165,6 +188,6 @@ func _capture() -> void:
 	if metadata==null:
 		_fail("cannot write metadata")
 		return
-	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","selection":"quick" if quick else "full","noir_art_review":noir_art_review,"surface_treatment":surface_treatment,"camera_frames":camera_frames,"post_step_weather":post_step_weather,"resolution":[vp.size.x,vp.size.y],"cinematic":cinema,"light_field_sha256":FileAccess.get_sha256(base+"/light-field.json") if cinema else "","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":street.geometry,"building_count":street.entity_counts.get("building",0),"entity_counts":street.entity_counts,"factory_mode":street.factory_mode,"factory_batches":street.factory_batches.size(),"actor_count":street.actor_definitions.size(),"actor_frames":actor_frame_positions,"weather_states":weather_states,"surface_pack_sha256":FileAccess.get_sha256(street.pack_dir+"/manifest.json") if not street.surface_pack.is_empty() else "","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":selected_views,"conditions":selected_conditions},"\t"))
+	metadata.store_string(JSON.stringify({"scope":"diagnostic_only","selection":"quick" if quick else "full","noir_art_review":noir_art_review,"surface_treatment":surface_treatment,"presentation_profile_sha256":FileAccess.get_sha256(presentation_path) if profile_review else "","authoring_profile_sha256":FileAccess.get_sha256(authoring_path) if profile_review else "","camera_frames":camera_frames,"post_step_weather":post_step_weather,"resolution":[vp.size.x,vp.size.y],"cinematic":cinema,"light_field_sha256":FileAccess.get_sha256(base+"/light-field.json") if cinema else "","definition_sha256":FileAccess.get_sha256(layout_path),"style_sha256":FileAccess.get_sha256(style_path),"geometry_signature":sig,"assets":street.geometry,"building_count":street.entity_counts.get("building",0),"entity_counts":street.entity_counts,"factory_mode":street.factory_mode,"factory_batches":street.factory_batches.size(),"actor_count":street.actor_definitions.size(),"actor_frames":actor_frame_positions,"weather_states":weather_states,"surface_pack_sha256":FileAccess.get_sha256(street.pack_dir+"/manifest.json") if not street.surface_pack.is_empty() else "","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"frames":frames,"views":selected_views,"conditions":selected_conditions},"\t"))
 	metadata.close()
 	quit(0)
