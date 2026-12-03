@@ -8,7 +8,7 @@
 
 ## Актуальный статус
 
-S01 — REWORK; активная художественная работа — style kit и World Lab согласно [Product Direction](PRODUCT_DIRECTION.md), а старая модель old_01 — только регрессионный эталон. S02–S07 заблокированы по прежним gates. Техническое именование APK подтверждено историческими clean runs. GRAC заменил старый генератор; EC16 подтверждает подготовленный consumer без Blender, но не изменяет продуктовые этапы. [Актуальное состояние](CURRENT_STATE.md), [проверки](STAGE_VALIDATION.md). Ниже исходная база на 29.11.2026 и действующие критерии; исторические проблемы не считать текущими без проверки.
+S01 — REWORK; активная художественная задача и выбранный Definition определяются [CURRENT_STATE](CURRENT_STATE.md). Отвергнутые модели и эксперименты — исторические свидетельства. S02–S07 заблокированы по прежним gates. Техническое именование APK подтверждено историческими clean runs. GRAC заменил старый генератор; EC16 подтверждает подготовленный consumer без Blender, но не изменяет продуктовые этапы. [Актуальное состояние](CURRENT_STATE.md), [проверки](STAGE_VALIDATION.md). Ниже исходная база на 29.11.2026 и действующие критерии; исторические проблемы не считать текущими без проверки.
 
 ## Исходное состояние — не художественная приемка (29.11.2026)
 
@@ -37,7 +37,7 @@ S01 — REWORK; активная художественная работа — s
 - S01 можно готовить параллельно с исправлением именования, но не публиковать новый тестовый APK как принятый до выполнения этого требования.
 
 ### S01 — одно эталонное здание
-- Согласовать визуальные референсы и 3 контрольных ракурса; выбрать old_01 с прежними ID, координатами и основным габаритом 23 × 25 × 29 м.
+- Согласовать с уполномоченным человеком референсы, художественные правила, архитектурную карту и контрольные ракурсы по [World Authoring](WORLD_AUTHORING.md). Использовать выбранную геометрию, ID и размеры Definition; сохранять утвержденные инварианты.
 - Создать выразительный архитектурный силуэт в Blender: глубина окон, рамы и стекло, карнизы, порталы, отделка и кровля. Модульная библиотека, реальные UV, карты нормалей/AO из high-poly там, где оправдано. Не считать увеличение числа примитивов художественным результатом.
 - Сохранить редактируемый источник или воспроизводимый генератор, лицензии и закрепленные версии ресурсов. Мелкий рельеф — запеченные карты; значимая геометрия — реальные меши. Подготовить LOD и общие материалы/trim sheets.
 - Снять дневной и ночной Blender-рендеры, затем импортировать в Godot и получить сопоставимые кадры (положение камеры, FOV, экспозиция и состояние освещения документируются). Не путать рендер Cycles с кадром телефона.
@@ -46,7 +46,7 @@ S01 — REWORK; активная художественная работа — s
 
 ### S02 — одна эталонная улица
 - 60–80 м, 4–6 проработанных фасадов (начальные ориентиры); переиспользовать утвержденные модули S01 и материалы, не изменяя канонические дороги при интеграции. Сохранить отдельную тестовую сцену для сравнения.
-- Сначала дождливая ночь: витрины, фонари, тротуары, водостоки, лужи, разные оконные состояния, правдоподобный фон. Затем день/сумерки и плавные переходы.
+- Проверить все канонические световые и погодные состояния выбранного мира и их переходы. Контекст и характеристики определяются утвержденным Definition.
 - Проверить запеченный AO и статический вклад света, Reflection Probes и недорогие эффекты мокрой дороги, HDR/glow, цветокоррекцию. Смену световых состояний подтвердить отдельным тестом; не обещать автоматическое смешивание lightmaps. Дождь и туман должны сохранять глубину пространства. Без стробоскопических молний по умолчанию.
 - Три контрольных ракурса и непрерывный маршрут без проникновения камеры в геометрию. Сравнить Blender и Godot, измерить стоимость отдельных эффектов, LOD и разрешения рендера.
 - Приемка: подтверждение владельцем визуального качества реальных кадров Godot на телефоне; 30 FPS — цель, предварительный тест не менее 15 минут; результаты, ограничения и выявленные дефекты записать. Не размножать улицу до принятия.
@@ -101,7 +101,7 @@ S01 — REWORK; активная художественная работа — s
 One isolated [World Lab](WORLD_LAB.md) with one building, road, sidewalk, one vehicle, pedestrian, street lamp, traffic signal and tree. This is diagnostic S01 only; no production expansion or changes to existing stage gates.
 
 ## Artistic target clarification — 01.12.2026
-Owner selected [Stylized Noir](STYLIZED_NOIR_ART_BIBLE.md) and preview-first authoring (ADR-0037). SN01–03 are large working increments inside S01, not new release gates. Replace the photographic-fidelity objective with expressive consistent stylization; preserve fixed geography, technical checks, owner approval and phone acceptance. S01 REWORK, S02 blocked.
+The selected human-approved world contract governs the artistic target, not this generic stage document. Preview-first authoring and all canonical condition/motion review are mandatory; preserve fixed geography, technical checks, owner approval and phone acceptance. S01 REWORK, S02 blocked.
 
 ## ADR-0049 — interpretation of S01
-The historical wording selecting old_01 and three views identifies the frozen regression fixture/placement, not the artistic work target. Use approved reusable complete 3D candidates in the existing World Lab; arbitrary valid external viewpoints and continuous motion are required for new art evidence. Existing S01 release, technical, artistic, owner and physical-device gates remain mandatory. No production expansion.
+Historical fixture selections and fixed regression views are evidence, not the active artistic target. Use approved reusable complete 3D candidates in the existing World Lab; arbitrary valid external viewpoints and continuous motion are required for new art evidence. Existing S01 release, technical, artistic, owner and physical-device gates remain mandatory. No production expansion.

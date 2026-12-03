@@ -6,6 +6,8 @@ contract. Historical prose, external URLs and heading fragments are not
 interpreted as current contracts. Code fences and inline code are examples.
 """
 import argparse
+import hashlib
+from datetime import date
 import json
 import posixpath
 import re
@@ -25,6 +27,8 @@ REQUIRED = {
     "docs/RECURSIVE_ASSET_COMPILER.md", "docs/ART_PIPELINE.md",
     "docs/MATERIAL_LIBRARY.md", "docs/LIGHTING_STUDIO.md",
     "docs/LIGHTING_STUDIO_ICD.md", "docs/adr/README.md",
+    "docs/WORLD_AUTHORING.md", "docs/ARCHITECTURE_MAP.md", "docs/WORLD_LAB.md",
+    "docs/WORLD_LAB_ART_STANDARD.md",
 }
 ADR_INDEX = "docs/adr/README.md"
 ADR_NAME = re.compile(r"^(\d{4})-[a-z0-9][a-z0-9-]*\.md$")
@@ -218,33 +222,124 @@ def check_profiles(agents, profiles, workflow):
     return len(actual), errors
 
 
-def check_direction(documents):
-    """Narrow structured lock; never infer semantic or visual correctness."""
+WORLD_ROLES = {"references", "visual_rules", "architecture"}
+EVIDENCE_DOCS = {
+    "docs/CURRENT_STATE.md", "docs/DEVELOPMENT_LOG.md",
+    "docs/BUILD_TROUBLESHOOTING.md", "docs/STAGE_VALIDATION.md",
+    "docs/CI_OPTIMIZATION.md", "docs/adr/README.md",
+}
+GENERAL_DOCS = (REQUIRED - EVIDENCE_DOCS) | {
+    "docs/CITY_DEFINITION.md", "docs/DEFINITION_INDEPENDENCE.md",
+}
+BLOB_SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def _unique_block(body, name):
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    if body.count(start) != 1 or body.count(end) != 1 or body.index(start) > body.index(end):
+        raise ValueError(f"expected exactly one {name} block")
+    return body.split(start, 1)[1].split(end, 1)[0].strip()
+
+
+def _git_blob(root, tracked, path, expected, scope="world-definition/"):
+    if (not isinstance(path, str) or not path.startswith(scope)
+            or "\\" in path or posixpath.normpath(path) != path
+            or path not in tracked or not isinstance(expected, str)
+            or not BLOB_SHA.fullmatch(expected)):
+        raise ValueError("invalid or untracked world file identity")
+    target = root / path
+    if target.is_symlink() or not target.resolve().is_relative_to(root.resolve()):
+        raise ValueError("unsafe world file")
+    raw = target.read_bytes()
+    blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+    if blob != expected:
+        raise ValueError(f"world file identity mismatch: {path}")
+    return raw
+
+
+def _approval(role, record):
+    if not isinstance(record, dict):
+        raise ValueError(f"missing human approval: {role}")
+    allowed = {"APPROVED"}
+    if role == "architecture":
+        allowed.add("APPROVED_EXISTING_SCOPE")
+    if record.get("status") not in allowed or record.get("role") not in {"owner", "delegated_reviewer"}:
+        raise ValueError(f"unapproved or non-human authority: {role}")
+    for key in ("authority", "date", "decision_ref"):
+        if not isinstance(record.get(key), str) or not record[key].strip():
+            raise ValueError(f"incomplete human approval: {role}/{key}")
+    date.fromisoformat(record["date"])
+    if record["role"] == "delegated_reviewer":
+        if not isinstance(record.get("delegation_ref"), str) or not record["delegation_ref"].strip():
+            raise ValueError(f"missing owner delegation: {role}")
+
+
+def check_direction(documents, root, tracked):
+    """Validate selected content identities and human-decision metadata, not visual merit."""
     errors = []
-    state = documents.get("docs/CURRENT_STATE.md", "")
-    start, end = "<!-- active-direction:start -->", "<!-- active-direction:end -->"
-    if state.count(start) != 1 or state.count(end) != 1 or state.index(start) > state.index(end):
-        return ["CURRENT_STATE.md: expected exactly one active-direction block"]
-    fields = {}
-    for line in state.split(start, 1)[1].split(end, 1)[0].strip().splitlines():
-        key, sep, value = line.partition(": ")
-        if not sep or key in fields:
-            errors.append("CURRENT_STATE.md: malformed or duplicate active-direction field")
-        else:
+    try:
+        fields = {}
+        for line in _unique_block(documents.get("docs/CURRENT_STATE.md", ""), "active-direction").splitlines():
+            key, sep, value = line.partition(": ")
+            if not sep or key in fields or not value.strip():
+                raise ValueError("malformed or duplicate active-direction field")
             fields[key] = value
-    expected = {"art_direction": "stylized_noir", "camera_contract": "view_independent",
-                "legacy_asset": "retired"}
-    if set(fields) != set(expected) | {"active_task"}:
-        errors.append("CURRENT_STATE.md: unexpected direction fields")
-    for key, value in expected.items():
-        if fields.get(key) != value:
-            errors.append("CURRENT_STATE.md: direction lock mismatch: " + key)
-    if fields.get("active_task") not in {"AD01", "AD02", "AD03"}:
-        errors.append("CURRENT_STATE.md: unknown active task; reconcile Product Direction")
-    agents = documents.get("AGENTS.md", "")
-    first_section = agents.split("## Build troubleshooting", 1)[0]
-    if "docs/PRODUCT_DIRECTION.md" not in first_section or "docs/CURRENT_STATE.md" not in first_section:
-        errors.append("AGENTS.md: direction and active task must be first-read links")
+        keys = {"art_direction", "camera_contract", "legacy_asset"}
+        if set(fields) != keys | {"active_task", "world_contract", "world_contract_git_blob"}:
+            raise ValueError("unexpected active-direction fields")
+        path = fields["world_contract"]
+        if not path.endswith("/world-contract.md") or path.count("/") < 2:
+            raise ValueError("world contract must be inside a selected Definition directory")
+        body = _git_blob(root, tracked, path, fields["world_contract_git_blob"]).decode("utf-8")
+        block = _unique_block(body, "world-contract")
+        if not block.startswith("```json\n") or not block.endswith("\n```"):
+            raise ValueError("expected fenced JSON world contract")
+        contract = json.loads(block[8:-4])
+        if not isinstance(contract, dict) or contract.get("schema") != 1 or type(contract.get("revision")) is not int or contract["revision"] < 1:
+            raise ValueError("invalid world contract schema/revision")
+        if not isinstance(contract.get("world_id"), str) or not contract["world_id"].strip():
+            raise ValueError("missing world identity")
+        if contract.get("direction") != {key: fields[key] for key in keys}:
+            raise ValueError("active direction differs from approved contract")
+        if fields["camera_contract"] != "view_independent" or fields["legacy_asset"] not in {"retired", "not_applicable"}:
+            raise ValueError("world invariants violated")
+        tasks = contract.get("allowed_tasks")
+        if not isinstance(tasks, list) or not tasks or any(not isinstance(t, str) or not t.strip() for t in tasks) or len(tasks) != len(set(tasks)) or fields["active_task"] not in tasks:
+            raise ValueError("active task not allowed by selected world contract")
+        entries, approvals = contract.get("files"), contract.get("approvals")
+        if not isinstance(entries, dict) or not WORLD_ROLES <= set(entries) or not isinstance(approvals, dict) or set(approvals) != WORLD_ROLES:
+            raise ValueError("missing reference, visual-rule or architecture approval contract")
+        scope = posixpath.dirname(path) + "/"
+        seen = {path}
+        for role, entry in entries.items():
+            if not isinstance(entry, dict) or set(entry) != {"path", "git_blob"}:
+                raise ValueError(f"malformed pinned world file: {role}")
+            target = entry["path"]
+            if not isinstance(target, str) or target in seen:
+                raise ValueError("duplicate or circular world file")
+            seen.add(target)
+            _git_blob(root, tracked, target, entry["git_blob"], scope)
+            if role in WORLD_ROLES:
+                if not target.endswith(".md"):
+                    raise ValueError(f"expected world document: {role}")
+                _approval(role, approvals[role])
+        terms = contract.get("content_only_terms")
+        if not isinstance(terms, list) or not terms or any(not isinstance(t, str) or not t.strip() for t in terms):
+            raise ValueError("missing content-only term inventory")
+        def normalize(value):
+            return re.sub(r"[-_\s]+", " ", value.casefold())
+        forbidden = {normalize(t) for t in terms + [fields["art_direction"], posixpath.basename(scope.rstrip("/"))]}
+        for source in sorted(GENERAL_DOCS):
+            text = normalize(documents.get(source, ""))
+            for term in sorted(forbidden):
+                if re.search(r"(?<![\w])" + re.escape(term) + r"(?![\w])", text):
+                    errors.append(f"{source}: world-specific direction/reference belongs in Definition: {term}")
+    except (OSError, ValueError, UnicodeError, KeyError, TypeError, RuntimeError) as exc:
+        errors.append("World authoring contract: " + str(exc))
+    agents = documents.get("AGENTS.md", "").split("## Build troubleshooting", 1)[0]
+    for link in ("docs/PRODUCT_DIRECTION.md", "docs/CURRENT_STATE.md", "docs/WORLD_AUTHORING.md", "docs/ARCHITECTURE_MAP.md"):
+        if link not in agents:
+            errors.append("AGENTS.md: required first-read contract/map missing: " + link)
     return errors
 
 
@@ -265,7 +360,7 @@ def validate(root, tracked, profiles):
     central_count, adr_count, adr_errors = check_adrs(documents)
     workflow = (root / ".github/workflows/android-preview.yml").read_text(encoding="utf-8")
     profile_count, profile_errors = check_profiles(documents.get("AGENTS.md", ""), profiles, workflow)
-    errors += link_errors + adr_errors + check_required(documents) + profile_errors + check_direction(documents)
+    errors += link_errors + adr_errors + check_required(documents) + profile_errors + check_direction(documents, root, tracked)
     return {
         "schema": 1, "status": "FAIL" if errors else "PASS",
         "markdown_files": len(documents), "local_links_checked": local_count,

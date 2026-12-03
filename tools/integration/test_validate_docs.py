@@ -1,3 +1,5 @@
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -117,24 +119,103 @@ class ProfileTests(unittest.TestCase):
 
 class DirectionTests(unittest.TestCase):
     def setUp(self):
-        self.docs = {
-            "AGENTS.md": "# Agent instructions\n[Direction](docs/PRODUCT_DIRECTION.md) [Task](docs/CURRENT_STATE.md)\n## Build troubleshooting",
-            "docs/CURRENT_STATE.md": "<!-- active-direction:start -->\nart_direction: stylized_noir\ncamera_contract: view_independent\nlegacy_asset: retired\nactive_task: AD01\n<!-- active-direction:end -->",
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.scope = "world-definition/sample_world/"
+        self.tracked = set()
+        self.contract = {
+            "schema": 1, "revision": 1, "world_id": "sample",
+            "direction": {"art_direction": "sample_visual", "camera_contract": "view_independent", "legacy_asset": "retired"},
+            "allowed_tasks": ["A01", "A02"],
+            "files": {}, "approvals": {},
+            "content_only_terms": ["sample_visual", "example-reference.webp"],
         }
+        for role in ("references", "visual_rules", "architecture"):
+            path = self.scope + role + ".md"
+            self.contract["files"][role] = {"path": path, "git_blob": self.write(path, b"example")}
+            self.contract["approvals"][role] = {"status": "APPROVED", "role": "owner", "authority": "owner", "date": "2026-01-01", "decision_ref": "decision 1"}
+        self.docs = {"AGENTS.md": "docs/PRODUCT_DIRECTION.md docs/CURRENT_STATE.md docs/WORLD_AUTHORING.md docs/ARCHITECTURE_MAP.md"}
+        self.pin()
 
-    def test_active_direction(self):
-        self.assertEqual(check_direction(self.docs), [])
-        self.docs["docs/CURRENT_STATE.md"] = self.docs["docs/CURRENT_STATE.md"].replace("AD01", "AD02")
-        self.assertEqual(check_direction(self.docs), [])
+    def write(self, path, raw):
+        f = self.root / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(raw)
+        self.tracked.add(path)
+        return hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
 
-    def test_reject_drift(self):
+    def pin(self):
+        path = self.scope + "world-contract.md"
+        body = "<!-- world-contract:start -->\n\x60\x60\x60json\n" + json.dumps(self.contract) + "\n\x60\x60\x60\n<!-- world-contract:end -->"
+        blob = self.write(path, body.encode())
+        fields = dict(self.contract["direction"], active_task="A01", world_contract=path, world_contract_git_blob=blob)
+        self.docs["docs/CURRENT_STATE.md"] = "<!-- active-direction:start -->\n" + "\n".join(f"{k}: {v}" for k, v in fields.items()) + "\n<!-- active-direction:end -->"
+
+    def check(self):
+        return check_direction(self.docs, self.root, self.tracked)
+
+    def test_selected_world_and_allowed_task(self):
+        self.assertEqual(self.check(), [])
+        self.docs["docs/CURRENT_STATE.md"] = self.docs["docs/CURRENT_STATE.md"].replace("active_task: A01", "active_task: A02")
+        self.assertEqual(self.check(), [])
+        self.contract["direction"]["art_direction"] = "different_world_direction"
+        self.pin()
+        self.assertEqual(self.check(), [])
+
+    def test_reject_direction_task_and_invariant_drift(self):
         original = self.docs["docs/CURRENT_STATE.md"]
-        for before, after in (("stylized_noir", "photorealism"), ("view_independent", "fixed_camera"),
-                              ("retired", "active_art"), ("AD01", "old_01"),
-                              ("active_task: AD01", "active_task: AD01\nactive_task: AD02")):
+        for before, after in (("sample_visual", "different"), ("view_independent", "fixed_camera"), ("retired", "active_art"), ("A01", "unknown"), ("active_task: A01", "active_task: A01\nactive_task: A02")):
             with self.subTest(after=after):
                 self.docs["docs/CURRENT_STATE.md"] = original.replace(before, after)
-                self.assertTrue(check_direction(self.docs))
-        self.docs["docs/CURRENT_STATE.md"] = original
-        self.docs["AGENTS.md"] = "# Agent instructions\n## Build troubleshooting\n[Direction](docs/PRODUCT_DIRECTION.md)"
-        self.assertTrue(check_direction(self.docs))
+                self.assertTrue(self.check())
+        self.pin()
+        self.contract["direction"]["camera_contract"] = "fixed_camera"
+        self.pin()
+        self.assertTrue(self.check())
+
+    def test_pinned_sources_and_contract(self):
+        p = self.contract["files"]["references"]["path"]
+        self.write(p, b"substitute")
+        self.assertTrue(self.check())
+        self.write(p, b"example")
+        self.assertEqual(self.check(), [])
+        self.tracked.remove(p)
+        self.assertTrue(self.check())
+        self.tracked.add(p)
+        self.write(self.scope + "world-contract.md", b"unapproved")
+        self.assertTrue(self.check())
+
+    def test_human_approval_and_delegation(self):
+        a = self.contract["approvals"]["references"]
+        a["status"] = "PENDING"
+        self.pin()
+        self.assertTrue(self.check())
+        a["status"] = "APPROVED"
+        a["role"] = "agent"
+        self.pin()
+        self.assertTrue(self.check())
+        a["role"] = "delegated_reviewer"
+        self.pin()
+        self.assertTrue(self.check())
+        a["delegation_ref"] = "owner decision 2"
+        self.pin()
+        self.assertEqual(self.check(), [])
+        self.contract["approvals"]["architecture"]["status"] = "APPROVED_EXISTING_SCOPE"
+        self.pin()
+        self.assertEqual(self.check(), [])
+
+    def test_general_docs_are_world_independent(self):
+        self.docs["docs/PRODUCT_DIRECTION.md"] = "sample-visual"
+        self.assertTrue(self.check())
+        self.docs["docs/PRODUCT_DIRECTION.md"] = "generic rules"
+        self.docs["docs/ARCHITECTURE_MAP.md"] = "example-reference.webp"
+        self.assertTrue(self.check())
+        self.docs["docs/ARCHITECTURE_MAP.md"] = "generic map"
+        self.docs["docs/DEVELOPMENT_LOG.md"] = "sample_visual historical record"
+        self.assertEqual(self.check(), [])
+
+    def test_required_agent_links(self):
+        self.docs["AGENTS.md"] = "# Agent instructions"
+        self.assertTrue(self.check())
+

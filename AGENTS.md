@@ -1,7 +1,7 @@
 # Gotham — Agent Rules
 
 ## 1. Scope and authority
-Before implementation, read [Product Direction](docs/PRODUCT_DIRECTION.md), [CURRENT_STATE](docs/CURRENT_STATE.md), [stage gates](docs/DEVELOPMENT_STAGES.md) and the affected [component ICD](docs/COMPONENT_BOUNDARIES.md). Use the [documentation index](docs/README.md) and [ADR index](docs/adr/README.md) for details. Later explicit owner decisions supersede contradictory historical instructions. History is evidence, not a task queue.
+Before implementation, read [Product Direction](docs/PRODUCT_DIRECTION.md), [CURRENT_STATE](docs/CURRENT_STATE.md), [stage gates](docs/DEVELOPMENT_STAGES.md) the [world authoring contract](docs/WORLD_AUTHORING.md) and the affected [component ICD](docs/COMPONENT_BOUNDARIES.md). Use the [documentation index](docs/README.md) and [ADR index](docs/adr/README.md) for details. Later explicit owner decisions supersede contradictory historical instructions. History is evidence, not a task queue.
 
 Allowed working refs:
 - HakHakopyan/gotham-living-city: `feature/component-integration` (PR #13), sole content workstream.
@@ -9,7 +9,7 @@ Allowed working refs:
 - HakHakopyan/android-render-agent: `feature/sha256-ci`.
 - HakHakopyan/android-asset-factory: `feature/native-factory` (PR #1).
 
-No prod, unrelated branches, PR #14, facade-quality-lab or merges without approval. Preserve reusable assets and history, not rejected old_01 or photorealistic RQ work. No parent repo, redundant orchestrator, EC20/load tests or S02+ expansion without approval. Current task, versions and status belong in CURRENT_STATE and locks, not here.
+No prod, unrelated branches, PR #14, facade-quality-lab or merges without approval. Preserve reusable assets and history; retired content and rejected experiments are not active work. No parent repo, redundant orchestrator, EC20/load tests or S02+ expansion without approval. Current task, versions and status belong in CURRENT_STATE and locks, not here.
 
 ## 2. Quick Check and delivery
 | Mode | Trigger | Scope |
@@ -19,7 +19,7 @@ No prod, unrelated branches, PR #14, facade-quality-lab or merges without approv
 | Deep | Concrete failure | Exact failed step, relevant sources and regression |
 | Full | Required gate or unknown/mixed impact | Existing full validation and clean independent repeat |
 
-A status request (including "?") is read-only: one parallel connector batch, no build, downloads, logs, document audit or writes. Query each branch HEAD, then PR runs for that exact SHA. Expected workflows: Gotham SDK, Godot, Lighting, prepared integration; Storage Manager; Render relay, bridge, pair; Asset Factory APK. An empty exact-head run listing can be incomplete (observed on SHA-256 Asset Factory); use known run IDs or owner UI evidence without inferring no run occurred. Missing, ambiguous or unexpectedly skipped checks = UNKNOWN, never PASS. Example:
+A status request (including "?") is read-only: one parallel connector batch, no build, downloads, logs, document audit or writes. Query each branch HEAD, then both pull_request and push runs for that exact SHA. Expected workflows: Gotham SDK, Godot, Lighting, prepared integration, Component packages and Weather Studio where triggered; Storage Manager; Render relay, bridge, pair; Asset Factory APK (push). An empty exact-head run listing can be incomplete (observed on SHA-256 Asset Factory); use known run IDs or owner UI evidence without inferring no run occurred. Missing, ambiguous or unexpectedly skipped checks = UNKNOWN, never PASS. Example:
 ```js
 const pairs = [
   ["gotham-living-city", "feature/component-integration"],
@@ -33,9 +33,9 @@ text(await Promise.all(pairs.map(async ([name, branch]) => {
     const head = (await tools.mcp__GitHub__fetch_commit({
       repo_full_name: repo, commit_sha: branch
     })).result.commit.sha;
-    const runs = (await tools.mcp__GitHub__fetch_commit_workflow_runs({
-      repo_full_name: repo, commit_sha: head
-    })).result.workflow_runs;
+    const runs = (await Promise.all(["pull_request", "push"].map(event =>
+      tools.mcp__GitHub__fetch_commit_workflow_runs({repo_full_name: repo, commit_sha: head, event})
+    ))).flatMap(x => x.result.workflow_runs);
     return {name, head, status:runs.length?"REPORTED":"UNKNOWN",
       runs:runs.map(x=>({name:x.name,id:x.id,status:x.status,conclusion:x.conclusion}))};
   } catch(e) { return {name,status:"UNKNOWN",error:String(e).slice(0,200)}; }
@@ -46,6 +46,7 @@ For implementation, read applicable rules and latest relevant evidence; reuse ve
 Deliver one substantial coherent increment. Add only work that delivers the result, fixes a demonstrated blocker or satisfies required validation. No speculative refactoring, unnecessary compatibility adapters or repeated closed experiments. Remove authorized rejected exclusive sources/consumers; preserve supported contracts, shared code, persisted data, security and acceptance. Work autonomously within approved scope. Do not ask for routine confirmations, repeat answered questions, or stop after each minor step. Make reasonable reversible technical decisions yourself. Ask the owner only for consequential decisions requiring approval or blockers that cannot be resolved independently. Report only substantial verified outcomes and actionable blockers requiring the owner. Never report an unfinished routine step instead of completing it when completion is possible. Keep replies to a few sentences; put logs, hashes and technical detail in Git unless explicitly requested. Do not send unchanged statuses. Scheduled sessions are not continuous work.
 
 ## 3. Architecture and assets
+- Maintain [Architecture Map](docs/ARCHITECTURE_MAP.md) as the visual overview; update its Mermaid diagrams in the same increment when actual module boundaries, data flows, integration contracts or implementation status change. Distinguish implemented, partial and planned paths. CURRENT_STATE and locks remain authoritative; no duplicate task log.
 - [Definition Independence](docs/DEFINITION_INDEPENDENCE.md) DI-01–DI-10: inject versioned contracts, configuration, resource refs, clock and RNG at composition boundaries. No city-name branches, concrete product paths/defaults or hidden dependencies. Generic tests use synthetic interchangeable fixtures; real assets belong to content/art/device validation. Never reset ratchet anchors, add blanket exclusions or claim portability without content-free evidence.
 - [GRAC](docs/RECURSIVE_ASSET_COMPILER.md), [SDK](docs/GOTHAM_SDK.md), [Pipeline Core](docs/PIPELINE_CORE.md): existing Go DAG is the single runner and geometry producer. Explicit job manifests, inputs, outputs, dependencies and validators. Stable geography, topology, IDs and canonical dimensions. Centimetres in definitions, placements and Mesh IR; metres at GLB/Blender/Godot boundaries. Blender is explicit offline authoring/reference tooling, never implicit fallback or per-building Python geometry producer.
 - Prefer complete reusable parameterized modules; split for actual reuse, variation, behavior or measured cost. Separate geometry, appearance and runtime state. Demand exact family refs, bounded shared workers, immutable CAS resources and verified dependency digests; no eager Cartesian baking. Preserve normals, UVs and material identity. See ADR-0032, 0038–0045.
@@ -54,17 +55,17 @@ Deliver one substantial coherent increment. Add only work that delivers the resu
 - Godot 4 typed GDScript; separate simulation/rendering, version saves, bound offline catch-up. Stop rendering invisible wallpaper; opt-in routine collection only. Never commit personal data or secrets. Target Nothing Phone (3); WallpaperService, Glyph, battery and thermal need actual verification.
 
 ## 4. Visual workflow and acceptance
-[Art Bible](docs/STYLIZED_NOIR_ART_BIBLE.md), [Concept Lock](docs/CONCEPT_LOCK.md), [Art Pipeline](docs/ART_PIPELINE.md) P01–P10, [World Lab](docs/WORLD_LAB.md), [Art Standard](docs/WORLD_LAB_ART_STANDARD.md). Fully 3D view-independent Stylized Noir; motivated world-space light/weather; whole-street composition, no castle-like legacy or photorealistic detour. Declare purpose, placement, version, reference role and reuse rationale in passports. Keep fixed geography and approved references.
+[World Authoring](docs/WORLD_AUTHORING.md), [Art Pipeline](docs/ART_PIPELINE.md), [World Lab](docs/WORLD_LAB.md), [Art Standard](docs/WORLD_LAB_ART_STANDARD.md). For any new world or material change of direction, first create a versioned reference registry (positive, negative and category-specific), visual rules and world architecture map; record approval by the owner or a human explicitly delegated by the owner. Never self-approve, invent delegation or silently substitute references. Record approval scope, date, evidence and exact document identities in the selected Definition's world contract. Existing approved scope can be documented without claiming new approval. No implementation that promotes an unapproved direction. Exploratory concepts and independent authorized technical work may proceed. Read the selected contract from CURRENT_STATE; keep all concrete artistic styles, palettes, examples, object families and condition sets in Definition content, not universal docs or engine defaults.
 
-**Noir_01 — binding owner direction (03.12.2026):** [versioned art Definition and illustrated do/don't](world-definition/noir_01/README.md) is the target for new art work. Stylization First, Large Color Masses, Frame First, No Photorealism Drift. Preserve existing Definition revisions as negative appearance baseline and reusable geometry; do not silently promote them or copy the concept geography. Reject photographic micro-detail, flat gray fill and mirror glare even with green CI. Require actual controlled Mobile/Vulkan multi-view and passage review; no automatic art acceptance, no weakened existing gates. New profile is an authoring candidate until wired and proven. Use CURRENT_STATE as sole task pointer.
+Before each visual increment inspect original approved references and latest actual frames, state the gap to the original target and affected families/consumers. Maintain fixed approved geography, world-space lighting/weather and view independence. Use shared GRAC/DAG/CAS and category-specific data/recipes, not separate compilers. A missing original = BLOCKED_REFERENCE. Review every canonical weather/time scenario and relevant transitions independently; missing evidence = NOT_RUN/BLOCKED, any hard visual failure = REWORK. Narrow previews are diagnostic only. Art review and human/device acceptance remain distinct from metadata and CI.
 
 Asset Factory supplies exact prepared geometry/normals/UVs/albedo/normal/ORM. Missing/corrupt required binding = BLOCKED_ASSET, no implicit box fallback. Geometry drafts are not material/light approval.
 
-Preview First: persistent local Go SDK/CAS. For street Definition changes:
+Preview First: persistent local Go SDK/CAS. For changes to the selected world's Definition, use its pinned preflight policy and receipt from CURRENT_STATE:
 ```sh
-python3 tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json preview --workspace build/local-author --out build/local-review/<new-id>
+python3 tools/integration/world_preflight.py --policy <world-preflight-policy> preview --workspace build/local-author --out build/local-review/<new-id>
 ```
-Inspect actual top/oblique/front/rear/clay/slot views against S1/S2/S3 (silhouette, gaps, variety, service depth). Same tool/policy: `review --out <preview-dir> --receipt docs/examples/first-street-preflight.json --decision ready|rework --notes "<observations>"`; READY only after inspection, REWORK requires correction. Before moving ref: `verify --receipt docs/examples/first-street-preflight.json --out <preview-dir>`, commit exact receipt. Retain preflight CI gate and existing pre-push hook; grandfathered bootstrap alone is UNREVIEWED, never repin to bypass. Reuse verified SDK source snapshot if clone unavailable. Do not use CI as an artistic preview loop.
+Inspect actual top/oblique/front/rear/clay/slot views against the selected approved reference roles (silhouette, gaps, variety, service depth). Same tool/policy: `review --out <preview-dir> --receipt <world-preflight-receipt> --decision ready|rework --notes "<observations>"`; READY only after inspection, REWORK requires correction. Before moving ref: `verify --receipt docs/examples/first-street-preflight.json --out <preview-dir>`, commit exact receipt. Retain preflight CI gate and existing pre-push hook; grandfathered bootstrap alone is UNREVIEWED, never repin to bypass. Reuse verified SDK source snapshot if clone unavailable. Do not use CI as an artistic preview loop.
 
 Review actual comparable Godot/Blender evidence where required, matched geometry/cameras/light and representative weather, all-sided and continuous valid views. Record exact hashes and observations, not concept art. Technical working candidates can be published with explicit REWORK if art unaccepted, but never bypass required preflight or call it READY/release. Record REWORK/BLOCKED/CANDIDATE and owner/device acceptance in [STAGE_VALIDATION](docs/STAGE_VALIDATION.md). Fresh required technical/visual checks and clean repeat on exact commit before final acceptance; no stage advance without gate. Desktop Vulkan/Compatibility is not physical Mobile; no battery/performance claims without measurement.
 

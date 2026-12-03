@@ -8,6 +8,10 @@
 | [README.md](../README.md) | Проект и начало работы |
 | [AGENTS.md](../AGENTS.md) | Обязательные правила разработки |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Архитектура, владельцы и поток данных |
+| [ARCHITECTURE_MAP.md](ARCHITECTURE_MAP.md) | Живая визуальная карта: модули, Definition/GRAC, погода, CI и Android |
+| [WORLD_AUTHORING.md](WORLD_AUTHORING.md) | Универсальный процесс: референсы, художественные правила, архитектурная карта, согласование |
+| [WORLD_LAB.md](WORLD_LAB.md) | Диагностическая проверка мира |
+| [WORLD_LAB_ART_STANDARD.md](WORLD_LAB_ART_STANDARD.md) | Общие критерии художественной приёмки |
 | [COMMANDS.md](COMMANDS.md) | Реальные команды запуска и диагностики |
 | [DEVELOPMENT_STAGES.md](DEVELOPMENT_STAGES.md) | Этапы S00–S07 и gates |
 | [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) | Что, зачем, решение, результат, следующий шаг |
@@ -36,9 +40,10 @@ SDK CI runs the offline documentation validator on Markdown changes. It checks t
 
 - [City Definition and district policies](CITY_DEFINITION.md) — multi-city offline contract, diagnostic resolver and limits.
 
-The documentation validator also checks the structured active-direction block in CURRENT_STATE and the first-read Product Direction link in AGENTS. This prevents a silent reset of the declared target to legacy/photorealistic work; it does not assess arbitrary prose, code semantics or visual quality.
+The documentation validator also checks the structured active-direction block in CURRENT_STATE and the first-read Product Direction link in AGENTS. The validator checks the selected world contract, approved file identities and active-task consistency; it cannot authenticate human approval or judge visual quality.
 
 - [Definition Independence](DEFINITION_INDEPENDENCE.md) — binding DI-01–DI-10, source ratchet, content-free checks and remaining migration scope.
 
-- [Noir_01 — artistic Definition and visual do/don't](../world-definition/noir_01/README.md): binding visual direction and separate unvalidated candidate profile.
 - [Shared Android signing on MacBook](ANDROID_SIGNING_MACBOOK.md): owner setup, no secret values in Git.
+
+**Разделение:** общие документы описывают универсальный движок, процесс и контракты; конкретные художественные цели, палитры, референсы и архитектура мира находятся в выбранном Definition по CURRENT_STATE. Датированные ADR, старые художественные документы и журналы — исторические или world-specific свидетельства, не общие правила.
