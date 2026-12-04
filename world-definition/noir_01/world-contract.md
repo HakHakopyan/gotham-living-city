@@ -1,4 +1,4 @@
-# Gotham world authoring contract — Noir_01 / 9
+# Noir_01 world authoring contract / 10
 
 This is the selected **world-specific** contract. Universal rules: [world authoring](../../docs/WORLD_AUTHORING.md).
 
@@ -15,7 +15,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
 ```json
 {
   "schema": 1,
-  "revision": 9,
+  "revision": 10,
   "world_id": "gotham",
   "direction": {
     "art_direction": "stylized_noir",
@@ -58,7 +58,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "reference_hierarchy": {
       "path": "world-definition/noir_01/reference-hierarchy.md",
-      "git_blob": "eaf8f539e80cc3a550bf3dbdbe1dea1601a75c46"
+      "git_blob": "3480f311100a93ef01c776ecff3985d035b5befb"
     }
   },
   "approvals": {

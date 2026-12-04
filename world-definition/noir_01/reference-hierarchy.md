@@ -685,3 +685,35 @@ The owner approved general rules for the entire vehicles family: [Vehicles RULES
 ## Front entry doors — owner decision (03 December 2026)
 
 [Vehicles RULES.md](vehicles/RULES.md) V08 requires functional front entry doors on applicable enclosed vehicles, a minimal cabin proxy and reserved driver-access anchors. No detailed interior or character boarding at this stage. All 58 node rules remain in scope; only the root rule pin changes. No reference approval, model, runtime implementation or new placement is claimed.
+
+## Cross-family P01 reference prerequisites — 04 December 2026
+
+Description-only increment to supply all missing local rule documents along the six paths in the [mixed source audit](../../docs/examples/source-intake-batch/README.md). Opened full primary 3403.webp, verified SHA-256 `10fb375f3395f3a7a99c1d19f1490fab90d74799a6b4ac917c2d513f1dae10b1`. Also opened original category boards from the private recovered archive (no copies published): characters-v1.png `247cc7a5406eb48f2f26426650636d8e52fea9353c3e4a1508c2f90d9e0adea2`, animals-v1.png `87ada4f6c67e32a08c60bbe2039e31bca8d50742b5420bef9e8f69fb66fb7616`, vegetation-v1.png `455810382a9e2f53dc41f5c11d7ef8538e92792ef1ad083bcbf8ec220b21d992`, street-furniture-v1.png `e3f60ce0cf549c58454e5543304fa0cd7cc23027c24fd2d58197d6e9c5a94afb`. Observed fitted clothing planes and readable posture; species-proportioned animals with broad coat patches; leafy negative spaces, taper and seasonal silhouettes; round slender cast lamps with separate glass and local amber. These are root-level observations and proposed constraints for new node sheets, not art review of new assets or newly approved descendants. No previous private candidate is regenerated, replaced or approved.
+
+| Scope | New exact local rules | New own sheets | New reviewed pairs | New approved chains |
+|---|---:|---:|---:|---:|
+| characters / civilian / clothing / formal | 4 | 0 | 0 | 0 |
+| animals / urban / dogs | 3 | 0 | 0 | 0 |
+| vegetation / trees / deciduous | 3 | 0 | 0 | 0 |
+| street_furniture / lighting / lamps | 3 | 0 | 0 | 0 |
+| Total | 13 | 0 | 0 | 0 |
+
+**71/520 exact node rules** (58 previous + 13 new); all six proposed P01 paths now have a local rules document at every ancestor depth, but still BLOCKED_REFERENCE for their missing/unapproved own sheet chains. No change to prior candidate sheet counts, approvals, taxonomy, placements, runtime or stage. Rule-only descriptions prioritize the active mixed P01; the agriculture visual chain remains the next pending separate visual task. Rules do not identify the technical probe Shiba, Suit or CommonTree as approved assets. Next visual task for these paths: review existing recovered civilian parent candidates without duplicates, then obtain independent missing group/type sheets. No artistically approved preparation before complete chain. No new Godot render or device evidence.
+
+### New exact local-rules pins
+
+| Node document | Git blob |
+|---|---|
+| [animals/RULES.md](animals/RULES.md) | `146ca77e9ba00db692be24725bf092e35acdafe5` |
+| [animals/urban/RULES.md](animals/urban/RULES.md) | `88b9f0ab5cea404af9e6a6e92885fac4785931eb` |
+| [animals/urban/dogs/RULES.md](animals/urban/dogs/RULES.md) | `59f3a87a67a2590d613aa85a4e0f784374c92327` |
+| [characters/RULES.md](characters/RULES.md) | `d11e03d532271dc8ed6554b88eaaf7462631d93c` |
+| [characters/civilian/RULES.md](characters/civilian/RULES.md) | `c1c71b17bed70d9684edd89e91892dce291e6bbc` |
+| [characters/civilian/clothing/RULES.md](characters/civilian/clothing/RULES.md) | `efcb857d8773863ccab9b161a6e0166840a28796` |
+| [characters/civilian/clothing/formal/RULES.md](characters/civilian/clothing/formal/RULES.md) | `dcffdd36b54aa5849fc6baa017798dc254a72e9e` |
+| [street_furniture/RULES.md](street_furniture/RULES.md) | `9d2b44ce90a244082861b017f8a323d6fa07c9b5` |
+| [street_furniture/lighting/RULES.md](street_furniture/lighting/RULES.md) | `2ad39740e3e485feebc8db4a3cb5615147736cea` |
+| [street_furniture/lighting/lamps/RULES.md](street_furniture/lighting/lamps/RULES.md) | `f7c9cf0db8339bacd79032f0b6ec12d53350f9b8` |
+| [vegetation/RULES.md](vegetation/RULES.md) | `02d069f82beaceea22f42152899f987d6b736842` |
+| [vegetation/trees/RULES.md](vegetation/trees/RULES.md) | `ce4ea339876cb3e220f8b678af11cdb662bfae6e` |
+| [vegetation/trees/deciduous/RULES.md](vegetation/trees/deciduous/RULES.md) | `6dc2634fbfd230afb9ddd36884485aa6b40912dc` |
