@@ -32,7 +32,7 @@ ARCHIVE_SHA = 'db4627260350ccc52d94b9f5cbbebe12eb924dd74d71a78679bfcda34a4cf84b'
 PREFIX = 'world-definition/noir_01/'
 PINS = {
     PREFIX + 'world-contract.md': '08e767febae67791a0f6ed647dc56d20a9cff96b',
-    'docs/CURRENT_STATE.md': '62927079e89236b0bbb6d8b9f51ba7a1bde0fa9b',
+    'docs/CURRENT_STATE.md': '3c37d4e04b1a956090e824bddb44cf539d8488f9',
     PREFIX + 'reference-hierarchy.md': 'eaf8f539e80cc3a550bf3dbdbe1dea1601a75c46',
     PREFIX + 'visual-direction-lock.md': '29f923cc0325e74de752a7737c02e103ef7e9c00',
     PREFIX + 'category-references.md': 'e5e366fb092815c266bbf60091f9f5cf1a53f4c1',

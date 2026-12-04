@@ -1,0 +1,213 @@
+{
+  "art": "REWORK: pale diagnostic rider; hands do not visibly close around grips; unchanged v2 pose",
+  "bundle_bytes": 3420483,
+  "device": "NOT_RUN",
+  "engine_capture": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "api": "4.5 (Core Profile) Mesa 25.0.7-2",
+    "dimensions": [
+      960,
+      640
+    ],
+    "engine": {
+      "build": "official",
+      "hash": "f62fdbde15035c5576dad93e586201f4d41ef0cb",
+      "hex": 263425,
+      "major": 4,
+      "minor": 5,
+      "patch": 1,
+      "status": "stable",
+      "string": "4.5.1-stable (official)",
+      "timestamp": 0
+    },
+    "failures": [],
+    "godot_archive_sha256": "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd",
+    "godot_artifact_id": 15523448919,
+    "mobile_attempt": "BLOCKED: VK_KHR_surface missing; fallback rejected before capture",
+    "pairs_byte_identical": 6,
+    "png_rows": [
+      {
+        "input_sha256": "78dd6dc198032cadffaee4e54f29451fc900f8fea649be4875ed72c99602d350",
+        "png": "left_three_quarter_source.png",
+        "sha256": "62b69dd87d5cacce9f03ecc9a68b72f7109005d9adfad64b71282405090bd907",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "three_quarter"
+      },
+      {
+        "input_sha256": "6825c43987c23ae300edbdf1d329acb78ec745ea4576c586321fcfdf6550215e",
+        "png": "left_three_quarter_prepared.png",
+        "sha256": "62b69dd87d5cacce9f03ecc9a68b72f7109005d9adfad64b71282405090bd907",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "three_quarter"
+      },
+      {
+        "input_sha256": "78dd6dc198032cadffaee4e54f29451fc900f8fea649be4875ed72c99602d350",
+        "png": "left_profile_source.png",
+        "sha256": "70ec99aad25697ae0be40f792ce39fc1da8f2786c225f600075085d5c1925e24",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "profile"
+      },
+      {
+        "input_sha256": "6825c43987c23ae300edbdf1d329acb78ec745ea4576c586321fcfdf6550215e",
+        "png": "left_profile_prepared.png",
+        "sha256": "70ec99aad25697ae0be40f792ce39fc1da8f2786c225f600075085d5c1925e24",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "profile"
+      },
+      {
+        "input_sha256": "6f2e2f0dd6f46659e841e345a1550bbcf669d883ad47f0adb33a31dd6e73ee91",
+        "png": "centre_three_quarter_source.png",
+        "sha256": "ca897b08f50993bd01adc19f978f733fb3283b0417947d09a70589e9d87ba4be",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "three_quarter"
+      },
+      {
+        "input_sha256": "c73816f031bb35c44826b553f3cb740553d6d1bff4a2cf29200d03f0f4375cb1",
+        "png": "centre_three_quarter_prepared.png",
+        "sha256": "ca897b08f50993bd01adc19f978f733fb3283b0417947d09a70589e9d87ba4be",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "three_quarter"
+      },
+      {
+        "input_sha256": "6f2e2f0dd6f46659e841e345a1550bbcf669d883ad47f0adb33a31dd6e73ee91",
+        "png": "centre_profile_source.png",
+        "sha256": "9a63028b43092bac78eee5c26578c474373a87e452fff298a1997a93d09dd5e6",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "profile"
+      },
+      {
+        "input_sha256": "c73816f031bb35c44826b553f3cb740553d6d1bff4a2cf29200d03f0f4375cb1",
+        "png": "centre_profile_prepared.png",
+        "sha256": "9a63028b43092bac78eee5c26578c474373a87e452fff298a1997a93d09dd5e6",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "profile"
+      },
+      {
+        "input_sha256": "d47154c22cf00b9eff1fc86d82638ce7787db2cfca9465491164897706c0ab1a",
+        "png": "right_three_quarter_source.png",
+        "sha256": "82158a7728c6723d6e0de214a8c2a26bf5bc9147c0cd60086cb60b309b8d75b7",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "three_quarter"
+      },
+      {
+        "input_sha256": "993869a40975b0232834c4bf35d2aea3fa93cffcc28b25cc4f65c3b5dee3fce5",
+        "png": "right_three_quarter_prepared.png",
+        "sha256": "82158a7728c6723d6e0de214a8c2a26bf5bc9147c0cd60086cb60b309b8d75b7",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "three_quarter"
+      },
+      {
+        "input_sha256": "d47154c22cf00b9eff1fc86d82638ce7787db2cfca9465491164897706c0ab1a",
+        "png": "right_profile_source.png",
+        "sha256": "6a70419bed9b2eb5df4fdb0bee4737c870e3496d17dfa83459758746669917de",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "profile"
+      },
+      {
+        "input_sha256": "993869a40975b0232834c4bf35d2aea3fa93cffcc28b25cc4f65c3b5dee3fce5",
+        "png": "right_profile_prepared.png",
+        "sha256": "6a70419bed9b2eb5df4fdb0bee4737c870e3496d17dfa83459758746669917de",
+        "surfaces": 26,
+        "triangles": 39409,
+        "view": "profile"
+      }
+    ],
+    "renderer": "gl_compatibility"
+  },
+  "manifest_sha256": "c1fb82a9f46968192571021ba12d9bd89de81cd6b78f30267b9a01a08374f1c9",
+  "negative_checks": [
+    "wrong manifest digest",
+    "corrupt leaf",
+    "missing leaf",
+    "extra resource",
+    "symlink resource",
+    "release flag",
+    "duplicate leaf",
+    "reordered chunks",
+    "substituted pose suffix",
+    "changed pivot",
+    "wrong declared length",
+    "path traversal resource key"
+  ],
+  "python": "3.13.5",
+  "release_authorized": false,
+  "renderer": "Godot 4.5.1 Compatibility / llvmpipe",
+  "resources": 8,
+  "restored_sha256": {
+    "bike": "8490c51326c91ebdd69cc05d9629a9551f95121f5be1806b70d049d1aa5d421c",
+    "centre": "c73816f031bb35c44826b553f3cb740553d6d1bff4a2cf29200d03f0f4375cb1",
+    "left": "6825c43987c23ae300edbdf1d329acb78ec745ea4576c586321fcfdf6550215e",
+    "right": "993869a40975b0232834c4bf35d2aea3fa93cffcc28b25cc4f65c3b5dee3fce5"
+  },
+  "rider_archive_sha256": "e9d136d176d40f9b4ad230a63fc05a55c5d33aa28e2a919ec62c2bb679211943",
+  "scope": "offline diagnostic, not city schema or runtime admission",
+  "sdk_archive_sha256": "8712523f38396035162d753a2ebeb0cc7609e9eee685f17a58355f1c6b109542",
+  "sdk_artifact_id": 15784654806,
+  "separate_glb_bytes": 7699964,
+  "source_archive_sha256": "ed2f1b3fbb68ca984add9f4dee6dfbb94bd5f6c58d00d741d7e95de581c1ae36",
+  "source_commit": "a802684d4a3f551dd0be399e3828a4b7fc26bd3f",
+  "source_free_stdlib_restore": true,
+  "source_scripts": {
+    "capture_matched.gd": "b6fc14246e565d6f015795a80f37295975d66af084b6b8bce56b6f2f93fbcf63",
+    "source_free_capture.py": "51f36c867f595f5fe6876796b3921d656f894271b249ce41e06244c522682830",
+    "test_source_free_capture.py": "29df69002b74a688fff994c6d29ed054f7cd9963a46011c7774f93cb63d53c0a"
+  },
+  "variants": {
+    "centre": {
+      "exact_attributes_and_world_transforms": true,
+      "node_triangles": {
+        "Body": 12524,
+        "Fit_Eyebrows": 984,
+        "Fit_Eyes": 768,
+        "Fit_SuperHero_Male": 12566,
+        "Fork": 4955,
+        "Side_Stand": 400,
+        "Wheel_Front": 3366,
+        "Wheel_Rear": 3846
+      },
+      "surfaces": 26,
+      "triangles": 39409
+    },
+    "left": {
+      "exact_attributes_and_world_transforms": true,
+      "node_triangles": {
+        "Body": 12524,
+        "Fit_Eyebrows": 984,
+        "Fit_Eyes": 768,
+        "Fit_SuperHero_Male": 12566,
+        "Fork": 4955,
+        "Side_Stand": 400,
+        "Wheel_Front": 3366,
+        "Wheel_Rear": 3846
+      },
+      "surfaces": 26,
+      "triangles": 39409
+    },
+    "right": {
+      "exact_attributes_and_world_transforms": true,
+      "node_triangles": {
+        "Body": 12524,
+        "Fit_Eyebrows": 984,
+        "Fit_Eyes": 768,
+        "Fit_SuperHero_Male": 12566,
+        "Fork": 4955,
+        "Side_Stand": 400,
+        "Wheel_Front": 3366,
+        "Wheel_Rear": 3846
+      },
+      "surfaces": 26,
+      "triangles": 39409
+    }
+  }
+}
