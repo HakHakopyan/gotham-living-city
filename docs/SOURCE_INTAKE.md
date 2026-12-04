@@ -34,3 +34,7 @@ None declares required extensions. Optional extension semantics, artwork, geomet
 ## Next implementation scope
 
 Acquire actual appropriate licensed candidates for different families (vehicle, animal, vegetation), pin source/rights locally, inspect against approved per-node references and author through explicit Blender preparation. Verify separate static/articulated/skinned prepared handoff and real Godot evidence. Do not select toy/blockout or trademark-bearing substitutes to avoid source acquisition. Do not alter fixed city geometry, promote S02, or build APK. Blender and Godot unavailable in this local execution environment; actual adaptation and captures NOT_RUN. Do not reopen motorcycle tuning unless explicitly requested.
+
+## Cross-family source-byte batch — 04 December 2026
+
+See [batch report and immutable receipt](examples/source-intake-batch/README.md). Seven new full source-byte probes across five families and three intended routes, including real numeric accessor, skin-weight and animation-time scans. This is complementary evidence, not a local execution of `source_intake.py`, full glTF conformance, source artistic approval, or prepared handoff. No new intake tool, runtime dependency or compiler was introduced. The motorcycle pilot is parked.
