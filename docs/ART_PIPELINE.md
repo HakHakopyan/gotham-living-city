@@ -6,7 +6,7 @@ World-specific visual rules, references, families and conditions are injected fr
 
 | Gate | Action / evidence |
 |---|---|
-| P01 | Follow [Source Asset First](WORLD_AUTHORING.md#source-asset-first-mandatory); inspect actual licensed source geometry and pin source identities, rights, selected world contract, toolchain and exact dependency closure. |
+| P01 | Follow [Source Asset First](WORLD_AUTHORING.md#source-asset-first-mandatory); inspect actual licensed source geometry and pin source identities, rights, selected world contract, toolchain and exact dependency closure. Use the [offline batch intake candidate](SOURCE_INTAKE.md) for embedded GLB source inventory and route checks; this does not replace rights, art or prepared-resource gates. |
 | P02 | Adapt and bake coherent licensed/authored source geometry offline for complex forms; preserve needed moving parts/rigs and inspect actual geometry before baking. Use suitable procedural elements only where justified; inspect actual GRAC assembly preview. |
 | P03 | Validate actual GLB, named slots, normals/UV, dimensions, topology, embedded resources and budgets. |
 | P04 | Explicit offline reference production when required; record real comparable images and controls. |
