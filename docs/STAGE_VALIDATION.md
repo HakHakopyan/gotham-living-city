@@ -291,3 +291,6 @@ Remote PR #13 HEAD `6fcd5c62d26fdfe310be1d51a59f804697eb13d5`; four prior CI wor
 
 ### AD01 — v3.6 local review, 02.12.2026
 REWORK. Two real Godot 4.5.1 Compatibility frames inspected against v3.5, 24 Python tests, repeated deterministic texture bake, exact factory/bundle and component pin checks PASS. Geometry signature and GRAC clay mesh unchanged. Actual preflight verdict REWORK blocks publication; no S1–S3 source PNGs or Mobile/device evidence, no APK or stage acceptance. See DEVELOPMENT_LOG and local evidence archive.
+
+### 04.12.2026 — Noir_01 mixed-family P01 source inventory
+CANDIDATE / BLOCKED_REFERENCE; S01 REWORK. [Source-byte receipt and exact reference-chain audit](examples/source-intake-batch/README.md): seven full GLB byte probes across five families/three intended routes; numeric accessors, skin indices/weights and animation time tracks examined, exact identities pinned. All six proposed hierarchy mappings lack complete approved chains. No Blender adaptation, local Python intake on these assets, prepared import, actual Mobile capture, art/device acceptance or release. No changes to scene or APK. Motorcycle pilot closed for now.

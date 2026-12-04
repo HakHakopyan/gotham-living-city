@@ -24,3 +24,20 @@ All seven numeric scans completed; all reported primitives had normals. Index bo
 Use the existing [P01 intake](../../SOURCE_INTAKE.md) with explicitly local, SHA-pinned originals and license files; no shared-folder search. The animal, person, vegetation, static object and suitable replacement vehicle are independent members of the same offline batch, not separate compilers. Verify applicable exact reference-node/ancestor chains before authoring; missing approved reference is BLOCKED_REFERENCE. Use Blender offline only for adaptation; preserve required articulated groups and skin channels, author real appearance data, then use GRAC/CAS and the existing Godot consumer. Compare real P05/P06 evidence across all members before extending the production library. Static-only prepared support is not proof of skinned or articulated consumption. No changes to S01 geography, APK, production, signing or world approvals. No further motorcycle-specific optimization unless requested.
 
 The receipt is an independent byte probe, not a substitute for the existing intake or P02–P10. Never mark source or art accepted merely because a SHA or structural scan passed.
+
+## Exact Noir_01 reference admission audit
+
+Audited the complete tracked tree at `75cf60cb04613c2457ecb1ce9ddc8acbb9e11512`, using contract rev 9 and its pinned [hierarchy](../../../world-definition/noir_01/reference-hierarchy.md), blob `eaf8f539e80cc3a550bf3dbdbe1dea1601a75c46`. This is a path/status audit, not a visual review of full-resolution originals. Root sheets are registered separately; the absence of a local Git image does not erase their archive status. The hierarchy explicitly blocks production until every required descendant sheet and rule has an approved chain.
+
+| Proposed matching node | Local Git rules along chain | Admission |
+|---|---|---|
+| `vehicles/civilian/passenger/minivan` | 4/4: vehicles `2f859b8`, civilian `d2e398b`, passenger `0a97b7d`, minivan `d7775b5` | BLOCKED_REFERENCE (descendant sheets); BLOCKED_ASSET (no identified front-door geometry, unsuitable unreviewed silhouette) |
+| `vehicles/civilian/passenger/sedan` | 4/4, leaf `190d471` | BLOCKED_REFERENCE; the proposed 1936 sedan source has not been acquired or inspected here |
+| `characters/civilian/clothing/formal` | 0/4 | BLOCKED_REFERENCE; Suit is a clothing/rig probe, not proof of an occupation; compatible animation missing |
+| `animals/urban/dogs` | 0/3 | BLOCKED_REFERENCE; Shiba source geometry and coat styling not reviewed |
+| `vegetation/trees/deciduous` | 0/3 | BLOCKED_REFERENCE; CommonTree is a generic topology probe, not assigned to a species leaf |
+| `street_furniture/lighting/lamps` | 0/3 | BLOCKED_REFERENCE; no replacement of existing street equipment |
+
+The selected technical probe files are not exact approved Noir_01 family assets. No full approved chain exists for these proposed mappings. Missing local rules must be authored and each distinct missing sheet reviewed in the existing reference workstream, without duplicating root artwork or declaring a candidate approved. No source binary, attribution approval, world placement, material profile, scene geometry, module, runtime identifier, package/signing identity or build workflow was changed. The historical repository locator remains unchanged; Noir_01 is the only active world.
+
+The local environment was checked again: neither Blender nor Godot executable is present, and GitHub hostname resolution fails. Full source bytes in the connector were not silently treated as files available to Blender. The existing diagnostic source probes and this admission audit are the deliverable; adaptation/bake, prepared-consumer proof, comparable captures and device checks remain NOT_RUN. Do not repeatedly fetch the same sources or restart motorcycle experiments.
