@@ -23,6 +23,8 @@ EC16: GHCR digest `sha256:b1d897cde0266d57a1b8fc62b16d58d69dc42443cb3970abaff7c2
 
 ## Текущая задача (единственный активный указатель)
 
+**04.12.2026 — source-first constant-PBR packing diagnostic:** [MATERIAL_PACK](examples/noir01-source-contact-pilot/MATERIAL_PACK.md). Exact private adapted bike, 16 decoded constant albedo/ORM images, source scalar parity, two explicit diagnostic UV projections, unchanged 23 surfaces/25,091 triangles, five node pivots and culling. Independent output repeat and ten mutation checks PASS. Prepared handoff still BLOCKED_CAPABILITY (normal/detail authoring, explicit shared part/culling support); no new visual evidence, Godot or APK. Next supported prepared handoff and actual v3 grip capture/clearance; no production promotion.
+
 **04.12.2026 — isolated v3 grip animation serialization:** [GRIP_MOTION](examples/noir01-source-contact-pilot/GRIP_MOTION.md). Exact v3 fitted parameters exported through existing motion exporter; 121 keys, 241 independent decoded samples of actual skinned geometry, two byte-identical builds and nine negative cases PASS. No new grip fitting, Godot or Mobile capture, scene or APK change. S01 REWORK; do not reuse v2 video as v3. Next actual capture and unresolved thumb/wrist contact. Candidate only.
 
 **03.12.2026 — approved world contract:** [Noir_01 contract](../world-definition/noir_01/world-contract.md) pins the owner-approved category references and visual rules, plus the world architecture map derived from the approved existing scope. Shared documentation is world-independent; old specific art records are archived under the Definition. No art or runtime acceptance implied.
