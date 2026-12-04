@@ -6,12 +6,14 @@ license, prepared-resource, or runtime acceptance decision.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 
 ALLOWED_LICENSES = {'CC0-1.0', 'CC-BY-4.0'}
 MAX_BYTES = 64 * 1024 * 1024
 MAX_OBJECTS = 100000
+MAX_NUMERIC_VALUES = 32 * 1024 * 1024
 
 
 def require(ok, message):
@@ -141,19 +143,120 @@ def inspect_glb(raw):
         if 'inverseBindMatrices' in skin:
             a = index(acc, skin['inverseBindMatrices'], 'inverse bind')
             require(a['type'] == 'MAT4' and a['componentType'] == 5126 and a['count'] == len(joints), 'inverse bind format')
+    # Inspect the actual decoded data, not only accessor metadata. Bound work
+    # even when malicious accessors/nodes repeatedly alias the same bytes.
+    remaining = MAX_NUMERIC_VALUES
+    formats = {5120:'b', 5121:'B', 5122:'h', 5123:'H', 5125:'I', 5126:'f'}
+
+    def spend(n):
+        nonlocal remaining
+        remaining -= n
+        require(remaining >= 0, 'numeric inspection budget')
+
+    def rows(i):
+        a = acc[i]
+        v = views[a['bufferView']]
+        width = widths[a['type']]
+        fmt = struct.Struct('<' + formats[a['componentType']] * width)
+        start = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+        stride = v.get('byteStride', fmt.size)
+        spend(a['count'] * width)
+        for k in range(a['count']):
+            yield fmt.unpack_from(b, start + k * stride)
+
+    float_values = 0
+    for i, a in enumerate(acc):
+        if a['componentType'] == 5126:
+            require(not a.get('normalized', False), 'normalized float accessor')
+            require(all(math.isfinite(x) for row in rows(i) for x in row), 'nonfinite accessor')
+            float_values += a['count'] * widths[a['type']]
+
+    skin_checks = set()
+    skin_vertices = 0
+    for node in nodes:
+        if 'skin' not in node:
+            continue
+        joint_count = len(skins[node['skin']]['joints'])
+        for p in meshes[node['mesh']]['primitives']:
+            attrs = p['attributes']
+            joint_keys = {k for k in attrs if k.startswith('JOINTS_')}
+            weight_keys = {k for k in attrs if k.startswith('WEIGHTS_')}
+            nsets = len(joint_keys)
+            require(joint_keys == {f'JOINTS_{i}' for i in range(nsets)} and
+                    weight_keys == {f'WEIGHTS_{i}' for i in range(nsets)} and nsets > 0,
+                    'unpaired skin influence sets')
+            require(nsets <= 8, 'skin influence set budget')
+            pairs = tuple((attrs[f'JOINTS_{i}'], attrs[f'WEIGHTS_{i}']) for i in range(nsets))
+            key = (joint_count, pairs)
+            if key in skin_checks:
+                continue
+            skin_checks.add(key)
+            scales, tolerance = [], 1e-4
+            for ji, wi in pairs:
+                j, w = acc[ji], acc[wi]
+                require(j['type'] == w['type'] == 'VEC4' and j['componentType'] in (5121, 5123)
+                        and not j.get('normalized', False), 'joint accessor format')
+                require((w['componentType'] == 5126 and not w.get('normalized', False)) or
+                        (w['componentType'] in (5121, 5123) and w.get('normalized') is True),
+                        'weight accessor format')
+                scale = {5121:255, 5123:65535, 5126:1}[w['componentType']]
+                scales.append(scale)
+                if scale != 1:
+                    tolerance += 2 / scale  # four independently rounded components
+            streams = [zip(rows(ji), rows(wi)) for ji, wi in pairs]
+            for influences in zip(*streams):
+                total = 0.0
+                for (joints, weights), scale in zip(influences, scales):
+                    require(all(0 <= j < joint_count for j in joints), 'joint index range')
+                    require(all(0 <= w <= scale for w in weights), 'skin weight range')
+                    total += sum(weights) / scale
+                require(total > 0 and abs(total-1) <= tolerance, 'skin weight sum')
+                skin_vertices += 1
+
+    checked_times = set()
+    animation_channels = 0
     for anim in animations:
         for sampler in anim['samplers']:
-            index(acc, sampler['input'], 'animation input')
+            ti = sampler['input']
+            a = index(acc, ti, 'animation input')
             index(acc, sampler['output'], 'animation output')
+            require(a['type'] == 'SCALAR' and a['componentType'] == 5126, 'animation time format')
+            require(sampler.get('interpolation', 'LINEAR') in ('LINEAR', 'STEP', 'CUBICSPLINE'),
+                    'animation interpolation')
+            if ti not in checked_times:
+                last = -1.0
+                for (t,) in rows(ti):
+                    require(t >= 0 and t > last, 'animation time order')
+                    last = t
+                checked_times.add(ti)
         for channel in anim['channels']:
-            index(anim['samplers'], channel['sampler'], 'animation sampler')
-            index(nodes, channel['target'].get('node'), 'animation target')
+            sampler = index(anim['samplers'], channel['sampler'], 'animation sampler')
+            target = channel['target']
+            node = index(nodes, target.get('node'), 'animation target')
+            path = target['path']
+            factor = 3 if sampler.get('interpolation') == 'CUBICSPLINE' else 1
+            expected = acc[sampler['input']]['count'] * factor
+            a = acc[sampler['output']]
+            if path == 'weights':
+                mesh = index(meshes, node.get('mesh'), 'morph target mesh')
+                counts = {len(p.get('targets', [])) for p in mesh['primitives']}
+                require(len(counts) == 1 and next(iter(counts)) > 0, 'morph target count')
+                expected *= next(iter(counts))
+                kind = 'SCALAR'
+            else:
+                kind = {'translation':'VEC3', 'scale':'VEC3', 'rotation':'VEC4'}.get(path)
+                require(kind is not None, 'unsupported animation target path')
+            require(a['type'] == kind and a['componentType'] == 5126 and a['count'] == expected,
+                    'animation output format/count')
+            animation_channels += 1
     mesh_nodes = [i for i,n in enumerate(nodes) if 'mesh' in n]
     require(mesh_nodes, 'no mesh nodes')
     bound_skins = [i for i,n in enumerate(nodes) if 'skin' in n]
     return {'triangles':triangles,'primitives':primitives,'meshes':len(meshes),
             'mesh_nodes':mesh_nodes,'nodes':len(nodes),'skins':len(skins),
             'skinned_nodes':bound_skins,
+            'numeric_checks':{'float_values':float_values,'unique_skin_bindings':len(skin_checks),
+                              'skin_vertices':skin_vertices,'animation_channels':animation_channels},
             'animations':len(animations),'materials':len(d.get('materials',[])),
             'images':len(d.get('images',[])),'extensions_used':d.get('extensionsUsed',[])}
 
