@@ -1,0 +1,9 @@
+# ADR-0023 — Hierarchical versioned build units and durable package keys
+
+2026-11-30; PR #13; owner approved; base 4ed893f84e34b9b68add0e72a226bb52e1d09e53; implementation pending real CI.
+
+Canonical ownership remains components.lock.json. submodules.lock.json partitions every pinned production file into versioned build units with explicit exact dependencies and existing DAG task hints. Go Core modules command validates coverage, ownership, versions, graph, parent bumps, and produces transitive source keys. Source keys are diagnostic, NOT complete artifact keys. Initial units are current source boundaries, not invented window/door binaries. Shared Go code compiles as one SDK.
+
+Core binary v2 package identity is scoped to verified local Go sources and compiler distribution, fixed offline build flags/environment, target and versions; no global commit/run or unrelated asset pins. Existing GHCR publisher tests, builds twice with separate compiler caches, compares binaries, verifies pull by immutable digest and registers key tag. A pre-existing tag must resolve to verified equivalent bytes; no silent replacement. Lookup is opt-in on trusted manual integration without APK; resolve tag only for discovery, verify digest/identity/inventory/bytes and producer metadata, missing or rejected -> fresh build. Same-run handoff retained. No new orchestrator, no automatic Blender/result reuse, no production or acceptance gate change. Trust assumes repository-owned GHCR write permissions; no external publisher or signature claim.
+
+Alternatives: monorepo-wide cache identity (too much invalidation), version alone (unsafe), repository-per-unit (unnecessary), automatic unvalidated reuse (rejected). Next validate real publication, lookup, fresh-vs-restored independent evidence and time, then add task-scoped exact Blender/environment closure and promotion only with measured equivalent results. FULL clean repeats still mandatory. S01 REWORK; S02 blocked.

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "engine_contract",
+  "tasks": [
+    {
+      "id": "compile",
+      "operation": "compile_mesh",
+      "dependencies": [],
+      "input": "sdk/cmd/gotham/testdata/grac-contract.assets.json",
+      "ref": "fixture.composition@1.0.0",
+      "output": "build/jobs/engine_contract/mesh.mesh.json"
+    },
+    {
+      "id": "validate",
+      "operation": "validate_mesh",
+      "dependencies": [
+        "compile"
+      ],
+      "input": "build/jobs/engine_contract/mesh.mesh.json",
+      "output": "build/jobs/engine_contract/report.json"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "presets": [
+    {
+      "id": "building.base",
+      "kind": "building",
+      "properties": {
+        "style": "commercial"
+      }
+    },
+    {
+      "id": "building.office",
+      "kind": "building",
+      "parent": "building.base",
+      "properties": {
+        "style": "commercial_1920"
+      }
+    },
+    {
+      "id": "vehicle.base",
+      "kind": "vehicle",
+      "properties": {
+        "class": "sedan"
+      }
+    },
+    {
+      "id": "tree.base",
+      "kind": "vegetation",
+      "properties": {
+        "class": "deciduous"
+      }
+    },
+    {
+      "id": "lamp.base",
+      "kind": "street_light",
+      "properties": {
+        "style": "heritage"
+      }
+    },
+    {
+      "id": "person.base",
+      "kind": "pedestrian",
+      "properties": {
+        "role": "commuter"
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "car_demo_01",
+      "kind": "vehicle",
+      "family": "sedan",
+      "preset": "vehicle.base"
+    },
+    {
+      "id": "tree_demo_01",
+      "kind": "vegetation",
+      "family": "street_tree",
+      "preset": "tree.base"
+    },
+    {
+      "id": "lamp_demo_01",
+      "kind": "street_light",
+      "family": "heritage",
+      "preset": "lamp.base"
+    },
+    {
+      "id": "pedestrian_demo_01",
+      "kind": "pedestrian",
+      "family": "commuter",
+      "preset": "person.base"
+    }
+  ]
+}

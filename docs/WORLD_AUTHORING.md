@@ -1,0 +1,69 @@
+# World authoring contract — reference-first
+
+This is a universal process; it never selects an artistic style, era, palette, location or asset. All world-specific choices are versioned content in the selected Definition. The active world and task are selected by [CURRENT_STATE](CURRENT_STATE.md); the engine accepts them as inputs, not defaults.
+
+## 1. Before creating or materially changing a world
+
+```mermaid
+flowchart TD
+    A["World purpose and scope"] --> R["Reference set<br/>positive / negative / category roles"]
+    A --> F["Art rules<br/>forms, materials, scale, light, weather"]
+    A --> M["Architecture map<br/>modules, data flows, ownership"]
+    R --> H{"Human approval"}
+    F --> H
+    M --> H
+    H -->|Approved version| D["Versioned world Definition and contract"]
+    H -->|Changes requested| A
+    D --> G["Existing generic assembly / runtime"]
+    G --> E["Actual evidence / all conditions"]
+    E -->|REWORK| D
+    E -->|Candidate| V["Required human / device acceptance"]
+```
+
+- Establish positive and negative visual references, category-specific roles, provenance, immutable source identities and access to full originals. A concept is not a real engine frame or automatically a licensed production texture.
+- Define world-specific form, materials, palette, detail scale, environment, object families and complete canonical weather/time matrix. Keep geometry, appearance and runtime state separately versioned; reuse generic assembly.
+- Draw the world architecture map before implementation: system and content boundaries, ownership, data flows, integrations, planned versus implemented paths. Keep the shared [Architecture Map](ARCHITECTURE_MAP.md) independent of any world.
+- Obtain recorded approval of the reference set, visual rules and architecture scope from the project owner or a human reviewer explicitly delegated by the owner for that scope. Record role, decision, date, evidence link and exact approved document identities. The agent cannot approve itself or invent delegation. Existing approved architecture scope may be documented without a new approval when boundaries are unchanged; label the diagram as derived documentation rather than claiming that the human inspected its exact bytes. New scope or revised direction requires human approval.
+- While approval is pending, allow exploratory concepts and independent authorized technical work only; no promotion of an unapproved direction. An unavailable source is BLOCKED_REFERENCE. Do not request routine approvals for reversible implementation choices inside the approved contract.
+
+## 2. Maintain the contract
+
+Keep the reference registry, art rules, world architecture map and evidence in the selected Definition directory. A structured world-authoring manifest pins them and the active direction invariants. Update the general architecture map only for actual shared architecture changes; update the world map for content-specific changes. Keep historical versions and rejected references for comparison. No silent replacement of approved sources.
+
+### Hierarchical reference library (mandatory)
+
+```mermaid
+flowchart TD
+    W["World rules and reference"] --> F["Category sheet + local rules"]
+    F --> S["Subgroup sheet + local rules"]
+    S --> T["Concrete type sheet + local rules"]
+    T --> V["Variants / assembly recipes"]
+    T --> Q["Review entire ancestor chain"]
+```
+
+Every active node, including intermediate groups and leaf types, owns a versioned full-resolution reference sheet and local rules. Store original bytes in its reference directory, with provenance, identity hashes, role, approval and version; keep candidates and rejected examples separate. Root category sheets remain valid across all descendants. Child rules refine, never override the approved ancestor constraints; a conflict requires explicit human resolution. No arbitrary depth limit. Subdivide by semantic function and genuine appearance differences; variants need not become new types. Maintain a world-specific tree/coverage registry pinned in the world contract. Missing or unapproved node/ancestor references block production adoption (BLOCKED_REFERENCE); permitted exploratory reference creation does not grant asset approval. A parent board alone is not evidence that a leaf has its own reference. Inspect the complete chain and validate each accepted asset under the canonical weather/time matrix. Keep the shared compiler, data contracts, material library and runtime independent of the taxonomy.
+
+The existing documentation validator checks the selected `reference_hierarchy` document transitively: its two-space fenced `text` taxonomy trees use a trailing slash for branches; exact local rule tables use `Node document | Git blob` and matching relative `RULES.md` links and Git blob identities. Every tracked local rule in the selected Definition must appear exactly once, belong to the taxonomy and have its ancestor rule pins. Missing node rules remain uncovered; a valid inventory is not proof of approved sheets, complete reference chains or artistic merit. A selected Definition with tracked local rules cannot omit the hierarchy pin. This is a read-only documentation check, not an additional compiler or runtime dependency.
+
+### Source Asset First (mandatory)
+
+Owner decision 2026-12-03. Reference-first defines the artistic target; source-first defines how complex geometry is obtained. Both are required. A reference image, an unrelated attractive model or a successful primitive bake is not an acceptable production source.
+
+1. For complex organic and mechanical forms (people, animals, plants, transport and machinery), first search for suitable existing licensed geometry. Evaluate actual downloadable editable bytes, proportions, silhouette, style/era compatibility, topology, normals/UV, texture and polygon cost, and the required rig or moving parts. Select a coherent model or meaningful authored modules; do not generate these forms from an assembly of boxes, cylinders, spheres or other primitives. A simple proxy may be used only for a separately identified technical test and never substituted for a production candidate.
+2. Record creator, source URL, exact version/commit or immutable asset ID, SHA-256, license and attribution, modification and redistribution permissions, and source/derived inventory. A repository's code license does not establish a model's license. Unknown, incompatible or unavailable rights/bytes = BLOCKED_ASSET; do not download through unauthorized channels or publish restricted source/derived files. Use explicitly licensed or original content only; keep required attribution with deliverables.
+3. Inspect the actual source geometry and articulation before baking. Preserve meaningful shape; adapt palette, proportions where necessary, material mass, normals, topology and LOD offline in Blender or equivalent approved authoring tooling. Keep only the moving parts, sockets, collision/rig and support interfaces that the type needs. Do not destroy them by merging or simplification. No new per-type compiler or full mechanical simulation.
+4. Bake and validate immutable prepared components, record their exact identities and source provenance; use existing supported export/handoff, GRAC/DAG and CAS for assembly, variations and reuse. Keep runtime motion and effects separate from the baked geometry. Missing rig/import/animation support = BLOCKED_CAPABILITY, not a static substitute represented as complete. No implicit Blender in normal consumers or phone-side original download.
+5. If no suitable model is available, record why and prefer another genuinely available source. Coherent custom offline artistic modeling is an exception where justified; the prohibition on primitive-built substitutes for complex families remains. Architectural assemblies may use reusable, aesthetically reviewed authored components; genuinely simple objects or appropriate geometric elements may use procedural geometry only where real previews establish suitability. No mass production from a failed pilot.
+6. Review actual prepared imports and comparable engine frames/motion against the selected reference, with existing stage and device gates. Keep geometry, source license, technical validation and artistic acceptance separate. Do not promote an asset solely because the source is high-quality or the build passes.
+
+### Reference delivery and component independence (owner decision 2026-12-03)
+
+Full-resolution immutable reference originals belong to the authoring library only. Use them for human/authoring analysis, reference creation and visual acceptance; they are not textures or inputs to runtime or deterministic asset assembly. Asset Factory consumes Definition, presets, material resources and prepared components through the existing GRAC/DAG/CAS pipeline. Render Agent consumes runtime packages, not authoring images. Storage Manager receives compact navigation previews, local rules and optional explicit pairs of reference previews with actual render previews. No phone-side retrieval or cache for full originals is required. Existing verified archives and data must not be deleted or silently replaced.
+
+Keep source SHA-256 and derivative SHA-256 distinct; retain semantic role, approval and provenance, and never approve an original or a generated asset on the basis of its derivative. The selected delivery profile must respect existing expanded archive, inventory and private-cache bounds. Comparison pairs carry exact world/runtime identity, variant, view and condition, and actual frame source digest. No filename guessing, automatic aesthetic approval, or requirement for Asset Factory/Render Agent to consume reference images. Content-only updates do not require new APKs. Profile-specific numbers and the actual producer/consumer status belong to the selected world and consumer contracts.
+
+## 3. Validate
+
+Read original references and previous actual frames before proposing visual changes. Review actual matched views and motion across the entire canonical condition matrix, including supported transitions; missing evidence is NOT_RUN/BLOCKED, any hard visual regression is REWORK. Green CI, metrics, generated concept art and metadata validation do not establish aesthetic or physical acceptance. Existing stage, safety, device and release gates are unchanged. The documentation validator checks manifest structure, tracked file identities and active-state consistency; it cannot authenticate human decisions or see images.
+
+See [Definition Independence](DEFINITION_INDEPENDENCE.md), [Art Pipeline](ART_PIPELINE.md), [stage gates](DEVELOPMENT_STAGES.md) and [component ICD](COMPONENT_BOUNDARIES.md).

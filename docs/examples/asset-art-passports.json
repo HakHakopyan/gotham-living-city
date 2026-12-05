@@ -1,0 +1,2336 @@
+{
+  "schema": 1,
+  "concept": "gotham-stylized-noir@1.0.0",
+  "scope": "declared_candidate_library_only",
+  "assets": [
+    {
+      "id": "noir.storefront.entrance.authored@0.3.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.storefront.entrance.authored@0.3.0",
+        "path": "world-definition/author-v2.entrance.json",
+        "git_blob": "ca901a8f098abbbc4db27a0dec1d03b396dcaf9a"
+      },
+      "purpose": "Reusable main commercial entrance with readable wear",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.entrance@0.1.0"
+        ],
+        "reason": "Replace primitive form with bevels, profiles and semantic wear."
+      },
+      "appearance": {
+        "path": "world-definition/author-v2.appearance.json",
+        "git_blob": "8c9542bc44c233e795e34e6f9304e676f4b08ccf"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.entrance.authored@0.4.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.storefront.entrance.authored@0.4.0",
+        "path": "world-definition/library-v1.assets.json",
+        "git_blob": "54d13b938cb88ccb4002347dcbdbf35a5ac46a61"
+      },
+      "purpose": "Reusable commercial entrance, with functional kickplates and localized wear",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.entrance.authored@0.3.0"
+        ],
+        "reason": "Keep the module opening and dimensions; reuse bevel/profile recipes and the existing stone/bronze appearance family."
+      },
+      "appearance": {
+        "path": "world-definition/library-v1.entrance.appearance.json",
+        "git_blob": "c6e9f290b7186e8d199a65b5b006cd36cf0979ac"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.window.office.authored@0.1.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.window.office.authored@0.1.0",
+        "path": "world-definition/library-v1.assets.json",
+        "git_blob": "54d13b938cb88ccb4002347dcbdbf35a5ac46a61"
+      },
+      "purpose": "Reusable office window module, with matching profiles and weathering",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.window.office@0.1.0"
+        ],
+        "reason": "Keep the module opening and dimensions; reuse bevel/profile recipes and the existing stone/bronze appearance family."
+      },
+      "appearance": {
+        "path": "world-definition/library-v1.window.appearance.json",
+        "git_blob": "90aedbd4c15efd61202e2a5f7bc1c73b69e73ef1"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.lighting.lamp.single@1.1.0",
+      "kind": "street_light",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.lighting.lamp.single@1.1.0",
+        "path": "world-definition/lamp-family.assets.json",
+        "git_blob": "375200ba0172aa81664cccf46ea8bef7722071dc"
+      },
+      "appearance": {
+        "path": "world-definition/lamp-single.appearance.json",
+        "git_blob": "a4e872ced76afee32e1f6aca814f3b9ba3650d55"
+      },
+      "purpose": "Reusable historic street luminaire with rounded cast-metal profiles and offline wear",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "street_furniture"
+        },
+        {
+          "id": "R1",
+          "role": "night_light"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.lighting.lamp.single@1.0.0"
+        ],
+        "reason": "Preserve historic lamp shape while increasing circular resolution and baking continuous normals and wear."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.lighting.lamp.twin@1.1.0",
+      "kind": "street_light",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.lighting.lamp.twin@1.1.0",
+        "path": "world-definition/lamp-family.assets.json",
+        "git_blob": "375200ba0172aa81664cccf46ea8bef7722071dc"
+      },
+      "appearance": {
+        "path": "world-definition/lamp-twin.appearance.json",
+        "git_blob": "5f7ae0f68fad71fcc1db82f06c5b6f2d3bf761ca"
+      },
+      "purpose": "Reusable historic street luminaire with rounded cast-metal profiles and offline wear",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "street_furniture"
+        },
+        {
+          "id": "R1",
+          "role": "night_light"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.lighting.lamp.twin@1.0.0"
+        ],
+        "reason": "Preserve historic lamp shape while increasing circular resolution and baking continuous normals and wear."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.factory@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display.appearance.json",
+        "git_blob": "3c5bb27f06965c3482062774a307cf68c45a6b29"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display@0.1.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.window.attic.factory@1.0.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.window.attic.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_attic.appearance.json",
+        "git_blob": "5c854461fffefe2f938e0045154947248ddcea2a"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.window.attic@0.1.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.entrance.portal.deco.factory@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.entrance.portal.deco.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-entrance_portal_deco.appearance.json",
+        "git_blob": "a1db6a1d978dbd03716df4b7bcd60693bdd1d1f0"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.entrance.portal.deco@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.entrance.residential.factory@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.entrance.residential.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-entrance_residential.appearance.json",
+        "git_blob": "1dc62baca2aa9482104cfb384f21113660212af2"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.entrance.residential@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.entrance.service.factory@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.entrance.service.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-entrance_service.appearance.json",
+        "git_blob": "3162f58cedf420c4cf426236d187e753b1f03a9b"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.entrance.service@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.cellar.factory@1.0.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.cellar.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_cellar.appearance.json",
+        "git_blob": "c0cfe2c732cc109e464b5bd2ffbce095d53522ca"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.cellar@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.factory.factory@1.0.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.factory.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_factory.appearance.json",
+        "git_blob": "b5df91df8caffe60557e53edab44eedc18cf2287"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.factory@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.french.factory@1.0.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.french.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_french.appearance.json",
+        "git_blob": "67e82c59415e249ca39e0269d66f20a90b6182f0"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.french@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.sash.factory@1.0.0",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.sash.factory@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_sash.appearance.json",
+        "git_blob": "c70d4330c8fec1e067d20754f3bfbaed6e9f9c05"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.sash@1.0.0"
+        ],
+        "reason": "Keep opening envelope, use existing bevel and material producer."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.entrance.authored@0.5.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.storefront.entrance.authored@0.5.0",
+        "path": "world-definition/library-v1.assets.json",
+        "git_blob": "54d13b938cb88ccb4002347dcbdbf35a5ac46a61"
+      },
+      "purpose": "Restore original double-door profile and fitted glazing, preserve baked noir look",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.entrance.authored@0.3.0",
+          "noir.storefront.entrance.authored@0.4.0"
+        ],
+        "reason": "Restore v0.3 panels and frame, seat separate panes inside rails and cover the center joint."
+      },
+      "appearance": {
+        "path": "world-definition/library-v1.entrance-v05.appearance.json",
+        "git_blob": "46bcb5436e96ad61cb333ebad3842a02a6aefd23"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.window.office.authored@0.1.1",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "noir.window.office.authored@0.1.1",
+        "path": "world-definition/library-v1.assets.json",
+        "git_blob": "54d13b938cb88ccb4002347dcbdbf35a5ac46a61"
+      },
+      "purpose": "Reusable office window module, with matching profiles and weathering",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.window.office.authored@0.1.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "appearance": {
+        "path": "world-definition/library-v1.window-seated.appearance.json",
+        "git_blob": "d69cbf63349f7cb552bf7322498a0e012b4c2881"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.factory@1.0.1",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.factory@1.0.1",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-seated.appearance.json",
+        "git_blob": "c97e159d9b57c106729ed40c5a0cf96d723abd2f"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.window.attic.factory@1.0.1",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.window.attic.factory@1.0.1",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_attic-seated.appearance.json",
+        "git_blob": "08e5488545096f82b951e7f6f53db485b2a2029b"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.window.attic.factory@1.0.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.cellar.factory@1.0.1",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.cellar.factory@1.0.1",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_cellar-seated.appearance.json",
+        "git_blob": "a8789fe4757478ea1d3d29e15ab225ea85c481fe"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.cellar.factory@1.0.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.factory.factory@1.0.1",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.factory.factory@1.0.1",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_factory-seated.appearance.json",
+        "git_blob": "4bc63525a7bb6574f4c217404634b5f32965efa0"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.factory.factory@1.0.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.french.factory@1.0.1",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.french.factory@1.0.1",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_french-seated.appearance.json",
+        "git_blob": "365a8ffbc54309bed3c788af6df7164b1108c410"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.french.factory@1.0.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.sash.factory@1.0.1",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.sash.factory@1.0.1",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_sash-seated.appearance.json",
+        "git_blob": "049c3e1e0a80b06bf4a19123f2f6c832c3b876ee"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.sash.factory@1.0.0"
+        ],
+        "reason": "Shared frame-derived glazing seat, no change of facade placement or material style."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.lighting.bollard.heritage@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.lighting.bollard.heritage@1.0.0",
+        "path": "world-definition/lamp-family.assets.json",
+        "git_blob": "375200ba0172aa81664cccf46ea8bef7722071dc"
+      },
+      "appearance": {
+        "path": "world-definition/bollard.appearance.json",
+        "git_blob": "308b27009610af2870e11224a9c27eba7b2149d9"
+      },
+      "purpose": "Rounded cast iron sidewalk bollard from the shared historic street furniture family",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "street_furniture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.street.bollard@1.0.0"
+        ],
+        "reason": "Replace angular diagnostic proxy with existing smooth lathe and static wear recipes."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.atlas@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.atlas@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-atlas.appearance.json",
+        "git_blob": "8368f384996f42f908af782b3c21550592deac6b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.ember@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.ember@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-ember.appearance.json",
+        "git_blob": "38426198a30ded8a7c4c84e69094a1fb1bbfcc4c"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.metro@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.metro@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-metro.appearance.json",
+        "git_blob": "e358dd33896a8d475bc353f6db90e1b86bbf142b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.crown@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.crown@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-crown.appearance.json",
+        "git_blob": "ca033287633223ff743ff59f220dadd79320a380"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.union@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.union@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-union.appearance.json",
+        "git_blob": "940b093e6be1c61137134bb480020a6d8d38515e"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.marquee@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.marquee@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-marquee.appearance.json",
+        "git_blob": "467214b3cef55e5fb5fba56aab552c9822436b5b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.central@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.central@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-central.appearance.json",
+        "git_blob": "cf442700efb55a8020edaf9dd0202688b8007321"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.arcade@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.arcade@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-arcade.appearance.json",
+        "git_blob": "4878a7de5f8dd7a33d3735b09e477672708e1cf8"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.canopy_olive@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.canopy_olive@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-canopy_olive.appearance.json",
+        "git_blob": "12e2479118dde3b129ce5523855365452746fb13"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.canopy_wine@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.canopy_wine@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-canopy_wine.appearance.json",
+        "git_blob": "cdd6691d5b5aa0ec8673bfc242a214c29641e77b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.canopy_teal@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.canopy_teal@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-canopy_teal.appearance.json",
+        "git_blob": "129202f14056c144c03fd0730c3a61ef23e0ba0b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.news_stand@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.news_stand@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-news_stand.appearance.json",
+        "git_blob": "b8005a06bbc07f4131f345d644868bf22e04742b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.cafe_planter@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.cafe_planter@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Reusable period commercial frontage / sidewalk furnishing",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Shared authored commercial modules, using existing native factory and bake."
+      },
+      "appearance": {
+        "path": "world-definition/urban-cafe_planter.appearance.json",
+        "git_blob": "e3ea970cfe42cf2bfd387c9d302b9718ac39f33b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.actor.sedan_teal@1.2.0",
+      "kind": "vehicle",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.actor.sedan_teal@1.2.0",
+        "path": "world-definition/urban-actors.assets.json",
+        "git_blob": "1d6aec13828b98a0f32eb3120f9735a00ac87af2"
+      },
+      "purpose": "Reusable period street vehicle with original geometry and baked surfaces",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "vehicles"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Revision of unaccepted local candidate: connected period silhouettes and rounded shared offline geometry, preserving street placement."
+      },
+      "appearance": {
+        "path": "world-definition/urban-sedan_teal.appearance.json",
+        "git_blob": "351df310dac52850e1f356b0d853cee507c16188"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.actor.sedan_wine@1.2.0",
+      "kind": "vehicle",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.actor.sedan_wine@1.2.0",
+        "path": "world-definition/urban-actors.assets.json",
+        "git_blob": "1d6aec13828b98a0f32eb3120f9735a00ac87af2"
+      },
+      "purpose": "Reusable period street vehicle with original geometry and baked surfaces",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "vehicles"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Revision of unaccepted local candidate: connected period silhouettes and rounded shared offline geometry, preserving street placement."
+      },
+      "appearance": {
+        "path": "world-definition/urban-sedan_wine.appearance.json",
+        "git_blob": "0e0ecc02dd111aa13dbe497f46a16ec7b37d9c06"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.actor.pedestrian_coat@1.1.0",
+      "kind": "pedestrian",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.actor.pedestrian_coat@1.1.0",
+        "path": "world-definition/urban-actors.assets.json",
+        "git_blob": "1d6aec13828b98a0f32eb3120f9735a00ac87af2"
+      },
+      "purpose": "Reusable period street pedestrian with original geometry and baked surfaces",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Revision of unaccepted local candidate: connected period silhouettes and rounded shared offline geometry, preserving street placement."
+      },
+      "appearance": {
+        "path": "world-definition/urban-pedestrian_coat.appearance.json",
+        "git_blob": "5c71e52f2662e6911bf8c7b2b5c824161460fc8d"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.actor.pedestrian_umbrella@1.1.0",
+      "kind": "pedestrian",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.actor.pedestrian_umbrella@1.1.0",
+        "path": "world-definition/urban-actors.assets.json",
+        "git_blob": "1d6aec13828b98a0f32eb3120f9735a00ac87af2"
+      },
+      "purpose": "Reusable period street pedestrian with original geometry and baked surfaces",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "new",
+        "refs": [],
+        "reason": "Revision of unaccepted local candidate: connected period silhouettes and rounded shared offline geometry, preserving street placement."
+      },
+      "appearance": {
+        "path": "world-definition/urban-pedestrian_umbrella.appearance.json",
+        "git_blob": "4bc98e9bb77830e6e2b1d0254dc0fe97f919001b"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.books@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.books@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-books.appearance.json",
+        "git_blob": "8881eb9b9ba82b08fee6c31f23c4440a4aa9ba74"
+      },
+      "purpose": "Reusable three-dimensional books commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.1"
+        ],
+        "reason": "Preserve frame and seated pane; share cabinet shell and furniture parts."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.cafe@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.cafe@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-cafe.appearance.json",
+        "git_blob": "29cdebed3fb76d0c437928e611f728d80898e967"
+      },
+      "purpose": "Reusable three-dimensional cafe commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.1"
+        ],
+        "reason": "Preserve frame and seated pane; share cabinet shell and furniture parts."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.atelier@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.atelier@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-atelier.appearance.json",
+        "git_blob": "9f52cb87deb0b88e7507352f5009f2d64e70bb91"
+      },
+      "purpose": "Reusable three-dimensional atelier commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.1"
+        ],
+        "reason": "Preserve frame and seated pane; share cabinet shell and furniture parts."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.hotel@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.hotel@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-hotel.appearance.json",
+        "git_blob": "3ac8e80bc785231d019b43dfb3869955f4971c12"
+      },
+      "purpose": "Reusable three-dimensional hotel commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.1"
+        ],
+        "reason": "Preserve frame and seated pane; share cabinet shell and furniture parts."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.market@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.market@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-market.appearance.json",
+        "git_blob": "26ea7905274c65724f8d349a771772b224ceef32"
+      },
+      "purpose": "Reusable three-dimensional market commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.1"
+        ],
+        "reason": "Preserve frame and seated pane; share cabinet shell and furniture parts."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.pharmacy@1.0.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.pharmacy@1.0.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-pharmacy.appearance.json",
+        "git_blob": "3a153cd0015558bfadd060d1e9902329d153db5e"
+      },
+      "purpose": "Reusable three-dimensional pharmacy commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.factory@1.0.1"
+        ],
+        "reason": "Preserve frame and seated pane; share cabinet shell and furniture parts."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_atlas@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_atlas@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.atlas@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_atlas.appearance.json",
+        "git_blob": "bc36e2ed6b842a0013d0c87ca97ba49467b673c7"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_ember@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_ember@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.ember@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_ember.appearance.json",
+        "git_blob": "4d72160555f2f31a6cd825c04b70f2b1a77f7e34"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_metro@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_metro@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.metro@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_metro.appearance.json",
+        "git_blob": "1b098a4e90bab05ced3d89d3eb2363f42a72c5cf"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_crown@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_crown@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.crown@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_crown.appearance.json",
+        "git_blob": "39ba3c901f7500bf19c91ebd76aeaa6ad5c76374"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_union@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_union@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.union@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_union.appearance.json",
+        "git_blob": "b993edb24b9cd3a517555b1a23d5e42742784fdb"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_marquee@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_marquee@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.marquee@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_marquee.appearance.json",
+        "git_blob": "4769ff76d67e4e552c833356a6a607511da421e0"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_central@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_central@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.central@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_central.appearance.json",
+        "git_blob": "7911ee5ad746182cbca764b97ada7e06cbdfc192"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "urban.commercial.blade_arcade@1.0.0",
+      "kind": "street_furniture",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "definition": {
+        "ref": "urban.commercial.blade_arcade@1.0.0",
+        "path": "world-definition/urban-commercial.assets.json",
+        "git_blob": "d45686d6858dc46efb3f61877e8996bf768de03a"
+      },
+      "purpose": "Double-sided projecting enamel sign with physically mounted supports for the existing business frontage.",
+      "placement": "street_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "signage"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "urban.commercial.arcade@1.0.0"
+        ],
+        "reason": "Reuse business identity, period palette and common bevel profile; add compact projecting silhouette for along-street legibility."
+      },
+      "appearance": {
+        "path": "world-definition/urban-blade_arcade.appearance.json",
+        "git_blob": "2c64108538714ba235692081563cdff7215fd99d"
+      },
+      "status": "REWORK",
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.market@1.1.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.market@1.1.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-market-r6.appearance.json",
+        "git_blob": "17f63e47dc6b5b71bc7d1760bb5d21067f5589a9"
+      },
+      "purpose": "Reusable three-dimensional market commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.market@1.0.0"
+        ],
+        "reason": "Retain existing storefront dimensions and seated glass; adapt R6 fixture and shelf supports inside existing cabinet."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.entrance.portal.deco.factory@1.1.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.entrance.portal.deco.factory@1.1.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-entrance_portal_deco-r6.appearance.json",
+        "git_blob": "81bc543d6ab98d84ab7731e6f5b9ef9c1c560700"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.entrance.portal.deco.factory@1.0.0"
+        ],
+        "reason": "R6 stone chamfers and fine portal ornament or shared interior fixtures; preserve placement and existing appearance contract."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.french.factory@1.0.2",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.french.factory@1.0.2",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_french-seated-r6.appearance.json",
+        "git_blob": "5a27549bdd3a0835933c1efb51e38e02a2c6912e"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.french.factory@1.0.1"
+        ],
+        "reason": "R6 stone chamfers and fine portal ornament or shared interior fixtures; preserve placement and existing appearance contract."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "street.art.window.sash.factory@1.0.2",
+      "kind": "window",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "street.art.window.sash.factory@1.0.2",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-window_sash-seated-r6.appearance.json",
+        "git_blob": "a0ff91954e4a4fb90f59f966cf5b118941d4c49c"
+      },
+      "purpose": "Dimension-preserving opening variant from street v2.4",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "weathering"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "street.art.window.sash.factory@1.0.1"
+        ],
+        "reason": "R6 stone chamfers and fine portal ornament or shared interior fixtures; preserve placement and existing appearance contract."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    },
+    {
+      "id": "noir.storefront.display.hotel@1.1.0",
+      "kind": "storefront",
+      "concept": "gotham-stylized-noir@1.0.0",
+      "status": "REWORK",
+      "definition": {
+        "ref": "noir.storefront.display.hotel@1.1.0",
+        "path": "world-definition/street-openings-family.assets.json",
+        "git_blob": "8b8ee312f7d8a6cc0db7f1347557321ae18ecb27"
+      },
+      "appearance": {
+        "path": "world-definition/factory-storefront_display-hotel-r6.appearance.json",
+        "git_blob": "52ddf1b89ca1f53befa32b43de046e300ff70d5d"
+      },
+      "purpose": "Reusable three-dimensional hotel commercial display cabinet behind the seated glass",
+      "placement": "library_review",
+      "references": [
+        {
+          "id": "R1",
+          "role": "architecture"
+        },
+        {
+          "id": "R2",
+          "role": "detail"
+        },
+        {
+          "id": "R2",
+          "role": "depth"
+        }
+      ],
+      "reuse": {
+        "decision": "reuse",
+        "refs": [
+          "noir.storefront.display.hotel@1.0.0"
+        ],
+        "reason": "R6 stone chamfers and fine portal ornament or shared interior fixtures; preserve placement and existing appearance contract."
+      },
+      "review": {
+        "status": "PENDING",
+        "evidence": [],
+        "owner_approval": null
+      }
+    }
+  ],
+  "note": "No artistic acceptance granted; cached drafts remain reusable for diagnostics. Admission registry does not enumerate every internal primitive."
+}

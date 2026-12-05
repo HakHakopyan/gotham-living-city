@@ -1,0 +1,635 @@
+{
+  "schema": 2,
+  "units": "cm",
+  "nodes": [
+    {
+      "id": "street.lighting.base",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 22,
+        "shaft_radius_cm": 13,
+        "top_radius_cm": 16,
+        "height_cm": 58,
+        "foot_cm": 14,
+        "segments": 24
+      }
+    },
+    {
+      "id": "street.lighting.shaft",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 9,
+        "shaft_radius_cm": 5.5,
+        "top_radius_cm": 8,
+        "height_cm": 300,
+        "foot_cm": 18,
+        "segments": 24
+      }
+    },
+    {
+      "id": "street.lighting.collar",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 14,
+        "shaft_radius_cm": 8,
+        "top_radius_cm": 12,
+        "height_cm": 25,
+        "foot_cm": 6,
+        "segments": 16
+      }
+    },
+    {
+      "id": "street.lighting.neck",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 12,
+        "shaft_radius_cm": 6,
+        "top_radius_cm": 9,
+        "height_cm": 48,
+        "foot_cm": 10,
+        "segments": 16
+      }
+    },
+    {
+      "id": "street.lighting.plinth",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 48,
+        "depth_cm": 48,
+        "height_cm": 16,
+        "bevel_cm": 3
+      }
+    },
+    {
+      "id": "street.lighting.head.foot",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 25,
+        "depth_cm": 25,
+        "height_cm": 12,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "street.lighting.head.glass",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "taper/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 24,
+        "depth_cm": 24,
+        "top_width_cm": 34,
+        "top_depth_cm": 34,
+        "height_cm": 48
+      }
+    },
+    {
+      "id": "street.lighting.head.cap",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "taper/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 42,
+        "depth_cm": 42,
+        "top_width_cm": 12,
+        "top_depth_cm": 12,
+        "height_cm": 17
+      }
+    },
+    {
+      "id": "street.lighting.head.finial",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 7,
+        "shaft_radius_cm": 3,
+        "top_radius_cm": 4,
+        "height_cm": 19,
+        "foot_cm": 4,
+        "segments": 16
+      }
+    },
+    {
+      "id": "street.lighting.head.frame",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 3.4,
+        "depth_cm": 3.4,
+        "height_cm": 48
+      }
+    },
+    {
+      "id": "street.lighting.head.heritage",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "foot",
+          "ref": "street.lighting.head.foot@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              6
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "glass",
+          "ref": "street.lighting.head.glass@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "glass"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "street.lighting.head.cap@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              68.5
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "finial",
+          "ref": "street.lighting.head.finial@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              86.5
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "frame.0",
+          "ref": "street.lighting.head.frame@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -15,
+              -15,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "frame.1",
+          "ref": "street.lighting.head.frame@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -15,
+              15,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "frame.2",
+          "ref": "street.lighting.head.frame@1.1.0",
+          "transform": {
+            "translation_cm": [
+              15,
+              -15,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "frame.3",
+          "ref": "street.lighting.head.frame@1.1.0",
+          "transform": {
+            "translation_cm": [
+              15,
+              15,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.lighting.pole.heritage",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "stone_plinth",
+          "ref": "street.lighting.plinth@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              8
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "stone_base",
+            "edge": "stone_base_edge"
+          }
+        },
+        {
+          "role": "base",
+          "ref": "street.lighting.base@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              45
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "shaft",
+          "ref": "street.lighting.shaft@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              224
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "collar_lower",
+          "ref": "street.lighting.collar@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              82
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "collar_upper",
+          "ref": "street.lighting.collar@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              374
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "neck",
+          "ref": "street.lighting.neck@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              405
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.lighting.arm",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 110,
+        "depth_cm": 9,
+        "height_cm": 12,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "street.lighting.arm.foot",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 8,
+        "shaft_radius_cm": 5,
+        "top_radius_cm": 7,
+        "height_cm": 23,
+        "foot_cm": 5,
+        "segments": 16
+      }
+    },
+    {
+      "id": "street.lighting.lamp.single",
+      "version": "1.1.0",
+      "kind": "street_light",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "pole",
+          "ref": "street.lighting.pole.heritage@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "lantern",
+          "ref": "street.lighting.head.heritage@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              429
+            ],
+            "quarter_turns": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.lighting.lamp.twin",
+      "version": "1.1.0",
+      "kind": "street_light",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "pole",
+          "ref": "street.lighting.pole.heritage@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "cross_arm",
+          "ref": "street.lighting.arm@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              408
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "left_mount",
+          "ref": "street.lighting.arm.foot@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -48,
+              0,
+              419
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "right_mount",
+          "ref": "street.lighting.arm.foot@1.1.0",
+          "transform": {
+            "translation_cm": [
+              48,
+              0,
+              419
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "left_lantern",
+          "ref": "street.lighting.head.heritage@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -48,
+              0,
+              430
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "right_lantern",
+          "ref": "street.lighting.head.heritage@1.1.0",
+          "transform": {
+            "translation_cm": [
+              48,
+              0,
+              430
+            ],
+            "quarter_turns": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "street.lighting.bollard.foot",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 11,
+        "shaft_radius_cm": 9,
+        "top_radius_cm": 10,
+        "height_cm": 9,
+        "foot_cm": 2,
+        "segments": 24
+      }
+    },
+    {
+      "id": "street.lighting.bollard.shaft",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 7,
+        "shaft_radius_cm": 6,
+        "top_radius_cm": 7,
+        "height_cm": 76,
+        "foot_cm": 6,
+        "segments": 24
+      }
+    },
+    {
+      "id": "street.lighting.bollard.top",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 9,
+        "shaft_radius_cm": 5,
+        "top_radius_cm": 6,
+        "height_cm": 10,
+        "foot_cm": 3,
+        "segments": 24
+      }
+    },
+    {
+      "id": "street.lighting.bollard.heritage",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "foot",
+          "ref": "street.lighting.bollard.foot@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              4.5
+            ]
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "shaft",
+          "ref": "street.lighting.bollard.shaft@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              47
+            ]
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        },
+        {
+          "role": "top",
+          "ref": "street.lighting.bollard.top@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              87
+            ]
+          },
+          "slots": {
+            "surface": "metal_smooth"
+          }
+        }
+      ]
+    }
+  ],
+  "roots": [
+    "street.lighting.lamp.single@1.1.0",
+    "street.lighting.lamp.twin@1.1.0",
+    "street.lighting.bollard.heritage@1.0.0"
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "base": "cefbe36236c086a8a1203d70191090a9d88d96ca",
+  "scope": "isolated_actual_skin_math_candidate_not_blender_or_prepared",
+  "inputs": {
+    "source_sha256": "d1cb4537efa4c06a953ca951e5935062f88c2580ac68e45045592d587bddb43d",
+    "target_sha256": "a9896c1468fadbd24a89a2f86eecd8d47ae5ec6b3ef267b2194dc3b8bb9fb3d0",
+    "mapping_blob": "aaa6420929887340567cca75ffc693120ce5f40c",
+    "source_bytes": 21378992,
+    "target_bytes": 857732,
+    "git_blob_and_sha256_verified": true,
+    "sha256_abc_selftest": true
+  },
+  "method": {
+    "source_joint_count": 65,
+    "target_joint_count": 49,
+    "target_skin_count": 4,
+    "target_vertices": 13333,
+    "clip_interpolation": "LINEAR translation/scale, shortest-path quaternion slerp",
+    "samples_per_clip_per_mode": 61,
+    "mode_names": [
+      "rotation",
+      "pelvis",
+      "naive"
+    ],
+    "mapped_joint_rule": "C = inverse(Q_target_world_rest) * Q_source_world_rest; D = inverse(q_source_local_rest) * q_source_local_sample; q_target_local = normalize(q_target_local_rest * C * D * inverse(C))",
+    "rotation_policy": "preserve all target translations and scales",
+    "pelvis_policy": "same rotation rule; only Hips translation relative to source clip first sample is transformed from source parent-rest axes into target parent-rest axes; world displacement scaled by left leg length ratio and converted using target parent scale",
+    "naive_policy": "negative control: copy absolute source local quaternion, keep target translation and scale",
+    "skinning": "column-major full ancestor TRS; each mesh uses its original skin joint order and original inverse-bind accessor; sum of weight * worldJoint * inverseBind * POSITION; no source binding copied",
+    "ground_metric": "lowest vertex of Suit_Feet relative to lowest vertex in original skinned rest pose; not a calibrated floor or contact test",
+    "endpoint_metric": "maximum and RMS per-vertex Euclidean position difference first versus last sample",
+    "raw_units": "glTF world units, not normalized to approved character dimensions",
+    "basis_residual_metric": "shortest quaternion angular difference between source and target rest-relative global rotation deltas"
+  },
+  "source_left_leg": 0.8297895672536711,
+  "target_left_leg": 0.9441001159765359,
+  "leg_ratio": 1.1377584790577626,
+  "source_parent_scale": 1.0000000000000002,
+  "target_parent_scale": 100,
+  "rest_bounds": {
+    "min": [
+      -0.8377333562694831,
+      -0.0012993833467491594,
+      -0.08488746557864289
+    ],
+    "max": [
+      0.8377333405513073,
+      1.855628719755876,
+      0.2866884274753
+    ],
+    "footMin": -0.0012993833467491594,
+    "rigid_control_max": 0.0000027985839494789055
+  },
+  "rest_transfer_max": 9.222205069512407e-16,
+  "total_skinned_vertex_samples": 7319817,
+  "clips": [
+    {
+      "name": "Idle_Loop",
+      "duration": 2.5,
+      "modes": {
+        "rotation": {
+          "relative_foot_min_range": [
+            0.02941099153411292,
+            0.04309885936395279
+          ],
+          "bounds_min": [
+            -0.39562225434640863,
+            0.028111608187363763,
+            -0.2337665386097637
+          ],
+          "bounds_max": [
+            0.3041617230693965,
+            1.8455980655177902,
+            0.5062492757899132
+          ],
+          "max_basis_residual_deg": 0.0000034150945850063755,
+          "max_rest_displacement": 0.8365286904136721,
+          "max_adjacent_displacement": 0.005203455618684683,
+          "endpoint_max": 0.004340521075156559,
+          "endpoint_rms": 0.0015509982704095494,
+          "max_pelvis_offset": 3.4694469943052616e-16
+        },
+        "pelvis": {
+          "relative_foot_min_range": [
+            0.029275001653504853,
+            0.03349499313338923
+          ],
+          "bounds_min": [
+            -0.39562225434640863,
+            0.027975618306755694,
+            -0.2338079279771585
+          ],
+          "bounds_max": [
+            0.296300706448991,
+            1.8434126239071282,
+            0.5059216584689417
+          ],
+          "max_basis_residual_deg": 0.0000034150945850063755,
+          "max_rest_displacement": 0.8456833327291519,
+          "max_adjacent_displacement": 0.005145685243586319,
+          "endpoint_max": 0.004209756694439362,
+          "endpoint_rms": 0.0014908782206328219,
+          "max_pelvis_offset": 0.010695605963886003
+        },
+        "naive": {
+          "relative_foot_min_range": [
+            -1.2136432256653518,
+            -1.2112343503155039
+          ],
+          "bounds_min": [
+            -0.3558394846643085,
+            -1.214942609012101,
+            -0.8685007060369374
+          ],
+          "bounds_max": [
+            0.32811356660880253,
+            -0.5075075679321598,
+            1.051490989778243
+          ],
+          "max_basis_residual_deg": 179.99999034065374,
+          "max_rest_displacement": 2.801067099553869,
+          "max_adjacent_displacement": 0.005238601088275271,
+          "endpoint_max": 0.00439688443111625,
+          "endpoint_rms": 0.0015707736832288504,
+          "max_pelvis_offset": 1.7883684111113856
+        }
+      }
+    },
+    {
+      "name": "Walk_Loop",
+      "duration": 1.3333333730697632,
+      "modes": {
+        "rotation": {
+          "relative_foot_min_range": [
+            -0.008678536081257442,
+            0.04402964479784937
+          ],
+          "bounds_min": [
+            -0.2991892565209326,
+            -0.009977919428006602,
+            -0.3999642984426238
+          ],
+          "bounds_max": [
+            0.29297776157455596,
+            1.8429148724073383,
+            0.6047937824819704
+          ],
+          "max_basis_residual_deg": 0.0000034150945850063755,
+          "max_rest_displacement": 0.8540947638951639,
+          "max_adjacent_displacement": 0.0862955362317624,
+          "endpoint_max": 0,
+          "endpoint_rms": 0,
+          "max_pelvis_offset": 3.4694469943052616e-16
+        },
+        "pelvis": {
+          "relative_foot_min_range": [
+            0.008500462130288147,
+            0.06471404991254874
+          ],
+          "bounds_min": [
+            -0.30610438969219356,
+            0.007201078783538988,
+            -0.4000592093786549
+          ],
+          "bounds_max": [
+            0.35179815385917224,
+            1.8937108472937425,
+            0.6047727850502105
+          ],
+          "max_basis_residual_deg": 0.0000034150945850063755,
+          "max_rest_displacement": 0.8685833909734514,
+          "max_adjacent_displacement": 0.0863238518034172,
+          "endpoint_max": 0,
+          "endpoint_rms": 0,
+          "max_pelvis_offset": 0.0830284397740036
+        },
+        "naive": {
+          "relative_foot_min_range": [
+            -1.3680260417234604,
+            -1.0594654642139878
+          ],
+          "bounds_min": [
+            -0.34068383946883357,
+            -1.3693254250702096,
+            -0.8595611500890228
+          ],
+          "bounds_max": [
+            0.3382471727479369,
+            -0.3613526124315199,
+            1.0906179971119303
+          ],
+          "max_basis_residual_deg": 179.99999034065374,
+          "max_rest_displacement": 2.7375649269814235,
+          "max_adjacent_displacement": 0.09303106818570542,
+          "endpoint_max": 0,
+          "endpoint_rms": 0,
+          "max_pelvis_offset": 1.7883684111113856
+        }
+      }
+    },
+    {
+      "name": "Walk_Formal_Loop",
+      "duration": 1.3333333730697632,
+      "modes": {
+        "rotation": {
+          "relative_foot_min_range": [
+            -0.008502271856309999,
+            0.030548958581378502
+          ],
+          "bounds_min": [
+            -0.2939976847674943,
+            -0.00980165520305916,
+            -0.3988647901881841
+          ],
+          "bounds_max": [
+            0.2952343820418767,
+            1.8481674115161548,
+            0.6071066711701354
+          ],
+          "max_basis_residual_deg": 0.0000034150945850063755,
+          "max_rest_displacement": 0.8420245038706855,
+          "max_adjacent_displacement": 0.08601741439003358,
+          "endpoint_max": 0.008540128923821928,
+          "endpoint_rms": 0.00283639941836361,
+          "max_pelvis_offset": 3.4694469943052616e-16
+        },
+        "pelvis": {
+          "relative_foot_min_range": [
+            0.0012345427212569686,
+            0.05947789326479595
+          ],
+          "bounds_min": [
+            -0.29031895064291285,
+            -0.00006484062549219096,
+            -0.3990181243483022
+          ],
+          "bounds_max": [
+            0.33351825984545,
+            1.8842167097297509,
+            0.6071145334219751
+          ],
+          "max_basis_residual_deg": 0.0000034150945850063755,
+          "max_rest_displacement": 0.8481614226138172,
+          "max_adjacent_displacement": 0.08605084996979119,
+          "endpoint_max": 0.008540128923821928,
+          "endpoint_rms": 0.00283639941836361,
+          "max_pelvis_offset": 0.05175420088048537
+        },
+        "naive": {
+          "relative_foot_min_range": [
+            -1.367201204029578,
+            -1.060111111082448
+          ],
+          "bounds_min": [
+            -0.33555306138162233,
+            -1.3685005873763272,
+            -0.8641748833238969
+          ],
+          "bounds_max": [
+            0.3379718519976983,
+            -0.3597951906932641,
+            1.0806401336661473
+          ],
+          "max_basis_residual_deg": 179.99999034065374,
+          "max_rest_displacement": 2.7629926942268983,
+          "max_adjacent_displacement": 0.09249570748532772,
+          "endpoint_max": 0.008462163140187134,
+          "endpoint_rms": 0.0027922387125141426,
+          "max_pelvis_offset": 1.7883684111113856
+        }
+      }
+    }
+  ],
+  "acceptance": {
+    "numerical_basis_control": "PASS",
+    "finite_sampled_skin": "PASS",
+    "target_rest_bindings": "preserved_in_math",
+    "ground_contact": "NOT_RUN",
+    "toe_thumb_mapping": "REVIEW_REQUIRED",
+    "blender": "NOT_RUN",
+    "serialized_animation": "NOT_RUN",
+    "prepared_consumer": "NOT_RUN",
+    "godot_mobile": "NOT_RUN",
+    "reference_chain": "BLOCKED_REFERENCE",
+    "art": "NOT_RUN",
+    "physical_device": "NOT_RUN"
+  },
+  "limitations": [
+    "No source or target binary, retarget tracks or prepared asset published. Numerical world-rotation agreement is not a kinematic/contact or art acceptance test.",
+    "Raw source/target rest pose differences, missing toe/thumb degrees, and target translation constraints require Blender review. Candidate pelvis motion is relative to first frame, not full translation retargeting. No IK, ground offset correction, collision check, normal deformation or visual inspection.",
+    "No actual phone, new Godot frame, production placement, runtime, stage or APK change. No new approval. Prior source license provenance limits remain."
+  ]
+}

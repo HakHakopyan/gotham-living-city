@@ -23,6 +23,7 @@ type pipelineTask struct {
  Action func() error `json:"-"`
  // Resume only pure file-producing stages. Import, tests and captures rerun.
  ResumeSafe bool `json:"resume_safe"`
+ ParallelGroup string `json:"parallel_group,omitempty"`
 }
 type taskRecord struct {
  Status string `json:"status"`
@@ -104,6 +105,10 @@ func atomicJSON(path string,value any)error{
 }
 func utc()string{return time.Now().UTC().Format(time.RFC3339Nano)}
 func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)error{
+ return runPipelineDiagnostic(root,asset,mode,source,tasks,resume,"","")
+}
+func runPipelineDiagnostic(root,asset,mode,source string,tasks []pipelineTask,resume bool,store,environment string)error{
+
  ordered,err:=sortTasks(tasks);if err!=nil{return err}
  dir,err:=outputPath(root,"build/pipeline");if err!=nil{return err};if err=os.MkdirAll(dir,0755);err!=nil{return err}
  lock:=filepath.Join(dir,"active.lock")
@@ -120,7 +125,9 @@ func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)
  journal.Tasks=map[string]taskRecord{}
  if err=atomicJSON(path,journal);err!=nil{return err}
  completed:=map[string]bool{}
- for _,t:=range ordered{
+ for i:=0;i<len(ordered);i++{
+  t:=ordered[i]
+  if t.ParallelGroup!=""{return fmt.Errorf("unsupported task parallel group; use the bounded resource scheduler")}
   for _,dep:=range t.Deps{if !completed[dep]{return fmt.Errorf("dependency not completed %s",dep)}}
   before,err:=fileHashes(root,t.Inputs)
   prev:=prior[t.ID]
@@ -135,12 +142,20 @@ func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)
   if e:=atomicJSON(path,journal);e!=nil{return e}
   fmt.Println("RUN",t.ID)
   if err==nil{err=clearOutputs(root,t.Outputs)}
-  if err==nil{err=t.Action()}
+  key:="";hit:=false
+  if err==nil&&store!=""&&diagnosticEligible(t){
+   key,err=diagnosticKey(t,before,environment)
+   if err==nil{hit,err=restoreDiagnostic(root,store,key,t.Outputs)}
+   if err!=nil{fmt.Println("Diagnostic cache unavailable; rebuild",t.ID,err);err=clearOutputs(root,t.Outputs);key=""}
+  }
+  if err==nil&&!hit{err=t.Action()}
+  if hit{fmt.Println("DIAGNOSTIC_REUSE",t.ID,key)}
   if err==nil{
    after,e:=fileHashes(root,t.Inputs)
    if e!=nil{err=e}else if !sameHashes(before,after){err=errors.New("task modified declared input")}
   }
   if err==nil{rec.Outputs,err=fileHashes(root,t.Outputs)}
+  if err==nil&&key!=""&&!hit{if e:=saveDiagnostic(root,store,key,t.Outputs);e!=nil{fmt.Println("Diagnostic cache save failed",e)}}
   rec.Finished=utc()
   if err!=nil{rec.Status="FAIL";rec.Error=err.Error();journal.State="BLOCKED"}else{rec.Status="PASS";completed[t.ID]=true}
   journal.Tasks[t.ID]=rec
@@ -148,6 +163,7 @@ func runPipeline(root,asset,mode,source string,tasks []pipelineTask,resume bool)
   if err!=nil{return fmt.Errorf("task %s: %w",t.ID,err)}
  }
  journal.State="TECHNICAL_PASS"
+ if store!=""{journal.State="DIAGNOSTIC_PASS"}
  journal.Review="AWAITING_VISUAL_AND_REPEAT_VALIDATION"
  return atomicJSON(path,journal)
 }

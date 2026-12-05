@@ -1,7 +1,6 @@
 extends RefCounted
 ## Stable visual identities; canonical footprint, location and main height stay in district_layout.
 const PROFILES: Dictionary = {
-	"old_01": {"style": "mansard", "stone": "#77716a", "width": 1.15, "height": 0.48},
 	"clock_tower": {"style": "clock", "stone": "#686b70", "width": 1.30, "height": 0.56},
 	"old_02": {"style": "gabled", "stone": "#74645a", "width": 0.85, "height": 0.37},
 	"west_01": {"style": "stepped", "stone": "#656a70", "width": 1.2, "height": 0.52},
