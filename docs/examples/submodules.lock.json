@@ -36,7 +36,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.35",
+      "version": "0.1.36",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -95,7 +95,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.38",
+      "version": "0.1.39",
       "files": [
         "tools/materials/bake_street_light_field.py",
         "tools/materials/fit_lighting.py",
@@ -111,7 +111,7 @@
       ],
       "dependencies": {
         "render.lab": "0.1.11",
-        "runtime.project": "0.1.35",
+        "runtime.project": "0.1.36",
         "world_definition.compiler": "0.2.22"
       },
       "task": "lighting_actual"
@@ -119,7 +119,7 @@
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.41",
+      "version": "0.1.42",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
@@ -132,9 +132,9 @@
       ],
       "dependencies": {
         "render.lab": "0.1.11",
-        "render.lighting": "0.1.38",
+        "render.lighting": "0.1.39",
         "materials.studio": "0.1.11",
-        "runtime.project": "0.1.35"
+        "runtime.project": "0.1.36"
       }
     },
     {
@@ -231,7 +231,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.34",
+      "version": "0.2.35",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -286,10 +286,10 @@
       ],
       "dependencies": {
         "world_definition.compiler": "0.2.22",
-        "quality.validators": "0.1.41",
-        "runtime.project": "0.1.35",
+        "quality.validators": "0.1.42",
+        "runtime.project": "0.1.36",
         "materials.studio": "0.1.11",
-        "render.lighting": "0.1.38",
+        "render.lighting": "0.1.39",
         "core.grac": "0.2.25"
       }
     },

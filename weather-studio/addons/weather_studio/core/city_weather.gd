@@ -50,6 +50,12 @@ func configure(condition: Dictionary, reset_surface: bool = false) -> bool:
 		memory.snow_mm = snow * SNOW_AT_FULL_COVER_MM
 		memory.received_mm = memory.water_mm + memory.snow_mm
 		_pending = 0.0
+	elif _pending > 0.0 and (state.snow_rate_mm_s != next.snow_rate_mm_s or state.rain_rate_mm_s != next.rain_rate_mm_s or state.air_temperature_c != next.air_temperature_c):
+		# Elapsed time before a physical forcing change belongs to the old state.
+		# A visual-only refresh leaves the fixed-step accumulator untouched.
+		if not memory.advance(_pending, state.snow_rate_mm_s, state.rain_rate_mm_s, state.air_temperature_c, 1.0, 1.0, 1.0, 0.0, 0.002):
+			return false
+		_pending = 0.0
 	state = next
 	phase = next_phase
 	cloud_cover = clouds

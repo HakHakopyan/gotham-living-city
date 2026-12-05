@@ -38,6 +38,8 @@ func _initialize() -> void:
 	var previous: Dictionary = a.snapshot()
 	if not check(not a.configure({"weather_intensity": NAN}) and not a.configure({"wind_mps": [1,2]}) and not a.advance(-1.0) and a.snapshot() == previous, "invalid inputs fail without mutation"):
 		return
+	if not check(forcing_boundaries(), "physical forcing boundary"):
+		return
 	print("City weather contract PASS")
 	quit(0)
 
@@ -46,3 +48,62 @@ func check(ok: bool, label: String) -> bool:
 		push_error(label)
 		quit(1)
 	return ok
+
+# A transition is a boundary in physical time, even between fixed steps.
+func forcing_boundaries() -> bool:
+	var rain := {"precipitation": "rain", "weather_intensity": 0.7, "rain_rate_mm_s": 0.02, "temperature_c": 6.0, "wetness": 0.3}
+	var dry := {"temperature_c": 6.0, "wetness": 0.3}
+	var snow := {"precipitation": "snow", "weather_intensity": 0.75, "snow_rate_mm_s": 0.03, "temperature_c": -5.0, "snow_cover": 0.4}
+	var warm := {"temperature_c": 12.0, "snow_cover": 0.4}
+	var heavy := {"precipitation": "rain", "weather_intensity": 1.0, "rain_rate_mm_s": 0.08, "temperature_c": 6.0, "wetness": 0.3}
+	var pairs := [[rain, dry], [dry, rain], [snow, warm], [warm, snow], [rain, heavy], [heavy, dry]]
+	var failed := 0
+	for pair: Array in pairs:
+		var actual = Model.new()
+		var oracle = Model.new()
+		if not actual.configure(pair[0], true) or not oracle.configure(pair[0], true):
+			return false
+		# Directly integrate the old forcing for its exact elapsed time.
+		if not actual.advance(0.04) or not actual.advance(0.03):
+			return false
+		if not oracle.memory.advance(0.07, oracle.state.snow_rate_mm_s, oracle.state.rain_rate_mm_s, oracle.state.air_temperature_c, 1.0, 1.0, 1.0, 0.0, 0.002):
+			return false
+		if not actual.configure(pair[1]) or not oracle.configure(pair[1]):
+			return false
+		var boundary_ok: bool = same_stores(actual.memory.snapshot(), oracle.memory.snapshot())
+		if not actual.advance(0.06) or not actual.advance(0.04) or not oracle.advance(0.1):
+			return false
+		var ok: bool = boundary_ok and same_stores(actual.memory.snapshot(), oracle.memory.snapshot())
+		print("forcing boundary ", pair[0].get("precipitation", "clear"), " -> ", pair[1].get("precipitation", "clear"), ": ", "PASS" if ok else "FAIL", " received=", actual.memory.received_mm, " expected=", oracle.memory.received_mm)
+		if not ok:
+			failed += 1
+	# Refreshing only visual controls must not subdivide a physical integration step.
+	var refresh = Model.new()
+	var continuous = Model.new()
+	var changed := rain.duplicate(true)
+	changed["weather_intensity"] = 0.9
+	changed["fog_strength"] = 0.8
+	changed["cloud_cover"] = 0.9
+	changed["wind_mps"] = [3.0, 0.0, 1.0]
+	if not refresh.configure(rain, true) or not continuous.configure(rain, true) or not refresh.advance(0.03):
+		return false
+	var untouched: Dictionary = refresh.memory.snapshot()
+	if not refresh.configure(changed) or refresh.memory.snapshot() != untouched or not refresh.advance(0.07) or not continuous.advance(0.1) or not same_stores(refresh.memory.snapshot(), continuous.memory.snapshot()):
+		return false
+	# Invalid reconfiguration leaves both old forcing and pending time intact.
+	if not refresh.advance(0.02):
+		return false
+	var prior: Dictionary = refresh.snapshot()
+	if refresh.configure({"temperature_c": NAN}) or refresh.snapshot() != prior or not refresh.advance(0.08) or not continuous.advance(0.1) or not same_stores(refresh.memory.snapshot(), continuous.memory.snapshot()):
+		return false
+	# Explicit diagnostic reset discards pre-reset elapsed time and seeds fresh stores.
+	if not refresh.advance(0.04) or not refresh.configure(dry, true) or not continuous.configure(dry, true) or not refresh.advance(0.06) or not continuous.advance(0.06) or not same_stores(refresh.memory.snapshot(), continuous.memory.snapshot()):
+		return false
+	print("visual refresh, rejected configure, diagnostic reset: PASS")
+	return failed == 0
+
+func same_stores(a: Dictionary, b: Dictionary) -> bool:
+	for key: String in ["snow_water_equivalent_mm", "surface_water_mm", "removed_mm", "received_mm"]:
+		if absf(float(a[key]) - float(b[key])) > 0.000000001:
+			return false
+	return true
