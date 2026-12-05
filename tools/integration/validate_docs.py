@@ -15,6 +15,8 @@ import subprocess
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from reference_hierarchy import check_reference_hierarchy
+
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = {
     "README.md", "AGENTS.md", "ROADMAP.md", "docs/README.md", "docs/PRODUCT_DIRECTION.md",
@@ -310,6 +312,8 @@ def check_direction(documents, root, tracked):
         if not isinstance(entries, dict) or not WORLD_ROLES <= set(entries) or not isinstance(approvals, dict) or set(approvals) != WORLD_ROLES:
             raise ValueError("missing reference, visual-rule or architecture approval contract")
         scope = posixpath.dirname(path) + "/"
+        if any(p.startswith(scope) and p.endswith("/RULES.md") for p in tracked) and "reference_hierarchy" not in entries:
+            raise ValueError("local rules require a pinned reference hierarchy")
         seen = {path}
         for role, entry in entries.items():
             if not isinstance(entry, dict) or set(entry) != {"path", "git_blob"}:
@@ -318,7 +322,11 @@ def check_direction(documents, root, tracked):
             if not isinstance(target, str) or target in seen:
                 raise ValueError("duplicate or circular world file")
             seen.add(target)
-            _git_blob(root, tracked, target, entry["git_blob"], scope)
+            raw = _git_blob(root, tracked, target, entry["git_blob"], scope)
+            if role == "reference_hierarchy":
+                if not target.endswith(".md"):
+                    raise ValueError("expected reference hierarchy document")
+                check_reference_hierarchy(root, tracked, scope, raw.decode("utf-8"), _git_blob)
             if role in WORLD_ROLES:
                 if not target.endswith(".md"):
                     raise ValueError(f"expected world document: {role}")

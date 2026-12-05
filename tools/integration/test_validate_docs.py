@@ -219,3 +219,27 @@ class DirectionTests(unittest.TestCase):
         self.docs["AGENTS.md"] = "# Agent instructions"
         self.assertTrue(self.check())
 
+    def test_nested_rule_pins_and_required_hierarchy(self):
+        rule = "category/RULES.md"
+        rule_path = self.scope + rule
+        digest = self.write(rule_path, b"local rule")
+        # A tracked rule cannot bypass validation by omitting the hierarchy role.
+        self.assertTrue(any("require a pinned reference hierarchy" in e for e in self.check()))
+        hierarchy = self.scope + "reference-hierarchy.md"
+        body = (
+            "```text\ncategory/\n  leaf\n```\n\n"
+            "| Node document | Git blob |\n|---|---|\n"
+            f"| [{rule}]({rule}) | `{digest}` |\n"
+        )
+        self.contract["files"]["reference_hierarchy"] = {
+            "path": hierarchy, "git_blob": self.write(hierarchy, body.encode())
+        }
+        self.pin()
+        self.assertEqual(self.check(), [])
+        # Keep the outer contract and hierarchy bytes unchanged.
+        self.write(rule_path, b"modified local rule")
+        self.assertTrue(any("world file identity mismatch: " + rule_path in e for e in self.check()))
+        self.write(rule_path, b"local rule")
+        self.assertEqual(self.check(), [])
+        self.write(self.scope + "category/leaf/RULES.md", b"unregistered child")
+        self.assertTrue(any("unregistered" in e for e in self.check()))
