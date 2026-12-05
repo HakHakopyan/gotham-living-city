@@ -15,7 +15,7 @@ class ReferenceHierarchyTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.scope = "world-definition/example/"
+        self.scope = "fixtures/selected/"
         self.tracked = set()
         self.tree = "```text\ncategory/\n  group/\n    object\n  other\n```\n"
         self.header = "| Node document | Git blob |\n|---|---|\n"
@@ -85,7 +85,7 @@ class ReferenceHierarchyTests(unittest.TestCase):
                 parse_inventory("```text\n" + text + "\n```\n")
 
     def test_other_world_and_illustrative_examples_are_not_coverage(self):
-        self.tracked.add("world-definition/unrelated/category/RULES.md")
+        self.tracked.add("fixtures/unrelated/category/RULES.md")
         example = "```text\n<node>/\n  RULES.md\n```\n\n```md\n" + self.header + self.child + "```\n\n"
         self.assertEqual(self.check(example + self.body)["local_rules"], 2)
 
