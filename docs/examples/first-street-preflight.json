@@ -9,7 +9,7 @@
       "clay_right.png": "bcb2ee8f0a306c0d6a491198624d7164e1cd496c264e22a32d89ed12a2b6a89e",
       "clay_sheet.png": "a3b128f2fb90530ff54a5c24fadf6bfc93980575b15864366fdb7cc224c06dda",
       "clay_top.png": "472683fb336c0e67a9c834a0595d053e19efa45b601fa9eb4460293af2ad5eda",
-      "inspector.html": "8b5a0cd52597718c83aec0298af483555175418084ec1ee69d464299c5be58e2",
+      "inspector.html": "9c7dd843fb76c765ae12778bd6b4b88baea64c0fef75732fa555fdb7e8704e38",
       "mesh.json": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
       "slots_axonometric.png": "47e2b5e87179fd6c919df81c4cc08c508e56ce0950edecbcdff345c95aedcaa2",
       "slots_front.png": "ea3a1cea26fc77c4f00ce29cd125ea8ca20f6f43bbc8e7dbca957d19c1db2e45",
@@ -82,7 +82,7 @@
       "tools/materials/bake_street_light_field.py": "513167580dd716441a5d6f6ae2dd710cb7693ad5f9792d433f0a6c9585702c27",
       "tools/materials/bake_urban_surfaces.py": "d68015dd3d02ebd181abfd8d93f2c6feb63c25dfb3572323fc4057d76de2bdbb",
       "tools/visual/capture_first_street.gd": "07e91088fe846bfd0343e10b75d35e8b59564e6b7a2d902dc9a3c6e8939d92ee",
-      "weather-studio/addons/weather_studio/core/city_weather.gd": "d9029f6c49567c2f16f7563b10b15fbd2b7288ac2c76af5363dde428e7f6505b",
+      "weather-studio/addons/weather_studio/core/city_weather.gd": "e307e2e36709756465a7c1e768bd7bc0363afb1e7e2cac624b73e3d6fabed00e",
       "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "99396aa5ec8a9ece206738048f03e1477ac077747ef9bbd5efd6ebcfb9bd2d89",
       "weather-studio/addons/weather_studio/core/weather_state.gd": "b063829a245ba13f9125362ce52000d810c57322a1c17efee9d42af1fa9ef33f",
       "weather-studio/addons/weather_studio/effects/cinematic_snow.gd": "927fbdb1ddf8d22f52b1ae67e9ce2f92f21c7118de9fea55111a76c3a0af671c",
@@ -165,6 +165,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Geometry-only review: inspected fresh clay and slot sheets; same building silhouettes, gaps, roof hierarchy, service depth and slot distribution. 161 entities and 16/16 evidence hashes identical to exact 133e78c receipt; only compiled.go and prepared.go input hashes changed. Go 1.23.2. No geometry or placement change, no artistic acceptance; S01 REWORK."
+    "observations": "Geometry-only review: inspected clay and slot sheets. The roof hierarchy, gaps between the frontages, courtyard offsets and window slot coverage are unchanged. All 14 PNGs and the mesh match the prior receipt. Only the CityWeather input changed; the generated inspector HTML digest differs. Go 1.23.12, no VCS stamp. No artistic, weather, device or release approval."
   }
 }
