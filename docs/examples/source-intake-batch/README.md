@@ -169,3 +169,34 @@ Actual native float32 input/output accessors of three in-place candidate clips w
 | Walk_Formal_Loop | 1.333333373 | 195 / 147 | 7,995 | 26,650 | 1.199698° |
 
 Total 30,810 channel keys and 102,700 decoded output scalars; maximum quaternion norm error 1.32e-7. The raw source Walk endpoint is the closest match, but neither a near-closed loop nor a topology-preserving map proves acceptable target deformation. Idle and formal walk need explicit loop review. Next applicable P01 step: use this exact candidate in Blender offline with rest-basis/scale correction, preserve individual bindings, handle absent toe/thumb degrees of freedom, inspect native and mapped gait/contact, and prove prepared consumer and actual Mobile frames only after the appropriate reference gates. Actual retarget, target deformation, Blender/Godot/device, art and complete reference chain remain NOT_RUN/BLOCKED_REFERENCE. The other four P01 families and all stage gates remain unchanged; no production resource, scene, APK, new workflow or source asset binary was published.
+
+
+## Rest-basis corrected human motion — actual target deformation diagnostic (05 December 2026)
+
+Exact base `cefbe36236c086a8a1203d70191090a9d88d96ca`: SDK [47526301648](https://github.com/HakHakopyan/gotham-living-city/actions/runs/47526301648), Lighting 47526301775, prepared integration 47526301642 and Godot 47526301690 reported completed/success; push Weather Studio absent from exact-SHA listing (UNKNOWN). This is new numerical source adaptation evidence, not a new scan of the preceding channel receipt, Blender output or P01 acceptance. Exact UAL1 and Suit GLB bytes independently matched the pinned lengths, Git blobs and SHA-256 values in [human-motion-candidate.json](human-motion-candidate.json); use the existing 49-joint map, no new source download workaround or license assertion. The [numeric receipt](human-motion-retarget-receipt.json) retains all measured ranges and identities.
+
+Three actual clips (Idle_Loop, Walk_Loop, Walk_Formal_Loop) evaluated at 61 uniform inclusive time samples per clip and mode, using shortest-path quaternion slerp. Three modes: fixed target translations/scales with rest-basis corrected rotations; the same with relative pelvis translation; and absolute source local rotations as an intentionally invalid negative control. For every sample, evaluate all 13,333 vertex records across the original four skin bindings (7,319,817 total vertex samples; 2,439,939 per mode). Use complete ancestor TRS and each skin's own inverse-bind matrices, never source bind matrices.
+
+Reproducible mathematical procedure (quaternion order glTF xyzw, product applies right operand first):
+
+```text
+C_j = inverse(Q_target_world_rest[j]) * Q_source_world_rest[map(j)]
+D_j(t) = inverse(q_source_local_rest[map(j)]) * q_source_local_sample[map(j),t]
+q_target_local[j,t] = normalize(q_target_local_rest[j] * C_j * D_j(t) * inverse(C_j))
+# Keep target local rest translations and scales; optional pelvis only:
+delta = source_Hips_local_translation(t) - source_Hips_local_translation(0)
+world_delta = source_parent_rest_Q.rotate(delta * source_parent_world_scale)
+target_Hips_local_translation = target_Hips_rest_translation
+    + inverse(target_parent_rest_Q).rotate(world_delta * leg_length_ratio) / target_parent_world_scale
+# world position: sum_i weight_i * joint_world_matrix_i * skin_inverse_bind_i * POSITION
+```
+
+Source/target pelvis-parent world scales are 1 and 100, left leg rest lengths 0.829790 and 0.944100 raw world units, ratio 1.137758. Target rest transfer reproduces original skinned rest positions within 9.23e-16 raw units; independent rest skin versus rigid original mesh transforms max 2.80e-6. Rest-relative global rotations agree within 3.42e-6 degrees in both corrected modes; naive absolute rotation differs by almost 180 degrees and places the feet more than one raw world unit below the rest floor reference. All sampled vertices finite. This establishes that absolute track copying is concretely invalid and that rest-basis conjugation is a usable numerical starting point, not that it is the final retarget.
+
+| Clip | Lowest-foot range relative to rest, rotation only | Relative pelvis mode | Max endpoint difference, rotation / pelvis |
+|---|---:|---:|---:|
+| Idle | +0.02941 to +0.04310 | +0.02928 to +0.03349 | 0.00434 / 0.00421 |
+| Walk | -0.00868 to +0.04403 | +0.00850 to +0.06471 | 0 / 0 |
+| Formal walk | -0.00850 to +0.03055 | +0.00123 to +0.05948 | 0.00854 / 0.00854 |
+
+Values are raw world units, not a calibrated floor or accepted dimensions. Rotation-only Walk closes exactly at sampled endpoint, while adding pelvis motion without foot locking introduces a persistent positive lowest-foot offset for Walk and Idle. Neither candidate passes actual gait/contact review. Use fixed translation as the initial conservative in-place candidate, test the pelvis contribution with ground correction and foot constraints in Blender, preserve all original target bind matrices, and review missing toe/thumb degrees. No mesh/normal baking, serialized clip export, source binary publication, prepared/CAS admission, reference-chain approval, Godot Mobile frames, phone or art acceptance. All mixed P01 and S01 gates remain in force; no motorcycle work, placement, APK or production changes.
