@@ -583,13 +583,14 @@ jobs:
           style=world-definition/stylized-noir.style.json
           authoring=world-definition/noir_01/art-direction.json
           presentation=world-definition/noir_01/street-presentation.json
+          matrix=world-definition/noir_01/visual-direction-lock.md
           py="$RUNNER_TEMP/author-venv/bin/python"
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
           export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/tonal-review-xdg"
           mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
           test ! -e "$review"
-          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review" "$style" --views street --conditions day --authoring-profile "$authoring" --presentation-profile "$presentation" --validate-profile-only
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review" "$style" --views street --conditions day --authoring-profile "$authoring" --presentation-profile "$presentation" --review-matrix "$matrix" --validate-profile-only
           capture() {
             local group="$1" mode="$2" views="$3" conditions="$4" seconds="$5"
             shift 5
@@ -603,7 +604,7 @@ jobs:
           for mode in baseline profile_material profile_lighting profile_full; do
             capture fixed "$mode" "$views" "$conditions" 240
           done
-          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/fixed" "$style" --views "$views" --conditions "$conditions" --authoring-profile "$authoring" --presentation-profile "$presentation"
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/fixed" "$style" --views "$views" --conditions "$conditions" --authoring-profile "$authoring" --presentation-profile "$presentation" --review-matrix "$matrix"
           for mode in baseline profile_full; do
             capture passage "$mode" alley wet_night 300 --review-passage=north_through
           done

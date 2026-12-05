@@ -61,6 +61,37 @@ Every visual candidate (including a material, lighting, weather or whole-street 
 
 The existing first-street Definition currently declares day, dusk, wet_night and snow_night only. Storm and foggy morning need explicit supported scenarios in the existing WeatherState pipeline; do not mark them PASS until real captures exist. Add every future supported canonical condition to this matrix; do not silently omit unsupported or failed cases. No new weather engine, APK, geography or camera-specific tricks.
 
+The following machine-readable inventory is the same owner-approved matrix above, not new weather capability or artistic approval. The existing fixed-capture verifier must report target-only conditions and transitions as `NOT_RUN`; a new condition ID does not by itself establish the required weather effect. Update supported/target membership only with corresponding actual effect and evidence contracts. Fixed diagnostic captures reset and hold the representative ground store; their precipitation clock is not proof of surface accumulation or melt.
+
+<!-- review-matrix:start -->
+```json
+{
+  "schema": 1,
+  "required_views": [
+    "street",
+    "reverse",
+    "alley",
+    "sidewalk_detail"
+  ],
+  "supported_conditions": [
+    "day",
+    "dusk",
+    "wet_night",
+    "snow_night"
+  ],
+  "target_only_conditions": [
+    "thunderstorm",
+    "foggy_morning"
+  ],
+  "required_transitions": [
+    "rain_retained_wetness_drying",
+    "snow_accumulation_melt",
+    "storm_onset_clearance"
+  ]
+}
+```
+<!-- review-matrix:end -->
+
 For each condition capture matched baseline/candidate views (street, reverse, alley, sidewalk_detail at minimum); six scenarios yield 24 pairs / 48 still images. Keep exact geometry, placement, cameras, actor progression, condition inputs and toolchain equal within each A/B pair. Verify continuous/sample passage evidence as required, and test dynamic weather transitions (rain to retained wetness/drying, snow accumulation/melt, storm onset/clearance) in the existing simulation wherever implemented. Missing condition/transition evidence is NOT_RUN or BLOCKED, never PASS. Judge each condition independently against the locked primary reference's painterly principles, not its literal rain/night palette. Review the actual images; automated metadata and hash checks do not assess aesthetics.
 
 Record per condition the run/artifact, frame hashes, observed defects and verdict in the same visual review receipt. Overall visual acceptance requires every mandatory scenario to meet the style gate, with no hard rejection averaged away. Quick local exploratory previews may be narrower and are explicitly diagnostic, never accepted visual revisions. Reuse unchanged exact evidence only when all input/dependency digests, controls, renderer, toolchain and required purpose match; retain existing independent-repeat gates. Do not start a separate CI workflow for this rule; integrate coverage into the existing capture/validation path in the next art increment.

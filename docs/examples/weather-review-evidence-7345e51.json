@@ -1,0 +1,138 @@
+{
+  "art_review": "REWORK",
+  "artifact": {
+    "id": 15940049899,
+    "sha256": "05b6054556f4a8575929c3262af28f8a5f98b8d94f1458406f0dcc9038252151",
+    "zip_crc": "PASS"
+  },
+  "geometry_cameras_actors_weather_matched": true,
+  "godot_run_id": 47537046860,
+  "local_contract_validation": {
+    "affected_units": [
+      "core.sdk",
+      "quality.validators"
+    ],
+    "baseline_scope": "locally reconstructed exact parent source archive 15939233938; no Git history equivalence claim",
+    "component_lock": "PASS",
+    "documentation": "PASS",
+    "documentation_test_methods": 17,
+    "sdk_build": "PASS",
+    "unit_lock": "PASS",
+    "workflow_yaml_and_shell_syntax": "PASS"
+  },
+  "local_test_methods": 8,
+  "local_test_status": "PASS",
+  "new_render": "NOT_RUN",
+  "physical_device_test": "NOT_RUN",
+  "predecessor_accepted_and_candidate_rejected": [
+    "empty initial snapshot",
+    "wrong initial precipitation",
+    "wrong initial snow store",
+    "wrong initial wind",
+    "arbitrary post-step dictionary",
+    "wrong post-step wetness"
+  ],
+  "receipt_sha256": {
+    "fixed": "76c3cfe2e022e9f9979d6e422dbcd1315a0e910f1033ef2035463344b0662ec1",
+    "passage": "8d6c698df9937ef268225067c8eae2e0218846e70666309dbf58fa817a73e4c3"
+  },
+  "receipts": {
+    "fixed": {
+      "art_accepted": false,
+      "authoring_profile_sha256": "462c10bfe2678a469e20d9acdf924bcf0917b8da187e214eb7423dc0da0cd65e",
+      "condition_evidence": {
+        "day": "CAPTURED_NOT_ART_ACCEPTED",
+        "dusk": "CAPTURED_NOT_ART_ACCEPTED",
+        "foggy_morning": "NOT_RUN",
+        "snow_night": "CAPTURED_NOT_ART_ACCEPTED",
+        "thunderstorm": "NOT_RUN",
+        "wet_night": "CAPTURED_NOT_ART_ACCEPTED"
+      },
+      "driver": "vulkan",
+      "embedded_maps_changed": false,
+      "exact_scope": {
+        "conditions": [
+          "day",
+          "dusk",
+          "wet_night",
+          "snow_night"
+        ],
+        "frames_per_variant": 16,
+        "passage": null,
+        "passage_samples": 0,
+        "views": [
+          "street",
+          "reverse",
+          "alley",
+          "sidewalk_detail"
+        ]
+      },
+      "fixed_condition_matrix_complete": false,
+      "frames_per_variant": 16,
+      "full_weather_evidence_complete": false,
+      "geometry_signature": "307fa9f269c4a2b374f79869b6559d46184b7dcae049e7e895d33701610790ed",
+      "metadata_sha256": {
+        "baseline": "efa724b41e555d8a4667450fafc556c284ce030eb709f16230914fd547b10019",
+        "profile_full": "d5e142e92d4bcf62723fa4deb46b7eab6a12ac2d6656f918a62fe8d97f318434",
+        "profile_lighting": "5f1f6a0418d1269344cee82269e53c86a7be91c31a25b91f6bd866075c2efb1a",
+        "profile_material": "8511f9b5becb2f5a539f3e5e2fea58665631776fe82624fa247f5a8c6ad9a87d"
+      },
+      "passage_samples": 0,
+      "physical_device_test": "NOT_RUN",
+      "presentation_profile_sha256": "02e6c46da67e1a202b0799bdcdfa310dae39c1a4ba5745b499aed2dad9588818",
+      "renderer": "mobile",
+      "review_matrix_sha256": "17b5e5eac205457bf3b30e3265cddabfa111febf8bd19a18c5bed26ec57b5b38",
+      "scope": "diagnostic_only",
+      "shared_maps_changed": false,
+      "surface_weather_evidence": "DIAGNOSTIC_RESET_ONLY",
+      "transition_evidence": {
+        "rain_retained_wetness_drying": "NOT_RUN",
+        "snow_accumulation_melt": "NOT_RUN",
+        "storm_onset_clearance": "NOT_RUN"
+      }
+    },
+    "passage": {
+      "art_accepted": false,
+      "authoring_profile_sha256": "462c10bfe2678a469e20d9acdf924bcf0917b8da187e214eb7423dc0da0cd65e",
+      "driver": "vulkan",
+      "embedded_maps_changed": false,
+      "exact_scope": {
+        "conditions": [
+          "wet_night"
+        ],
+        "frames_per_variant": 42,
+        "passage": "north_through",
+        "passage_samples": 41,
+        "views": [
+          "alley"
+        ]
+      },
+      "frames_per_variant": 42,
+      "geometry_signature": "307fa9f269c4a2b374f79869b6559d46184b7dcae049e7e895d33701610790ed",
+      "metadata_sha256": {
+        "baseline": "116a3b07b03645543f98804a66295002f7a03e8955089e72d32c5be1a4a79c63",
+        "profile_full": "f8f52acf4a5ba74012c4b0997d39e9497383c5fe0b4d6494826044dd697ddb4c"
+      },
+      "passage_samples": 41,
+      "physical_device_test": "NOT_RUN",
+      "presentation_profile_sha256": "02e6c46da67e1a202b0799bdcdfa310dae39c1a4ba5745b499aed2dad9588818",
+      "renderer": "mobile",
+      "scope": "diagnostic_only",
+      "shared_maps_changed": false
+    }
+  },
+  "release_authorized": false,
+  "schema": 1,
+  "scope": "host_revalidation_of_existing_mobile_diagnostic",
+  "source_commit": "7345e51d663a1e77e6ed89217efab93fbc5b2566",
+  "tested_source_sha256": {
+    "tools/visual/test_mobile_tonal_scope.py": "f39e4d015b326b38d909af95aaa96557616ab88f32548a8e68c05ad7992a8b40",
+    "tools/visual/verify_mobile_tonal_scope.py": "d30fe145cb3049defa56a28340d19b14e7ebc4560a05cf16b8fb2980224f2154"
+  },
+  "toolchain": {
+    "pillow": "12.3.0",
+    "python": "3.13.5"
+  },
+  "verified_metadata": 6,
+  "verified_png": 148
+}

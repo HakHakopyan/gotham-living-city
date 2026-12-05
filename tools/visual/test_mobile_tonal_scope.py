@@ -7,15 +7,17 @@ import hashlib
 import tempfile
 from pathlib import Path
 from verify_tonal_ab import validate_profile, review_modes
-from verify_mobile_tonal_scope import check_scope, passage
+from verify_mobile_tonal_scope import (check_scope, passage, load_review_matrix,
+                                       matrix_evidence, check_matrix_layout,
+                                       expected_weather_snapshot)
 
 
 def fixture(side="north", turn=True):
     layout = {"views": [{"id":"a", "position":[0,2,0], "target":[1,2,0], "fov":64}],
-              "conditions":[{"id":"dusk"}, {"id":"rain"}], "alleyways":[{"id":"lane", "side":side,"center_x":7,"width_m":12,"through":True}],
+              "conditions":[{"id":"dusk", "hour":18.5,"wetness":.16,"fog_strength":.12}, {"id":"rain","hour":0,"precipitation":"rain","weather_intensity":.78,"wetness":1.,"rain_rate_mm_s":.0035,"cloud_cover":.88,"wind_mps":[2.4,0.,.7]}], "alleyways":[{"id":"lane", "side":side,"center_x":7,"width_m":12,"through":True}],
               "road_width_m":12,"sidewalk_width_m":3,"roots":["r"],"factory":{"residual_glbs":{"r":"a"},"resources":{"p":{"glb_sha256":"b"}}}}
     views = layout["views"] + (passage(layout,"lane") if turn else [])
-    meta = {"views":views,"conditions":layout["conditions"],"assets":{"r":"a","p":"b"},"weather_states":{"dusk":{},"rain":{}},
+    meta = {"views":views,"conditions":layout["conditions"],"assets":{"r":"a","p":"b"},"weather_states":{c["id"]:expected_weather_snapshot(c) for c in layout["conditions"]},
             **{k:{} for k in ("frames","camera_frames","post_step_weather","actor_frames")}}
     clock=0.
     for c in meta["conditions"]:
@@ -29,7 +31,7 @@ def fixture(side="north", turn=True):
             h=math.hypot(x,z)
             meta["camera_frames"][n]={"position":v["position"],"basis":[[z/h,0.,-x/h],[-y*x/h,h,-y*z/h],[x,y,z]],"fov":v["fov"]}
             clock+=v.get("weather_step_seconds",1.)
-            meta["post_step_weather"][n]={"weather":{"valid":True},"precipitation_clock_seconds":clock}
+            meta["post_step_weather"][n]={"weather":copy.deepcopy(meta["weather_states"][c["id"]]),"precipitation_clock_seconds":clock}
     return layout, copy.deepcopy(meta)
 
 
@@ -58,6 +60,89 @@ class ScopeTests(unittest.TestCase):
             mutate(meta)
             with self.assertRaises(ValueError):
                 check_scope(layout,meta,["a"],["dusk","rain"],"lane")
+
+    def test_weather_identity_not_just_matched_dicts(self):
+        n = "rain_a.png"
+        mutations = {
+            "missing initial":lambda m:m["weather_states"].__setitem__("rain", {}),
+            "wrong initial phase":lambda m:m["weather_states"]["rain"].__setitem__("precipitation", "clear"),
+            "wind ignored":lambda m:m["weather_states"]["rain"].__setitem__("wind_mps", [0,0,0]),
+            "wrong initial store":lambda m:m["weather_states"]["rain"]["surface_memory"].__setitem__("received_mm", 0),
+            "fake post snapshot":lambda m:m["post_step_weather"][n].__setitem__("weather", {"valid":True}),
+            "wrong post wetness":lambda m:m["post_step_weather"][n]["weather"].__setitem__("wetness", 0),
+            "both initial and post wrong":lambda m:[w.__setitem__("rain_rate_mm_s", 0) for w in (m["weather_states"]["rain"],m["post_step_weather"][n]["weather"])],
+            "bool numeric":lambda m:m["weather_states"]["rain"].__setitem__("wetness", True),
+            "nonfinite":lambda m:m["post_step_weather"][n]["weather"].__setitem__("temperature_c", float("nan")),
+            "fake dynamic store":lambda m:m["post_step_weather"][n]["weather"]["surface_memory"].__setitem__("removed_mm", .1),
+            "bool schema":lambda m:m["weather_states"]["rain"].__setitem__("schema", True),
+        }
+        for label, mutate in mutations.items():
+            with self.subTest(label=label):
+                layout, meta = fixture(turn=False)
+                mutate(meta)
+                with self.assertRaises(ValueError):
+                    check_scope(layout, meta, ["a"], ["dusk", "rain"])
+        # Actual Vector3 float32 rounding is legal; don't demand bit equality.
+        layout, meta = fixture(turn=False)
+        for w in (meta["weather_states"]["rain"], meta["post_step_weather"][n]["weather"]):
+            w["wind_mps"] = [2.40000009536743,0.,0.699999988079071]
+        self.assertEqual(check_scope(layout, meta, ["a"], ["dusk", "rain"])["frames_per_variant"],2)
+
+    def test_snow_and_clear_defaults_and_invalid_forcing(self):
+        snow = expected_weather_snapshot({"precipitation":"snow","weather_intensity":.5})
+        self.assertEqual(snow["surface_memory"]["snow_water_equivalent_mm"],6.4)
+        self.assertEqual(snow["snow_rate_mm_s"],.001)
+        self.assertEqual(snow["temperature_c"],-5.)
+        self.assertEqual(expected_weather_snapshot({})["surface_memory"]["received_mm"],0.)
+        for condition in ({"precipitation":"storm"}, {"precipitation":"rain","snow_rate_mm_s":.1},
+                          {"precipitation":"clear","weather_intensity":.5}, {"wetness":True},
+                          {"wind_mps":[30,30,0]}, {"temperature_c":float("inf")},
+                          {"rain_rate_mm_s":.01}, {"precipitation":False}):
+            with self.subTest(condition=condition), self.assertRaises(ValueError):
+                expected_weather_snapshot(condition)
+
+
+class MatrixTests(unittest.TestCase):
+    def setUp(self):
+        self.matrix = {"schema":1,"required_views":["a"],"supported_conditions":["dusk","rain"],
+                       "target_only_conditions":["storm","fog"],"required_transitions":["drying","melt","storm_onset"]}
+
+    def test_missing_targets_and_transitions_are_explicit(self):
+        layout, meta = fixture(turn=False)
+        scope = check_scope(layout, meta, ["a"], ["dusk","rain"])
+        result = matrix_evidence(layout, scope, self.matrix)
+        self.assertEqual(result["condition_evidence"],{"dusk":"CAPTURED_NOT_ART_ACCEPTED","rain":"CAPTURED_NOT_ART_ACCEPTED","storm":"NOT_RUN","fog":"NOT_RUN"})
+        self.assertEqual(set(result["transition_evidence"].values()),{"NOT_RUN"})
+        self.assertFalse(result["fixed_condition_matrix_complete"])
+        self.assertFalse(result["full_weather_evidence_complete"])
+        self.assertEqual(result["surface_weather_evidence"],"DIAGNOSTIC_RESET_ONLY")
+        # Adding a new condition or naming ordinary rain 'storm' is not support.
+        for added in ("storm","new_state"):
+            bad = copy.deepcopy(layout)
+            bad["conditions"].append({"id":added})
+            with self.assertRaises(ValueError): check_matrix_layout(bad,self.matrix)
+        for field,value in (("views",[]),("conditions",["rain"]),("passage","lane")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                matrix_evidence(layout,{**scope,field:value},self.matrix)
+
+    def test_matrix_parser_strict_inventory(self):
+        def wrap(raw):
+            return "<!-- review-matrix:start -->\n```json\n"+raw+"\n```\n<!-- review-matrix:end -->\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"world.md"
+            good=wrap(json.dumps(self.matrix));p.write_text(good)
+            self.assertEqual(load_review_matrix(p),self.matrix)
+            bad=["",good+good,wrap(json.dumps({**self.matrix,"schema":True})),
+                 wrap(json.dumps({**self.matrix,"required_views":[]})),
+                 wrap(json.dumps({**self.matrix,"supported_conditions":["rain","rain"]})),
+                 wrap(json.dumps({**self.matrix,"target_only_conditions":["rain"]})),
+                 wrap(json.dumps({**self.matrix,"required_transitions":["../bad"]})),
+                 wrap(json.dumps({**self.matrix,"extra":True})),
+                 wrap(json.dumps(self.matrix).replace('"schema": 1','"schema": 1,"schema": 1'))]
+            for i,text in enumerate(bad):
+                with self.subTest(case=i):
+                    p.write_text(text)
+                    with self.assertRaises(ValueError):load_review_matrix(p)
 
 
 class PresentationTests(unittest.TestCase):

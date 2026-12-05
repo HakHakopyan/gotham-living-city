@@ -59,11 +59,11 @@
     },
     {
       "id": "quality",
-      "version": "0.1.46",
+      "version": "0.1.47",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "3e7d0d8fefda36a0dd2335d3c6e9399bed7ca207"
+        "base_commit": "7345e51d663a1e77e6ed89217efab93fbc5b2566"
       },
       "dependencies": {
         "materials": "0.1.14",
@@ -77,22 +77,22 @@
         "tools/materials/validate_lab.py": "36f2840b4141a529c4afab90a5c067bb55920302",
         "tools/materials/verify_lighting_reference.py": "7dae75f8522bbaf20d3f4c27b0d608d60c00465b",
         "tools/visual/check_prepared_runtime.gd": "9c19e4e5442f1e1ae68675706d2a7bb353a7ff03",
-        "tools/visual/test_mobile_tonal_scope.py": "9a0108360d9acdfdf9447b60a89ee9a2fca53b3e",
-        "tools/visual/verify_mobile_tonal_scope.py": "7ced4a6a248c4d8399b2dbf5ab7e0ba199652f27"
+        "tools/visual/test_mobile_tonal_scope.py": "e3e2752ed6c928a0511b0eac18848eea072a5fca",
+        "tools/visual/verify_mobile_tonal_scope.py": "3e54327f4ce9b57ba9a532c8731b1c7d61bce705"
       }
     },
     {
       "id": "core",
-      "version": "0.2.35",
+      "version": "0.2.36",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "133e78cf062664ea3f2fb4b594dc3fab607d4870"
+        "base_commit": "7345e51d663a1e77e6ed89217efab93fbc5b2566"
       },
       "dependencies": {
         "materials": "0.1.14",
         "render": "0.1.44",
-        "quality": "0.1.46",
+        "quality": "0.1.47",
         "runtime": "0.1.42",
         "world_definition": "0.2.27"
       },
