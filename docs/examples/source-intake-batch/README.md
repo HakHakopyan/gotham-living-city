@@ -41,3 +41,47 @@ Audited the complete tracked tree at `75cf60cb04613c2457ecb1ce9ddc8acbb9e11512`,
 The selected technical probe files are not exact approved Noir_01 family assets. No full approved chain exists for these proposed mappings. Missing local rules must be authored and each distinct missing sheet reviewed in the existing reference workstream, without duplicating root artwork or declaring a candidate approved. No source binary, attribution approval, world placement, material profile, scene geometry, module, runtime identifier, package/signing identity or build workflow was changed. The historical repository locator remains unchanged; Noir_01 is the only active world.
 
 The local environment was checked again: neither Blender nor Godot executable is present, and GitHub hostname resolution fails. Full source bytes in the connector were not silently treated as files available to Blender. The existing diagnostic source probes and this admission audit are the deliverable; adaptation/bake, prepared-consumer proof, comparable captures and device checks remain NOT_RUN. Do not repeatedly fetch the same sources or restart motorcycle experiments.
+
+
+## Actual source skin deformation and clip endpoints — 05 December 2026
+
+New P01 technical scope: evaluate the existing two real rig probes, not another structural intake scan or a new source selection. Source bytes were recovered via the exact immutable mirror revision `0128ca510d653bb04d6d1e4885bd8890b5050b4f` because the prior local source directory is not available in this session. Both complete GLB byte lengths and SHA-256 values match the original probe receipt; the SHA-256 implementation was checked against the standard abc test vector. No binary was published.
+
+| Source | Git blob | SHA-256 | Bytes |
+|---|---|---|---:|
+| ShibaInu.glb | `021a72f7b781bf7a0e62a6000966c253970e5897` | `4c8d4d9361a3abd4ef08a9a09aeabf1eb5d4cbddfd4ce271aacf64a254f1dbc1` | 540592 |
+| Suit.glb | `7de8d95b6ad1cab6119e4bea4e08ae6f258604ca` | `a9896c1468fadbd24a89a2f86eecd8d47ae5ec6b3ef267b2194dc3b8bb9fb3d0` | 857732 |
+
+Method: independent JS evaluation of the actual GLB binary accessors, including byte offsets/stride, joint indices and weights, full ancestor TRS, per-skin inverse bind matrices and native LINEAR channel tracks. Column-major matrices; normalized quaternion rotations; shortest-arc spherical interpolation for rotation and linear interpolation for translation/scale. Evaluate world-space skinned positions as sum of weight times jointGlobal times inverseBindMatrix times the original vertex. For comparison, unskinned positions use meshGlobal times the original vertex. For each clip evaluate the union of native key times and all adjacent midpoints; no rounding of source keys, and no inferred retargeting. The matrix implementation passed a known translation/90-degree rotation/scale self-check. This is a finite sampled position evaluation, not continuous collision/clearance, authored motion, normal deformation, or Godot/Blender import parity. Coordinates below are raw source-scene glTF units after transforms, not normalized Noir_01 placement dimensions. Values rounded for reporting.
+
+### Dog — 46 joints / 3,966 vertex records
+
+| Metric | Rest | Idle | Walk |
+|---|---:|---:|---:|
+| Duration, seconds | — | 3.333333254 | 1.041666627 |
+| Channels | — | 20 | 35 |
+| Unique native key times | — | 81 | 26 |
+| Samples (keys + midpoints) | 1 | 161 | 51 |
+| Evaluated vertex positions | 3,966 | 638,526 | 202,266 |
+| Maximum first/last vertex distance | — | 1.70e-15 | 0.096142102 |
+| RMS first/last vertex distance | — | 3.70e-16 | 0.030472435 |
+| Maximum adjacent sampled vertex movement | — | 0.019063306 | 0.128399674 |
+| Maximum movement relative to first sample | — | 0.164905618 | 1.596505089 |
+| Lowest Y, range | 0.004425349 | 0.004425349 to 0.004425349 | -0.095759499 to -0.000197627 |
+
+All 840,792 animated vertex positions are finite. Rest skinned extent is (1.071018769, 3.088940129, 4.164762283); the raw unskinned mesh extent is (1.071047410, 3.095598171, 3.948446393). Rest skinned vs unskinned maximum distance 0.537149797, RMS 0.085000286. This is a difference between two representations, not by itself a malformed rig: the source node pose need not equal its bind pose. Preserve the actual transforms and do not silently flatten the skin. Idle endpoints match numerically at sampled precision. Walk endpoints do not match (maximum ~3.1% of the raw rest height); the lowest sampled Y is below the raw scene origin. Before loop use, inspect native timing, reference ground and gait/contact in Blender, correct only if required after visual review. Do not equate raw scene origin with accepted ground, infer physical penetration, treat a near-zero idle endpoint as proof of natural movement, or use these numbers as device performance. Raw source scale also needs explicit adaptation. Native source clips and mesh UV/material limitations remain as recorded above.
+
+### Person — four skins / 13,333 vertex records
+
+| Mesh node | Vertices | Same 49 joint indices/order as body | Max absolute inverse-bind entry difference vs body | Max rest skin-vs-rigid vertex distance |
+|---|---:|---|---:|---:|
+| Suit_Body | 5888 | yes | 0 | 8.16e-7 |
+| Suit_Feet | 1056 | yes | 0.000065831468 | 2.80e-6 |
+| Suit_Head | 4902 | yes | 0.000065831468 | 3.57e-7 |
+| Suit_Legs | 1487 | yes | 0.000065831468 | 2.15e-6 |
+
+The combined skinned rest extent is (1.675466697, 1.856928103, 0.371575893); all 13,333 rest positions are finite, aggregate max difference 2.798584e-6 and RMS 7.992292e-7 compared with the original mesh transforms. Joint arrays match, but inverse-bind matrices are not all identical. Preserve each skin's bind matrices and node transform, not just common joint names or counts. No embedded clips in this exact Suit source. Do not substitute the dog's animation, invent motion or claim external clip compatibility. Original licensed human motion still needs exact bytes and retarget/deformation evidence.
+
+### Boundary and next use
+
+The two rig evaluations expose concrete preparation constraints: dog native pose/scale and walk wrap/ground need adaptation and actual contact inspection; the four human skins share joint order but require their individual bindings and a verified motion source. Vehicle, vegetation and street-prop probes remain unchanged in the same mixed P01 batch. This supplements their existing intake evidence; it does not mark the batch complete, change any source, replace any reference or change the current P01/P02–P10, license, reference-chain, Mobile, device or art gates. No local Blender/Godot executable or isolated Android device is available. The approved visual direction and fixed street are unchanged. No production candidate, new APK, release, or completed autonomous exchange. Reuse these exact numbers for these input bytes and sampling method; do not repeat unless source/method/acceptance scope changes.
