@@ -85,3 +85,68 @@ The combined skinned rest extent is (1.675466697, 1.856928103, 0.371575893); all
 ### Boundary and next use
 
 The two rig evaluations expose concrete preparation constraints: dog native pose/scale and walk wrap/ground need adaptation and actual contact inspection; the four human skins share joint order but require their individual bindings and a verified motion source. Vehicle, vegetation and street-prop probes remain unchanged in the same mixed P01 batch. This supplements their existing intake evidence; it does not mark the batch complete, change any source, replace any reference or change the current P01/P02–P10, license, reference-chain, Mobile, device or art gates. No local Blender/Godot executable or isolated Android device is available. The approved visual direction and fixed street are unchanged. No production candidate, new APK, release, or completed autonomous exchange. Reuse these exact numbers for these input bytes and sampling method; do not repeat unless source/method/acceptance scope changes.
+
+
+## Static and articulated source preparation — 05 December 2026
+
+Complement the preceding actual rig evidence with a new geometry partition, material and local-to-world transform audit of the other five exact probe GLBs. Full bytes recovered at the immutable revisions and paths in [probe.json](probe.json); all five lengths, Git blobs and SHA-256 matched the existing pins. SHA implementation passed the standard abc test vector. This is not a repeated intake/receipt scan: the new analysis works on indexed triangle corners and complete ancestor transforms. No source was modified or published.
+
+Method: decode POSITION, NORMAL and TEXCOORD_0 where present using accessor/view offsets, component format, index accessor and byte stride. A triangle key is the lexicographically minimal cyclic rotation of its three ordered corner tuples; retain winding and multiplicity, normalize negative zero only, no rounding/tolerance or reversed-winding match. Compare multisets per surface and across surfaces. Material IDs are compared separately, not part of the geometric key. World-space bounds use column-major ancestor TRS composition (normalized quaternions); these bounds are raw glTF scene units, not approved authoring dimensions. This audit does not establish equivalence of unexamined attributes, shader semantics, collision, or visual quality.
+
+| Exact source (see pinned receipt) | Bytes | Triangles | Raw world extent X/Y/Z | Raw lowest Y |
+|---|---:|---:|---|---:|
+| CommonTree_1 | 158708 | 2888 | 1.889114 / 2.480561 / 2.773136 | -0.042460 |
+| CommonTree_Autumn_1 | 158724 | 2888 | 1.889114 / 2.480561 / 2.773136 | -0.042460 |
+| CommonTree_Snow_1 | 164120 | 2966 | 1.889114 / 2.508995 / 2.773136 | -0.042460 |
+| Streetlight_Single | 58844 | 1028 | 0.131711 / 1.090381 / 0.131711 | -0.000014 |
+| car3_minivan | 92460 | 1376 | 1.353112 / 1.109440 / 2.187340 | -0.007532 |
+
+Total 632856 source bytes and 11146 indexed triangles across five files. Counts include repeated geometry in distinct files. Raw scales/ground offsets are not canonical Noir_01 placement instructions.
+
+### Seasonal tree: exact reusable partition, not wholesale mesh identity
+
+All three mesh global transforms are identical. Exact oriented corner multisets (POSITION and NORMAL; no UV on these primitives):
+
+| Comparison | Shared | Base-only | Other-only |
+|---|---:|---:|---:|
+| Summer vs autumn, all surfaces | 2888 | 0 | 0 |
+| Summer vs autumn, Wood | 2360 | 0 | 0 |
+| Summer vs autumn, Green/Orange | 528 | 0 | 0 |
+| Summer vs snow, all surfaces | 2360 | 528 | 606 |
+| Summer vs snow, Wood | 2360 | 0 | 0 |
+| Summer Green vs snow Green | 0 | 528 | 205 |
+| Summer Green vs snow Snow | 0 | 528 | 401 |
+
+No cross-material triangle matches. The 2360-triangle Wood surface is exactly shared across the three; its decoded base color and scalar metal/roughness also match. Summer/autumn canopy geometry matches and only the examined material pigment differs: Green base (0.069954, 0.121857, 0.047888), Orange (0.397536, 0.159405, 0.058725), both metallic 0.400000 and roughness 0.415087. Snow has a different canopy (205 Green + 401 Snow), not merely 78 extra triangles on the original canopy. Snow upper bound increases from 2.438101 to 2.466535 raw Y; the wood bound stays unchanged. All are untextured in this source; wood, foliage and snow scalar metallic 0.4 are not accepted dielectric materials.
+
+Preparation candidate: one reusable Wood surface, one shared summer/autumn canopy with separate material bindings, and separate snow canopy topology. Preserve all original bytes; do not strip/replace the canopy to fake identical seasonal geometry. This is a geometric reuse opportunity only, not a prepared CAS hit, performance measurement or accepted snow appearance. Explicit offline scale/ground and material authoring still required.
+
+### Street equipment: separate material roles, no source lamp emission
+
+| Primitive/material | Triangles | Raw Y interval |
+|---|---:|---|
+| Green (housing) | 894 | -0.000014 to 1.090367 |
+| Glass | 16 | 0.957383 to 1.015405 |
+| Light | 118 | 0.983020 to 1.018490 |
+
+All three have metallic 0.4 and roughness 0.415087; every emissiveFactor is zero, including Light. The candidate's Light surface center is approximately (0, 1.000755, 0) in raw world coordinates. This is an authored geometric/material role to retain, not a verified emitter or accepted light placement. Offline preparation must explicitly author housing, glazing and emitter material semantics instead of interpreting bright baseColor as light. No existing street fixture replaced and no new light placed.
+
+### Vehicle: rigid parts and coordinate/pivot constraints
+
+Root node 6 has source translation (-3, 0, -14.730841637). Child nodes 0–5 retain local offsets; do not bake scene displacement into vehicle dimensions or collapse articulation. In root-local coordinates:
+
+| Part | Triangles | Local pivot XYZ |
+|---|---:|---|
+| Body node 6 | 576 | 0, 0, 0 (relative to itself) |
+| Brake-light node 0 | 24 | 0, 0, 0 |
+| Head-light node 1 | 24 | 0, 0, 0 |
+| Rear left wheel 2 | 188 | 0.455921412, 0.223371148, -0.686817169 |
+| Rear right wheel 3 | 188 | -0.455921412, 0.223371148, -0.686817169 |
+| Front left wheel 4 | 188 | 0.455921173, 0.223371148, 0.640418053 |
+| Front right wheel 5 | 188 | -0.455921412, 0.223371148, 0.640418053 |
+
+Wheel local extents are approximately 0.201779 × 0.461807 × 0.461807. The AABB center is offset along local X by approximately -0.038516 for left and +0.038516 for right; the radial Y/Z centers are within 0.000001 of the origin. This supports a provisional X spin-axis hypothesis, not a verified hinge/steering axis, clearance test or shared wheel mesh identity. Raw front/rear pivot separation Z is 1.327235222; raw track X about 0.9118428; wheel lower bounds -0.0075324. Preserve signed offsets and avoid arbitrary recentering around the mesh AABB. Both light nodes and all wheel/body surfaces use the same textured double-sided lospec material (metallic 0, roughness 0.745098, emissiveFactor zero). Separate nodes alone do not provide independent head/brake emission; later material bindings must distinguish them without losing UV/material semantics. No independent front-door nodes. This source remains a rigid diagnostic, not a selected vehicle and not compliant with the front-door gate.
+
+### Result and limits
+
+The five source identities and triangle partition are new evidence for the static and rigid routes, alongside the preceding two actual rig evaluations. Accounting checks: 2360 + 528 = 2888, 2360 + 205 + 401 = 2966, 894 + 16 + 118 = 1028, 576 + 4*188 + 2*24 = 1376. No production asset, prepared partition binary, actual DAG/CAS reuse, Blender adaptation, Godot frame, device result, approval, runtime or stage advance. Existing exact-reference and source-rights prerequisites remain binding. Do not repeat this analysis for the same bytes and method. Next mixed-batch work requires the missing approved chains and offline authoring/actual prepared-consumer evidence, not another motorcycle iteration.
