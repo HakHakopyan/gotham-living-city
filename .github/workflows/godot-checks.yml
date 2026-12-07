@@ -634,7 +634,9 @@ jobs:
         shell: bash
         env:
           EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bash docs/examples/atmospheric-weather-review/run-mobile.sh
+          ATMOSPHERE_STYLE: world-definition/stylized-noir.style.json
+          ATMOSPHERE_STAGE_DATA_REL: assets/generated/street
+        run: bash docs/examples/atmospheric-weather-review/run-mobile.sh "$ATMOSPHERE_STYLE" "$ATMOSPHERE_STAGE_DATA_REL"
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
         with:
