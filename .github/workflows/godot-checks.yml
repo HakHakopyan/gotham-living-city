@@ -628,6 +628,13 @@ jobs:
           path: build/phone-delivery/
           if-no-files-found: error
           retention-days: 30
+      - name: Verify optional atmosphere on staged Mobile Vulkan city
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 8
+        shell: bash
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash docs/examples/atmospheric-weather-review/run-mobile.sh
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
         with:
@@ -636,6 +643,7 @@ jobs:
             build/first-street/frames/
             build/first-street/material-ab/
             build/first-street/tonal-review/
+            build/first-street/atmosphere-review/
             build/first-street/contact-sheet.jpg
             build/first-street/factory-world-receipt.json
             build/first-street/runtime-layout.json
@@ -649,6 +657,7 @@ jobs:
             ${{ runner.temp }}/first-street.log
             ${{ runner.temp }}/material-before.log
             ${{ runner.temp }}/tonal-*.log
+            ${{ runner.temp }}/atmosphere-mobile.log
           if-no-files-found: warn
           retention-days: 14
 
