@@ -36,7 +36,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -72,6 +72,7 @@
         "weather-studio/addons/weather_studio/core/surface_weather_memory.gd",
         "weather-studio/addons/weather_studio/core/weather_state.gd",
         "weather-studio/addons/weather_studio/effects/cinematic_snow.gd",
+        "weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader",
         "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader"
       ],
       "dependencies": {
@@ -95,7 +96,7 @@
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.39",
+      "version": "0.1.40",
       "files": [
         "tools/materials/bake_street_light_field.py",
         "tools/materials/fit_lighting.py",
@@ -111,7 +112,7 @@
       ],
       "dependencies": {
         "render.lab": "0.1.11",
-        "runtime.project": "0.1.36",
+        "runtime.project": "0.1.37",
         "world_definition.compiler": "0.2.22"
       },
       "task": "lighting_actual"
@@ -119,7 +120,7 @@
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.42",
+      "version": "0.1.43",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
@@ -132,9 +133,9 @@
       ],
       "dependencies": {
         "render.lab": "0.1.11",
-        "render.lighting": "0.1.39",
+        "render.lighting": "0.1.40",
         "materials.studio": "0.1.11",
-        "runtime.project": "0.1.36"
+        "runtime.project": "0.1.37"
       }
     },
     {
@@ -231,7 +232,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.35",
+      "version": "0.2.36",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -286,10 +287,10 @@
       ],
       "dependencies": {
         "world_definition.compiler": "0.2.22",
-        "quality.validators": "0.1.42",
-        "runtime.project": "0.1.36",
+        "quality.validators": "0.1.43",
+        "runtime.project": "0.1.37",
         "materials.studio": "0.1.11",
-        "render.lighting": "0.1.39",
+        "render.lighting": "0.1.40",
         "core.grac": "0.2.25"
       }
     },

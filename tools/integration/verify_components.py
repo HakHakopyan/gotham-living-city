@@ -82,6 +82,7 @@ def resolve(root, lock):
         "weather-studio/addons/weather_studio/core/weather_state.gd",
         "weather-studio/addons/weather_studio/core/surface_weather_memory.gd",
         "weather-studio/addons/weather_studio/core/city_weather.gd",
+        "weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader",
     ))
     require(tracked==set(owners), f"Unowned or unexpected component files: {sorted(tracked^set(owners))}")
     report=[]

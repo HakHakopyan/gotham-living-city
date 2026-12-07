@@ -30,15 +30,15 @@
     },
     {
       "id": "render",
-      "version": "0.1.45",
+      "version": "0.1.46",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b7b9611ee6164c6aa41d428b87e5eb4f07c74305"
+        "base_commit": "a005bebc30cf0f22788d133a1531e7f5380d19ac"
       },
       "dependencies": {
         "materials": "0.1.14",
-        "runtime": "0.1.43",
+        "runtime": "0.1.44",
         "world_definition": "0.2.27"
       },
       "files": {
@@ -59,16 +59,16 @@
     },
     {
       "id": "quality",
-      "version": "0.1.48",
+      "version": "0.1.49",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b7b9611ee6164c6aa41d428b87e5eb4f07c74305"
+        "base_commit": "a005bebc30cf0f22788d133a1531e7f5380d19ac"
       },
       "dependencies": {
         "materials": "0.1.14",
-        "render": "0.1.45",
-        "runtime": "0.1.43"
+        "render": "0.1.46",
+        "runtime": "0.1.44"
       },
       "files": {
         "tests/avenue_route_test.gd": "8f1c66792f8508ce4cfc48cfa3b64f1532d1fd63",
@@ -83,17 +83,17 @@
     },
     {
       "id": "core",
-      "version": "0.2.37",
+      "version": "0.2.38",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b7b9611ee6164c6aa41d428b87e5eb4f07c74305"
+        "base_commit": "a005bebc30cf0f22788d133a1531e7f5380d19ac"
       },
       "dependencies": {
         "materials": "0.1.14",
-        "render": "0.1.45",
-        "quality": "0.1.48",
-        "runtime": "0.1.43",
+        "render": "0.1.46",
+        "quality": "0.1.49",
+        "runtime": "0.1.44",
         "world_definition": "0.2.27"
       },
       "files": {
@@ -168,11 +168,11 @@
     },
     {
       "id": "runtime",
-      "version": "0.1.43",
+      "version": "0.1.44",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "b7b9611ee6164c6aa41d428b87e5eb4f07c74305"
+        "base_commit": "a005bebc30cf0f22788d133a1531e7f5380d19ac"
       },
       "dependencies": {
         "materials": "0.1.14",
@@ -186,7 +186,7 @@
         "city/cinematic_street.tscn": "067d32b2faa4ba1e8f89fafc8250f621501682d8",
         "city/district_layout.gd": "7969541eee14c88e2f66dad1ae7778534e86c1ac",
         "city/district_preview.gd": "e01eb5ca6212dc62214565c8b2a17834837ad395",
-        "city/first_street_world.gd": "d5bf8dcb408c3efbcaa7cc8875feb316de1fd811",
+        "city/first_street_world.gd": "0960bedfa1ba854337b92ecc4e23551f57bc6e2b",
         "city/graphics_details.gd": "d952a6ba6e61766e8b5745aada0fa3aa2f094966",
         "city/hero_materials.gd": "ba7b637c812887e5e461445a0e032d9d3ddf7e01",
         "city/horizon.gd": "ac999651571f7e41dbbe17f9237f331aa5d37b55",
@@ -209,10 +209,11 @@
         "shaders/storm_sky.gdshader": "1f1c950934f9285d15546eacb41daef895f43069",
         "shaders/stylized_noir.gdshader": "c55c1cfdb306928f5ef37ef707da452efa4422ba",
         "shaders/wet_asphalt.gdshader": "f09c57be8a8ba542e404363048ca388a7749108e",
-        "weather-studio/addons/weather_studio/core/city_weather.gd": "b8d51ad119329f8e09770806a19d0a54ef95ef27",
+        "weather-studio/addons/weather_studio/core/city_weather.gd": "574e55894212120e6dd62128c4e5fc3359e93a4f",
         "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "7c6d7a3273bd685780ade6c221b6089bbeced58b",
         "weather-studio/addons/weather_studio/core/weather_state.gd": "db28db524071266e7fc34a51da4e02f3eba69e2b",
         "weather-studio/addons/weather_studio/effects/cinematic_snow.gd": "1812167dc937123d376700d6bae561f470542fc7",
+        "weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader": "fd3fee0de0212f17af66ba03f0005f5769a3deaf",
         "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader": "b248b8e899115626623e7a4fce371c9e137ff49d"
       }
     },

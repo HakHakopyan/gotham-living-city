@@ -276,7 +276,7 @@ def build(root,exe,cache,kit_path,layout_path,policy_path,style_path,capture_pat
     if "surface_pack" in layout:
         for p in (layout["surface_pack"]["recipe"],layout["surface_pack"]["producer"],"shaders/stylized_noir.gdshader"):sources[p]=digest(root/p)
     if "cinematic_route" in layout:
-        for p in ("city/first_street_world.gd","engine/camera/avenue_route.gd","weather-studio/addons/weather_studio/effects/cinematic_snow.gd","weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader","weather-studio/addons/weather_studio/core/weather_state.gd","weather-studio/addons/weather_studio/core/surface_weather_memory.gd","weather-studio/addons/weather_studio/core/city_weather.gd","tools/materials/bake_street_light_field.py"):sources[p]=digest(root/p)
+        for p in ("city/first_street_world.gd","engine/camera/avenue_route.gd","weather-studio/addons/weather_studio/effects/cinematic_snow.gd","weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader","weather-studio/addons/weather_studio/core/weather_state.gd","weather-studio/addons/weather_studio/core/surface_weather_memory.gd","weather-studio/addons/weather_studio/core/city_weather.gd","weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader","tools/materials/bake_street_light_field.py"):sources[p]=digest(root/p)
     factory=out/"factory";factory.mkdir();resources={};factory_receipts={}
     for request,names in sorted(families.items()):
         req=str(Path(policy["family_dir"])/request);spec=read(root/req);sources[req]=digest(root/req);sources[spec["catalog"]]=digest(root/spec["catalog"])
@@ -319,7 +319,7 @@ def verify(root,out,kit_path,layout_path,policy_path,style_path,capture_path):
         essential.update((pack["recipe"],pack["producer"],"shaders/stylized_noir.gdshader"))
         require(digest(root/pack["recipe"])==pack["recipe_sha256"] and digest(root/pack["producer"])==pack["producer_sha256"],"stale surface pack recipe")
     if "cinematic_route" in runtime:
-        essential.update(("city/first_street_world.gd","engine/camera/avenue_route.gd","weather-studio/addons/weather_studio/effects/cinematic_snow.gd","weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader","weather-studio/addons/weather_studio/core/weather_state.gd","weather-studio/addons/weather_studio/core/surface_weather_memory.gd","weather-studio/addons/weather_studio/core/city_weather.gd","tools/materials/bake_street_light_field.py"))
+        essential.update(("city/first_street_world.gd","engine/camera/avenue_route.gd","weather-studio/addons/weather_studio/effects/cinematic_snow.gd","weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader","weather-studio/addons/weather_studio/core/weather_state.gd","weather-studio/addons/weather_studio/core/surface_weather_memory.gd","weather-studio/addons/weather_studio/core/city_weather.gd","weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader","tools/materials/bake_street_light_field.py"))
     for v in meta["resources"].values():
         b=v["binding"];req=str(Path(policy["family_dir"])/b["family"]);spec=read(root/req);essential.update((req,spec["catalog"]))
         a=next(x for x in spec["assets"] if x["name"]==b["name"] and x["ref"]==b["ref"]);essential.add(a["appearance"])

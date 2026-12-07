@@ -30,6 +30,11 @@ var presentation_profile: Dictionary = {}
 var authoring_profile: Dictionary = {}
 var light_field: Dictionary = {}
 var sky_material: ProceduralSkyMaterial
+var weather_sky: ShaderMaterial
+var weather_base_sun_energy := 0.0
+var weather_base_sun_color := Color.WHITE
+var weather_base_ambient_energy := 0.0
+var weather_last_flash := 0.0
 var precipitation: Node3D
 const WeatherModel = preload("res://weather-studio/addons/weather_studio/core/city_weather.gd")
 var weather_model = WeatherModel.new()
@@ -404,6 +409,42 @@ func _conditions(hour: float) -> void:
 				var glow: ShaderMaterial = entry["material"]
 				glow.set_shader_parameter("emission_value",night*float(entry["strength"])*2.1)
 
+	_apply_atmosphere()
+
+# Opt-in atmosphere uses world-space depth and the existing directional light.
+# The four established presets keep their original shader and lighting response.
+func _apply_atmosphere() -> void:
+	var a: Dictionary = weather_model.atmosphere
+	if not a.is_empty():
+		env.fog_density=lerpf(env.fog_density,maxf(env.fog_density,float(a["fog_density_max"])),weather_model.fog_strength)
+	if cinema and env.sky!=null:
+		if a.get("cloud_layer",false):
+			if weather_sky==null:
+				weather_sky=ShaderMaterial.new()
+				weather_sky.shader=preload("res://weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader")
+			weather_sky.set_shader_parameter("horizon",sky_material.sky_horizon_color)
+			weather_sky.set_shader_parameter("zenith",sky_material.sky_top_color)
+			weather_sky.set_shader_parameter("ground",sky_material.ground_bottom_color)
+			weather_sky.set_shader_parameter("coverage",weather_model.cloud_cover)
+			weather_sky.set_shader_parameter("daylight",current_daylight)
+			if env.sky.sky_material!=weather_sky:
+				env.sky.sky_material=weather_sky
+		elif env.sky.sky_material!=sky_material:
+			env.sky.sky_material=sky_material
+	weather_base_sun_energy=sun.light_energy
+	weather_base_sun_color=sun.light_color
+	weather_base_ambient_energy=env.ambient_light_energy
+	weather_last_flash=0.0
+	_apply_weather_flash()
+
+func _apply_weather_flash() -> void:
+	var flash: float = weather_model.flash_energy()
+	if flash==weather_last_flash:
+		return
+	weather_last_flash=flash
+	sun.light_energy=weather_base_sun_energy+flash
+	sun.light_color=weather_base_sun_color.lerp(Color("#CADBFF"),clampf(flash,0.0,1.0))
+	env.ambient_light_energy=weather_base_ambient_energy+flash*0.18
 
 func _apply_surface_weather() -> void:
 	var wet: float = weather_model.wetness()
@@ -798,6 +839,8 @@ func advance_weather(delta: float) -> void:
 	if not is_finite(delta) or delta<=0.0:
 		return
 	var step := minf(delta,0.1)
+	if weather_model.advance_visual(step):
+		_apply_weather_flash()
 	if weather_live and weather_model.advance(step):
 		weather_material_clock += step
 		if weather_material_clock>=0.5:

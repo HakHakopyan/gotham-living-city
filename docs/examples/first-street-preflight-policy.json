@@ -72,6 +72,7 @@
     "tools/materials/bake_urban_surfaces.py",
     "tools/visual/capture_first_street.gd",
     "weather-studio/addons/weather_studio/core/city_weather.gd",
+    "weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader",
     "weather-studio/addons/weather_studio/core/surface_weather_memory.gd",
     "weather-studio/addons/weather_studio/core/weather_state.gd",
     "weather-studio/addons/weather_studio/effects/cinematic_snow.gd",

@@ -1,0 +1,84 @@
+{
+  "all_glb_match": 70,
+  "art_acceptance": false,
+  "base_commit": "a005bebc30cf0f22788d133a1531e7f5380d19ac",
+  "bundle_matching_members": 109,
+  "bundle_members": 112,
+  "capture_exit_code": 0,
+  "device_test": "NOT_RUN",
+  "driver": "opengl3",
+  "fog_density_control_candidate": {
+    "fog": [
+      0.00249999994412065,
+      0.0360749997198582
+    ],
+    "storm": [
+      0.00731999985873699,
+      0.0155408000573516
+    ]
+  },
+  "frame_count": 20,
+  "frame_sha256": {
+    "fog_candidate_alley.png": "268ad3d6b2bcc5396a3b09136e39a6a3d29675d8a5e13ec41ebca09a3ee50b44",
+    "fog_candidate_reverse.png": "80c2a9cda2ac808fdee888b6cc9ffd95995078a90ce279bcd10d1628bdb0e23d",
+    "fog_candidate_sidewalk_detail.png": "0936e7efc0f5466a427c15ee0de80b1e4fd145008a8b45d723b85d52309655f2",
+    "fog_candidate_street.png": "1a87f53d2d5663e0bf01aab5ec5c589299308feada8d9024f423a8e1f5097ffe",
+    "fog_control_alley.png": "c983a2d199d74ee18a30ad72c49bf40317b25712b9650d6c86ec80bf46dfe182",
+    "fog_control_reverse.png": "255c9341b34a0cd6a80ff2002a32e1bcb92e1c2e6b3b4655a50bdf4b0f8081a1",
+    "fog_control_sidewalk_detail.png": "5ea07e650522b30c14a551a6ff8b6ee6390927559639c3e75694577a26ad5e18",
+    "fog_control_street.png": "0b9a5b3333a0fcea7b4bd0311cf576d6e4ae9a3851cc4ac5b55929b34327fa83",
+    "pulse_after.png": "4716d6aa3b8d92cc5843a5d8df1ce52d96df9712bff554d10f710ef3f5f785a7",
+    "pulse_before.png": "292c45b5c61841aad28782d7edcd0dfce0d440213cf0d1b03a74eaa8398ce420",
+    "pulse_peak.png": "0619d03a0482f2d0be7e88a6e96ce9dc2b99d19f6c76e898ee4de92f00259b16",
+    "storm_candidate_alley.png": "1021f262d8be29a6556c4a7c200ecf48eaafe6c7d049ad2a6d8616647d8685c9",
+    "storm_candidate_reverse.png": "7324d272e98f4575e2e3de391d7316c71e47e55da4b57b5abeda4a2d8bbc21ab",
+    "storm_candidate_sidewalk_detail.png": "769b37ccbf978a2409f89837d749fe4b6c54c96684621e8776e4b1c73b59739d",
+    "storm_candidate_street.png": "b99d28b11e10e4aedd7f03dce6be80cadc562c51091cb451392a50c34d4f63c1",
+    "storm_clearance.png": "11a642a72e0c2e6298b20d129bc82f78a306e79c86688f1d32eed716368ef153",
+    "storm_control_alley.png": "3f55c82ed00b2ecbf0aa906b2989c309056f21c817d66fe44c7300b01bff5013",
+    "storm_control_reverse.png": "bb05d860e023a06871db061232f6ce2e7c66368b12ad83154e1f03148f4106a3",
+    "storm_control_sidewalk_detail.png": "f86b487d1f6da7778663b3501d5af1a8e3d118dae5c2c6717fcdc57875fc238c",
+    "storm_control_street.png": "c86d7911da2ab0cbe41808d30a7da998e675299ebbadce74172392a1cc224c3b"
+  },
+  "geometry": "e5c531b00469462f4231a7b23c58295c574ec50de547d36a94344bdd133a469e",
+  "godot_executable_sha256": "db07cae7de644278a1884d4552bdf2bca3f5d30131b18faf3a0c4d730080b199",
+  "godot_version": "4.5.1.stable.official.f62fdbde1",
+  "input_bundle_sha256": "2cd209f56117ac607a955e2d5b896150b048d1b480d9766c2529801f5904f85c",
+  "layout_sha256": "952fece0e1d530bfa3fe1e92c92f1cb8e993ebd0c53149cb3f6cd4055cc26750",
+  "mean_abs_rgb_8bit": {
+    "fog_alley": 54.29696,
+    "fog_reverse": 70.10927,
+    "fog_sidewalk_detail": 43.46214,
+    "fog_street": 63.54197,
+    "pulse_peak": 27.27925,
+    "storm_alley": 7.75842,
+    "storm_reverse": 6.42625,
+    "storm_sidewalk_detail": 5.12086,
+    "storm_street": 7.93463
+  },
+  "old_bundle_sha256": "f83a1ee617dfbca483af2cb630b9233a7ac4cdb998b3db5b207c373c7fcfa3e8",
+  "portable_gd_tests": 7,
+  "portable_python_tests": 3,
+  "preflight_evidence_total": 16,
+  "preflight_matching_evidence": 15,
+  "preflight_matching_pngs": 14,
+  "raw_receipt_sha256": "adfac01aafac83a7d63611e276c1051fb5ffbc8f7f0ca49685f95b2e6d79aaf1",
+  "renderer": "gl_compatibility",
+  "scope": "optional_atmosphere_diagnostic_only",
+  "source_archive_sha256": "3b28ed82c923722ff31e80d4ab46426f1c68ad4a905115e925757e253dc3489f",
+  "source_sha256": {
+    "city/first_street_world.gd": "c8ca8dd6aa8b4c2599c78c8c6f5430cf4e73cc758cb12017f34046cd905f4d02",
+    "docs/examples/atmospheric-weather-review/capture.gd.txt": "e94ae6df377b344077f9ad8df0ff0c8471cabc43ae25a716c5cd617e59ac1e2b",
+    "docs/examples/atmospheric-weather-review/verify.py": "a4d4d67afc79fb62582afb7fafb71670e87a1772bb0fca09f953eac0c19304bc",
+    "weather-studio/addons/weather_studio/core/city_weather.gd": "cce64a9534573612521140946aad4a5835c7e452a0ebbce00e34d70b998d5183",
+    "weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader": "9128ab1646266a56975588a64a74d7207972cb99aeec34717651d7bf9b24c9bb",
+    "weather-studio/tests/test_city_weather.gd": "4c574794e6b693e71de381e2eb8b471dd5ae1a8bea4eac1f83e601b7734b125c"
+  },
+  "style_sha256": "c7e0c01b2e1eabfd047e4d73e410281b14cb468687555e4e2660516059be3f49",
+  "sun_energy_before_peak_after": [
+    0.0365200005471706,
+    1.33651995658875,
+    0.0365200005471706
+  ],
+  "verifier_rejected_mutations": 9
+}

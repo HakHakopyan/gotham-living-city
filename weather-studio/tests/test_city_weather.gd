@@ -40,6 +40,8 @@ func _initialize() -> void:
 		return
 	if not check(forcing_boundaries(), "physical forcing boundary"):
 		return
+	if not check(atmosphere_contract(), "atmosphere contract"):
+		return
 	print("City weather contract PASS")
 	quit(0)
 
@@ -106,4 +108,45 @@ func same_stores(a: Dictionary, b: Dictionary) -> bool:
 	for key: String in ["snow_water_equivalent_mm", "surface_water_mm", "removed_mm", "received_mm"]:
 		if absf(float(a[key]) - float(b[key])) > 0.000000001:
 			return false
+	return true
+
+func atmosphere_contract() -> bool:
+	var rain := {"precipitation":"rain", "weather_intensity":0.9,"wetness":0.8,"cloud_cover":0.9,"fog_strength":0.7,"rain_rate_mm_s":0.02}
+	var storm := rain.duplicate(true)
+	storm["atmosphere"]={"fog_density_max":0.03,"cloud_layer":true,"lightning":{"period_s":12.0,"onset_s":2.0,"duration_s":0.5,"energy":1.3}}
+	var a = Model.new()
+	var b = Model.new()
+	if not a.configure(storm,true) or not b.configure(rain,true) or a.snapshot()!=b.snapshot():
+		return false
+	for i in 19:
+		a.advance_visual(0.1)
+	if a.flash_energy()!=0.0:
+		return false
+	for i in 19:
+		b.advance_visual(0.1)
+	var unchanged: Dictionary = a.snapshot()
+	var before: Dictionary = a.atmosphere_snapshot()
+	if not a.configure(storm) or before!=a.atmosphere_snapshot():
+		return false
+	for bad in [{"fog_density_max":NAN,"cloud_layer":true},{"fog_density_max":0.03,"cloud_layer":1},{"fog_density_max":0.09,"cloud_layer":true},{"fog_density_max":0.03,"cloud_layer":false,"lightning":storm["atmosphere"]["lightning"]},{"fog_density_max":0.03,"cloud_layer":true,"lightning":{"period_s":4.0,"onset_s":3.9,"duration_s":0.5,"energy":1.0}}]:
+		var invalid := rain.duplicate(true)
+		invalid["atmosphere"]=bad
+		if a.configure(invalid) or a.snapshot()!=unchanged or a.atmosphere_snapshot()!=before:
+			return false
+	if a.advance_visual(NAN) or a.advance_visual(-0.1) or a.advance_visual(1.0) or a.atmosphere_snapshot()!=before:
+		return false
+	for i in 2:
+		a.advance_visual(0.095)
+	if not is_equal_approx(a.flash_energy(),1.3) or a.snapshot()!=unchanged:
+		return false
+	for i in 6:
+		a.advance_visual(0.1)
+	if a.flash_energy()!=0.0 or a.snapshot()!=unchanged:
+		return false
+	if not a.configure(storm,true) or a.atmosphere_snapshot()["visual_time_s"]!=0.0:
+		return false
+	var dry := {"wetness":0.0}
+	if not a.configure(dry) or a.atmosphere_snapshot()["enabled"] or a.memory.water_mm<=0.0:
+		return false
+	print("Optional atmosphere isolation, rejection, bounded pulse and reset: PASS")
 	return true

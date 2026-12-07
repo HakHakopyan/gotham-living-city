@@ -9,7 +9,7 @@
       "clay_right.png": "bcb2ee8f0a306c0d6a491198624d7164e1cd496c264e22a32d89ed12a2b6a89e",
       "clay_sheet.png": "a3b128f2fb90530ff54a5c24fadf6bfc93980575b15864366fdb7cc224c06dda",
       "clay_top.png": "472683fb336c0e67a9c834a0595d053e19efa45b601fa9eb4460293af2ad5eda",
-      "inspector.html": "9c7dd843fb76c765ae12778bd6b4b88baea64c0fef75732fa555fdb7e8704e38",
+      "inspector.html": "8b5a0cd52597718c83aec0298af483555175418084ec1ee69d464299c5be58e2",
       "mesh.json": "7938776c9e823188f5b3ca86d4dbb83a4bd55a324f25f793ca06c6b0f1ec4394",
       "slots_axonometric.png": "47e2b5e87179fd6c919df81c4cc08c508e56ce0950edecbcdff345c95aedcaa2",
       "slots_front.png": "ea3a1cea26fc77c4f00ce29cd125ea8ca20f6f43bbc8e7dbca957d19c1db2e45",
@@ -22,7 +22,7 @@
     "input_hashes": {
       "city/cinematic_street.gd": "cb0137a81b6d9fa97587d7e0a3cf4aae0ed5b2462c7e8a1abaf818e7cafe0fdc",
       "city/cinematic_street.tscn": "7991724c3db2404e3efbf8efca6d0175b9950d65d66293bd935789ba06c962d8",
-      "city/first_street_world.gd": "a7aeb57af7060f028369c177f4ab8e5c2fcb593b9738e29bbf0b0d537fd7dce2",
+      "city/first_street_world.gd": "c8ca8dd6aa8b4c2599c78c8c6f5430cf4e73cc758cb12017f34046cd905f4d02",
       "docs/examples/asset-art-passports.json": "0aecd05d05a67b7163e9e1b81b7aabb9ce77a8e17512651391791a09828e8320",
       "docs/examples/concept-lock-v1.json": "615a9c3ac08331a8c40f66902fbb5dfe384e0a955b944b4dbc26b08e7d5cd7b5",
       "docs/examples/lamp-family.json": "9c0e04ec16d34751750890dfa066eaa4d3e32cb924331cacae82b5b1be15fcff",
@@ -75,17 +75,18 @@
       "sdk/worlddefinition/city.go": "e7b51280f39676598e45934e834959930809a6b8a9ca64df6aef9aeaa7ec8dd6",
       "sdk/worlddefinition/resolver.go": "6b7f5054b4e2883fd99e1e45298c126bef771e1eab1e06493260971003aa3f50",
       "shaders/stylized_noir.gdshader": "c8ee040b3061cfda6d2e04ad34f339542fb8d9cc5807fb929b5747f809090296",
-      "tools/integration/factory_world.py": "966ddf836d54e543c8e62936cb891fbee228892bfffba0a714c86de05e6755d9",
-      "tools/integration/street_runtime_bundle.py": "90d8d41948cabec424d62048809594082a62978e6753c9cc9de210a45285c23c",
+      "tools/integration/factory_world.py": "4ccdee8db8a87e9931229916b7cd9936eca23fd27fb7011cfa54422bd2727955",
+      "tools/integration/street_runtime_bundle.py": "da3a2913d90d566423688acd5d71ddbf15fe40cba160308e88ebd319e7723dbc",
       "tools/integration/validate_art_direction.py": "eecc0125781cf5815de20623b421232620103cb9a2af3f83ca679f566abf4c9e",
       "tools/integration/world_preflight.py": "5d087de9989603aea2a49a383bf3e8a25ca201bd7cfaf20a20fa627796c39ca8",
       "tools/materials/bake_street_light_field.py": "513167580dd716441a5d6f6ae2dd710cb7693ad5f9792d433f0a6c9585702c27",
       "tools/materials/bake_urban_surfaces.py": "d68015dd3d02ebd181abfd8d93f2c6feb63c25dfb3572323fc4057d76de2bdbb",
       "tools/visual/capture_first_street.gd": "07e91088fe846bfd0343e10b75d35e8b59564e6b7a2d902dc9a3c6e8939d92ee",
-      "weather-studio/addons/weather_studio/core/city_weather.gd": "e307e2e36709756465a7c1e768bd7bc0363afb1e7e2cac624b73e3d6fabed00e",
+      "weather-studio/addons/weather_studio/core/city_weather.gd": "cce64a9534573612521140946aad4a5835c7e452a0ebbce00e34d70b998d5183",
       "weather-studio/addons/weather_studio/core/surface_weather_memory.gd": "99396aa5ec8a9ece206738048f03e1477ac077747ef9bbd5efd6ebcfb9bd2d89",
       "weather-studio/addons/weather_studio/core/weather_state.gd": "b063829a245ba13f9125362ce52000d810c57322a1c17efee9d42af1fa9ef33f",
       "weather-studio/addons/weather_studio/effects/cinematic_snow.gd": "927fbdb1ddf8d22f52b1ae67e9ce2f92f21c7118de9fea55111a76c3a0af671c",
+      "weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader": "9128ab1646266a56975588a64a74d7207972cb99aeec34717651d7bf9b24c9bb",
       "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader": "89d1e384585622de8c02c29575dcca4e52628c73e4ea22fe4250b645b87e82ea",
       "world-definition/bollard.appearance.json": "06e9d2782e6271fbf63448f7dbbb7236459e2ff3c1fe7629d099620cdc7f35a2",
       "world-definition/factory-entrance_portal_deco-r6.appearance.json": "f7a107ccc76644acf436d7de3cc9107182e64bd75f3e7a869b4137b537286fc7",
@@ -165,6 +166,6 @@
   "release_authorized": false,
   "review": {
     "decision": "ready",
-    "observations": "Geometry-only review: inspected clay and slot sheets. The roof hierarchy, gaps between the frontages, courtyard offsets and window slot coverage are unchanged. All 14 PNGs and the mesh match the prior receipt. Only the CityWeather input changed; the generated inspector HTML digest differs. Go 1.23.12, no VCS stamp. No artistic, weather, device or release approval."
+    "observations": "Geometry-only review: mesh and all 12 individual clay/slot frames plus both sheets match. Compared clay and slots: same ten building envelopes, roof silhouettes, street gaps and courtyard placements. Inspector HTML identity differs; no art, atmosphere, Android or S01 acceptance."
   }
 }

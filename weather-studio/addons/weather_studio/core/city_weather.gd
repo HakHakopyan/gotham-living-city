@@ -13,6 +13,50 @@ var cloud_cover: float = 0.0
 var fog_strength: float = 0.0
 var configured := false
 var _pending := 0.0
+# Optional diagnostic atmosphere, separate from the schema-1 physical receipt.
+# Absence preserves every established condition and renderer path.
+var atmosphere: Dictionary = {}
+var _visual_time := 0.0
+
+static func _bounded_number(value: Variant, lo: float, hi: float) -> bool:
+	return (value is float or value is int) and is_finite(float(value)) and float(value)>=lo and float(value)<=hi
+
+static func _valid_atmosphere(value: Variant, next_phase: String, intensity: float, cloud_cover_value: float) -> bool:
+	if not value is Dictionary or not value.has_all(["fog_density_max", "cloud_layer"]) or not value["cloud_layer"] is bool:
+		return false
+	if not _bounded_number(value["fog_density_max"], 0.0025, 0.08):
+		return false
+	if not value.has("lightning"):
+		return value.size()==2
+	if value.size()!=3 or next_phase!="rain" or intensity<=0.0 or cloud_cover_value<0.5 or not value["cloud_layer"]:
+		return false
+	var l: Variant = value["lightning"]
+	if not l is Dictionary or l.size()!=4 or not l.has_all(["period_s", "onset_s", "duration_s", "energy"]):
+		return false
+	return _bounded_number(l["period_s"], 4.0, 60.0) and _bounded_number(l["onset_s"], 0.5, 59.0) and _bounded_number(l["duration_s"], 0.12, 0.8) and _bounded_number(l["energy"], 0.0, 2.0) and float(l["onset_s"])+float(l["duration_s"])<float(l["period_s"])
+
+# Visual clock advances in diagnostic and live modes, independently of physical stores.
+# This bounded periodic pulse is an authored candidate, not a stochastic storm model.
+func advance_visual(delta: float) -> bool:
+	if not configured or not is_finite(delta) or delta<0.0 or delta>0.1:
+		return false
+	if atmosphere.has("lightning"):
+		_visual_time=fposmod(_visual_time+delta,float(atmosphere["lightning"]["period_s"]))
+	return true
+
+func flash_energy() -> float:
+	if not atmosphere.has("lightning"):
+		return 0.0
+	var l: Dictionary = atmosphere["lightning"]
+	var t := (_visual_time-float(l["onset_s"]))/float(l["duration_s"])
+	if t<=0.0 or t>=1.0:
+		return 0.0
+	# Short rise, longer decay; no per-frame random flicker.
+	return float(l["energy"])*(t/0.18 if t<0.18 else (1.0-t)/0.82)
+
+func atmosphere_snapshot() -> Dictionary:
+	return {"enabled":not atmosphere.is_empty(),"cloud_layer":atmosphere.get("cloud_layer",false),"visual_time_s":_visual_time,"flash_energy":flash_energy()}
+
 
 func configure(condition: Dictionary, reset_surface: bool = false) -> bool:
 	var next_phase := str(condition.get("precipitation", "clear"))
@@ -44,6 +88,11 @@ func configure(condition: Dictionary, reset_surface: bool = false) -> bool:
 		return false
 	if (next_phase == "rain" and next.snow_rate_mm_s != 0.0) or (next_phase == "snow" and next.rain_rate_mm_s != 0.0):
 		return false
+	var next_atmosphere: Dictionary = {}
+	if condition.has("atmosphere"):
+		if not _valid_atmosphere(condition["atmosphere"], next_phase, next.intensity, clouds):
+			return false
+		next_atmosphere=condition["atmosphere"].duplicate(true)
 	if reset_surface or not configured:
 		memory = Memory.new()
 		memory.water_mm = wet * WATER_AT_FULL_WETNESS_MM
@@ -56,6 +105,9 @@ func configure(condition: Dictionary, reset_surface: bool = false) -> bool:
 		if not memory.advance(_pending, state.snow_rate_mm_s, state.rain_rate_mm_s, state.air_temperature_c, 1.0, 1.0, 1.0, 0.0, 0.002):
 			return false
 		_pending = 0.0
+	if reset_surface or atmosphere!=next_atmosphere:
+		_visual_time=0.0
+	atmosphere=next_atmosphere
 	state = next
 	phase = next_phase
 	cloud_cover = clouds
