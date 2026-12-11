@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "scope": "production_build_units",
+  "units": {
+    "materials.catalog": [
+      {
+        "kind": "python-validator",
+        "workflow": "sdk-checks.yml",
+        "step": "Test material catalog and calibration",
+        "files": [
+          "tools/materials/validate_catalog.py"
+        ]
+      }
+    ],
+    "materials.studio": [
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test material catalog and calibration",
+        "files": [
+          "tools/materials/test_source_seed.py",
+          "tools/materials/test_studio.py",
+          "tools/materials/test_author_weathering.py",
+          "tools/materials/test_urban_surfaces.py"
+        ]
+      }
+    ],
+    "runtime.project": [
+      {
+        "kind": "godot-contract",
+        "workflow": "android-preview.yml",
+        "step": "Check existing preview layout and clock",
+        "files": [
+          "tests/preview_checks.gd"
+        ]
+      }
+    ],
+    "render.lab": [
+      {
+        "kind": "pipeline-validation",
+        "workflow": "lighting-studio.yml",
+        "step": "Pipeline Core — lighting diagnostics",
+        "files": [
+          "tools/materials/verify_lighting_reference.py"
+        ],
+        "mode": "lighting-lab",
+        "verify_task": "lighting_reference"
+      }
+    ],
+    "render.lighting": [
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test material catalog and calibration",
+        "files": [
+          "tools/materials/test_fit_lighting.py"
+        ]
+      },
+      {
+        "kind": "pipeline-validation",
+        "workflow": "lighting-studio.yml",
+        "step": "Pipeline Core — lighting diagnostics",
+        "files": [
+          "tools/materials/fit_lighting.py"
+        ],
+        "mode": "lighting-lab",
+        "verify_task": "lighting_compare"
+      }
+    ],
+    "quality.validators": [
+      {
+        "kind": "godot-contract",
+        "workflow": "android-preview.yml",
+        "step": "Validate downloaded prepared resources in isolated Godot",
+        "files": [
+          "tools/visual/check_prepared_runtime.gd"
+        ]
+      },
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Verify exact Mobile tonal review scope",
+        "files": [
+          "tools/visual/test_mobile_tonal_scope.py"
+        ]
+      }
+    ],
+    "world_definition.compiler": [
+      {
+        "kind": "go-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test SDK",
+        "files": [
+          "sdk/worlddefinition/assets_test.go",
+          "sdk/worlddefinition/resolver_test.go",
+          "sdk/worlddefinition/city_test.go"
+        ]
+      }
+    ],
+    "core.sdk": [
+      {
+        "kind": "go-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test SDK",
+        "files": [
+          "sdk/cmd/gotham/main_test.go",
+          "sdk/cmd/gotham/pipeline_core_test.go",
+          "sdk/cmd/gotham/ci_profiles_test.go",
+          "sdk/cmd/gotham/grac_preview_test.go",
+          "sdk/cmd/gotham/grac_inspect_test.go",
+          "sdk/cmd/gotham/grac_author_test.go",
+          "sdk/cmd/gotham/grac_bake_atlas_test.go",
+          "sdk/cmd/gotham/grac_material_bake_test.go",
+          "sdk/cmd/gotham/grac_family_test.go",
+          "sdk/cmd/gotham/city_bake_test.go",
+          "sdk/cmd/gotham/city_road_test.go",
+          "sdk/cmd/gotham/city_art_test.go",
+          "sdk/cmd/gotham/pipeline_job_test.go",
+          "sdk/cmd/gotham/pipeline_lighting_lab_test.go",
+          "sdk/cmd/gotham/grac_slot_export_test.go"
+        ]
+      }
+    ],
+    "core.grac": [
+      {
+        "kind": "go-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test SDK",
+        "files": [
+          "sdk/cmd/gotham/grac/build_test.go",
+          "sdk/cmd/gotham/grac/mesh_test.go",
+          "sdk/cmd/gotham/grac/compiled_test.go",
+          "sdk/cmd/gotham/grac/pack_test.go",
+          "sdk/cmd/gotham/grac/prepared_test.go",
+          "sdk/cmd/gotham/grac/node_registry_test.go",
+          "sdk/cmd/gotham/grac/publish_test.go"
+        ]
+      }
+    ]
+  }
+}

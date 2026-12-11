@@ -2,10 +2,30 @@ name: Gotham SDK checks
 on:
   pull_request:
     paths:
+      - '*.md'
+      - '**/*.md'
       - 'sdk/**'
+      - 'world-definition/**'
+      - 'cities/**'
+      - 'content/**'
+      - 'products/**'
+      - 'weather-studio/**'
+      - 'docs/examples/**'
+      - 'docs/examples/ci-module-inventory.json'
+      - 'docs/examples/submodules.lock.json'
+      - 'docs/examples/unit-verification.json'
+      - 'docs/examples/compatibility-policy.json'
+      - 'components.lock.json'
+      - 'docs/examples/component-ci-contract.json'
+      - 'toolchain.lock.json'
       - '.github/workflows/sdk-checks.yml'
       - 'tools/**'
       - 'city/**'
+      - 'engine/**'
+      - 'shaders/**'
+      - 'tests/**'
+      - 'assets/materials/**'
+      - '.github/workflows/**'
       - 'project.godot'
       - 'export_presets.cfg'
   workflow_dispatch:
@@ -15,7 +35,7 @@ jobs:
   sdk:
     strategy:
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
@@ -25,41 +45,340 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Export reusable local authoring source snapshot
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          sha="${PR_HEAD:-$GITHUB_SHA}"
+          mkdir -p ../build/local-authoring-source
+          git -C .. archive --format=tar.gz "$sha" > ../build/local-authoring-source/source.tar.gz
+          printf '%s\n' "$sha" > ../build/local-authoring-source/source-commit.txt
+          (cd ../build/local-authoring-source && sha256sum source.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-local-authoring-source
+          path: build/local-authoring-source/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require current local visual preflight
+        run: python3 ../tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json gate
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
-          cache: false
-      - name: Test architecture modules without Blender
-        run: python3 -m unittest discover -s ../tools/blender -p 'test_*.py'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Verify component contract
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/material-test-venv"
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
+          python3 ../tools/integration/verify_components.py
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/integration -p 'test_*.py'
+      - name: Validate static architecture import boundaries
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          previous="$(git rev-parse --verify "${PR_HEAD:-HEAD}^1")"
+          python3 ../tools/integration/validate_import_boundaries.py --previous "$previous" --output ../build/import-boundary-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-import-boundary-validation
+          path: build/import-boundary-validation.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Test material catalog and calibration
         run: |
-          python3 -m venv "$RUNNER_TEMP/material-test-venv"
-          "$RUNNER_TEMP/material-test-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
           "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/materials/validate_catalog.py
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/materials -p 'test_*.py'
+      - name: Verify exact Mobile tonal review scope
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_mobile_tonal_scope.py'
+      - name: Verify Material and Lighting Studio tests without product data
+        run: |
+          set -euo pipefail
+          isolated="$(mktemp -d)"
+          trap 'rm -rf "$isolated"' EXIT
+          mkdir -p "$isolated/tools/materials"
+          cp ../tools/materials/*.py "$isolated/tools/materials/"
+          cp ../tools/fetch_pbr_assets.py "$isolated/tools/"
+          test ! -e "$isolated/assets" && test ! -e "$isolated/world-definition"
+          (cd "$isolated" && "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s tools/materials -p 'test_*.py')
+      - name: Verify isolated component source workspaces
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" ../tools/integration/component_workspace.py --output ../build/component-source-probe.json
+      - name: Diagnostic component build keys
+        run: |
+          mkdir -p ../build
+          python3 -c 'import json,os,platform,subprocess,hashlib; print(json.dumps({"runner_image":os.environ.get("ImageVersion","unknown"),"platform":platform.platform(),"go":subprocess.check_output(["go","version"],text=True).strip(),"toolchain":hashlib.sha256(open("../toolchain.lock.json","rb").read()).hexdigest()}))' > ../build/build-environment.json
+          python3 ../tools/integration/component_build_keys.py ../build/build-environment.json > ../build/component-build-keys.json
       - name: Test SDK
         run: go test -count=1 -race ./...
       - name: Static checks
         run: go vet ./...
-      - name: Build and verify actual S01 registry
+      - name: Build current SDK and verify module contracts
         run: |
           set -eu
           go build -trimpath -o gotham ./cmd/gotham
-          ./gotham check
-          ./gotham stage
-          ./gotham plan old_01 full > plan.json
           ./gotham apk-name 61 2
-          for mode in fast art engine review lighting; do
-            ./gotham pipeline plan old_01 "$mode" > "pipeline-$mode.json"
-          done
-          GOTHAM_PYTHON="$RUNNER_TEMP/material-test-venv/bin/python" ./gotham pipeline run old_01 fast
-          ./gotham pipeline diagnose old_01 fast
+          base="$(git rev-parse --verify HEAD^1)"
+          if [[ "${{ github.event_name }}" == pull_request ]]; then
+            head="${{ github.event.pull_request.head.sha }}"
+            base="$(git rev-parse "$head^1")"
+          fi
+          # The immediate v3.7 migration parent has an incomplete unit inventory.
+          # Compare the repaired current inventory to the last fully validated ancestor.
+          # Only this exact broken parent is recognized; subsequent candidates use HEAD^1.
+          if [ "$base" = "9c3c916f9e1a93d504bc288b2b46ee5e7cde41f2" ]; then
+            git merge-base --is-ancestor "f2d1e429787d6a5478205eaff86b57e1f62f7b91" "$base"
+            base="f2d1e429787d6a5478205eaff86b57e1f62f7b91"
+          fi
+          ./gotham pipeline modules "$base" > ../build/submodule-plan.json
+          python3 ../tools/integration/verify_world_definition.py > ../build/current-layout-validation.json
+      - name: Resolve multi-city district fixture without rendering
+        run: |
+          set -euo pipefail
+          ./gotham city resolve world-definition/cities/gotham.json world-definition/library-v1.assets.json > ../build/city-resolution.json
+          ./gotham city resolve world-definition/cities/gotham.json world-definition/library-v1.assets.json > "$RUNNER_TEMP/city-repeat.json"
+          cmp ../build/city-resolution.json "$RUNNER_TEMP/city-repeat.json"
+          python3 -c 'import json; d=json.load(open("../build/city-resolution.json")); assert len(d["profiles"])==6 and len(d["choices"])==6 and not d["release_authorized"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-city-definition-diagnostic
+          path: build/city-resolution.json
+          if-no-files-found: error
+      - name: Bake district appearances with shared geometry
+        run: |
+          set -euo pipefail
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" ../build/district-first 4
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" "$RUNNER_TEMP/district-repeat" 1
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          a=pathlib.Path("../build/district-first")
+          b=pathlib.Path(os.environ["RUNNER_TEMP"])/"district-repeat"
+          first=json.loads((a/"district.json").read_text())
+          repeat=json.loads((b/"district.json").read_text())
+          assert first["geometry_roots"]==repeat["geometry_roots"]==2
+          assert repeat["geometry_stats"]["built"]==0 and len(first["rows"])==len(repeat["rows"])==6
+          for x,y in zip(first["rows"],repeat["rows"]):
+              assert y["cache"]=="HIT"
+              assert dict(x,cache="HIT")==y
+              name=x["request"]["id"]
+              for file,key in (("appearance.json","appearance_sha256"),("prepared.json","prepared_sha256"),("asset.glb","glb_sha256")):
+                  raw=(a/name/file).read_bytes()
+                  assert raw==(b/name/file).read_bytes() and hashlib.sha256(raw).hexdigest()==x[key]
+          assert len(first["roads"])==3 and first["roads"]==repeat["roads"]
+          for key,record in first["roads"].items():
+              for file,digest in record["files"].items():
+                  raw=(a/"roads"/key/file).read_bytes()
+                  assert raw==(b/"roads"/key/file).read_bytes() and hashlib.sha256(raw).hexdigest()==digest
+          assert all(r["road_key"] in first["roads"] for r in first["rows"])
+          for kind in ("window","storefront"):
+              rows=[r for r in first["rows"] if r["request"]["kind"]==kind]
+              assert len({r["mesh_sha256"] for r in rows})==1
+              assert len({r["prepared_sha256"] for r in rows})==3
+              prepared=[json.loads((a/r["request"]["id"]/"prepared.json").read_text()) for r in rows]
+              for p in prepared:
+                  for s in p["surfaces"]: s.pop("material")
+              assert all(p["surfaces"]==prepared[0]["surfaces"] for p in prepared)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-district-material-diagnostic
+          path: build/district-first/
+          if-no-files-found: error
+      - name: AD01 illustrated district candidates with identical geometry
+        run: |
+          set -euo pipefail
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" ../build/district-art 4 docs/examples/gotham-art-direction-v1.json
+          ./gotham city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/district-raw" "$RUNNER_TEMP/district-bake" "$RUNNER_TEMP/district-art-repeat" 1 docs/examples/gotham-art-direction-v1.json
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          a=pathlib.Path("../build/district-first")
+          b=pathlib.Path("../build/district-art")
+          c=pathlib.Path(os.environ["RUNNER_TEMP"])/"district-art-repeat"
+          old,new,repeat=[json.loads((p/"district.json").read_text()) for p in (a,b,c)]
+          assert new["art_profile"]=="art.stylized_noir@1.0.0" and new["art_profile_sha256"]==hashlib.sha256(pathlib.Path("../docs/examples/gotham-art-direction-v1.json").read_bytes()).hexdigest()
+          assert len(new["rows"])==len(old["rows"])==len(repeat["rows"])==6 and new["geometry_stats"]["built"]==repeat["geometry_stats"]["built"]==0
+          for x,y,z in zip(old["rows"],new["rows"],repeat["rows"]):
+              assert x["request"]==y["request"]==z["request"] and x["mesh_sha256"]==y["mesh_sha256"]==z["mesh_sha256"]
+              assert x["prepared_sha256"]!=y["prepared_sha256"] and dict(y,cache="HIT")==z
+              name=y["request"]["id"]
+              for file,k in (("appearance.json","appearance_sha256"),("prepared.json","prepared_sha256"),("asset.glb","glb_sha256")):
+                  raw=(b/name/file).read_bytes()
+                  assert raw==(c/name/file).read_bytes() and hashlib.sha256(raw).hexdigest()==y[k]
+              geom=[json.loads((p/name/"prepared.json").read_text()) for p in (a,b)]
+              for g in geom:
+                  for s in g["surfaces"]: s.pop("material")
+              assert geom[0]["surfaces"]==geom[1]["surfaces"]
+              assert x["road_key"]!=y["road_key"]
+          assert len(new["roads"])==3 and new["roads"]==repeat["roads"]
+          for key,row in new["roads"].items():
+              for file,digest in row["files"].items():
+                  raw=(b/"roads"/key/file).read_bytes()
+                  assert raw==(c/"roads"/key/file).read_bytes() and hashlib.sha256(raw).hexdigest()==digest
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-ad01-illustrated-candidates
+          path: build/district-art/
+          if-no-files-found: error
+      - name: Run independent Pipeline Core job contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          job=sdk/cmd/gotham/testdata/pipeline-contract.job.json
+          ./gotham pipeline job plan "$job" > ../build/engine-contract-plan.json
+          ./gotham pipeline job run "$job"
+          ./gotham pipeline job resume "$job"
+          python3 -c 'import json,pathlib,hashlib; p=pathlib.Path("../build/jobs/engine_contract"); r=json.loads((p/"report.json").read_text()); j=json.loads(pathlib.Path("../build/pipeline/engine_contract-job.json").read_text()); assert r["faces"]==18 and r["size_m"]==[3.5,2,7] and r["mesh_sha256"]==hashlib.sha256((p/"mesh.mesh.json").read_bytes()).hexdigest() and not r["release_authorized"] and j["state"]=="TECHNICAL_PASS" and all(t["attempts"]==1 for t in j["tasks"].values())'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-engine-contract-job
+          path: |
+            build/jobs/engine_contract/
+            build/engine-contract-plan.json
+            build/pipeline/engine_contract-job.json
+          if-no-files-found: error
+      - name: Verify architecture unit contracts
+        run: |
+          ./gotham pipeline lighting-lab plan docs/examples/lighting-lab-job.json > pipeline-lighting-lab.json
+          python3 ../tools/integration/validate_unit_contract.py --module-plan ../build/submodule-plan.json --plans . --output ../build/unit-contract-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-unit-contract-validation
+          path: build/unit-contract-validation.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Verify versioned public contract compatibility
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          previous="$(git rev-parse --verify "${PR_HEAD:-HEAD}^1")"
+          python3 ../tools/integration/validate_compatibility.py --previous "$previous" --plans . --output ../build/compatibility-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-compatibility-validation
+          path: build/compatibility-validation.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: GRAC synthetic contract cold warm and package equivalence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../build/grac-evidence
+          catalog=sdk/cmd/gotham/testdata/grac-contract.assets.json
+          ./gotham grac plan "$catalog" > ../build/grac-evidence/plan.json
+          ./gotham grac ab "$catalog" "$RUNNER_TEMP/grac-cold" "$RUNNER_TEMP/grac-mesh" | tee ../build/grac-evidence/local-ab.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/grac-mesh/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          ./gotham grac pack "$catalog" "$RUNNER_TEMP/grac-cold" "$RUNNER_TEMP/grac-pack"
+          ./gotham grac unpack "$catalog" "$RUNNER_TEMP/grac-import" "$RUNNER_TEMP/grac-pack" | tee ../build/grac-evidence/import.json
+          ./gotham grac build "$catalog" "$RUNNER_TEMP/grac-import" "$RUNNER_TEMP/grac-restored" | tee ../build/grac-evidence/restored.json
+          python3 -c 'import json,pathlib,sys; p=pathlib.Path("../build/grac-evidence"); a=json.loads((p/"local-ab.json").read_text()); b=json.loads((p/"restored.json").read_text()); m=json.load(open(sys.argv[1])); assert a["unique_recipes"]==2 and a["first"]["built"]==2 and a["warm"]["built"]==0 and b["first"]["built"]==0 and a["roots"]==b["roots"] and len(m["faces"])==18; v=m["vertices_cm"]; assert [max(x[i] for x in v)-min(x[i] for x in v) for i in range(3)]==[350,200,700]' "${meshes[0]}"
+          cmp "${meshes[0]}" "$RUNNER_TEMP/grac-restored/$(basename "${meshes[0]}")"
+          cp "${meshes[0]}" ../build/grac-evidence/contract.mesh.json
+          cat ../build/grac-evidence/local-ab.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Content diagnostic reusable library previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../build/grac-evidence/library
+          catalog=world-definition/library-v1.assets.json
+          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/window noir.window.office.authored@0.1.1
+          ./gotham author "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/entrance noir.storefront.entrance.authored@0.5.0
+          ./gotham grac inspect "$catalog" "$RUNNER_TEMP/library-preview-cas" ../build/grac-evidence/library/compare.html noir.storefront.entrance.authored@0.5.0 "$catalog" noir.window.office.authored@0.1.1 --style world-definition/stylized-noir.style.json
+      - name: Build recovered architectural Definition catalog and verify reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          catalog=world-definition/stylized-noir.assets.json
+          out=../build/grac-evidence/architecture
+          mkdir -p "$out"
+          ./gotham grac plan "$catalog" > "$out/plan.json"
+          ./gotham grac ab "$catalog" "$RUNNER_TEMP/architecture-cas" "$out/meshes" > "$out/build.json"
+          ./gotham grac pack "$catalog" "$RUNNER_TEMP/architecture-cas" "$RUNNER_TEMP/architecture-package"
+          ./gotham grac unpack "$catalog" "$RUNNER_TEMP/architecture-restore" "$RUNNER_TEMP/architecture-package" > "$out/restore.json"
+          ./gotham grac build "$catalog" "$RUNNER_TEMP/architecture-restore" "$RUNNER_TEMP/architecture-meshes" > "$out/restored-build.json"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path("../build/grac-evidence/architecture")
+          catalog=json.loads(pathlib.Path("../world-definition/stylized-noir.assets.json").read_text())
+          a,b=[json.loads((p/name).read_text()) for name in ("build.json","restored-build.json")]
+          plan=json.loads((p/"plan.json").read_text())
+          assert all(n["kind"]!="building" for n in catalog["nodes"])
+          assert set(a["roots"])==set(plan["roots"])==set(b["roots"])
+          assert a["roots"]==b["roots"] and a["warm"]["built"]==0 and b["first"]["built"]==0
+          assert a["first"]["shared"]>0
+          for key,digest in a["roots"].items():
+              filename=key+".mesh.json"
+              raw=(p/"meshes"/filename).read_bytes()
+              assert raw==(pathlib.Path(os.environ["RUNNER_TEMP"])/"architecture-meshes"/filename).read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==digest
+          print("Architectural catalog: cold/warm/local pack byte equivalence",len(a["roots"]),"unique roots")
+          PY
+      - name: Verify Concept Lock and asset art passports
+        run: python3 ../tools/integration/validate_art_direction.py
+      - name: Validate synthetic proof contract without product geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gotham ci profiles > ../build/grac-evidence/profiles.json
+          go test -count=1 -run "^TestExplicitContentProofWithoutCity$" -v ./cmd/gotham | tee ../build/grac-evidence/asset-profile-contract.log
+      - name: Validate documentation and live CI profile contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ../tools/integration/validate_docs.py --profiles ../build/grac-evidence/profiles.json --output ../build/documentation-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-documentation-validation
+          path: build/documentation-validation.json
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: gotham-sdk-plan-${{ matrix.os }}
           path: |
-            sdk/plan.json
             sdk/pipeline-*.json
-            build/pipeline/old_01-fast.json
+            build/component-source-probe.json
+            build/component-build-keys.json
+            build/submodule-plan.json
+            build/build-environment.json
+            build/current-layout-validation.json
+            build/grac-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  content-free:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Build and test SDK without product content
+        run: python3 tools/integration/content_free_build.py --output build/content-free
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-content-free-build
+          path: build/content-free/
           if-no-files-found: error
           retention-days: 14

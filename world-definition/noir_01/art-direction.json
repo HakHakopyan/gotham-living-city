@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "art.stylized_noir.noir_01@1.0.1",
+  "concept": "gotham-stylized-noir@1.0.0",
+  "view_independent": true,
+  "shape_language": "View-independent illustrated cinematic 3D; coherent broad pigment masses and selective functional detail before fine surface detail; preserve world geometry.",
+  "detail_scale_cm": 50,
+  "material": {
+    "palette": {
+      "stone": "#655B77",
+      "stone_base": "#353459",
+      "metal": "#222C4E",
+      "touch": "#D98A43",
+      "glass": "#172342"
+    },
+    "palette_mix": 0.6,
+    "relief_scale": 0.18,
+    "scratch_scale": 0.06,
+    "chip_scale": 0.25,
+    "runoff_scale": 0.35,
+    "edge_width_scale": 1.75
+  },
+  "road": {
+    "color": "#343451",
+    "cells": 4,
+    "crack_width_px": 2.1,
+    "grain_strength": 0.5,
+    "tone_strength": 15,
+    "patch_contrast": 12
+  },
+  "lighting_intent": "Deep cobalt/indigo shadows, violet half-tones, sparse motivated amber accents; preserve existing light locations; controlled soft bands in material response.",
+  "atmosphere_intent": "Readable dark foreground, clear middle ground, soft lilac distance; broad broken wet glints, independent additive light-field response; no camera-space grading as primary technique."
+}

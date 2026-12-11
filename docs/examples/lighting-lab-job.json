@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "lighting_lab",
+  "catalog": "assets/materials/catalog.json",
+  "inputs": [
+    "assets/materials/catalog.json",
+    "assets/generated/material-studio.json",
+    "assets/generated/material_lab/lab.glb",
+    "assets/generated/material_lab/manifest.json",
+    "build/artwork/material-lab/neutral.png",
+    "build/artwork/material-lab/warm.png",
+    "build/artwork/material-lab/night.png",
+    "build/artwork/material-lab/metadata.json",
+    "build/material-lab-review/material-lab-metrics.json",
+    "tools/materials/lab_spec.json",
+    "tools/materials/lighting_policy.json",
+    "tools/materials/lighting_reference.lock.json",
+    "tools/materials/verify_lighting_reference.py",
+    "tools/materials/validate_lab.py",
+    "tools/materials/fit_lighting.py",
+    "tools/visual/capture_lighting_sweep.gd",
+    "city/hero_materials.gd",
+    "city/pbr_materials.gd"
+  ]
+}

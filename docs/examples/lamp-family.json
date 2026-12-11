@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "concept": "gotham-stylized-noir@1.0.0",
+  "catalog": "world-definition/lamp-family.assets.json",
+  "assets": [
+    {
+      "name": "single",
+      "ref": "street.lighting.lamp.single@1.1.0",
+      "appearance": "world-definition/lamp-single.appearance.json"
+    },
+    {
+      "name": "twin",
+      "ref": "street.lighting.lamp.twin@1.1.0",
+      "appearance": "world-definition/lamp-twin.appearance.json"
+    },
+    {
+      "name": "bollard",
+      "ref": "street.lighting.bollard.heritage@1.0.0",
+      "appearance": "world-definition/bollard.appearance.json"
+    }
+  ]
+}

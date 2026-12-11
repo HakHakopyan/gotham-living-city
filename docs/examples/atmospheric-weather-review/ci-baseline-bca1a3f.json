@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "scope": "independent_exact_head_artifact_review_diagnostic_only",
+  "pr_head": "bca1a3fc9f6722ccc54486a21dce0085a49aa3c8",
+  "checkout": "89d0cc1af83c35aaddd162f38ef69f010b1aa3ab",
+  "source_tree": "73f22b033c24023c58b7d3753e517d7110af4b6b",
+  "checkout_tree_equals_head": true,
+  "primary_reference_sha256": "10fb375f3395f3a7a99c1d19f1490fab90d74799a6b4ac917c2d513f1dae10b1",
+  "street": {
+    "run": 47803379473,
+    "artifact": 16054410451,
+    "outer_sha256": "59a8884f5923d19a7918751c8f4f12958618f74621007ecc742d8fff283a0c91",
+    "crc": "PASS",
+    "renderer": "mobile",
+    "driver": "vulkan",
+    "device": "desktop llvmpipe",
+    "fixed_png_hashes_verified": 64,
+    "passage_png_hashes_verified": 84,
+    "matched_controls": [
+      "geometry_signature",
+      "assets",
+      "camera_frames",
+      "actor_frames",
+      "weather_states",
+      "post_step_weather",
+      "conditions",
+      "definition_sha256",
+      "style_sha256",
+      "light_field_sha256",
+      "surface_pack_sha256"
+    ],
+    "geometry_signature": "307fa9f269c4a2b374f79869b6559d46184b7dcae049e7e895d33701610790ed",
+    "conditions": [
+      "day",
+      "dusk",
+      "wet_night",
+      "snow_night"
+    ],
+    "storm": "NOT_RUN",
+    "fog": "NOT_RUN",
+    "review": "REWORK",
+    "observations": "Actual street views and original 3403 inspected. Weak local amber groups and dark featureless alley, empty horizon, flat window depth; materials/contrast do not yet achieve painted pigment masses. No new artistic acceptance."
+  },
+  "city": {
+    "artifact": 16053671855,
+    "outer_sha256": "a7ba796baa41cd6debdc0f77d80e36c0746f8ddae6c905313f3f59c75d88b7c8",
+    "city_zip_sha256": "66f80c6e345cd9d26e7fa15f22a1c7e9ec60b3e33b9d63271b57850ad05b5213",
+    "city_zip_bytes": 30589472,
+    "crc": "PASS",
+    "member_hashes_verified": 112,
+    "archive_intersection_match": 111,
+    "glbs": 70,
+    "layout_sha256": "952fece0e1d530bfa3fe1e92c92f1cb8e993ebd0c53149cb3f6cd4055cc26750",
+    "style_sha256": "c7e0c01b2e1eabfd047e4d73e410281b14cb468687555e4e2660516059be3f49",
+    "presentation_profile_in_bundle": false,
+    "script_free": true,
+    "release_authorized": false
+  },
+  "weather_studio": {
+    "run": 47803369090,
+    "verification_artifact": 16053630295,
+    "verification_archive_sha256": "18994ae100e6e8d9a37a81f86825546a6578b1f7edd59b04ac77a5ae4495ec21",
+    "selected_files_verified": 21,
+    "reported_full_files": 2015,
+    "full_archive_independently_downloaded": false,
+    "compact_artifact": 16052023236,
+    "compact_archive_sha256": "01c34b36d2155c57a03e50e2de7d45357f8acaa8c093472fbb52f9bc4dcf33d7",
+    "crc": "PASS",
+    "decoded_videos": [
+      {
+        "name": "weather-cycle.mp4",
+        "frames": 900,
+        "seconds": 60
+      },
+      {
+        "name": "cinematic-snow.mp4",
+        "frames": 900,
+        "seconds": 60
+      },
+      {
+        "name": "snow.mp4",
+        "frames": 90,
+        "seconds": 3
+      }
+    ],
+    "renderer": "gl_compatibility",
+    "scope": "Weather Studio laboratory, not city or wallpaper"
+  },
+  "candidate": {
+    "script_git_blob": "63fdb1d816df8abf6161830424e25e2b8ed8bf79",
+    "script_sha256": "276c19df358ed129bc2405bda7a3e7edb25e9d9fffa84e9de68635dbb1bac573",
+    "bash_syntax": "PASS",
+    "provenance_positive_cases": 1,
+    "provenance_negative_cases": 12,
+    "actual_mobile_execution": "NOT_RUN"
+  },
+  "art_acceptance": false,
+  "device_test": "NOT_RUN"
+}
