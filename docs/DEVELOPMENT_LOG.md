@@ -400,3 +400,7 @@ Adopt exact existing WeatherState and SurfaceWeatherMemory plus city_weather ada
 
 ### 04.12.2026 — Noir_01 mixed P01 source batch
 Owner closed the motorcycle pilot and confirmed Noir_01 as the sole active world. [Batch evidence](examples/source-intake-batch/README.md) records seven actual GLB byte probes, five families, three routes and six blocked reference-chain mappings, based on `75cf60cb04613c2457ecb1ce9ddc8acbb9e11512` in PR #13. No new compiler, runtime, geometry, APK or production approval; preserve P02–P10 and S01 gates. Next: approved exact references and traceable source acquisition before offline adaptation, prepared handoff and real Godot evidence. Historical repo locator retained.
+
+
+### 12.12.2026 — mandatory multi-view reference completion
+Owner requires drawing missing views before modeling when existing references leave essential 3D form, hidden surfaces or articulation unresolved. Updated AGENTS and universal World Authoring contract: consistent subject/revision, orthographic and targeted detail/state views, immutable reference provenance, matched actual model review, existing source-first and approval gates unchanged. Base da5450363fe65564ce62af706c0700759f1b73cf / PR #13. Documentation only; no new model, art approval, runtime, lock or workflow change. Documentation CI pending.
