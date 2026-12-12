@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "pickup": {
+    "size_m": [0.20, 0.012, 0.105],
+    "grip_m": [0.0, 0.017, -0.047]
+  },
+  "satchel": {
+    "flap_node": "FlapPivot",
+    "closed_handle_m": [0.052, -0.024, 0.094],
+    "opens_degrees": -143.0,
+    "opening_m": [0.246, 0.065],
+    "mouth_m": [0.0, 0.0, 0.0],
+    "usable_depth_m": 0.227,
+    "carry_offset_m": [0.241, 0.144, -0.095],
+    "use_offset_m": [0.113, 0.181, 0.233],
+    "spring_hz": 2.2,
+    "damping_ratio": 0.74,
+    "max_swing_m": 0.052
+  }
+}

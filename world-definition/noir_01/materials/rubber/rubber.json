@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "noir.rubber@1",
+  "defaults": {
+    "metallic": 0
+  },
+  "finishes": {
+    "rubber-matte": {
+      "roughness": 0.85
+    }
+  },
+  "shades": {
+    "dark": "#25232C"
+  },
+  "variants": {
+    "noir.rubber-dark@1": {
+      "finish": "rubber-matte",
+      "shade": "dark",
+      "label": "Тёмная резина"
+    }
+  }
+}

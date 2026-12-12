@@ -95,7 +95,7 @@ camera_contract: view_independent
 legacy_asset: retired
 active_task: AD01
 world_contract: world-definition/noir_01/world-contract.md
-world_contract_git_blob: 8c1f0ae2a164a6e9411f4bc105239cc53c14ec02
+world_contract_git_blob: 5de13c31260ef1cfc063a857b73b0c7f9386e0e2
 <!-- active-direction:end -->
 
 ### Active world inputs (composition boundary)

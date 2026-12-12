@@ -35,5 +35,19 @@ func _run() -> void:
 	snow.advance(0.1,1.0,Vector3.ZERO,0.0)
 	if not require(snow.visible_flakes()==0,7):
 		return
+	var cover := AABB(Vector3(12,1,7),Vector3(2,3,2))
+	if not require(snow.set_shelters([cover]) and mat.get_shader_parameter("shelter_count")==1,8):
+		return
+	var oversized: Array[AABB] = []
+	oversized.resize(WeatherState.MAX_SHELTERS + 1)
+	oversized.fill(cover)
+	if not require(not snow.set_shelters(oversized) and not snow.set_shelters([AABB()]) and mat.get_shader_parameter("shelter_count")==1,9):
+		return
+	if not require(snow.set_volume_anchor(Vector3(200,1,7)) and mat.get_shader_parameter("shelter_count")==0,10):
+		return
+	if not require(snow.set_volume_anchor(Vector3(12,1,7)) and mat.get_shader_parameter("shelter_count")==1,11):
+		return
+	if not require(snow.set_shelters([]) and mat.get_shader_parameter("shelter_count")==0,12):
+		return
 	print("Cinematic snow budget tests PASS")
 	quit(0)

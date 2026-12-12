@@ -20,6 +20,9 @@ from verify_components import ROOT, read_file, resolve
 from definition_independence import validate_independence
 
 PY_EXTERNAL = {"bpy", "bmesh", "mathutils", "PIL", "numpy"}
+PY_EXPORT_EXTERNAL = {
+    "tools/visual/reference_segmentation/export/export_checkpoint.py": {"torch", "coremltools", "sam2"},
+}
 SOURCE_SUFFIXES = (".gd", ".gdshader", ".gdshaderinc", ".tscn", ".tres", ".py", ".go")
 GODOT_FILES = (".gd", ".gdshader", ".gdshaderinc", ".tscn", ".tres", ".godot")
 # Generated artifact paths are deliberately excluded from static source edges.
@@ -108,6 +111,7 @@ def python_target(source, name, modules):
 def python_refs(source, content, modules):
     tree = ast.parse(content, filename=source)
     refs, errors = [], []
+    external = sys.stdlib_module_names | PY_EXTERNAL | PY_EXPORT_EXTERNAL.get(source, set())
     def add(node, name):
         if not name:
             return
@@ -115,7 +119,7 @@ def python_refs(source, content, modules):
             target = python_target(source, name, modules)
             if target:
                 refs.append((node.lineno, target, "python"))
-            elif name.split(".")[0] not in sys.stdlib_module_names | PY_EXTERNAL:
+            elif name.split(".")[0] not in external:
                 errors.append((node.lineno, "unresolved Python import " + name))
         except ValueError as exc:
             errors.append((node.lineno, str(exc)))

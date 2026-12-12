@@ -15,9 +15,12 @@
     {
       "id": "materials.studio",
       "owner": "materials",
-      "version": "0.1.11",
+      "version": "0.1.13",
       "files": [
+        "tools/blender/build_material_studio.py",
         "tools/blender/material_adapter.py",
+        "tools/blender/wardrobe_studio/fitting.py",
+        "tools/blender/wardrobe_studio/panel.py",
         "tools/fetch_pbr_assets.py",
         "tools/materials/author_bake_cache.py",
         "tools/materials/bake_author_weathering.py",
@@ -36,7 +39,7 @@
     {
       "id": "runtime.project",
       "owner": "runtime",
-      "version": "0.1.37",
+      "version": "0.1.38",
       "files": [
         "assets/app_icon.svg",
         "city/arched_entrances.gd",
@@ -76,27 +79,27 @@
         "weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader"
       ],
       "dependencies": {
-        "materials.studio": "0.1.11",
-        "world_definition.compiler": "0.2.22"
+        "materials.studio": "0.1.13",
+        "world_definition.compiler": "0.2.25"
       }
     },
     {
       "id": "render.lab",
       "owner": "render",
-      "version": "0.1.11",
+      "version": "0.1.13",
       "files": [
         "tools/blender/build_material_lab.py",
         "tools/materials/lab_spec.json"
       ],
       "dependencies": {
-        "materials.studio": "0.1.11"
+        "materials.studio": "0.1.13"
       },
       "task": "lighting_reference"
     },
     {
       "id": "render.lighting",
       "owner": "render",
-      "version": "0.1.40",
+      "version": "0.1.41",
       "files": [
         "tools/materials/bake_street_light_field.py",
         "tools/materials/fit_lighting.py",
@@ -108,19 +111,32 @@
         "tools/visual/capture_lighting_sweep.gd",
         "tools/visual/capture_material_lab.gd",
         "tools/visual/capture_world_lab.gd",
+        "tools/visual/character_studio/bench.gd",
+        "tools/visual/character_studio/check_report.py",
+        "tools/visual/character_studio/puppet.gd",
+        "tools/visual/character_studio/stow_interaction.gd",
+        "tools/visual/character_studio/studio.gd",
+        "tools/visual/image_to_mesh/modly_job.py",
+        "tools/visual/reference_materials/blender_job.py",
+        "tools/visual/reference_materials/projection.py",
+        "tools/visual/reference_materials/test_texture_atlas.py",
+        "tools/visual/reference_materials/texture_atlas.py",
+        "tools/visual/reference_segmentation/export/export_checkpoint.py",
+        "tools/visual/reference_segmentation/export/test_export_checkpoint.py",
+        "tools/visual/reference_segmentation/models.lock.json",
         "tools/visual/verify_tonal_ab.py"
       ],
       "dependencies": {
-        "render.lab": "0.1.11",
-        "runtime.project": "0.1.37",
-        "world_definition.compiler": "0.2.22"
+        "render.lab": "0.1.13",
+        "runtime.project": "0.1.38",
+        "world_definition.compiler": "0.2.25"
       },
       "task": "lighting_actual"
     },
     {
       "id": "quality.validators",
       "owner": "quality",
-      "version": "0.1.43",
+      "version": "0.1.44",
       "files": [
         "tests/avenue_route_test.gd",
         "tests/preview_checks.gd",
@@ -128,20 +144,28 @@
         "tools/materials/validate_lab.py",
         "tools/materials/verify_lighting_reference.py",
         "tools/visual/check_prepared_runtime.gd",
+        "tools/visual/gameplay_playtest/course.gd",
+        "tools/visual/gameplay_playtest/follow_camera.gd",
+        "tools/visual/gameplay_playtest/glb_review.cjs",
+        "tools/visual/gameplay_playtest/playtest.gd",
+        "tools/visual/gameplay_playtest/review.py",
+        "tools/visual/gameplay_playtest/road_sections.py",
+        "tools/visual/gameplay_playtest/test_review.py",
+        "tools/visual/gameplay_playtest/walker.gd",
         "tools/visual/test_mobile_tonal_scope.py",
         "tools/visual/verify_mobile_tonal_scope.py"
       ],
       "dependencies": {
-        "render.lab": "0.1.11",
-        "render.lighting": "0.1.40",
-        "materials.studio": "0.1.11",
-        "runtime.project": "0.1.37"
+        "render.lab": "0.1.13",
+        "render.lighting": "0.1.41",
+        "materials.studio": "0.1.13",
+        "runtime.project": "0.1.38"
       }
     },
     {
       "id": "world_definition.compiler",
       "owner": "world_definition",
-      "version": "0.2.22",
+      "version": "0.2.25",
       "files": [
         "sdk/worlddefinition/assets.go",
         "sdk/worlddefinition/assets_test.go",
@@ -191,8 +215,77 @@
         "world-definition/library-v1.entrance.appearance.json",
         "world-definition/library-v1.window-seated.appearance.json",
         "world-definition/library-v1.window.appearance.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/masonry-turnaround-v1/brick-variants.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v1/blender-review.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v1/color-grids.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v1/masonry.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v1/material-recipe.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v1/observations.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v2/awning-brick-contours.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v2/awning-brick-measurements.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v2/color-grids.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v2/joinery-stone-color.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/material-study-v2/joinery-stone-contours.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/materials.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/paving-study-v1/contours.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/paving-study-v1/measurements.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/planter-study-v1/blender-palette.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/planter-study-v1/contours.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/planter-study-v1/measurements.json",
+        "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe/references/table-study-v1/observations.json",
         "world-definition/noir_01/art-direction.json",
+        "world-definition/noir_01/characters/courier/interactions/satchel.json",
+        "world-definition/noir_01/characters/courier/materials.json",
+        "world-definition/noir_01/characters/courier/reference/material-contours.json",
+        "world-definition/noir_01/characters/courier/reference/reference-measurements.json",
+        "world-definition/noir_01/characters/wardrobe/catalog.json",
+        "world-definition/noir_01/material-authoring/candidates/cafe-material-studio-v1.json",
+        "world-definition/noir_01/material-authoring/candidates/noir-v1.json",
+        "world-definition/noir_01/materials/brick/brick.json",
+        "world-definition/noir_01/materials/enamel/enamel.json",
+        "world-definition/noir_01/materials/fabric/fabric-v2.json",
+        "world-definition/noir_01/materials/fabric/fabric.json",
+        "world-definition/noir_01/materials/glass/glass.json",
+        "world-definition/noir_01/materials/leather/leather-v2.json",
+        "world-definition/noir_01/materials/leather/leather-v3.json",
+        "world-definition/noir_01/materials/leather/leather.json",
+        "world-definition/noir_01/materials/metal/metal.json",
+        "world-definition/noir_01/materials/rubber/rubber.json",
+        "world-definition/noir_01/materials/soil/references/candidate-v1/measurements.json",
+        "world-definition/noir_01/materials/soil/references/candidate-v1/provenance.json",
+        "world-definition/noir_01/materials/soil/soil.json",
+        "world-definition/noir_01/materials/stone/stone.json",
+        "world-definition/noir_01/materials/thread/thread.json",
         "world-definition/noir_01/street-presentation.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/catalog.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/0502af5fb80ee415b4e342758e471ce59cb738aede9a9e812c75b6cd5f494a79.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/05648f07712d66d0931ade3478f665f0e5f5c1dc7415e54d3acba8aac5fc0f2f.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/0af56c0f6bb2bce1cc87fd9637184fdb673caee6d3560c8dd15cd63b4bb5269a.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/13791777aa5b350531ff866e1b6b15ccc978ec9d591e434a45e6ddf1d1b3b1aa.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/15c292cf5f7b00ab6ffc56b5324269a6d132a7ab1e54d3120c871eab47c40c01.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/2e62fb723f1c6ca4e9d0f4cc2a794a6cd6f32ae1701909aa732d227313c83d21.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/4a72a2960cd0dccaa1d842db69a83e5f6c92f3a0cfa8ccb429700113065d31fe.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/5a7d2a0a932222b0df0704c723c0277be693535cdbbc5c69849c6b10dd999fe0.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/5cbd7983cdbf595ec141c831cd6afb03dc9682436b72ba92d4efe81ed6d777ff.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/5e1530e82938d943b9d71f188bbd4e083d58b11a9fb21ee9b5c3fc0e0ead4ead.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/7881db4fb9c0d25678c718c3f7b7dfbfaf88d1a59696809c66511403bb42fb7a.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/8aeb5fa1d3a2bdbeea28f492635f8981fad2898adb69de44193ed5edbe5f6d0c.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/8f3695acc4c3e25a773eb53395adcbe3ca105e591bb19f692759a2c75d7d760c.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/af473140e11e8c8ba1a61d4a790c2e697fa7ff6ab0f5b8f54d1567d35572e9b8.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/b67452546b10205946aa6d65bd2fd79eefd4bad00290a2d34982528457c7b26e.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/d48f53b40facd0d79452ee3ac8b8dac40f7bd8ac287ebb122a0a95526e376394.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/e8fb8d959412a6c20c414c4ac34031b58dbfb11b3cb55b572842b6360cbb65c5.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/prepared-input/ebb40d40608e54030b0a7388a8018f43114a38874ea8d327cfab2004e70677a0.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/reuse-example.json",
+        "world-definition/noir_01/urban_surfaces/sidewalks/curbs/prepared-v1/source-models.json",
+        "world-definition/noir_01/vehicles/civilian/personal_mobility/motorcycle/material-authoring/candidates/motorcycle-parts-v1.json",
+        "world-definition/noir_01/vehicles/civilian/personal_mobility/motorcycle/material-authoring/candidates/motorcycle-v1.json",
+        "world-definition/noir_01/vehicles/civilian/personal_mobility/motorcycle/references/candidates/motorcycle-v1.assembly.json",
+        "world-definition/noir_01/vehicles/civilian/personal_mobility/motorcycle/references/candidates/motorcycle-v1.breakdown.json",
+        "world-definition/noir_01/vehicles/civilian/personal_mobility/motorcycle/references/candidates/motorcycle-v1.contours.json",
+        "world-definition/noir_01/vehicles/civilian/personal_mobility/motorcycle/references/candidates/motorcycle.groups.json",
+        "world-definition/noir_01/vehicles/material-authoring/candidates/vehicles-v1.json",
+        "world-definition/noir_01/weather-presentation.json",
         "world-definition/schema.json",
         "world-definition/street-openings-family.assets.json",
         "world-definition/stylized-noir.assets.json",
@@ -232,7 +325,7 @@
     {
       "id": "core.sdk",
       "owner": "core",
-      "version": "0.2.36",
+      "version": "0.2.37",
       "files": [
         "sdk/cmd/gotham/ci_profiles.go",
         "sdk/cmd/gotham/ci_profiles_test.go",
@@ -286,18 +379,18 @@
         "sdk/go.mod"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.22",
-        "quality.validators": "0.1.43",
-        "runtime.project": "0.1.37",
-        "materials.studio": "0.1.11",
-        "render.lighting": "0.1.40",
-        "core.grac": "0.2.25"
+        "world_definition.compiler": "0.2.25",
+        "quality.validators": "0.1.44",
+        "runtime.project": "0.1.38",
+        "materials.studio": "0.1.13",
+        "render.lighting": "0.1.41",
+        "core.grac": "0.2.26"
       }
     },
     {
       "id": "core.grac",
       "owner": "core",
-      "version": "0.2.25",
+      "version": "0.2.26",
       "files": [
         "sdk/cmd/gotham/grac/build.go",
         "sdk/cmd/gotham/grac/build_test.go",
@@ -318,7 +411,7 @@
         "sdk/cmd/gotham/grac/store.go"
       ],
       "dependencies": {
-        "world_definition.compiler": "0.2.22"
+        "world_definition.compiler": "0.2.25"
       }
     }
   ]

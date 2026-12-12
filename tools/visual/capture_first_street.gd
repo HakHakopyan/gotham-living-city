@@ -78,6 +78,7 @@ func _capture() -> void:
 	var passage_id: String = ""
 	var review_views: String = ""
 	var review_conditions: String = ""
+	var walk_samples: int = 0
 	var output_dir: String = base+"/frames"
 	for arg: String in args:
 		if arg.begins_with("--review-views="):
@@ -94,6 +95,12 @@ func _capture() -> void:
 			passage_id=arg.trim_prefix("--review-passage=")
 		elif arg.begins_with("--review-dir="):
 			output_dir=arg.trim_prefix("--review-dir=")
+		elif arg.begins_with("--review-walk-samples="):
+			var value := arg.trim_prefix("--review-walk-samples=")
+			if not value.is_valid_int() or int(value)<2 or int(value)>240:
+				_fail("review walk needs 2 to 240 samples")
+				return
+			walk_samples=int(value)
 	var profile_review: bool = not presentation_path.is_empty() or not authoring_path.is_empty()
 	var modes: Array = ["baseline","profile_material","profile_lighting","profile_full"] if profile_review else ["baseline","tones","tones_wet"]
 	if (not surface_treatment in modes) or (tone_review and (not quick or not cinema or noir_art_review)) or (not tone_review and (surface_treatment!="baseline" or not passage_id.is_empty() or profile_review)):
@@ -113,7 +120,7 @@ func _capture() -> void:
 	if quick and (review_views.is_empty() or review_conditions.is_empty() or output_dir==base+"/frames" or DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(output_dir))):
 		_fail("quick comparison needs explicit views, conditions and a new review directory")
 		return
-	if not quick and (not review_views.is_empty() or not review_conditions.is_empty() or output_dir!=base+"/frames"):
+	if not quick and (not review_views.is_empty() or not review_conditions.is_empty() or output_dir!=base+"/frames" or walk_samples>0):
 		_fail("selection only allowed for explicitly diagnostic quick review")
 		return
 	var vp := SubViewport.new()
@@ -131,6 +138,11 @@ func _capture() -> void:
 	if not street.build(layout_path,style_path,base,cinema,args.has("--draft-geometry")):
 		_fail("shared world construction failed")
 		return
+	if street.layout.has("presentation"):
+		surface_treatment=street.surface_treatment
+		presentation_path=base+"/street-presentation.json"
+		authoring_path=base+"/art-direction.json"
+		profile_review=true
 	var layout: Dictionary = street.layout
 	var selected_views: Array = _selected(layout["views"],review_views)
 	var selected_conditions: Array = _selected(layout["conditions"],review_conditions)
@@ -144,6 +156,16 @@ func _capture() -> void:
 			return
 		selected_views=selected_views.duplicate(true)
 		selected_views.append_array(passage_views)
+	if walk_samples>0:
+		if not layout.has("walk_route"):
+			_fail("selected layout has no walk route")
+			return
+		selected_views=selected_views.duplicate(true)
+		var length := float(street.walk_route_length_m())
+		for i: int in walk_samples:
+			var distance := length*float(i)/float(walk_samples-1)
+			selected_views.append({"id":"walk_%03d"%i,"walk_distance_m":distance,
+				"time_seconds":distance/float(layout["walk_route"]["speed_mps"]),"weather_step_seconds":0.18})
 	var sig: String = street._signature()
 	var frames: Dictionary = {}
 	var actor_frame_positions: Dictionary = {}
@@ -158,7 +180,11 @@ func _capture() -> void:
 		street.apply_condition(condition)
 		weather_states[condition["id"]]=street.weather_snapshot()
 		for view: Dictionary in selected_views:
-			street.apply_view(view)
+			if view.has("walk_distance_m"):
+				street.camera.fov=65.0
+				street.set_walk_route(float(view["walk_distance_m"]))
+			else:
+				street.apply_view(view)
 			street._advance_actors(float(view.get("time_seconds",0.0)))
 			var weather_seconds := float(view.get("weather_step_seconds",1.0))
 			var steps := int(ceil(weather_seconds/0.05))

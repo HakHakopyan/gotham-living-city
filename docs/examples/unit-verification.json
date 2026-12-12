@@ -83,6 +83,14 @@
         "files": [
           "tools/visual/test_mobile_tonal_scope.py"
         ]
+      },
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test world-independent playtest contracts",
+        "files": [
+          "tools/visual/gameplay_playtest/test_review.py"
+        ]
       }
     ],
     "world_definition.compiler": [

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "library": "wardrobe.blend",
+  "items": [
+    {"id": "wool-coat", "name": "Шерстяной плащ", "slot": "outerwear", "collection": "wool-coat", "pivot_m": [0, 0, 1.43]},
+    {"id": "knit-sweater", "name": "Вязаный свитер", "slot": "top", "collection": "knit-sweater", "pivot_m": [0, 0, 1.42]},
+    {"id": "wool-trousers", "name": "Брюки с отворотами", "slot": "bottom", "collection": "wool-trousers", "pivot_m": [0, 0, 0.94]},
+    {"id": "leather-belt", "name": "Кожаный ремень", "slot": "waist", "collection": "leather-belt", "pivot_m": [0, 0, 0.96]},
+    {"id": "laced-boots", "name": "Шнурованные сапоги", "slot": "footwear", "collection": "laced-boots", "pivot_m": [0, 0, 0]},
+    {"id": "woven-scarf", "name": "Шарф", "slot": "neck", "collection": "woven-scarf", "pivot_m": [0, 0, 1.50]}
+  ]
+}

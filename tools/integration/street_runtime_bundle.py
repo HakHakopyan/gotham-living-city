@@ -5,7 +5,7 @@ Not APK signing, release, or owner artistic acceptance.
 import argparse, hashlib, json, re, shutil, os, tempfile, zipfile
 from pathlib import PurePosixPath
 from pathlib import Path
-from factory_world import verify
+from factory_world import validate_geography, verify
 
 def digest(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def read(p):return json.loads(Path(p).read_text())
@@ -61,19 +61,32 @@ def verify_bundle(bundle, root=None, style_path=None):
     require(m.get("schema") == 1 and m.get("scope") == "diagnostic_runtime_candidate" and m.get("release_authorized") is False, "not a diagnostic bundle")
     files = verify_inventory(bundle, m, "bundle.json")
     layout = read(checked_file(bundle, "runtime-layout.json"))
+    validate_geography(layout, read(checked_file(bundle, "style.json")))
+    explicit = "geography" in layout
     factory = layout["factory"]
-    pack = read(checked_file(bundle, "surface-pack/manifest.json"))
-    field = read(checked_file(bundle, "light-field.json"))
+    pack = read(checked_file(bundle, "surface-pack/manifest.json")) if "surface_pack" in layout or not explicit else None
+    field = read(checked_file(bundle, "light-field.json")) if "light-field.json" in files or not explicit else None
     require(factory.get("schema") == 1 and factory.get("fallback_allowed") is False and factory.get("release_authorized") is False, "invalid factory contract")
-    require(m["layout_sha256"] == files["runtime-layout.json"] == field["layout_sha256"], "layout/field identity differs")
-    require(pack["recipe_sha256"] == layout["surface_pack"]["recipe_sha256"] and pack["producer_sha256"] == layout["surface_pack"]["producer_sha256"], "surface identity differs")
-    expected = {name: files[name] for name in ("runtime-layout.json", "style.json", "light-field.json", "surface-pack/manifest.json")}
+    require(m["layout_sha256"] == files["runtime-layout.json"], "layout identity differs")
+    expected = {name: files[name] for name in ("runtime-layout.json", "style.json")}
+    if pack is not None:
+        require(pack["recipe_sha256"] == layout["surface_pack"]["recipe_sha256"]
+                and pack["producer_sha256"] == layout["surface_pack"]["producer_sha256"], "surface identity differs")
+        expected["surface-pack/manifest.json"] = files["surface-pack/manifest.json"]
+    if field is not None:
+        require(field["layout_sha256"] == m["layout_sha256"], "layout/field identity differs")
+        expected["light-field.json"] = files["light-field.json"]
     def add(name, value):
         require(name not in expected, "duplicate bundle resource: " + name)
         expected[name] = value
     def basename(name):
         require(isinstance(name, str) and PurePosixPath(name).name == name and name not in (".", "..") and "\\" not in name, "invalid asset filename")
         return name
+    if "presentation" in layout:
+        entry = layout["presentation"]
+        require(isinstance(entry, dict), "invalid presentation binding")
+        add("art-direction.json", entry.get("authoring_sha256"))
+        add("street-presentation.json", entry.get("profile_sha256"))
     for asset, h in factory["residual_glbs"].items():
         add(basename(asset) + ".glb.bin", h)
     resources = factory["resources"]
@@ -81,22 +94,25 @@ def verify_bundle(bundle, root=None, style_path=None):
     require(set(factory["residual_glbs"]) == {row["asset"] for row in layout["entities"]}, "residual placement/resource mismatch")
     for asset, value in resources.items():
         add(basename(asset) + ".glb.bin", value["glb_sha256"])
-    for tile in pack["tiles"].values():
-        require(set(tile["maps"]) == {"albedo", "normal", "orm"}, "incomplete tile")
-        for value in tile["maps"].values():
+    if pack is not None:
+        for tile in pack["tiles"].values():
+            require(set(tile["maps"]) == {"albedo", "normal", "orm"}, "incomplete tile")
+            for value in tile["maps"].values():
+                add("surface-pack/" + basename(value["file"]) + ".bin", value["sha256"])
+        for value in pack["signs"].values():
             add("surface-pack/" + basename(value["file"]) + ".bin", value["sha256"])
-    for value in pack["signs"].values():
-        add("surface-pack/" + basename(value["file"]) + ".bin", value["sha256"])
-    require(set(field["files"]) == {"light_north", "light_south", "wet_mask"}, "incomplete light field")
-    for value in field["files"].values():
-        add(basename(value["file"]) + ".bin", value["sha256"])
+    if field is not None:
+        require(set(field["files"]) == {"light_north", "light_south", "wet_mask"}, "incomplete light field")
+        for value in field["files"].values():
+            add(basename(value["file"]) + ".bin", value["sha256"])
     require(expected == files, "bundle inventory disagrees with nested resource declarations")
     if root is not None:
         source_hashes = factory["source_hashes"]
         require(source_hashes and all(digest(checked_file(root, name)) == h for name, h in source_hashes.items()), "stale factory source")
         require(style_path is not None, "explicit style path required for source verification")
         require(digest(checked_file(root, style_path)) == files["style.json"], "stale style")
-        require(digest(checked_file(root, "tools/materials/bake_street_light_field.py")) == field["producer_sha256"], "stale light-field producer")
+        if field is not None:
+            require(digest(checked_file(root, "tools/materials/bake_street_light_field.py")) == field["producer_sha256"], "stale light-field producer")
     return m
 
 
@@ -177,19 +193,28 @@ def package(root,source,out,kit,layout_path,bindings,style_path,capture):
     root=root.resolve();source=source.resolve();out=out.resolve()
     if out.exists():raise ValueError('new output directory required')
     verify(root,source,kit,layout_path,bindings,style_path,capture)
-    layout=read(source/'runtime-layout.json');rec=layout['factory'];pack=read(source/'surface-pack/manifest.json');field=read(source/'light-field.json')
-    require(field['layout_sha256']==digest(source/'runtime-layout.json'), 'stale light field')
-    require(pack['recipe_sha256']==layout['surface_pack']['recipe_sha256'] and pack['producer_sha256']==layout['surface_pack']['producer_sha256'], 'stale surface pack')
+    layout=read(source/'runtime-layout.json');rec=layout['factory']
+    explicit='geography' in layout
+    pack=read(source/'surface-pack/manifest.json') if 'surface_pack' in layout or not explicit else None
+    field=read(source/'light-field.json') if (source/'light-field.json').is_file() or not explicit else None
+    if field is not None:
+        require(field['layout_sha256']==digest(source/'runtime-layout.json'), 'stale light field')
+    if pack is not None:
+        require(pack['recipe_sha256']==layout['surface_pack']['recipe_sha256'] and pack['producer_sha256']==layout['surface_pack']['producer_sha256'], 'stale surface pack')
     entries={}
     def add(src,rel,h=None):
         h=h or digest(src);copy_verified(src,out/rel,h);entries[rel]=h
-    add(source/'runtime-layout.json','runtime-layout.json');add(checked_file(root,style_path),'style.json');add(source/'surface-pack/manifest.json','surface-pack/manifest.json');add(source/'light-field.json','light-field.json')
+    add(source/'runtime-layout.json','runtime-layout.json');add(checked_file(root,style_path),'style.json')
     for asset,h in rec['residual_glbs'].items():add(source/(asset+'.glb'),asset+'.glb.bin',h)
     for asset,v in rec['resources'].items():add(source/(asset+'.glb'),asset+'.glb.bin',v['glb_sha256'])
-    for t in pack['tiles'].values():
-        for v in t['maps'].values():add(source/'surface-pack'/v['file'],'surface-pack/'+v['file']+'.bin',v['sha256'])
-    for v in pack['signs'].values():add(source/'surface-pack'/v['file'],'surface-pack/'+v['file']+'.bin',v['sha256'])
-    for v in field['files'].values():add(source/v['file'],v['file']+'.bin',v['sha256'])
+    if pack is not None:
+        add(source/'surface-pack/manifest.json','surface-pack/manifest.json')
+        for t in pack['tiles'].values():
+            for v in t['maps'].values():add(source/'surface-pack'/v['file'],'surface-pack/'+v['file']+'.bin',v['sha256'])
+        for v in pack['signs'].values():add(source/'surface-pack'/v['file'],'surface-pack/'+v['file']+'.bin',v['sha256'])
+    if field is not None:
+        add(source/'light-field.json','light-field.json')
+        for v in field['files'].values():add(source/v['file'],v['file']+'.bin',v['sha256'])
     result={'schema':1,'scope':'diagnostic_runtime_candidate','release_authorized':False,'files':entries,'bytes':sum((out/p).stat().st_size for p in entries),'layout_sha256':entries['runtime-layout.json']}
     (out/'bundle.json').write_text(json.dumps(result,indent=2)+'\n');verify_bundle(out,root,style_path);print('STREET_BUNDLE_PASS',len(entries),result['bytes'])
 
@@ -197,6 +222,8 @@ def write_zip(bundle, destination):
     """Publish a deterministic data-only transport; never include review scripts."""
     bundle = bundle.resolve()
     m = verify_bundle(bundle)
+    require("geography" not in read(bundle / "runtime-layout.json"),
+            "geography bundles require a compatible viewer; use local review")
     files = {**m["files"], "bundle.json": digest(bundle / "bundle.json")}
     require(len(files) <= 513 and sum((bundle / n).stat().st_size for n in files) <= 96 << 20, "expanded transport limit")
     destination = destination.resolve()
@@ -254,6 +281,8 @@ if __name__ == "__main__":
     else:
         if not all((a.kit, a.layout, a.bindings, a.capture)):
             p.error("package production requires explicit kit, layout, bindings and capture")
+        if a.zip and "geography" in read(a.source / "runtime-layout.json"):
+            p.error("geography bundles require a compatible viewer; build a local review without --zip")
         package(root, a.source, a.out, a.kit, a.layout, a.bindings, a.style, a.capture)
         if a.zip:
             print(json.dumps(write_zip(a.out, a.zip), sort_keys=True))

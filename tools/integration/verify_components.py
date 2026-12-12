@@ -71,7 +71,7 @@ def resolve(root, lock):
     tracked=set()
     for folder in ("tools/blender","tools/materials","tools/visual","sdk/cmd/gotham","sdk/worlddefinition","world-definition","city","engine","shaders","tests"):
         for p in (root/folder).rglob("*"):
-            if p.is_file() and p.suffix in (".py",".go",".gd",".gdshader",".tscn",".json"):
+            if p.is_file() and p.suffix in (".py",".go",".gd",".gdshader",".tscn",".json",".cjs"):
                 tracked.add(p.relative_to(root).as_posix())
     tracked.update(("tools/fetch_pbr_assets.py","sdk/go.mod","assets/materials/catalog.json","project.godot","export_presets.cfg","assets/app_icon.svg"))
     # Exact adopted diagnostic runtime resources from the portable addon.

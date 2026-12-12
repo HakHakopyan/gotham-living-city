@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "noir.glass@1",
+  "defaults": {},
+  "finishes": {
+    "headlamp-lens": {
+      "roughness": 0.34,
+      "metallic": 0,
+      "emission_srgb": "#FFB76B",
+      "emission_strength": 1.1
+    },
+    "donor-lens": {
+      "emission_strength": 0
+    },
+    "tail-lens": {
+      "roughness": 0.14,
+      "metallic": 0,
+      "emission_strength": 0
+    }
+  },
+  "shades": {
+    "headlamp": "#A7663A",
+    "tail-red": "#A50F14"
+  },
+  "variants": {
+    "noir.glass-headlamp@1": {
+      "finish": "headlamp-lens",
+      "shade": "headlamp",
+      "label": "Янтарное стекло фары"
+    },
+    "noir.glass-signal@1": {
+      "finish": "donor-lens",
+      "shade": null,
+      "label": "Стекло сигнальных фонарей первого прогона"
+    },
+    "noir.glass-tail-red@1": {
+      "finish": "tail-lens",
+      "shade": "tail-red",
+      "label": "Красное стекло заднего фонаря"
+    }
+  }
+}

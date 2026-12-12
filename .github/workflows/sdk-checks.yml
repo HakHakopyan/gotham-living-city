@@ -99,6 +99,9 @@ jobs:
       - name: Verify exact Mobile tonal review scope
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_mobile_tonal_scope.py'
+      - name: Test world-independent playtest contracts
+        run: |
+          "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual/gameplay_playtest -p 'test_review.py'
       - name: Verify Material and Lighting Studio tests without product data
         run: |
           set -euo pipefail

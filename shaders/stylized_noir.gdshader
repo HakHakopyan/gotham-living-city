@@ -6,7 +6,7 @@ uniform vec4 base_tint : source_color = vec4(0.5, 0.4, 0.4, 1.0);
 uniform vec4 shadow_tint : source_color = vec4(0.68, 0.75, 0.86, 1.0);
 uniform vec4 edge_tint : source_color = vec4(0.91, 0.78, 0.64, 1.0);
 uniform vec4 glass_sky : source_color = vec4(0.29, 0.42, 0.63, 1.0);
-uniform int surface_kind = 0; // 0 stone, 1 masonry, 2 metal, 3 glass, 4 road, 5 ground
+uniform int surface_kind = 0; // 0 stone, 1 masonry, 2 metal, 3 glass, 4 road, 5 ground, 6 water
 uniform float roughness_value : hint_range(0.0, 1.0) = 0.8;
 uniform float metal_value : hint_range(0.0, 1.0) = 0.0;
 uniform float emission_value : hint_range(0.0, 3.0) = 0.0;
@@ -267,6 +267,14 @@ void fragment() {
         float film = wetness*patch;
         pigment *= mix(0.89,1.12,broad)*mix(1.0,0.62,film);
         rough = mix(rough,0.17,film);
+    } else if (surface_kind == 6) {
+        float drift = value_noise(uv * vec2(0.36, 1.7)) - 0.5;
+        float ripples = 0.5 + 0.5 * sin(uv.y * 8.0 + drift * 8.0 + TIME * 0.55);
+        float crest = smoothstep(0.76, 0.98, ripples) * smoothstep(0.37, 0.79, value_noise(uv * vec2(0.64, 1.12)));
+        float grazing = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+        pigment *= mix(0.64, 1.24, broad);
+        pigment = mix(pigment, glass_sky.rgb * 0.6, grazing * (0.10 + 0.23 * crest));
+        rough = mix(rough, 0.11, crest);
     } else {
         pigment *= mix(0.82,1.12,broad);
         float joint = min(fract(uv.x*0.5),fract(uv.y*0.5));
@@ -278,13 +286,13 @@ void fragment() {
     SPECULAR = 0.45;
     EMISSION = base_tint.rgb*emiss;
     }
-    if (presentation_material && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3) {
+    if (presentation_material && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3 && surface_kind != 6) {
         vec3 painted = presentation_pigment(ALBEDO, AO);
         ALBEDO = mix(painted, ALBEDO, (surface_kind==4 || surface_kind==5) ? snow_cover : 0.0);
         NORMAL_MAP_DEPTH *= presentation_normal_scale;
         SPECULAR *= presentation_specular_scale;
     }
-    if (illustrated_tones && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3) {
+    if (illustrated_tones && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3 && surface_kind != 6) {
         ALBEDO = painted_pigment(ALBEDO,AO);
         NORMAL_MAP_DEPTH *= 0.48;
         SPECULAR *= 0.58;
@@ -297,7 +305,7 @@ void light() {
         + 0.20*smoothstep(0.70,0.93,ndl);
     vec3 colored = mix(shadow_tint.rgb,vec3(1.0),smoothstep(0.0,0.7,ndl));
     vec3 tone = mix(vec3(ndl),bands*colored,stylize_light);
-    bool paint = illustrated_tones && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3;
+    bool paint = illustrated_tones && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3 && surface_kind != 6;
     if (paint) {
         // Three broad local light masses. Preserve actual light direction,
         // occlusion, colored emitters and attenuation, rather than a global tint.
@@ -307,7 +315,7 @@ void light() {
         ink = mix(ink,vec3(1.0),light_tone);
         tone = ink*smoothstep(0.0,0.08,ndl);
     }
-    if (presentation_lighting && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3) {
+    if (presentation_lighting && illustrated_opaque && !use_panel_art && emission_value <= 0.0 && surface_kind != 3 && surface_kind != 6) {
         float half_band = smoothstep(0.22, 0.43, ndl);
         float direct_band = smoothstep(0.62, 0.82, ndl);
         vec3 shadow_hue = presentation_shadow.rgb / max(max(presentation_shadow.r, max(presentation_shadow.g, presentation_shadow.b)), 0.001);
@@ -331,7 +339,7 @@ void light() {
     float rim = pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0)*ndl;
     float highlight = spec*mix(0.18,0.58,METALLIC)*(surface_kind==4 ? mix(1.0,2.4,wetness) : 1.0)+rim*0.075*stylize_light;
     if (paint) { highlight *= 0.50; }
-    if (presentation_material && illustrated_opaque && !use_panel_art && surface_kind != 3) { highlight *= presentation_specular_scale; }
+    if (presentation_material && illustrated_opaque && !use_panel_art && surface_kind != 3 && surface_kind != 6) { highlight *= presentation_specular_scale; }
     if (illustrated_wet && (surface_kind==4 || surface_kind==5)) { highlight *= 0.45; }
     SPECULAR_LIGHT += highlight * ATTENUATION*LIGHT_COLOR;
 }

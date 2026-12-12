@@ -1,5 +1,9 @@
 # Product Direction — universal world engine
 
+## Product goal
+
+World Factory turns an approved visual direction into a living 3D world. The city follows its visual references. Lighting, weather, transport, people, and the surroundings interact under shared world rules.
+
 A persistent, fully three-dimensional world observable from arbitrary valid external viewpoints. Concrete world identity, reference set, visual direction, geography, categories and conditions belong to versioned Definition content selected through [CURRENT_STATE](CURRENT_STATE.md), never to generic engine defaults.
 
 ## Invariants

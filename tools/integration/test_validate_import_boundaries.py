@@ -42,6 +42,13 @@ class BoundaryTests(unittest.TestCase):
         self.assertIn("ambiguous", errors[0][1])
         self.assertIn("nonliteral", errors[1][1])
 
+    def test_sam_export_dependencies_are_local_to_the_exporter(self):
+        exporter = "tools/visual/reference_segmentation/export/export_checkpoint.py"
+        imports = "import torch, coremltools\nfrom sam2.build_sam import build_sam2\n"
+        self.assertEqual(python_refs(exporter, imports, {}), ([], []))
+        _, errors = python_refs("tools/visual/preview.py", imports, {})
+        self.assertEqual(len(errors), 3)
+
     def test_godot_static(self):
         content = '# preload("res://missing.gd")\nconst A=preload("res://city/a.gd")\nvar b="res://assets/generated/model.glb"\nvar c=load("res://missing.gd")\nvar d="res://assets/materials/catalog.json"\n'
         refs, errors, generated = godot_refs("city/main.gd", content, {"city/a.gd": "r", "assets/materials/catalog.json": "m"})

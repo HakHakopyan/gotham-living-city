@@ -67,6 +67,19 @@ func _run() -> void:
 	hosts[0].tick(0.1)
 	if not require(components[0].surface_snapshot(&"sample")["snow_water_equivalent_mm"] < a["snow_water_equivalent_mm"],10):
 		return
+	var cover := AABB(Vector3(-2,-0.1,-2), Vector3(4,3,4))
+	if not require(reg.set_shelters([cover]) and not reg.set_shelters([AABB()]),11):
+		return
+	var previous: Dictionary = components[0].surface_snapshot(&"sample")
+	components[0].state.rain_rate_mm_s = 0.1
+	hosts[0].tick(0.1)
+	hosts[1].tick(0.1)
+	if not require(components[0].surface_snapshot(&"sample")["received_mm"] == previous["received_mm"] and components[1].surface_snapshot(&"sample")["received_mm"] > b["received_mm"],12):
+		return
+	proxies[0].position.x = 5.0
+	hosts[0].tick(0.1)
+	if not require(components[0].surface_snapshot(&"sample")["received_mm"] > previous["received_mm"],13):
+		return
 	for host in hosts:
 		host.stop()
 	print("Weather surface memory tests PASS")

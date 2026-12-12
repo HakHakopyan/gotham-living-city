@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "noir.stone",
+  "defaults": {
+    "metallic": 0,
+    "roughness": 0.78,
+    "weather_response": {
+      "wet_darkening": 0.34,
+      "wet_roughness": 0.38,
+      "snow_retention": 0.82
+    }
+  },
+  "finishes": {
+    "clean": {},
+    "aged": {
+      "wear": {
+        "tint_srgb": "#484254",
+        "amount": 0.77,
+        "zone": "lower"
+      }
+    }
+  },
+  "shades": {
+    "slate": "#777897"
+  },
+  "variants": {
+    "noir.stone-slate-clean@1": {
+      "finish": "clean",
+      "shade": "slate",
+      "label": "Сизый тёсаный камень"
+    },
+    "noir.stone-slate-aged@1": {
+      "finish": "aged",
+      "shade": "slate",
+      "label": "Камень с налётом у основания"
+    }
+  }
+}

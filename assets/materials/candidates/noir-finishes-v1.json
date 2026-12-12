@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "materials": {
+    "noir.leather-oxblood-upholstery@1": {
+      "base_srgb": "#51252B",
+      "roughness": 0.6,
+      "metallic": 0,
+      "rationale": "Бордовая кожа нагруженной обивки. Даёт широкий мягкий блик на выпуклых участках."
+    },
+    "noir.leather-oxblood-pillion@1": {
+      "base_srgb": "#4B2227",
+      "roughness": 0.65,
+      "metallic": 0,
+      "rationale": "Бордовая кожа задней подушки с более рассеянным бликом."
+    },
+    "noir.leather-oxblood-skirt@1": {
+      "base_srgb": "#3A1920",
+      "roughness": 0.71,
+      "metallic": 0,
+      "rationale": "Более тёмная и матовая кожа боковин обивки."
+    },
+    "noir.leather-oxblood-gusset@1": {
+      "base_srgb": "#4E242A",
+      "roughness": 0.65,
+      "metallic": 0,
+      "rationale": "Боковой лоскут обивки. Блик слабее, чем на верхней панели."
+    },
+    "noir.leather-oxblood-piping@1": {
+      "base_srgb": "#67363A",
+      "roughness": 0.61,
+      "metallic": 0,
+      "rationale": "Бордовый кожаный кант. Выпуклый профиль даёт узкую светлую линию при боковом свете."
+    },
+    "noir.leather-chestnut-piping@1": {
+      "base_srgb": "#70412F",
+      "roughness": 0.54,
+      "metallic": 0,
+      "rationale": "Каштановая кожа на канте и сгибе клапана. На краю ловит более собранный блик, чем основная кожа."
+    },
+    "noir.leather-charcoal-glove@1": {
+      "base_srgb": "#332829",
+      "roughness": 0.73,
+      "metallic": 0,
+      "rationale": "Кандидат мягкой тёмной кожи для перчаток. При боковом освещении широкие слабые блики должны выявлять складки. Требуется просмотр на модели перчаток."
+    },
+    "noir.thread-oxblood-waxed@1": {
+      "base_srgb": "#AF7966",
+      "roughness": 0.8,
+      "metallic": 0,
+      "rationale": "Светлая вощёная нить верхнего шва бордовой обивки."
+    },
+    "noir.thread-oxblood-muted@1": {
+      "base_srgb": "#8A5E52",
+      "roughness": 0.82,
+      "metallic": 0,
+      "rationale": "Приглушённая нить бокового шва бордовой обивки."
+    },
+    "noir.thread-chestnut-waxed@1": {
+      "base_srgb": "#A57958",
+      "roughness": 0.83,
+      "metallic": 0,
+      "rationale": "Тёплая вощёная нить на каштановой коже."
+    },
+    "noir.brass-aged@1": {
+      "base_srgb": "#AE8152",
+      "roughness": 0.29,
+      "metallic": 0.83,
+      "rationale": "Латунная фурнитура ловит компактный тёплый блик, особенно на рёбрах."
+    },
+    "noir.chrome-smoked@1": {
+      "base_srgb": "#605157",
+      "roughness": 0.38,
+      "metallic": 0.82,
+      "rationale": "Приглушённый металлический переход у основания хромированной накладки."
+    },
+    "noir.chrome-polished@1": {
+      "base_srgb": "#D7CECA",
+      "roughness": 0.24,
+      "metallic": 0.81,
+      "rationale": "Полированный ободок отражает свет узким ярким бликом. Тон отражения зависит от окружения."
+    },
+    "noir.chrome-satin@1": {
+      "base_srgb": "#BEB4AE",
+      "roughness": 0.37,
+      "metallic": 0.67,
+      "rationale": "Сатинированная середина накладки даёт более широкий и мягкий блик, чем её ободок."
+    },
+    "noir.glass-tail-red@1": {
+      "base_srgb": "#A50F14",
+      "roughness": 0.14,
+      "metallic": 0,
+      "emission_strength": 0,
+      "rationale": "Красная линза в выключенном состоянии. Гладкая поверхность даёт узкий зеркальный блик. Включение фонаря задаёт состояние объекта."
+    }
+  },
+  "families": {
+    "leather": [
+      "noir.leather-oxblood-upholstery@1",
+      "noir.leather-oxblood-pillion@1",
+      "noir.leather-oxblood-skirt@1",
+      "noir.leather-oxblood-gusset@1",
+      "noir.leather-oxblood-piping@1",
+      "noir.leather-chestnut-piping@1",
+      "noir.leather-charcoal-glove@1",
+      "noir.leather-chestnut@1"
+    ],
+    "thread": [
+      "noir.thread-oxblood-waxed@1",
+      "noir.thread-oxblood-muted@1",
+      "noir.thread-chestnut-waxed@1"
+    ],
+    "metal": [
+      "noir.brass-aged@1",
+      "noir.chrome-smoked@1",
+      "noir.chrome-polished@1",
+      "noir.chrome-satin@1"
+    ],
+    "glass": [
+      "noir.glass-tail-red@1",
+      "noir.glass-headlamp@1"
+    ]
+  }
+}

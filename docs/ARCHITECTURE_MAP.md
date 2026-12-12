@@ -63,11 +63,15 @@ flowchart TB
     CACHE --> REUSE
     REUSE --> GLB["Prepared GLB<br/>normal, UV, slots"]
     GLB --> PACK["Layout + manifest + assets"]
+    CITY --> GEO["Explicit surface polygons + fixed cameras"]
+    GEO --> PACK
     OFF["Offline authoring<br/>Blender / texture tools<br/>только явно"] --> CACHE
     PACK --> ENGINE["Godot / Asset Factory consumer"]
 ```
 
 Один DAG; кешируются и подкомпоненты, и целые сборки. Недостающий обязательный prepared ресурс → BLOCKED_ASSET. Definition/GRAC — сантиметры; GLB/runtime — метры.
+
+В локальном runtime layout `geography` задаёт поверхности и открывает фиксированные камеры из `views`. Прямоугольная подложка и маршрут прежнего формата остаются за адаптером совместимости. GRAC собирает ресурсы, а Godot читает их размещение и географию из пакета. [Контракт локального предпросмотра](COMMANDS.md#data-driven-geography-local-review)
 
 ## 3. Художественный слой и погода
 
@@ -75,15 +79,43 @@ flowchart TB
 flowchart TB
     REF["Approved reference registry<br/>positive / negative / category roles"]
     REF --> N["Selected world Definition<br/>versioned appearance policy"]
+    N --> BC["Локальная карточка детали<br/>разметка, замеры, материалы"]
+    BC --> BW["Общий силуэт<br/>компоновка крупных узлов"]
+    BW --> BA["Blender API и панель<br/>привязки, назначение материала"]
+    BC --> WM["World Factory Blender MCP<br/>локальные команды для агента"]
+    WM --> WL["Стенд Blender<br/>профиль, исходник, кандидат"]
+    WL --> BR
+    WM --> BW
+    WM --> BQ
+    WM --> BR
+    BA --> BQ["Проверки деталей<br/>габариты и зазоры"]
+    BQ --> BR["Локальное сравнение<br/>референс, исходник, кандидат"]
+    BC --> BM["Контуры деталей на референсе"]
+    SG["Один локальный SAM 2.1 на пользователя<br/>очередь масок Core ML"] -.-> BM
+    BR --> BV["Проверка детали<br/>контур, ракурс и палитра"]
+    BM --> BV
+    BM --> MS["Залутать материалы<br/>вырезки и замеры цвета"]
+    MS --> MP["Blender UV Project / Bake<br/>текстура на геометрии"]
+    MP --> MA["Agisoft De-Lighter<br/>локальная обработка при необходимости"]
+    MP --> MV["Blender<br/>сравнение текстур на том же UV"]
+    MA --> MV
+    MV --> BV
+    BA --> CP["Blender<br/>кадры и видимые маски"]
+    BM --> CR["Ruby<br/>сравнение цвета между деталями"]
+    CP --> CR
+    CR --> BV
     N -.-> M["Material Studio<br/>appearance recipes"]
     N -.-> L["Lighting Studio<br/>light profiles"]
-    N -.-> W["Weather Studio<br/>condition model"]
+    N --> WP["Профиль мира<br/>дождевые штрихи и рябь"]
+    HG["Хост сцены<br/>физические зоны и объёмы укрытий"] --> W["Weather Studio Lab<br/>общая модель погоды"]
     M --> P["Подготовленные карты / параметры"]
     L --> P
     P --> G["Godot Mobile<br/>fixed world geometry"]
     W --> S["Единый WeatherState<br/>время, ветер, осадки,<br/>вода / снег на поверхности"]
-    S --> RT["Runtime adapters<br/>материалы, свет, осадки"]
-    RT --> G
+    S --> RT["Адаптеры эффектов<br/>материалы, свет, осадки"]
+    HG --> RT
+    WP --> RT
+    RT -.-> G
     G --> R["Фактические кадры<br/>A/B + движение"]
     R --> A["Art Quality Gate<br/>каждое погодное состояние"]
     REF --> A
@@ -93,7 +125,7 @@ flowchart TB
     class N target
 ```
 
-Every world declares its own complete canonical condition matrix and transition cases. Review every case before acceptance. The shared runtime consumes explicit state; implementation coverage and limitations are tracked in CURRENT_STATE. [World Authoring](WORLD_AUTHORING.md).
+The [local Blender tools](examples/reference-review/README.md) check the edited geometry and produce diagnostic frames for authoring. The [World Factory Blender MCP](examples/reference-review/README.md#use-the-world-factory-blender-mcp) exposes Definition inspection, geometry checks and fixed-camera reports for saved scenes. Every world declares its own complete canonical condition matrix and transition cases. Review every case before acceptance. The shared runtime consumes explicit state; implementation coverage and limitations are tracked in CURRENT_STATE. [World Authoring](WORLD_AUTHORING.md).
 
 ## 4. Сборка и проверки
 
@@ -110,6 +142,9 @@ flowchart TB
     FULL --> ART
     ENG --> CI["Import, tests, real Mobile frames"]
     CI --> Q["Technical evidence<br/>hashes / receipts / manifest"]
+    PK -.-> GP["Локальная проверка GLB<br/>формат и паспорт"]
+    GP --> PT["[PART] локальный плейтест Godot<br/>ввод, коллизии, маршрут"]
+    PT --> QA["Отчёт ревью<br/>хеши, контрольные точки, кадры"]
     Q --> ZIP["Data-only city.zip"]
     Q --> VIS["Art review<br/>все условия"]
     VIS --> DEVICE["Отдельная device / owner acceptance"]
@@ -120,7 +155,7 @@ flowchart TB
     IMM[("GHCR<br/>immutable prepared packages")] <--> PK
 ```
 
-Точные профили — [AGENTS](../AGENTS.md). CI Linux; APK и данные города — разные поставки. Нет отдельного workflow для каждого нового документа, кадра или погодного эффекта.
+Точные профили — [AGENTS](../AGENTS.md). CI Linux; APK и данные города — разные поставки. Нет отдельного workflow для каждого нового документа, кадра или погодного эффекта. [Локальный плейтест](../tools/visual/gameplay_playtest/README.md) использует подготовленные сцену и персонажа через внешний профиль. Перед прогоном выполняет проверку GLB, а кадры привязывает к контрольным точкам.
 
 ## 5. Android: приватный обмен
 

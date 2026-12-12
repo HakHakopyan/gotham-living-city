@@ -1,6 +1,6 @@
 import copy
 import unittest
-from factory_world import split, transform, batch_surfaces
+from factory_world import split, transform, batch_surfaces, validate_geography
 
 
 class FactoryWorldTests(unittest.TestCase):
@@ -20,6 +20,38 @@ class FactoryWorldTests(unittest.TestCase):
         self.assertEqual(instances[0]["quarter_turns"],3);self.assertEqual(instances[0]["lighting"],"warm")
         self.assertNotIn("unit.window@1.0.0",[n["id"]+"@"+n["version"] for n in residual["nodes"]])
         self.assertEqual(len(residual["nodes"]),2)
+
+    def test_explicit_world_surfaces_pass_unchanged_to_runtime(self):
+        kit,layout,policy=self.fixture()
+        layout["views"]=[{"id":"landing","position":[0,3,-8],"target":[0,0,4],"fov":60}]
+        surface={"id":"water","material":"canal","elevation_m":-1,
+                 "points":[[-4,0],[4,0],[4,7],[1,7],[1,3],[-4,3]]}
+        layout["geography"]={"schema":1,"surfaces":[surface]}
+        layout["walk_route"]={"points":[[0,1.7,-8],[0,1.7,2],[5,1.7,2]],
+                              "speed_mps":1.55,"look_ahead_m":3}
+        policy["required_kinds"]=[]
+        del layout["lights"]
+        validate_geography(layout,{"materials":{"canal":{}}})
+        _,runtime,_=split(kit,layout,policy)
+        self.assertEqual(runtime["geography"],layout["geography"])
+        self.assertEqual(runtime["views"],layout["views"])
+        self.assertEqual(runtime["walk_route"],layout["walk_route"])
+        self.assertNotIn("road_width_m",runtime)
+
+        with self.assertRaisesRegex(ValueError,"must advance horizontally"):
+            invalid=copy.deepcopy(layout)
+            invalid["walk_route"]["points"][1]=[0,2.1,-8]
+            split(kit,invalid,policy)
+
+        with self.assertRaisesRegex(ValueError,"unknown geography material"):
+            validate_geography(layout,{"materials":{}})
+        layout["views"][0]["route_distance_m"]=2
+        with self.assertRaisesRegex(ValueError,"requires fixed views"):
+            split(kit,layout,policy)
+        del layout["views"][0]["route_distance_m"]
+        surface["points"]=[[0,0],[8,5],[0,5],[6,0]]
+        with self.assertRaisesRegex(ValueError,"self-intersecting"):
+            split(kit,layout,policy)
 
     def test_authored_bevel_family_is_bound_not_raw_residual(self):
         k,l,p=self.fixture()

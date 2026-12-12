@@ -1,0 +1,116 @@
+{
+  "source_sha256": "c2cf460f99c43b9fae58d4ee88a598833def4b60dcd4618572db5bb0df9280fe",
+  "camera": "Corner close",
+  "dimensions": [
+    1100,
+    760
+  ],
+  "samples": 12,
+  "color_transform": "Standard",
+  "exposure": -0.3400000035762787,
+  "arches": {
+    "01": {
+      "Window keystone 01": [
+        "brick_light"
+      ],
+      "Radial window brick 01 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 01 brick": [
+        "brick"
+      ]
+    },
+    "02": {
+      "Window keystone 02": [
+        "stone"
+      ],
+      "Radial window brick 02 brick_dark": [
+        "stone"
+      ],
+      "Radial window brick 02 brick": [
+        "stone"
+      ]
+    },
+    "03": {
+      "Window keystone 03": [
+        "brick_light"
+      ],
+      "Radial window brick 03 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 03 brick": [
+        "brick"
+      ]
+    },
+    "04": {
+      "Window keystone 04": [
+        "brick_light"
+      ],
+      "Radial window brick 04 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 04 brick": [
+        "brick"
+      ]
+    },
+    "05": {
+      "Window keystone 05": [
+        "brick_light"
+      ],
+      "Radial window brick 05 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 05 brick": [
+        "brick"
+      ]
+    },
+    "06": {
+      "Window keystone 06": [
+        "brick_light"
+      ],
+      "Radial window brick 06 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 06 brick": [
+        "brick"
+      ]
+    },
+    "07": {
+      "Window keystone 07": [
+        "brick_light"
+      ],
+      "Radial window brick 07 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 07 brick": [
+        "brick"
+      ]
+    },
+    "08": {
+      "Window keystone 08": [
+        "brick_light"
+      ],
+      "Radial window brick 08 brick_dark": [
+        "brick_dark"
+      ],
+      "Radial window brick 08 brick": [
+        "brick"
+      ]
+    }
+  },
+  "frames": [
+    {
+      "name": "source-dusk",
+      "sha256": "a62399105dcc67ed5b76a4e761aaad29e1296022ba2847431c9e7c7bddaa194d",
+      "render_seconds": 4.826,
+      "elapsed_seconds": 4.978
+    },
+    {
+      "name": "studio-neutral",
+      "sha256": "c0514dd16899c4729e76d6f6ceef344f7d7b9a20e329507ba75907092aec6e54",
+      "render_seconds": 4.371,
+      "elapsed_seconds": 9.357
+    }
+  ],
+  "neutral_preset_sha256": "a6b968f58ea157f8471de3e61b95239b81cae679c7ed88015df12de7d58983fa"
+}

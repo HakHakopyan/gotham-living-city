@@ -668,7 +668,7 @@ Across the 520-node taxonomy: **58** pinned local rules, two previously reviewed
 | [vehicles/civilian/passenger/van/RULES.md](vehicles/civilian/passenger/van/RULES.md) | `2549d552ef37a227e82b9ef8c7de92558f26ef31` |
 | [vehicles/civilian/personal_mobility/bicycle/RULES.md](vehicles/civilian/personal_mobility/bicycle/RULES.md) | `7ece5579dccbedfd683c59c45928bbfa7817df3d` |
 | [vehicles/civilian/personal_mobility/cargo_bicycle/RULES.md](vehicles/civilian/personal_mobility/cargo_bicycle/RULES.md) | `a80c33d6b55396d61ba189555b610c27eb66b857` |
-| [vehicles/civilian/personal_mobility/motorcycle/RULES.md](vehicles/civilian/personal_mobility/motorcycle/RULES.md) | `41c9cd307df442160054e5233f75db782ac43f4b` |
+| [vehicles/civilian/personal_mobility/motorcycle/RULES.md](vehicles/civilian/personal_mobility/motorcycle/RULES.md) | `2068b17c69f8abf744ad9b4378deb27d5637234f` |
 | [vehicles/civilian/personal_mobility/RULES.md](vehicles/civilian/personal_mobility/RULES.md) | `5f4ef6686012b3380eaa0f1037c6d4404c5337f6` |
 | [vehicles/civilian/personal_mobility/scooter/RULES.md](vehicles/civilian/personal_mobility/scooter/RULES.md) | `2511b7b25279587766b888141cd5e4cf031c5687` |
 | [vehicles/civilian/public_transport/bus/RULES.md](vehicles/civilian/public_transport/bus/RULES.md) | `3d6b78dfaec042729806b3d3af066b2e39725d70` |

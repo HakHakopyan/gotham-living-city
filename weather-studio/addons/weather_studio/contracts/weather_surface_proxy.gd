@@ -4,7 +4,7 @@ extends Node3D
 @export var surface_id: StringName = &""
 @export var bounds: AABB = AABB(Vector3(-0.5,-0.5,-0.5), Vector3.ONE)
 
-## Representative patch, supplied by host. Exposure includes shelter; not inferred from AABB.
+## Exposure supplied by the host. A declared shelter can further suppress precipitation.
 @export_range(0.0,1.0) var exposure: float = 1.0
 @export var local_normal: Vector3 = Vector3.UP
 @export_range(0.0,1.0) var snow_retention: float = 0.65

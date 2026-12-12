@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "method": "median per-pixel CIE Lab D65; Euclidean delta E76; independent frames",
+  "frames": {
+    "reference": {
+      "image_sha256": "86802220f48d5b2a6cefbd3cb656457c49ad8a37777eb10a08e1ce96cae26563",
+      "dimensions": [
+        1536,
+        864
+      ],
+      "regions": {
+        "window-sill-stone": {
+          "pixels": 1373,
+          "median_lab": [
+            31.3167143216278,
+            18.281663826501983,
+            -23.01298994642692
+          ],
+          "mask_sha256": "b34cdac0a1c10431141ef4ccd739d648e57467fe171be5811ef2455eaf5b3b80"
+        },
+        "corner-stone-cool": {
+          "pixels": 766,
+          "median_lab": [
+            35.27976292791449,
+            16.113122276339237,
+            -26.814126550363333
+          ],
+          "mask_sha256": "760d4fbef9575dcb0d5ae754c74da14bd11ae2fb2a907073c7249ac18e9d7b6c"
+        },
+        "corner-stone-warm": {
+          "pixels": 789,
+          "median_lab": [
+            39.535692586947896,
+            24.90727075715854,
+            -10.372064346409704
+          ],
+          "mask_sha256": "2f19e2350172d708d2fc137e2c39038c1ef93205e4a81cb650c1a92494ca711d"
+        },
+        "door-painted-wood": {
+          "pixels": 1482,
+          "median_lab": [
+            11.044472251739261,
+            17.967816492754444,
+            9.279922441494492
+          ],
+          "mask_sha256": "c06e6d5b2032e9b920b7a10d8f84239d482a5aa97aec50ecf9d8f210bf8b1b4a"
+        },
+        "upper-window-light": {
+          "pixels": 495,
+          "median_lab": [
+            60.3398104571106,
+            27.122349617557273,
+            57.41425359166706
+          ],
+          "mask_sha256": "bf6a317ca4eed70556e44c2bd07bfeb52ac5a750e4604a8798475e9f0acc2259"
+        }
+      },
+      "relationships": [
+        {
+          "regions": [
+            "window-sill-stone",
+            "corner-stone-cool"
+          ],
+          "delta_lab": [
+            -3.9630486062866908,
+            2.1685415501627467,
+            3.8011366039364134
+          ],
+          "delta_e76": 5.903978844165889
+        },
+        {
+          "regions": [
+            "corner-stone-cool",
+            "corner-stone-warm"
+          ],
+          "delta_lab": [
+            -4.255929659033406,
+            -8.794148480819302,
+            -16.44206220395363
+          ],
+          "delta_e76": 19.12567369490594
+        }
+      ],
+      "nearest": {
+        "subject": "window-sill-stone",
+        "status": "closest",
+        "closest": [
+          "corner-stone-cool"
+        ],
+        "distances": {
+          "corner-stone-cool": 5.903978844165889,
+          "corner-stone-warm": 16.469464804617633
+        }
+      }
+    }
+  }
+}

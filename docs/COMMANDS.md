@@ -113,3 +113,13 @@ Inputs are repository-relative explicit declarations; output is confined to `bui
 
 ## Data-only phone delivery (current S01)
 After actual prepared-street capture, `python3 tools/integration/street_runtime_bundle.py FACTORY_OUTPUT NEW_BUNDLE_DIR --kit SELECTED_KIT --layout SELECTED_LAYOUT --bindings SELECTED_BINDINGS --style SELECTED_STYLE --capture SELECTED_CAPTURE --zip NEW_CITY_ZIP`. Resolve the uppercase placeholders from the selected world's pinned job/contract, not from generic defaults. Explicit `--style` is also required for `--stage-review`, `--verify-review`, `--verify-bundle`; historical commands without it predate the explicit input contract. Existing Godot CI publishes `gotham-city-data` with actual checkout and SHA-256, diagnostic only. Trusted local Relay publisher accepts the verified ZIP; it must not be copied to phone Downloads automatically or treated as an APK/release.
+
+## Data-driven geography local review
+
+The selected world's layout can declare `geography` with `schema: 1` and a list of surface polygons. Each polygon has an `id`, a `material` slot from the selected style, `elevation_m` and `points` as `[x, z]` pairs in world metres. Use simple horizontal polygons with no closing vertex. Use separate polygons for ground, road, water and elevated decks. The selected style controls visual appearance. Existing tiled `road`, `pavement` and `curb` slots remain available.
+
+An optional `walk_route` holds eye positions in metres, `speed_mps` and `look_ahead_m`. Sample that route in a local quick review with `--review-walk-samples=2..240`. A cinematic package can bind `art-direction.json` and `street-presentation.json` by SHA-256 through `presentation`.
+
+Set `views` to fixed cameras with an ID, position, target and FOV. Run the existing Godot capture script with `--review-quick`, two explicit view IDs, selected conditions and a fresh review directory. Prepared mode reads the same layout as the preview. Use the existing factory build and package commands with explicit inputs and omit `--zip` for local geography review.
+
+Layouts with explicit geography need neither straight-street dimensions nor the straight-street light field. Older layouts retain their rendering through the legacy adapter. The phone exporter rejects explicit geography until the mobile package and viewer can agree on compatibility.

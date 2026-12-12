@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import struct
 import subprocess
 import time
@@ -24,6 +25,80 @@ REQUIRED_MAPS = {"albedo.png", "normal.png", "orm.png", "weather_masks.png", "pr
 def require(ok, msg):
     if not ok:
         raise ValueError(msg)
+
+
+def _cross(a, b, c):
+    return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+
+
+def _segments_intersect(a, b, c, d):
+    ab_c, ab_d, cd_a, cd_b = _cross(a,b,c), _cross(a,b,d), _cross(c,d,a), _cross(c,d,b)
+    if ab_c*ab_d < 0 and cd_a*cd_b < 0:
+        return True
+    return any(abs(cross) < 1e-8 and all(min(x[i],y[i]) <= p[i] <= max(x[i],y[i]) for i in range(2))
+               for x,y,p,cross in ((a,b,c,ab_c),(a,b,d,ab_d),(c,d,a,cd_a),(c,d,b,cd_b)))
+
+
+def validate_geography(layout, style=None):
+    """Validate explicit placement geometry. Layouts without it use the legacy adapter."""
+    if "geography" not in layout:
+        return
+    geography = layout["geography"]
+    require(isinstance(geography, dict) and type(geography.get("schema")) in (int,float)
+            and geography["schema"] == 1, "invalid geography schema")
+    surfaces = geography.get("surfaces")
+    require(isinstance(surfaces, list) and 1 <= len(surfaces) <= 512, "invalid geography surface count")
+    ids = set()
+    slots = set(style.get("materials", {})) | {"road", "pavement", "curb"} if style is not None else None
+
+    def scalar(value):
+        return type(value) in (int,float) and -100000 <= value <= 100000
+
+    if "walk_route" in layout:
+        route=layout["walk_route"]
+        require(isinstance(route,dict), "invalid walk route")
+        for key in ("speed_mps","look_ahead_m"):
+            require(scalar(route.get(key)) and route[key]>0, "invalid walk route "+key)
+        path=route.get("points")
+        require(isinstance(path,list) and 2 <= len(path) <= 1024
+                and all(isinstance(point,list) and len(point)==3 and all(scalar(v) for v in point) for point in path),
+                "invalid walk coordinates")
+        require(all((a[0]-b[0])**2+(a[2]-b[2])**2>=1e-8 for a,b in zip(path,path[1:])),
+                "walk route must advance horizontally")
+
+    for surface in surfaces:
+        require(isinstance(surface, dict), "invalid geography surface")
+        name, material = surface.get("id"), surface.get("material")
+        require(isinstance(name, str) and 0 < len(name) <= 128 and name not in ids, "invalid geography surface id")
+        ids.add(name)
+        require(isinstance(material, str) and 0 < len(material) <= 128 and (slots is None or material in slots),
+                "unknown geography material: " + name)
+        points = surface.get("points")
+        require(scalar(surface.get("elevation_m")) and isinstance(points, list) and 3 <= len(points) <= 128
+                and all(isinstance(p, list) and len(p) == 2 and all(scalar(v) for v in p) for p in points),
+                "invalid geography coordinates: " + name)
+        size = len(points)
+        area = sum(_cross(points[0], points[i], points[i+1]) for i in range(1, size-1))
+        require(abs(area) >= 1e-8, "degenerate geography polygon: " + name)
+        for i, a in enumerate(points):
+            b = points[(i+1) % size]
+            require((a[0]-b[0])**2 + (a[1]-b[1])**2 >= 1e-8,
+                    "degenerate geography polygon: " + name)
+            for j in range(i+2, size-(i == 0)):
+                require(not _segments_intersect(a,b,points[j],points[(j+1) % size]),
+                        "self-intersecting geography polygon: " + name)
+    views = layout.get("views")
+    require(isinstance(views, list) and 1 <= len(views) <= 64, "geography requires fixed views")
+    ids.clear()
+    for view in views:
+        require(isinstance(view, dict) and "route_distance_m" not in view, "geography requires fixed views")
+        name, position, target, fov = (view.get(key) for key in ("id", "position", "target", "fov"))
+        require(isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}",name)
+                and name not in ids, "invalid geography view id")
+        ids.add(name)
+        require(all(isinstance(v, list) and len(v) == 3 and all(scalar(n) for n in v) for v in (position, target))
+                and (position[0]-target[0])**2 + (position[2]-target[2])**2 >= 1e-8
+                and scalar(fov) and 1 <= fov <= 179, "invalid geography camera: " + name)
 
 
 def read(p):
@@ -72,18 +147,20 @@ def source_index(kit, layout):
 
 def split(kit, layout, policy):
     require(kit["schema"]==2 and kit["units"]=="cm" and layout["schema"]==1 and layout["units"]=="m", "source units/schema")
+    validate_geography(layout)
     require(policy["schema"]==1, "binding schema")
     index = source_index(kit,layout)
     binds=policy["bindings"]
     overrides=policy.get("placement_bindings",{})
     used_overrides=set()
-    required={"window","storefront","street_light"}
-    require(required<=set(policy["required_kinds"]),"protected factory kinds cannot be disabled")
-    required.update(policy["required_kinds"])
+    required=set(policy["required_kinds"])
+    if "geography" not in layout:
+        require({"window","storefront","street_light"}<=required,"protected factory kinds cannot be disabled")
     required_refs=set(policy["required_refs"])
     actors={a["id"]:a for a in layout.get("actors",[])}
     lamps=policy["lamp_variants"]
-    require(lamps or not layout["lights"], "BLOCKED_ASSET no prepared lamp")
+    lights=layout.get("lights",[]) if "geography" in layout else layout["lights"]
+    require(lamps or not lights, "BLOCKED_ASSET no prepared lamp")
     residue={}; remap={}; slot_cache={}; placements=[]; used=set()
 
     def slots(r):
@@ -167,7 +244,7 @@ def split(kit, layout, policy):
             if nr not in roots:roots.append(nr)
     require(used==set(binds),"unused or missing authored bindings")
     require(used_overrides==set(overrides),"unused placement override")
-    for i,position in enumerate(layout["lights"]):
+    for i,position in enumerate(lights):
         placements.append({"id":f"factory_lamp_{i}","parent":"street_lights","source_ref":"lamp-placement","binding":lamps[i%len(lamps)],"position":position,"quarter_turns":0,"lighting":"warm","light_offsets_m":lamps[i%len(lamps)]["light_offsets_m"]})
     require(len({p['id'] for p in placements})==len(placements),"duplicate factory placement")
     result=copy.deepcopy(layout);result["entities"]=entities;result["roots"]=roots;result["nodes"]=[]
@@ -261,11 +338,13 @@ def verify_family(root,folder,b,policy):
 
 def build(root,exe,cache,kit_path,layout_path,policy_path,style_path,capture_path,out,raw_cas=None,bake_cas=None):
     started=time.monotonic();root=root.resolve();out=out.resolve();require(out.is_relative_to(root),"output must be inside workspace")
-    require(not out.exists(),"new output directory required");out.mkdir(parents=True)
+    require(not out.exists(),"new output directory required")
     kit,layout,policy=map(lambda p:read(root/p),(kit_path,layout_path,policy_path))
+    validate_geography(layout, read(root/style_path))
     validate_art_direction(root,read(root/policy["concept"]),read(root/policy["registry"]))
     raw_cas=raw_cas or cache/"cas";bake_cas=bake_cas or cache/"bake-cas"
     residual,runtime,placements=split(kit,layout,policy)
+    out.mkdir(parents=True)
     groups={binding_key(p["binding"]):p["binding"] for p in placements}
     families={}
     for b in groups.values():families.setdefault(b["family"],[]).append(b["name"])
@@ -277,6 +356,8 @@ def build(root,exe,cache,kit_path,layout_path,policy_path,style_path,capture_pat
         for p in (layout["surface_pack"]["recipe"],layout["surface_pack"]["producer"],"shaders/stylized_noir.gdshader"):sources[p]=digest(root/p)
     if "cinematic_route" in layout:
         for p in ("city/first_street_world.gd","engine/camera/avenue_route.gd","weather-studio/addons/weather_studio/effects/cinematic_snow.gd","weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader","weather-studio/addons/weather_studio/core/weather_state.gd","weather-studio/addons/weather_studio/core/surface_weather_memory.gd","weather-studio/addons/weather_studio/core/city_weather.gd","weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader","tools/materials/bake_street_light_field.py"):sources[p]=digest(root/p)
+    if "geography" in layout:
+        sources["city/first_street_world.gd"]=digest(root/"city/first_street_world.gd")
     factory=out/"factory";factory.mkdir();resources={};factory_receipts={}
     for request,names in sorted(families.items()):
         req=str(Path(policy["family_dir"])/request);spec=read(root/req);sources[req]=digest(root/req);sources[spec["catalog"]]=digest(root/spec["catalog"])
@@ -309,6 +390,7 @@ def build(root,exe,cache,kit_path,layout_path,policy_path,style_path,capture_pat
 
 def verify(root,out,kit_path,layout_path,policy_path,style_path,capture_path):
     runtime=read(out/"runtime-layout.json");meta=runtime["factory"];policy=read(root/policy_path)
+    validate_geography(runtime, read(root/style_path))
     validate_art_direction(root,read(root/policy["concept"]),read(root/policy["registry"]))
     require(meta["schema"]==1 and meta["fallback_allowed"] is False and meta["release_authorized"] is False,"invalid factory contract")
     require(all(digest(root/p)==h for p,h in meta["source_hashes"].items()),"stale factory source")
@@ -320,6 +402,8 @@ def verify(root,out,kit_path,layout_path,policy_path,style_path,capture_path):
         require(digest(root/pack["recipe"])==pack["recipe_sha256"] and digest(root/pack["producer"])==pack["producer_sha256"],"stale surface pack recipe")
     if "cinematic_route" in runtime:
         essential.update(("city/first_street_world.gd","engine/camera/avenue_route.gd","weather-studio/addons/weather_studio/effects/cinematic_snow.gd","weather-studio/addons/weather_studio/shaders/cinematic_snow.gdshader","weather-studio/addons/weather_studio/core/weather_state.gd","weather-studio/addons/weather_studio/core/surface_weather_memory.gd","weather-studio/addons/weather_studio/core/city_weather.gd","weather-studio/addons/weather_studio/shaders/atmosphere_sky.gdshader","tools/materials/bake_street_light_field.py"))
+    if "geography" in runtime:
+        essential.add("city/first_street_world.gd")
     for v in meta["resources"].values():
         b=v["binding"];req=str(Path(policy["family_dir"])/b["family"]);spec=read(root/req);essential.update((req,spec["catalog"]))
         a=next(x for x in spec["assets"] if x["name"]==b["name"] and x["ref"]==b["ref"]);essential.add(a["appearance"])

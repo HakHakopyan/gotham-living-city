@@ -11,7 +11,7 @@ Run `python3 tools/integration/source_intake.py /private/authoring/manifest.json
 | static | No skins or animations that would be lost | Inspect scale, silhouette, UV/materials, author and bake |
 | articulated | Separate mesh nodes and explicit moving_mesh_nodes indices; no skin | Inspect actual hierarchy/pivots, travel and clearances; preserve moving groups |
 | skinned | Bound skin, joint/weight attributes and valid joint/index references | Inspect actual skin, pose, animation, retarget and deformation |
- 
+
 Multiple meshes are not automatic proof of articulation. Required extensions, external buffers/images and unsupported encodings are blocked for explicit offline conversion, never silently stripped. The GLB input is bounded at 64 MiB with embedded binary. Checks cover header/chunks, buffer views and accessor bounds, triangle index range, node graph/cycles, skin bindings and animation references. Counts describe unique mesh primitives, not instances or draw calls. The current version also checks decoded floating-point accessor finiteness, paired contiguous skin influence sets, index bounds within each skin, weight formats/ranges and normalized per-vertex sums, and animation time ordering and channel output format/count. This is not exhaustive glTF conformance, decoded texture inspection, verified deformation, pivot accuracy, or a render/performance test. The result is INTAKE_CANDIDATE or BLOCKED_ASSET, with no release, art, runtime, pivot or authenticated-license claim; nonzero exit if any item blocks. Existing prepared contract and all downstream gates remain unchanged.
 
 ## Historical initial increment

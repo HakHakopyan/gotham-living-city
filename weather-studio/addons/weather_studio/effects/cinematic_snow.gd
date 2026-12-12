@@ -3,11 +3,15 @@ extends Node3D
 ## GPU analytic motion; immutable instance transforms, three draw batches.
 const COUNTS: Array[int] = [64,320,420]
 const SHADER = preload("../shaders/cinematic_snow.gdshader")
+const State = preload("../core/weather_state.gd")
+const VOLUME_BOUNDS := AABB(Vector3(-9,-1,-25),Vector3(18,12,35))
 var _materials: Array[ShaderMaterial] = []
 var _batches: Array[MultiMesh] = []
 var _clock: float = 0.0
 var _wind_offsets: Array[Vector2] = []
 var _phase_origin := Vector3.ZERO
+var _shelters: Array[AABB] = []
+var _active_shelters: Array[AABB] = []
 
 func configure(seed_value: int, lamp: Vector3) -> void:
 	if not _batches.is_empty() or not is_inside_tree() or not lamp.is_finite():
@@ -31,7 +35,7 @@ func configure(seed_value: int, lamp: Vector3) -> void:
 		batch.mesh = mesh
 		batch.instance_count = COUNTS[layer]
 		batch.visible_instance_count = 0
-		batch.custom_aabb = AABB(Vector3(-9,-1,-25),Vector3(18,12,35))
+		batch.custom_aabb = VOLUME_BOUNDS
 		var zmin := lerpf(-3.0,-24.0,float(layer)*0.5)
 		var span := lerpf(9.0,19.0,float(layer)*0.5)
 		for i in COUNTS[layer]:
@@ -44,6 +48,7 @@ func configure(seed_value: int, lamp: Vector3) -> void:
 		_materials.append(material)
 		_batches.append(batch)
 		_wind_offsets.append(Vector2.ZERO)
+	_update_shelters()
 
 ## Host positions this axis-aligned volume near the camera, in world metres.
 ## Seed positions remain world-anchored; only the wrapping bounds move.
@@ -53,7 +58,39 @@ func set_volume_anchor(anchor: Vector3) -> bool:
 	global_position = anchor
 	for material in _materials:
 		material.set_shader_parameter("volume_origin",anchor)
+	_update_shelters()
 	return true
+
+## Use the same shelter volumes as the physical surface registry.
+func set_shelters(boxes: Array[AABB]) -> bool:
+	if not State.valid_shelters(boxes):
+		return false
+	_shelters.assign(boxes)
+	if not _batches.is_empty():
+		_update_shelters()
+	return true
+
+func _update_shelters() -> void:
+	var world_volume := AABB(global_position + VOLUME_BOUNDS.position, VOLUME_BOUNDS.size)
+	var active: Array[AABB] = []
+	for box in _shelters:
+		if box.intersects(world_volume):
+			active.append(box)
+	if active == _active_shelters:
+		return
+	_active_shelters = active
+	var mins := PackedVector3Array()
+	var maxs := PackedVector3Array()
+	mins.resize(State.MAX_SHELTERS)
+	maxs.resize(State.MAX_SHELTERS)
+	for i in active.size():
+		mins[i] = active[i].position
+		maxs[i] = active[i].end
+	for material in _materials:
+		if not active.is_empty():
+			material.set_shader_parameter("shelter_mins", mins)
+			material.set_shader_parameter("shelter_maxs", maxs)
+		material.set_shader_parameter("shelter_count", active.size())
 
 func visible_flakes() -> int:
 	var total := 0

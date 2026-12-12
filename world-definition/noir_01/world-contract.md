@@ -34,7 +34,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "references": {
       "path": "world-definition/noir_01/category-references.md",
-      "git_blob": "e5e366fb092815c266bbf60091f9f5cf1a53f4c1"
+      "git_blob": "a931f5244135113086f5fc6142e7b4c2105b8307"
     },
     "architecture": {
       "path": "world-definition/noir_01/architecture-map.md",
@@ -58,7 +58,7 @@ Approval concerns reference roles, rules and existing architecture scope, not ne
     },
     "reference_hierarchy": {
       "path": "world-definition/noir_01/reference-hierarchy.md",
-      "git_blob": "3480f311100a93ef01c776ecff3985d035b5befb"
+      "git_blob": "1098c3b80fc9d67cf3bbcd5d7e29dc1e3fa1c896"
     }
   },
   "approvals": {

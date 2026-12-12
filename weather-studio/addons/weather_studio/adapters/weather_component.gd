@@ -66,7 +66,7 @@ func _step_surfaces(delta: float) -> void:
 			_memory[id] = SurfaceWeatherMemory.new()
 			_generations[id] = generation
 		var memory := _memory[id] as SurfaceWeatherMemory
-		memory.advance(delta,state.snow_rate_mm_s,state.rain_rate_mm_s,state.air_temperature_c+surface.temperature_offset_c,surface.exposure,surface.upward_fraction(),surface.snow_retention,surface.water_absorption,surface.drainage_per_second)
+		memory.advance(delta,state.snow_rate_mm_s,state.rain_rate_mm_s,state.air_temperature_c+surface.temperature_offset_c,surfaces.precipitation_exposure(surface),surface.upward_fraction(),surface.snow_retention,surface.water_absorption,surface.drainage_per_second)
 	for id in _memory.keys():
 		if not live.has(id):
 			_memory.erase(id)

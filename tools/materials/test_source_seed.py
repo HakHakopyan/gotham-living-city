@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch_pbr_assets import MAPS, read_seed, urls
+from fetch_pbr_assets import MAPS, read_seed, selection_plan, urls
 
 class SourceSeedTests(unittest.TestCase):
     def setUp(self):
@@ -46,6 +46,16 @@ class SourceSeedTests(unittest.TestCase):
         self.write_provenance()
         with self.assertRaisesRegex(ValueError, "Unapproved seed provenance"):
             read_seed(self.seed, self.lock, self.assets)
+
+    def test_selection_plan_has_locked_provenance(self):
+        self.lock["brick"].update({"asset": "Bricks075B", "size": [1024, 512]})
+        selected = selection_plan(self.lock, ["brick", "brick"])["selection"]
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0]["license"], "CC0-1.0")
+        self.assertEqual(selected[0]["dimensions_px"], [1024, 512])
+        self.assertEqual(selected[0]["maps"], self.lock["brick"]["hashes"])
+        with self.assertRaisesRegex(ValueError, "Unknown material"):
+            selection_plan(self.lock, ["missing"])
 
     def test_missing_map(self):
         (self.seed / "brick_normal_gl.jpg").unlink()

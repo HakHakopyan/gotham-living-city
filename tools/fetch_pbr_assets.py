@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Acquire exact locked CC0 source maps, then regenerate derived materials."""
+import argparse
 from pathlib import Path
 import hashlib
 import json
@@ -84,8 +85,37 @@ def fetch_online(lock):
             print(f"Fetched {asset}: {len(record['files'])} maps")
     return data, (json.dumps(manifest, indent=2) + "\n").encode()
 
+def selection_plan(lock, selected):
+    missing = set(selected) - lock.keys()
+    if missing:
+        raise ValueError("Unknown material: " + ", ".join(sorted(missing)))
+    rows = []
+    for label in sorted(set(selected) if selected else lock.keys()):
+        entry = lock[label]
+        asset = entry["asset"]
+        source, download = urls(asset)
+        rows.append({
+            "material": label, "source_asset": asset, "source": source, "download": download,
+            "license": "CC0-1.0", "archive_variant": "1K-JPG", "dimensions_px": entry["size"],
+            "maps": {role: entry["hashes"][role] for role in MAPS},
+        })
+    return {"schema": 1, "type": "material_source_plan", "selection": rows}
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", action="store_true", help="Print source metadata without downloading")
+    parser.add_argument("--material", action="append", default=[], help="Select a locked label with --plan")
+    args = parser.parse_args()
     lock = json.loads((ROOT / "tools/materials/recipe.json").read_text())["materials"]
+    if args.plan:
+        try:
+            print(json.dumps(selection_plan(lock, args.material), indent=2))
+        except ValueError as error:
+            parser.error(str(error))
+        return
+    if args.material:
+        parser.error("--material requires --plan")
     mode = os.environ.get("GOTHAM_MATERIAL_SOURCE_SEED", "")
     if mode == "1":
         # Bad seed is a hard failure, not a reason to silently change the source.

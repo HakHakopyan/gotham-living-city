@@ -8,6 +8,10 @@ uniform vec3 lamp_position = vec3(1.7,4.0,-2.0);
 uniform vec3 lamp_color : source_color = vec3(1.0,0.74,0.42);
 uniform float layer_index = 1.0;
 uniform bool rain_mode = false;
+uniform int shelter_count = 0;
+// Keep the capacity in sync with WeatherState.MAX_SHELTERS.
+uniform vec3 shelter_mins[16];
+uniform vec3 shelter_maxs[16];
 varying float flake_seed;
 varying float light_factor;
 varying float selected;
@@ -40,6 +44,14 @@ void vertex() {
     selected = edge_fade * smoothstep(0.3,1.0,-center.z);
 }
 void fragment() {
+    if (shelter_count > 0) {
+        vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        for (int i = 0; i < shelter_count; i++) {
+            if (all(greaterThanEqual(world, shelter_mins[i])) && all(lessThanEqual(world, shelter_maxs[i]))) {
+                discard;
+            }
+        }
+    }
     vec2 p = (UV-0.5)*2.0;
     float a = atan(p.y,p.x);
     float radius = length(p);

@@ -53,8 +53,12 @@ def prepared_cards(layout, directory):
 
 
 def bake(layout, output):
-    layout=Path(layout); output=Path(output); output.mkdir(parents=True,exist_ok=True)
-    d=json.loads(layout.read_text()); half=float(d['length_m'])/2+4; z_plane=float(d['road_width_m'])/2+float(d['sidewalk_width_m'])/2
+    layout=Path(layout); output=Path(output)
+    d=json.loads(layout.read_text())
+    if "geography" in d:
+        raise ValueError("the straight-street light field requires a legacy street layout")
+    output.mkdir(parents=True,exist_ok=True)
+    half=float(d['length_m'])/2+4; z_plane=float(d['road_width_m'])/2+float(d['sidewalk_width_m'])/2
     sources=[]
     for e in d['factory']['instances']:
         for a in e.get('light_offsets_m',[]):

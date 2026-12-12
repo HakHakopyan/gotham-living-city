@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -125,6 +126,27 @@ class BundleTest(unittest.TestCase):
         put(self.root, self.style_path, b"changed")
         with self.assertRaisesRegex(ValueError, "stale style"):
             verify_bundle(self.bundle, self.root, self.style_path)
+
+    def test_explicit_geography_can_stage_without_legacy_street_maps(self):
+        self.layout["geography"]={"schema":1,"surfaces":[
+            {"id":"deck","material":"deck","elevation_m":0.4,
+             "points":[[0,0],[5,1],[4,3],[-1,2]]}]}
+        self.layout["views"]=[{"id":"bridge","position":[0,2,-4],"target":[1,0,2],"fov":45}]
+        del self.layout["surface_pack"]
+        shutil.rmtree(self.bundle / "surface-pack")
+        for name in ("light-field.json","light_north.png.bin","light_south.png.bin","wet_mask.png.bin"):
+            (self.bundle / name).unlink()
+        put(self.bundle, "runtime-layout.json", self.layout)
+        for dest in (self.bundle / "style.json",self.root / self.style_path):
+            put(dest.parent, dest.name, {"materials":{"deck":{}}})
+        self.remanifest()
+        review = stage_review(self.root, self.bundle, self.out, self.style_path)
+        layout_path = next(name for name in review["files"] if name.endswith("/runtime-layout.json"))
+        runtime = json.loads((self.out / layout_path).read_text())
+        self.assertEqual(runtime["geography"],self.layout["geography"])
+        with self.assertRaisesRegex(ValueError,"require a compatible viewer"):
+            write_zip(self.bundle,self.root / "mobile.zip")
+        self.assertFalse((self.root / "mobile.zip").exists())
 
     def test_existing_destination_rejected(self):
         self.out.mkdir()

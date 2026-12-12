@@ -1,10 +1,14 @@
 # Motorcycle — Noir_01
 
 - **Canonical node:** `vehicles/civilian/personal_mobility/motorcycle`
-- **Status:** PROPOSED / BLOCKED_REFERENCE. Description only; no own candidate sheet, owner approval or placement.
+- **Status:** PROPOSED / BLOCKED_REFERENCE. The owner approved the candidate sheet as a visual guide. Production approval and placement are pending.
 - **Form and distinguishing characteristics:** Two wheels, compact engine mass, fuel tank, seat and handlebar stance.
 - **Materials:** Deep enamel, steel, rubber and sparse dull chrome.
 - **Reusable components:** Motorcycle frame, wheels, engine silhouette and lamps; no pedal modules or combat markings.
-- **Visual reference:** Own original in `references/candidates/` is missing. One dedicated full-resolution sheet with consistent front, rear, side and three-quarter views; preserve the same door/wheel/axle positions. Record provenance, SHA-256, Git blob and candidate status; never infer engineering dimensions from an illustration.
+- **Visual reference:** The [candidate sheet and provenance](references/candidates/motorcycle-v1.md) cover front, rear, profile and three-quarter views. The [reference breakdown](references/candidates/motorcycle-v1.breakdown.json) identifies the parts and camera landmarks. Preserve wheel and axle positions across views. Take engineering dimensions from the asset specification.
 - **Art lock:** Inherit the complete ancestor chain ([Parent rules](../RULES.md)) and 3403.webp; broad deliberate pigment, deep indigo shadows, local amber light, lilac distance, interrupted wet highlights. No photoreal grain, toy proportions, plastic gloss, thick outlines or global purple filter.
+- **Upholstery:** Apply the world rules for [stylized leather](../../../../materials/leather/README.md) to the seat, passenger pad and pannier.
+- **Assembly review:** Compare wheelbase, chassis, fork, handlebar, tank, saddle, engine and luggage as one layout. Rework the layout before trimming individual parts when several major groups diverge. The [assembly outlines](references/candidates/motorcycle-v1.assembly.json) and [review groups](references/candidates/motorcycle.groups.json) support the [shared rule](../../../../../../docs/WORLD_AUTHORING.md#review-the-whole-asset-before-editing-parts). The raised-saddle trial is local tool evidence.
+- **Fit checks:** Follow the [shared geometry rule](../../../../../../docs/WORLD_AUTHORING.md#bind-parts-and-check-geometry). After tyre, fender or pannier changes, check front tyre to front fender, rear tyre to rear fender, and rear tyre to pannier wherever affected. Check the front pair at the steering poses used by the assembly. Select the affected views for the local preview.
+- **Contour review:** Compare the rider saddle, pannier and engine via the [pilot outlines](references/candidates/motorcycle-v1.contours.json) and the [shared review rule](../../../../../../docs/WORLD_AUTHORING.md#compare-contours-and-colors). The outline draft follows the approved reference image and carries its SHA-256. Profile and front-quarter are separate views with their own alignment result.
 - **Review:** Day, lilac dusk, rainy night, snow, thunderstorm, morning fog; missing evidence NOT_RUN. Shared GRAC/DAG/CAS; no new scene placement or APK.

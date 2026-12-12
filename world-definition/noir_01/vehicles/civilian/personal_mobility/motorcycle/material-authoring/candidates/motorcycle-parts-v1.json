@@ -1,0 +1,281 @@
+{
+  "status": "candidate",
+  "reference_breakdown": {
+    "path": "../../references/candidates/motorcycle-v1.breakdown.json",
+    "sha256": "8a03c8cbf635314d773e7e2bcb9147e4029963de4f39deecd3a4a043f4c6f9cc"
+  },
+  "dimension_basis": {
+    "type": "measured_local_blender_candidate",
+    "candidate_glb_sha256": "d9da5a7daeb7057699e78e230ef3e4f30206f03d161e1891c54628a2bfe0e464",
+    "notes": "Замеры по вершинам модели в нейтральном положении руля. Оси габаритов: продольная длина, поперечная ширина и вертикальная высота. Для ещё не выделенных в отдельные детали корпуса двигателя записаны габариты выбранной области. Для крышки измерена группа деталей с двух сторон двигателя. Размеры служат базой для сравнения следующей версии."
+  },
+  "overall_dimensions": {
+    "length_cm": 218.4,
+    "width_cm": 96.1,
+    "height_cm": 117.0,
+    "wheelbase_cm": 149.4
+  },
+  "catalogs": [
+    {
+      "path": "../../../../../../materials/enamel/enamel.json",
+      "sha256": "d67b70123089b6f597652aae5bceedff9c8675c3b4dd8ad67b293a546ccdf6ac"
+    },
+    {
+      "path": "../../../../../../materials/glass/glass.json",
+      "sha256": "e01f6cc9265bf052ce48e91b52c31dc653d677ceba8a5f3867bd0fbff9cf925b"
+    },
+    {
+      "path": "../../../../../../materials/leather/leather.json",
+      "sha256": "a453affc3f7ea27b0ff893c4f402e7475ca35c507ca65cf9dd7718e884a146e4"
+    },
+    {
+      "path": "../../../../../../materials/metal/metal.json",
+      "sha256": "5facefdb1ca6e30ba4c1dc9bff08399ff25e42bd6f2010217b414dad673789ad"
+    },
+    {
+      "path": "../../../../../../materials/rubber/rubber.json",
+      "sha256": "c67309ad9239957c24169f4247add666d2b2fcca42e9502b62ff380d622d8806"
+    },
+    {
+      "path": "../../../../../../materials/thread/thread.json",
+      "sha256": "51a7d8f214ffada7c31a895afc1edb552ae8c1801c219d0e214133b74dd93418"
+    }
+  ],
+  "parts": {
+    "fuel-tank": {
+      "dimensions": {
+        "length_cm": 48.6,
+        "width_cm": 35.6,
+        "height_cm": 25.3
+      },
+      "material_roles": {
+        "enamel": "noir.enamel-midnight@1"
+      }
+    },
+    "tank-insert": {
+      "dimensions": {
+        "length_cm": 43.6,
+        "height_cm": 19.7
+      },
+      "material_roles": {
+        "enamel": "noir.enamel-wine@1"
+      }
+    },
+    "tank-badges": {
+      "dimensions": {
+        "diameter_cm": 5.4
+      },
+      "material_roles": {
+        "mount": "noir.chrome-smoked@1",
+        "rim": "noir.chrome-polished@1",
+        "face": "noir.chrome-satin@1"
+      }
+    },
+    "leather-seat": {
+      "dimensions": {
+        "length_cm": 39.2,
+        "width_cm": 38.6,
+        "height_cm": 17.6,
+        "lowest_upper_surface_centerline_cm": 69.8
+      },
+      "material_roles": {
+        "sidewall": "noir.leather-oxblood-skirt@1"
+      }
+    },
+    "seat-upholstery": {
+      "dimensions": {
+        "length_cm": 35.9,
+        "width_cm": 31.8
+      },
+      "material_roles": {
+        "top": "noir.leather-oxblood-upholstery@1",
+        "gusset": "noir.leather-oxblood-gusset@1",
+        "piping": "noir.leather-oxblood-piping@1",
+        "top_thread": "noir.thread-oxblood-waxed@1",
+        "side_thread": "noir.thread-oxblood-muted@1"
+      }
+    },
+    "passenger-pad": {
+      "dimensions": {
+        "length_cm": 26.1,
+        "width_cm": 24.7,
+        "height_cm": 3.3
+      },
+      "material_roles": {
+        "top": "noir.leather-oxblood-pillion@1",
+        "piping": "noir.leather-oxblood-piping@1",
+        "thread": "noir.thread-oxblood-waxed@1"
+      }
+    },
+    "pannier": {
+      "dimensions": {
+        "length_cm": 26.0,
+        "width_cm": 7.3,
+        "height_cm": 18.9
+      },
+      "material_roles": {
+        "body": "noir.leather-chestnut@1"
+      }
+    },
+    "pannier-flap": {
+      "dimensions": {
+        "lip_span_cm": 22.4
+      },
+      "material_roles": {
+        "leather": "noir.leather-chestnut@1",
+        "piping": "noir.leather-chestnut-piping@1",
+        "thread": "noir.thread-chestnut-waxed@1",
+        "buckles": "noir.brass-aged@1"
+      }
+    },
+    "lamp": {
+      "dimensions": {
+        "lens_diameter_cm": 17.3
+      },
+      "material_roles": {
+        "lens": "noir.glass-headlamp@1",
+        "rim": "noir.steel-dulled@1"
+      }
+    },
+    "handlebars": {
+      "dimensions": {
+        "overall_width_cm": 96.1
+      },
+      "material_roles": {
+        "bar": "noir.steel-dulled@1",
+        "grips": "noir.rubber-dark@1"
+      }
+    },
+    "front-wheel": {
+      "dimensions": {
+        "tire_diameter_cm": 65.0,
+        "tire_width_cm": 13.0
+      },
+      "material_roles": {
+        "rubber": "noir.rubber-dark@1",
+        "spokes": "noir.steel-dulled@1"
+      }
+    },
+    "rear-wheel": {
+      "dimensions": {
+        "tire_diameter_cm": 65.0,
+        "tire_width_cm": 15.0
+      },
+      "material_roles": {
+        "rubber": "noir.rubber-dark@1",
+        "spokes": "noir.steel-dulled@1"
+      }
+    },
+    "front-fender": {
+      "dimensions": {
+        "length_cm": 64.8,
+        "width_cm": 15.8,
+        "height_cm": 46.4
+      },
+      "material_roles": {
+        "enamel": "noir.enamel-midnight@1"
+      }
+    },
+    "rear-fender": {
+      "dimensions": {
+        "length_cm": 58.3,
+        "width_cm": 22.4,
+        "height_cm": 46.8
+      },
+      "material_roles": {
+        "enamel": "noir.enamel-midnight@1"
+      }
+    },
+    "tail-lamp": {
+      "dimensions": {
+        "lens_width_cm": 9.2,
+        "lens_height_cm": 9.0
+      },
+      "material_roles": {
+        "lens": "noir.glass-tail-red@1"
+      }
+    },
+    "engine": {
+      "dimensions": {
+        "length_cm": 50.2,
+        "width_cm": 25.3,
+        "height_cm": 38.2
+      },
+      "material_roles": {
+        "cast_housing": "noir.cast-dark@1"
+      }
+    },
+    "engine-cover": {
+      "dimensions": {
+        "length_cm": 42.1,
+        "width_cm": 28.8,
+        "height_cm": 20.9
+      },
+      "material_roles": {
+        "metal": "noir.steel-dulled@1"
+      }
+    },
+    "exhaust": {
+      "dimensions": {
+        "lengthwise_assembly_span_cm": 133.5
+      },
+      "material_roles": {
+        "finish": "noir.steel-dulled@1"
+      }
+    }
+  },
+  "authoring_slots": {
+    "Cruiser_Seat_Brown": {
+      "part": "leather-seat",
+      "role": "sidewall"
+    },
+    "Rider_Oxblood_Leather": {
+      "part": "seat-upholstery",
+      "role": "top"
+    },
+    "Pillion_Oxblood_Leather": {
+      "part": "passenger-pad",
+      "role": "top"
+    },
+    "Seat_Rolled_Leather_Edge": {
+      "part": "seat-upholstery",
+      "role": "piping"
+    },
+    "Seat_Rear_Leather_Gusset": {
+      "part": "seat-upholstery",
+      "role": "gusset"
+    },
+    "Seat_Rear_Thread": {
+      "part": "seat-upholstery",
+      "role": "side_thread"
+    },
+    "Seat_Waxed_Thread": {
+      "part": "seat-upholstery",
+      "role": "top_thread"
+    },
+    "Pannier_Rolled_Leather_Edge": {
+      "part": "pannier-flap",
+      "role": "piping"
+    },
+    "Pannier_Waxed_Thread": {
+      "part": "pannier-flap",
+      "role": "thread"
+    },
+    "Brass": {
+      "part": "pannier-flap",
+      "role": "buckles"
+    },
+    "Emblem_Chrome_Seat": {
+      "part": "tank-badges",
+      "role": "mount"
+    },
+    "Emblem_Polished_Chrome": {
+      "part": "tank-badges",
+      "role": "rim"
+    },
+    "Emblem_Satin_Chrome": {
+      "part": "tank-badges",
+      "role": "face"
+    }
+  }
+}

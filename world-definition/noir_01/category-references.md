@@ -15,6 +15,8 @@ Urban masonry, credible volumes, readable windows, entries, cornices and fire es
 - Conversation image: `file_0000000090808210a2564417ed7abb52`
 - Original SHA-256: `ffe7d3e05f7c5722c9b4f3d6f94c92cb699c45e3781c8d6d31903051fd4521f9`
 
+[The Lantern Café · разбор материалов по 3403](architecture/buildings/commercial/cafe/the_lantern_cafe/references/README.md).
+
 ### 2. Vehicles
 Civilian and military vehicles in the same fictional period-inspired world. Recognizable proportions, rounded civil silhouettes, functional heavy silhouettes for service/armored vehicles, broad painted panels, restrained edge highlights. Reject toy proportions, realistic scans, micro-detail.
 

@@ -37,8 +37,14 @@ func _ready() -> void:
 			break
 	if smoke:
 		fixed_hour=0.0
-	street.camera.fov=58.0
-	street.set_route(0.0)
+	if street.layout.has("walk_route"):
+		street.apply_view(street.layout["views"][0])
+		street.set_walk_route(0.0)
+	elif street.layout.has("geography"):
+		street.apply_view(street.layout["views"][0])
+	else:
+		street.camera.fov=58.0
+		street.set_route(0.0)
 	_refresh_light()
 	street._advance_actors(0.0)
 	initial_signature=street._signature()
@@ -52,7 +58,10 @@ func _process(delta: float) -> void:
 	if street==null or street.camera==null:
 		return
 	elapsed+=minf(delta,0.1)
-	street.set_route(elapsed*float(street.layout.get("cinematic_route",{}).get("speed_mps",3.0)))
+	if street.layout.has("walk_route"):
+		street.set_walk_route(elapsed * float(street.layout["walk_route"]["speed_mps"]))
+	elif not street.layout.has("geography"):
+		street.set_route(elapsed*float(street.layout.get("cinematic_route",{}).get("speed_mps",3.0)))
 	street._advance_actors(elapsed)
 	street.advance_weather(delta)
 	light_refresh+=delta

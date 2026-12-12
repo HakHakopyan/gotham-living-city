@@ -4,6 +4,20 @@ const MAX_SURFACES: int = 32
 var _surfaces: Dictionary = {}
 var _generation: Dictionary = {}
 var _serial: int = 0
+var _shelters: Array[AABB] = []
+
+func set_shelters(boxes: Array[AABB]) -> bool:
+	if not WeatherState.valid_shelters(boxes):
+		return false
+	_shelters.assign(boxes)
+	return true
+
+func precipitation_exposure(surface: WeatherSurfaceProxy) -> float:
+	var sample := surface.to_global(surface.bounds.get_center())
+	for box in _shelters:
+		if box.has_point(sample):
+			return 0.0
+	return surface.exposure
 
 func register_surface(surface: WeatherSurfaceProxy) -> bool:
 	if not is_instance_valid(surface) or not surface.is_inside_tree() or not surface.is_valid_surface() or _surfaces.has(surface.surface_id) or _surfaces.size() >= MAX_SURFACES:

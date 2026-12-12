@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "projects": {
+    "noir": {
+      "visual_intensity": 0.65,
+      "lamp_color": [0.86, 0.72, 0.58],
+      "puddle_warm": [0.86, 0.65, 0.42],
+      "puddle_cool": [0.20, 0.31, 0.42]
+    }
+  }
+}
