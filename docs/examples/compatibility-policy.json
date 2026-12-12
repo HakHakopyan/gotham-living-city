@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "baseline": "efc6bd2a60074df61d3bd7eda34ec9c270d05b60",
+  "migrations": [
+    {
+      "contract": "go:sdk/cmd/gotham/grac:type OCIRegistry",
+      "before": "8d4303b2e04abff8db43bc7460538b5ff4902f272b8dd7677a7c613f295582b7",
+      "after": "21231a86be6459f6ba3e616d8ca3cb12a8585741a6eafaeb34b438a91c01b7a8",
+      "adr": "docs/adr/0045-family-pinned-registry.md",
+      "tests": [
+        "sdk/cmd/gotham/grac/node_registry_test.go"
+      ]
+    },
+    {
+      "contract": "schema:world-definition/cities/city.schema.json",
+      "before": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "after": "2937e95eb0ea0e8f89e0acc48904a88aec46dfe90cb0d4dd0777062473103d19",
+      "adr": "docs/adr/0047-multi-city-district-definition.md",
+      "tests": [
+        "sdk/worlddefinition/city_test.go"
+      ]
+    }
+  ]
+}

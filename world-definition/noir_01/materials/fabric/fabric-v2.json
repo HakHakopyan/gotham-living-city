@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "noir.canvas@2",
+  "defaults": {
+    "metallic": 0,
+    "roughness": 0.88,
+    "weather_response": {
+      "wet_darkening": 0.23,
+      "wet_roughness": 0.66,
+      "snow_retention": 0.38
+    }
+  },
+  "finishes": {
+    "clean": {},
+    "aged": {
+      "wear": {
+        "tint_srgb": "#A96377",
+        "amount": 0.74,
+        "zone": "upper"
+      }
+    },
+    "outerwear-twill": {
+      "roughness": 0.9
+    },
+    "cap-felt": {
+      "roughness": 0.91
+    },
+    "cap-woven-binding": {
+      "roughness": 0.83
+    }
+  },
+  "shades": {
+    "wine": "#701C43",
+    "coat-indigo": "#392B4B",
+    "coat-yoke-indigo": "#49365B",
+    "cap-warm-gray": "#66616B",
+    "cap-brown-binding": "#604139"
+  },
+  "variants": {
+    "noir.fabric-wine-clean@1": {
+      "finish": "clean",
+      "shade": "wine",
+      "label": "Бордовая ткань навеса"
+    },
+    "noir.fabric-wine-aged@1": {
+      "finish": "aged",
+      "shade": "wine",
+      "label": "Ткань навеса после выгорания"
+    },
+    "noir.fabric-coat-indigo@1": {
+      "finish": "outerwear-twill",
+      "shade": "coat-indigo",
+      "label": "Индиго плаща курьера"
+    },
+    "noir.fabric-coat-yoke-indigo@1": {
+      "finish": "outerwear-twill",
+      "shade": "coat-yoke-indigo",
+      "label": "Индиго кокетки курьера"
+    },
+    "noir.fabric-cap-warm-gray@1": {
+      "finish": "cap-felt",
+      "shade": "cap-warm-gray",
+      "label": "Тёплый серый цвет кепки"
+    },
+    "noir.fabric-cap-brown-binding@1": {
+      "finish": "cap-woven-binding",
+      "shade": "cap-brown-binding",
+      "label": "Коричневый тканевый кант кепки"
+    }
+  }
+}

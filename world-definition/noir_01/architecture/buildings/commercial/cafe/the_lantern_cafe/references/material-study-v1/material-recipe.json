@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "world": "noir_01",
+  "asset": "the_lantern_cafe",
+  "status": "CANDIDATE",
+  "definition_paths": {
+    "source": "world-definition/noir_01/architecture/buildings/commercial/cafe/the_lantern_cafe"
+  },
+  "evidence": {
+    "reference_3403_sha256": "10fb375f3395f3a7a99c1d19f1490fab90d74799a6b4ac917c2d513f1dae10b1",
+    "elevation_sha256": "799d83394d4929f84b57a083a8316b473934061ce2e103e1520076025b6f315e",
+    "surface_inventory": "observations.json",
+    "shape_instances": "masonry.json",
+    "observed_color_groups": "masonry.json",
+    "scene_review": "blender-review.json",
+    "spatial_grids": "color-grids.json"
+  },
+  "material_decisions": [
+    {
+      "role": "common_wall_brick",
+      "geometry_group": "standard-brick",
+      "observed_color_groups": [
+        "standard-brick-1",
+        "standard-brick-2"
+      ],
+      "next_material_check": "Try two finishes of the existing brick family on the same form. Check visible pattern under neutral and dusk light."
+    },
+    {
+      "role": "arch_and_window_sill",
+      "geometry_groups": [
+        "arch-wedge",
+        "keystone"
+      ],
+      "candidate_material": "stone",
+      "verified_window": "02",
+      "next_material_check": "Review seven remaining arch bindings against their local sill material before a whole-facade change."
+    },
+    {
+      "role": "canopy",
+      "pattern": "large sparse irregular transitions along the slope with quiet fabric between them",
+      "known_uncertainties": [
+        "scalloped border",
+        "lettering and reflected light"
+      ],
+      "masked_color_grid": {
+        "path": "color-grids.json",
+        "id": "awning"
+      }
+    },
+    {
+      "role": "metal_and_wood",
+      "known_uncertainties": [
+        "background visible around the rail",
+        "warm light contaminates observed wood colors"
+      ]
+    },
+    {
+      "role": "glazing_and_pavement",
+      "channels_to_review": [
+        "light transmission",
+        "interior lights",
+        "wetness",
+        "reflections"
+      ]
+    }
+  ]
+}

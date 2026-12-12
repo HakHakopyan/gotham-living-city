@@ -1,0 +1,27 @@
+{
+  "bound_sha256": "8490c51326c91ebdd69cc05d9629a9551f95121f5be1806b70d049d1aa5d421c",
+  "groups": 5,
+  "max_world_normal_component_error": 6.661338147750939e-16,
+  "max_world_position_error_m": 4.440892098500626e-16,
+  "negative_checks": [
+    "wrong receipt hash",
+    "wrong source",
+    "changed pivot",
+    "duplicate group",
+    "changed resource hash",
+    "changed surface count",
+    "release flag",
+    "missing part"
+  ],
+  "part_receipt_sha256": "254f68ff782495b43654bf87fbd0cf4781360bbe41d4a26fe896ef56f0924801",
+  "pose_samples": 49,
+  "release_authorized": false,
+  "renderer": "NOT_RUN",
+  "snapshot_sha256": {
+    "pose-00.glb": "906dc25e859316bed2e2a984a3b9c1838de4dbb1ae86219b2986197b149a7704",
+    "pose-12.glb": "235783d500df55fabfd782ca054b1278ff4a3a3ef7ffd1c6ed5e9ad360c31ad8",
+    "pose-36.glb": "0d11931fcc4070c69c4afc5f71343faf4a1cc3dc60c69127b32a5b63e60776f6"
+  },
+  "source_sha256": "a883550def28f013dd31a721c5c46b69f12e3c0f8eb5f3808c3f143c8a090134",
+  "triangles": 25091
+}

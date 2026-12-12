@@ -1,0 +1,1010 @@
+{
+  "schema": 1,
+  "status": "CANDIDATE",
+  "source": {
+    "path": "../elevations-v1.png",
+    "sha256": "799d83394d4929f84b57a083a8316b473934061ce2e103e1520076025b6f315e",
+    "dimensions_px": [
+      1920,
+      819
+    ]
+  },
+  "crops": {
+    "rear": {
+      "origin_px": [
+        1500,
+        116
+      ],
+      "dimensions_px": [
+        154,
+        138
+      ]
+    },
+    "arch": {
+      "origin_px": [
+        376,
+        283
+      ],
+      "dimensions_px": [
+        113,
+        166
+      ]
+    }
+  },
+  "shapes": [
+    {
+      "id": "rear-01a",
+      "crop": "rear",
+      "row": 1,
+      "type": "standard-brick",
+      "rect": [
+        35,
+        35,
+        75,
+        47
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-01b",
+      "crop": "rear",
+      "row": 1,
+      "type": "standard-brick",
+      "rect": [
+        75,
+        35,
+        120,
+        47
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-02a",
+      "crop": "rear",
+      "row": 2,
+      "type": "standard-brick",
+      "rect": [
+        35,
+        61,
+        74,
+        73
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-02b",
+      "crop": "rear",
+      "row": 2,
+      "type": "standard-brick",
+      "rect": [
+        74,
+        61,
+        109,
+        73
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-03a",
+      "crop": "rear",
+      "row": 3,
+      "type": "standard-brick",
+      "rect": [
+        91,
+        75,
+        131,
+        87
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-04a",
+      "crop": "rear",
+      "row": 4,
+      "type": "standard-brick",
+      "rect": [
+        23,
+        88,
+        68,
+        100
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-04b",
+      "crop": "rear",
+      "row": 4,
+      "type": "standard-brick",
+      "rect": [
+        68,
+        88,
+        107,
+        100
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "rear-04c",
+      "crop": "rear",
+      "row": 4,
+      "type": "standard-brick",
+      "rect": [
+        107,
+        88,
+        145,
+        100
+      ],
+      "status": "color_sample_box"
+    },
+    {
+      "id": "arch-wedge-left-outer",
+      "crop": "arch",
+      "type": "arch-wedge",
+      "orientation": "outer-left",
+      "polygon": [
+        [
+          15,
+          32
+        ],
+        [
+          27,
+          25
+        ],
+        [
+          30,
+          25
+        ],
+        [
+          33,
+          36
+        ],
+        [
+          34,
+          39
+        ],
+        [
+          22,
+          46
+        ],
+        [
+          21,
+          45
+        ]
+      ],
+      "status": "reviewed_contour",
+      "mask": {
+        "path": "masks/arch-wedge-left-outer.png",
+        "sha256": "89f2f6d5f19274fa0edbdb82d4f5ae377333f4b7c556f67a207d79a42639ae5f"
+      }
+    },
+    {
+      "id": "arch-wedge-left-inner",
+      "crop": "arch",
+      "type": "arch-wedge",
+      "orientation": "inner-left",
+      "polygon": [
+        [
+          32,
+          24
+        ],
+        [
+          39,
+          20
+        ],
+        [
+          48,
+          18
+        ],
+        [
+          49,
+          23
+        ],
+        [
+          50,
+          32
+        ],
+        [
+          50,
+          35
+        ],
+        [
+          36,
+          38
+        ],
+        [
+          35,
+          36
+        ]
+      ],
+      "status": "reviewed_contour",
+      "mask": {
+        "path": "masks/arch-wedge-left-inner.png",
+        "sha256": "dce747892b50d3d27fca7e42298dad9a660425b647945cc3c0cce69016ef0b8a"
+      }
+    },
+    {
+      "id": "keystone",
+      "crop": "arch",
+      "type": "keystone",
+      "orientation": "centre",
+      "polygon": [
+        [
+          50,
+          12
+        ],
+        [
+          68,
+          12
+        ],
+        [
+          68,
+          17
+        ],
+        [
+          67,
+          21
+        ],
+        [
+          66,
+          29
+        ],
+        [
+          66,
+          33
+        ],
+        [
+          65,
+          34
+        ],
+        [
+          65,
+          36
+        ],
+        [
+          52,
+          36
+        ],
+        [
+          52,
+          29
+        ],
+        [
+          51,
+          24
+        ],
+        [
+          51,
+          20
+        ],
+        [
+          50,
+          18
+        ]
+      ],
+      "status": "reviewed_contour",
+      "mask": {
+        "path": "masks/keystone.png",
+        "sha256": "3c71cdc1092f271047113aa4e12bfe18c8193d20cddbeebb5e7b3ba3a2e719da"
+      }
+    },
+    {
+      "id": "arch-wedge-right-inner",
+      "crop": "arch",
+      "type": "arch-wedge",
+      "orientation": "inner-right",
+      "polygon": [
+        [
+          70,
+          18
+        ],
+        [
+          77,
+          19
+        ],
+        [
+          86,
+          23
+        ],
+        [
+          87,
+          25
+        ],
+        [
+          83,
+          38
+        ],
+        [
+          68,
+          35
+        ],
+        [
+          68,
+          32
+        ]
+      ],
+      "status": "reviewed_contour",
+      "mask": {
+        "path": "masks/arch-wedge-right-inner.png",
+        "sha256": "56590d52e8de3776b669b7dd7f6b649d0b2042dc7f6d261aeca31c9c5358307d"
+      }
+    },
+    {
+      "id": "arch-wedge-right-outer",
+      "crop": "arch",
+      "type": "arch-wedge",
+      "orientation": "outer-right",
+      "polygon": [
+        [
+          89,
+          25
+        ],
+        [
+          101,
+          30
+        ],
+        [
+          103,
+          32
+        ],
+        [
+          97,
+          45
+        ],
+        [
+          94,
+          46
+        ],
+        [
+          85,
+          40
+        ],
+        [
+          84,
+          38
+        ]
+      ],
+      "status": "reviewed_contour",
+      "mask": {
+        "path": "masks/arch-wedge-right-outer.png",
+        "sha256": "1f724a8f5739d35e847d7d83e066c5aa63ca4f092ab9575fd666564cf46dc9fe"
+      }
+    }
+  ],
+  "uncertain_sample": [
+    {
+      "crop": "rear",
+      "id": "faded-patch",
+      "rect": [
+        50,
+        75,
+        91,
+        87
+      ],
+      "reason": "Paint wear crosses the probable seam; endpoints and exact contour are uncertain."
+    }
+  ],
+  "colors": {
+    "source_sha256": "799d83394d4929f84b57a083a8316b473934061ce2e103e1520076025b6f315e",
+    "measurement": "observed image colors, not base pigment",
+    "delta_e76_experiment_threshold": 6,
+    "instances": [
+      {
+        "id": "rear-01a",
+        "crop": "rear",
+        "row": 1,
+        "type": "standard-brick",
+        "rect": [
+          35,
+          35,
+          75,
+          47
+        ],
+        "bbox_source_px": [
+          1535,
+          151,
+          1575,
+          163
+        ],
+        "size_px": [
+          40,
+          12
+        ],
+        "sample_pixels": 480,
+        "valid_cells": 25,
+        "observed_srgb": "#511C49",
+        "observed_lab": [
+          20.385,
+          31.264,
+          -16.377
+        ],
+        "color_group": "standard-brick-1"
+      },
+      {
+        "id": "rear-01b",
+        "crop": "rear",
+        "row": 1,
+        "type": "standard-brick",
+        "rect": [
+          75,
+          35,
+          120,
+          47
+        ],
+        "bbox_source_px": [
+          1575,
+          151,
+          1620,
+          163
+        ],
+        "size_px": [
+          45,
+          12
+        ],
+        "sample_pixels": 540,
+        "valid_cells": 25,
+        "observed_srgb": "#661C43",
+        "observed_lab": [
+          23.905,
+          37.129,
+          -5.948
+        ],
+        "color_group": "standard-brick-2"
+      },
+      {
+        "id": "rear-02a",
+        "crop": "rear",
+        "row": 2,
+        "type": "standard-brick",
+        "rect": [
+          35,
+          61,
+          74,
+          73
+        ],
+        "bbox_source_px": [
+          1535,
+          177,
+          1574,
+          189
+        ],
+        "size_px": [
+          39,
+          12
+        ],
+        "sample_pixels": 468,
+        "valid_cells": 25,
+        "observed_srgb": "#501C4A",
+        "observed_lab": [
+          20.156,
+          31.079,
+          -16.714
+        ],
+        "color_group": "standard-brick-1"
+      },
+      {
+        "id": "rear-02b",
+        "crop": "rear",
+        "row": 2,
+        "type": "standard-brick",
+        "rect": [
+          74,
+          61,
+          109,
+          73
+        ],
+        "bbox_source_px": [
+          1574,
+          177,
+          1609,
+          189
+        ],
+        "size_px": [
+          35,
+          12
+        ],
+        "sample_pixels": 420,
+        "valid_cells": 25,
+        "observed_srgb": "#6A1B41",
+        "observed_lab": [
+          24.259,
+          38.19,
+          -3.942
+        ],
+        "color_group": "standard-brick-2"
+      },
+      {
+        "id": "rear-03a",
+        "crop": "rear",
+        "row": 3,
+        "type": "standard-brick",
+        "rect": [
+          91,
+          75,
+          131,
+          87
+        ],
+        "bbox_source_px": [
+          1591,
+          191,
+          1631,
+          203
+        ],
+        "size_px": [
+          40,
+          12
+        ],
+        "sample_pixels": 480,
+        "valid_cells": 25,
+        "observed_srgb": "#6A1A42",
+        "observed_lab": [
+          24.461,
+          38.622,
+          -4.875
+        ],
+        "color_group": "standard-brick-2"
+      },
+      {
+        "id": "rear-04a",
+        "crop": "rear",
+        "row": 4,
+        "type": "standard-brick",
+        "rect": [
+          23,
+          88,
+          68,
+          100
+        ],
+        "bbox_source_px": [
+          1523,
+          204,
+          1568,
+          216
+        ],
+        "size_px": [
+          45,
+          12
+        ],
+        "sample_pixels": 540,
+        "valid_cells": 25,
+        "observed_srgb": "#521D4A",
+        "observed_lab": [
+          20.643,
+          31.57,
+          -15.877
+        ],
+        "color_group": "standard-brick-1"
+      },
+      {
+        "id": "rear-04b",
+        "crop": "rear",
+        "row": 4,
+        "type": "standard-brick",
+        "rect": [
+          68,
+          88,
+          107,
+          100
+        ],
+        "bbox_source_px": [
+          1568,
+          204,
+          1607,
+          216
+        ],
+        "size_px": [
+          39,
+          12
+        ],
+        "sample_pixels": 468,
+        "valid_cells": 25,
+        "observed_srgb": "#661E4A",
+        "observed_lab": [
+          24.586,
+          36.746,
+          -9.484
+        ],
+        "color_group": "standard-brick-2"
+      },
+      {
+        "id": "rear-04c",
+        "crop": "rear",
+        "row": 4,
+        "type": "standard-brick",
+        "rect": [
+          107,
+          88,
+          145,
+          100
+        ],
+        "bbox_source_px": [
+          1607,
+          204,
+          1645,
+          216
+        ],
+        "size_px": [
+          38,
+          12
+        ],
+        "sample_pixels": 456,
+        "valid_cells": 25,
+        "observed_srgb": "#4B1B48",
+        "observed_lab": [
+          19.232,
+          29.411,
+          -17.172
+        ],
+        "color_group": "standard-brick-1"
+      },
+      {
+        "id": "arch-wedge-left-outer",
+        "crop": "arch",
+        "type": "arch-wedge",
+        "orientation": "outer-left",
+        "polygon": [
+          [
+            15,
+            32
+          ],
+          [
+            27,
+            25
+          ],
+          [
+            30,
+            25
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            34,
+            39
+          ],
+          [
+            22,
+            46
+          ],
+          [
+            21,
+            45
+          ]
+        ],
+        "bbox_source_px": [
+          391,
+          308,
+          411,
+          330
+        ],
+        "size_px": [
+          20,
+          22
+        ],
+        "sample_pixels": 264,
+        "valid_cells": 14,
+        "observed_srgb": "#644877",
+        "observed_lab": [
+          35.431,
+          21.627,
+          -22.719
+        ],
+        "color_group": "arch-wedge-1"
+      },
+      {
+        "id": "arch-wedge-left-inner",
+        "crop": "arch",
+        "type": "arch-wedge",
+        "orientation": "inner-left",
+        "polygon": [
+          [
+            32,
+            24
+          ],
+          [
+            39,
+            20
+          ],
+          [
+            48,
+            18
+          ],
+          [
+            49,
+            23
+          ],
+          [
+            50,
+            32
+          ],
+          [
+            50,
+            35
+          ],
+          [
+            36,
+            38
+          ],
+          [
+            35,
+            36
+          ]
+        ],
+        "bbox_source_px": [
+          408,
+          301,
+          427,
+          322
+        ],
+        "size_px": [
+          19,
+          21
+        ],
+        "sample_pixels": 283,
+        "valid_cells": 16,
+        "observed_srgb": "#644774",
+        "observed_lab": [
+          34.924,
+          21.535,
+          -21.382
+        ],
+        "color_group": "arch-wedge-1"
+      },
+      {
+        "id": "keystone",
+        "crop": "arch",
+        "type": "keystone",
+        "orientation": "centre",
+        "polygon": [
+          [
+            50,
+            12
+          ],
+          [
+            68,
+            12
+          ],
+          [
+            68,
+            17
+          ],
+          [
+            67,
+            21
+          ],
+          [
+            66,
+            29
+          ],
+          [
+            66,
+            33
+          ],
+          [
+            65,
+            34
+          ],
+          [
+            65,
+            36
+          ],
+          [
+            52,
+            36
+          ],
+          [
+            52,
+            29
+          ],
+          [
+            51,
+            24
+          ],
+          [
+            51,
+            20
+          ],
+          [
+            50,
+            18
+          ]
+        ],
+        "bbox_source_px": [
+          426,
+          295,
+          445,
+          320
+        ],
+        "size_px": [
+          19,
+          25
+        ],
+        "sample_pixels": 414,
+        "valid_cells": 21,
+        "observed_srgb": "#644874",
+        "observed_lab": [
+          35.345,
+          20.228,
+          -20.684
+        ],
+        "color_group": "keystone-1"
+      },
+      {
+        "id": "arch-wedge-right-inner",
+        "crop": "arch",
+        "type": "arch-wedge",
+        "orientation": "inner-right",
+        "polygon": [
+          [
+            70,
+            18
+          ],
+          [
+            77,
+            19
+          ],
+          [
+            86,
+            23
+          ],
+          [
+            87,
+            25
+          ],
+          [
+            83,
+            38
+          ],
+          [
+            68,
+            35
+          ],
+          [
+            68,
+            32
+          ]
+        ],
+        "bbox_source_px": [
+          444,
+          301,
+          464,
+          322
+        ],
+        "size_px": [
+          20,
+          21
+        ],
+        "sample_pixels": 301,
+        "valid_cells": 18,
+        "observed_srgb": "#624772",
+        "observed_lab": [
+          34.503,
+          20.578,
+          -20.177
+        ],
+        "color_group": "arch-wedge-1"
+      },
+      {
+        "id": "arch-wedge-right-outer",
+        "crop": "arch",
+        "type": "arch-wedge",
+        "orientation": "outer-right",
+        "polygon": [
+          [
+            89,
+            25
+          ],
+          [
+            101,
+            30
+          ],
+          [
+            103,
+            32
+          ],
+          [
+            97,
+            45
+          ],
+          [
+            94,
+            46
+          ],
+          [
+            85,
+            40
+          ],
+          [
+            84,
+            38
+          ]
+        ],
+        "bbox_source_px": [
+          460,
+          308,
+          480,
+          330
+        ],
+        "size_px": [
+          20,
+          22
+        ],
+        "sample_pixels": 264,
+        "valid_cells": 14,
+        "observed_srgb": "#604575",
+        "observed_lab": [
+          33.938,
+          21.304,
+          -22.981
+        ],
+        "color_group": "arch-wedge-1"
+      }
+    ],
+    "groups": {
+      "standard-brick": [
+        {
+          "group": "standard-brick-1",
+          "reference_lab": [
+            20.385434028583624,
+            31.263719761739083,
+            -16.376828146593493
+          ],
+          "examples": [
+            "rear-01a",
+            "rear-02a",
+            "rear-04a",
+            "rear-04c"
+          ]
+        },
+        {
+          "group": "standard-brick-2",
+          "reference_lab": [
+            23.905307221097647,
+            37.1290879500796,
+            -5.948244780738648
+          ],
+          "examples": [
+            "rear-01b",
+            "rear-02b",
+            "rear-03a",
+            "rear-04b"
+          ]
+        }
+      ],
+      "arch-wedge": [
+        {
+          "group": "arch-wedge-1",
+          "reference_lab": [
+            35.43119816262076,
+            21.62747697789939,
+            -22.719057099750078
+          ],
+          "examples": [
+            "arch-wedge-left-outer",
+            "arch-wedge-left-inner",
+            "arch-wedge-right-inner",
+            "arch-wedge-right-outer"
+          ]
+        }
+      ],
+      "keystone": [
+        {
+          "group": "keystone-1",
+          "reference_lab": [
+            35.345464470332686,
+            20.228134161350386,
+            -20.68353215363501
+          ],
+          "examples": [
+            "keystone"
+          ]
+        }
+      ]
+    },
+    "geometry_counts": {
+      "arch-wedge": 4,
+      "keystone": 1,
+      "standard-brick": 8
+    }
+  }
+}

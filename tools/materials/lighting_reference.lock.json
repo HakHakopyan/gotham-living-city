@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "run_id": 46271297917,
   "source_sha": "80070d83d52a362214ac245e45a9acba39c8a1bd",
   "runtime_artifact_id": 15314148192,
@@ -10,5 +10,7 @@
   "reference_metadata_sha256": "e0494c75a4d3a0559d9ebe8268716b2c048dfa9ef92b0dd35d513ad65405c59d",
   "neutral_png_sha256": "ddc47a708ff74f5fa026c8ece2731827d6045eacd7f4151f7a7adf19aa61208e",
   "material_metrics_sha256": "165241156f5cac84d8e172e7bd0d08d06092c75fab7dcab9ee62e7af293e19a0",
-  "note": "Run 65 artwork and material lab passed; APK cancelled. This is diagnostic evidence, not release approval. Artifacts expire; refresh this lock from reviewed evidence when necessary."
+  "note": "Run 65 artwork and material lab passed; APK cancelled. This is diagnostic evidence, not release approval. Artifacts expire; refresh this lock from reviewed evidence when necessary.",
+  "warm_png_sha256": "303172c10dd717e20ec5a05a89ab9c066540475ee0f6c4b35cf201e1d7384faf",
+  "night_png_sha256": "92b96797d5d3a1f724e11561ddcfd5ce9014fe2e324b9ea6c6d301a42daaaa64"
 }

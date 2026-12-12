@@ -1,0 +1,21 @@
+{
+  "status": "candidate",
+  "reference_sha256": "10fb375f3395f3a7a99c1d19f1490fab90d74799a6b4ac917c2d513f1dae10b1",
+  "blender_scene_sha256": "c56b1dfe1e124b3f277ad2b59b27c5c3b0ff45e4bf66ed4df72cf7d7fc649ebf",
+  "base_pigments_srgb": {
+    "board-main": "382631",
+    "board-shade": "30222E",
+    "board-worn": "422E35",
+    "top-rail": "3B2932",
+    "lower-rail": "373248",
+    "leaf-shadow": "1C3528",
+    "leaf-green": "234530",
+    "leaf-olive": "324A2D",
+    "petal-wine": "5B1531",
+    "petal-carmine": "8C172A",
+    "petal-warm": "A52930",
+    "ochre-shadow": "684126",
+    "ochre-mid": "92602B",
+    "ochre-warm": "AC7334"
+  }
+}

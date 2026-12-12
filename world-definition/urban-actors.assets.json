@@ -1,0 +1,1846 @@
+{
+  "schema": 2,
+  "units": "cm",
+  "nodes": [
+    {
+      "id": "urban.actor.car.lower",
+      "version": "1.2.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 12,
+        "stations": 6,
+        "section_power": 2.4,
+        "station_0_at_cm": -205,
+        "station_0_radius_u_cm": 15,
+        "station_0_radius_v_cm": 42,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": -183,
+        "station_1_radius_u_cm": 30,
+        "station_1_radius_v_cm": 65,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": -80,
+        "station_2_radius_u_cm": 42,
+        "station_2_radius_v_cm": 78,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 75,
+        "station_3_radius_u_cm": 42,
+        "station_3_radius_v_cm": 79,
+        "station_3_offset_v_cm": 0,
+        "station_4_at_cm": 168,
+        "station_4_radius_u_cm": 35,
+        "station_4_radius_v_cm": 72,
+        "station_4_offset_v_cm": 0,
+        "station_5_at_cm": 205,
+        "station_5_radius_u_cm": 18,
+        "station_5_radius_v_cm": 49,
+        "station_5_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.hood",
+      "version": "1.2.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 12,
+        "stations": 4,
+        "section_power": 2.3,
+        "station_0_at_cm": -202,
+        "station_0_radius_u_cm": 10,
+        "station_0_radius_v_cm": 38,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": -173,
+        "station_1_radius_u_cm": 18,
+        "station_1_radius_v_cm": 50,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": -91,
+        "station_2_radius_u_cm": 20,
+        "station_2_radius_v_cm": 58,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": -58,
+        "station_3_radius_u_cm": 18,
+        "station_3_radius_v_cm": 60,
+        "station_3_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.cabin",
+      "version": "1.2.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 12,
+        "stations": 4,
+        "section_power": 2.35,
+        "station_0_at_cm": -86,
+        "station_0_radius_u_cm": 10,
+        "station_0_radius_v_cm": 51,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": -45,
+        "station_1_radius_u_cm": 29,
+        "station_1_radius_v_cm": 60,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 75,
+        "station_2_radius_u_cm": 30,
+        "station_2_radius_v_cm": 61,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 132,
+        "station_3_radius_u_cm": 9,
+        "station_3_radius_v_cm": 47,
+        "station_3_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.roof",
+      "version": "1.2.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 12,
+        "stations": 4,
+        "section_power": 2.1,
+        "station_0_at_cm": -45,
+        "station_0_radius_u_cm": 4,
+        "station_0_radius_v_cm": 48,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": -23,
+        "station_1_radius_u_cm": 9,
+        "station_1_radius_v_cm": 57,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 70,
+        "station_2_radius_u_cm": 10,
+        "station_2_radius_v_cm": 56,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 106,
+        "station_3_radius_u_cm": 4,
+        "station_3_radius_v_cm": 45,
+        "station_3_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.fender",
+      "version": "1.2.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 8,
+        "stations": 3,
+        "section_power": 2.0,
+        "station_0_at_cm": -65,
+        "station_0_radius_u_cm": 8,
+        "station_0_radius_v_cm": 11,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 0,
+        "station_1_radius_u_cm": 23,
+        "station_1_radius_v_cm": 24,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 65,
+        "station_2_radius_u_cm": 8,
+        "station_2_radius_v_cm": 11,
+        "station_2_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.tyre",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 0,
+        "segments": 16,
+        "stations": 3,
+        "station_0_at_cm": -12,
+        "station_0_radius_u_cm": 33,
+        "station_0_radius_v_cm": 33,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 0,
+        "station_1_radius_u_cm": 36,
+        "station_1_radius_v_cm": 36,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 12,
+        "station_2_radius_u_cm": 33,
+        "station_2_radius_v_cm": 33,
+        "station_2_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.hub",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 0,
+        "segments": 8,
+        "stations": 2,
+        "station_0_at_cm": -2,
+        "station_0_radius_u_cm": 17,
+        "station_0_radius_v_cm": 17,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 2,
+        "station_1_radius_u_cm": 17,
+        "station_1_radius_v_cm": 17,
+        "station_1_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.headlamp",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 8,
+        "stations": 3,
+        "station_0_at_cm": -5,
+        "station_0_radius_u_cm": 12,
+        "station_0_radius_v_cm": 12,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 5,
+        "station_1_radius_u_cm": 12,
+        "station_1_radius_v_cm": 12,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 12,
+        "station_2_radius_u_cm": 8,
+        "station_2_radius_v_cm": 8,
+        "station_2_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.grille",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 36,
+        "depth_cm": 10,
+        "height_cm": 42,
+        "bevel_cm": 4
+      }
+    },
+    {
+      "id": "urban.actor.car.bumper",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 152,
+        "depth_cm": 10,
+        "height_cm": 8,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "urban.actor.car.window_pillar",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 5,
+        "depth_cm": 5,
+        "height_cm": 43
+      }
+    },
+    {
+      "id": "urban.actor.sedan_teal",
+      "version": "1.2.0",
+      "kind": "vehicle",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "lower",
+          "ref": "urban.actor.car.lower@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              76
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "hood",
+          "ref": "urban.actor.car.hood@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              106
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "cabin",
+          "ref": "urban.actor.car.cabin@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              137
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "window_loft_smooth",
+            "cap": "window_dark"
+          }
+        },
+        {
+          "role": "roof",
+          "ref": "urban.actor.car.roof@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              165
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "grille",
+          "ref": "urban.actor.car.grille@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -202,
+              88
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "edge": "chrome"
+          }
+        },
+        {
+          "role": "front_bumper",
+          "ref": "urban.actor.car.bumper@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -208,
+              55
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "edge": "chrome"
+          }
+        },
+        {
+          "role": "rear_bumper",
+          "ref": "urban.actor.car.bumper@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              207,
+              55
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "edge": "chrome"
+          }
+        },
+        {
+          "role": "headlamp0",
+          "ref": "urban.actor.car.headlamp@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -52,
+              -183,
+              100
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "glass_headlamp",
+            "cap": "glass_headlamp"
+          }
+        },
+        {
+          "role": "tyre00",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -78,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub00",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -90,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "tyre01",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -78,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub01",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -90,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "headlamp1",
+          "ref": "urban.actor.car.headlamp@1.1.0",
+          "transform": {
+            "translation_cm": [
+              52,
+              -183,
+              100
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "glass_headlamp",
+            "cap": "glass_headlamp"
+          }
+        },
+        {
+          "role": "tyre10",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              78,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub10",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              90,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "tyre11",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              78,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub11",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              90,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "pillar0",
+          "ref": "urban.actor.car.window_pillar@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -63,
+              23,
+              138
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint"
+          }
+        },
+        {
+          "role": "pillar1",
+          "ref": "urban.actor.car.window_pillar@1.0.0",
+          "transform": {
+            "translation_cm": [
+              63,
+              23,
+              138
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint"
+          }
+        },
+        {
+          "role": "rear_deck",
+          "ref": "urban.actor.car.rear_deck@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              106
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "fender_l0",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              -77,
+              -133,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "fender_l1",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              -77,
+              132,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "tail_l",
+          "ref": "urban.actor.car.tail_lens@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -51,
+              203,
+              86
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "tail_red"
+          }
+        },
+        {
+          "role": "fender_r0",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              77,
+              -133,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "fender_r1",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              77,
+              132,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "tail_r",
+          "ref": "urban.actor.car.tail_lens@1.1.0",
+          "transform": {
+            "translation_cm": [
+              51,
+              203,
+              86
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "tail_red"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.actor.sedan_wine",
+      "version": "1.2.0",
+      "kind": "vehicle",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "lower",
+          "ref": "urban.actor.car.lower@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              76
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "hood",
+          "ref": "urban.actor.car.hood@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              106
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "cabin",
+          "ref": "urban.actor.car.cabin@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              137
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "window_loft_smooth",
+            "cap": "window_dark"
+          }
+        },
+        {
+          "role": "roof",
+          "ref": "urban.actor.car.roof@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              165
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "grille",
+          "ref": "urban.actor.car.grille@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -202,
+              88
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "edge": "chrome"
+          }
+        },
+        {
+          "role": "front_bumper",
+          "ref": "urban.actor.car.bumper@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -208,
+              55
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "edge": "chrome"
+          }
+        },
+        {
+          "role": "rear_bumper",
+          "ref": "urban.actor.car.bumper@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              207,
+              55
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "edge": "chrome"
+          }
+        },
+        {
+          "role": "headlamp0",
+          "ref": "urban.actor.car.headlamp@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -52,
+              -183,
+              100
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "glass_headlamp",
+            "cap": "glass_headlamp"
+          }
+        },
+        {
+          "role": "tyre00",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -78,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub00",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -90,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "tyre01",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -78,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub01",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -90,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "headlamp1",
+          "ref": "urban.actor.car.headlamp@1.1.0",
+          "transform": {
+            "translation_cm": [
+              52,
+              -183,
+              100
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "glass_headlamp",
+            "cap": "glass_headlamp"
+          }
+        },
+        {
+          "role": "tyre10",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              78,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub10",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              90,
+              -133,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "tyre11",
+          "ref": "urban.actor.car.tyre@1.1.0",
+          "transform": {
+            "translation_cm": [
+              78,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "rubber_loft_smooth",
+            "cap": "rubber"
+          }
+        },
+        {
+          "role": "hub11",
+          "ref": "urban.actor.car.hub@1.1.0",
+          "transform": {
+            "translation_cm": [
+              90,
+              132,
+              36
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome_loft_smooth",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "pillar0",
+          "ref": "urban.actor.car.window_pillar@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -63,
+              23,
+              138
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint"
+          }
+        },
+        {
+          "role": "pillar1",
+          "ref": "urban.actor.car.window_pillar@1.0.0",
+          "transform": {
+            "translation_cm": [
+              63,
+              23,
+              138
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint"
+          }
+        },
+        {
+          "role": "rear_deck",
+          "ref": "urban.actor.car.rear_deck@1.2.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              106
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "fender_l0",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              -77,
+              -133,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "fender_l1",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              -77,
+              132,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "tail_l",
+          "ref": "urban.actor.car.tail_lens@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -51,
+              203,
+              86
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "tail_red"
+          }
+        },
+        {
+          "role": "fender_r0",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              77,
+              -133,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "fender_r1",
+          "ref": "urban.actor.car.fender@1.2.0",
+          "transform": {
+            "translation_cm": [
+              77,
+              132,
+              69
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "paint_loft_smooth",
+            "cap": "paint"
+          }
+        },
+        {
+          "role": "tail_r",
+          "ref": "urban.actor.car.tail_lens@1.1.0",
+          "transform": {
+            "translation_cm": [
+              51,
+              203,
+              86
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "tail_red"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.actor.person.coat",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 12,
+        "stations": 6,
+        "section_power": 2.6,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 22,
+        "station_0_radius_v_cm": 15,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 14,
+        "station_1_radius_u_cm": 24,
+        "station_1_radius_v_cm": 17,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 45,
+        "station_2_radius_u_cm": 19,
+        "station_2_radius_v_cm": 13,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 64,
+        "station_3_radius_u_cm": 22,
+        "station_3_radius_v_cm": 15,
+        "station_3_offset_v_cm": 0,
+        "station_4_at_cm": 76,
+        "station_4_radius_u_cm": 20,
+        "station_4_radius_v_cm": 13,
+        "station_4_offset_v_cm": 0,
+        "station_5_at_cm": 81,
+        "station_5_radius_u_cm": 11,
+        "station_5_radius_v_cm": 9,
+        "station_5_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.person.leg",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 10,
+        "stations": 4,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 6,
+        "station_0_radius_v_cm": 6,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 24,
+        "station_1_radius_u_cm": 7,
+        "station_1_radius_v_cm": 8,
+        "station_1_offset_v_cm": 1,
+        "station_2_at_cm": 43,
+        "station_2_radius_u_cm": 9,
+        "station_2_radius_v_cm": 8,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 68,
+        "station_3_radius_u_cm": 10,
+        "station_3_radius_v_cm": 10,
+        "station_3_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.person.arm",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 10,
+        "stations": 4,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 5,
+        "station_0_radius_v_cm": 5,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 21,
+        "station_1_radius_u_cm": 7,
+        "station_1_radius_v_cm": 7,
+        "station_1_offset_v_cm": -1,
+        "station_2_at_cm": 39,
+        "station_2_radius_u_cm": 8,
+        "station_2_radius_v_cm": 8,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 51,
+        "station_3_radius_u_cm": 5,
+        "station_3_radius_v_cm": 5,
+        "station_3_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.person.head",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 12,
+        "stations": 5,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 6,
+        "station_0_radius_v_cm": 6,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 4,
+        "station_1_radius_u_cm": 9,
+        "station_1_radius_v_cm": 8,
+        "station_1_offset_v_cm": -1,
+        "station_2_at_cm": 15,
+        "station_2_radius_u_cm": 10,
+        "station_2_radius_v_cm": 9,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 21,
+        "station_3_radius_u_cm": 8,
+        "station_3_radius_v_cm": 7,
+        "station_3_offset_v_cm": 1,
+        "station_4_at_cm": 24,
+        "station_4_radius_u_cm": 4,
+        "station_4_radius_v_cm": 4,
+        "station_4_offset_v_cm": 1
+      }
+    },
+    {
+      "id": "urban.actor.person.hat",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 16,
+        "stations": 5,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 16,
+        "station_0_radius_v_cm": 14,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 1.5,
+        "station_1_radius_u_cm": 16,
+        "station_1_radius_v_cm": 14,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 4,
+        "station_2_radius_u_cm": 11,
+        "station_2_radius_v_cm": 10,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 13,
+        "station_3_radius_u_cm": 10,
+        "station_3_radius_v_cm": 9,
+        "station_3_offset_v_cm": 0,
+        "station_4_at_cm": 15,
+        "station_4_radius_u_cm": 7,
+        "station_4_radius_v_cm": 7,
+        "station_4_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.person.shoe",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 13,
+        "depth_cm": 27,
+        "height_cm": 9,
+        "bevel_cm": 3
+      }
+    },
+    {
+      "id": "urban.actor.person.umbrella",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 16,
+        "stations": 4,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 48,
+        "station_0_radius_v_cm": 48,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 10,
+        "station_1_radius_u_cm": 39,
+        "station_1_radius_v_cm": 39,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 22,
+        "station_2_radius_u_cm": 18,
+        "station_2_radius_v_cm": 18,
+        "station_2_offset_v_cm": 0,
+        "station_3_at_cm": 25,
+        "station_3_radius_u_cm": 4,
+        "station_3_radius_v_cm": 4,
+        "station_3_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.person.umbrella_shaft",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 8,
+        "stations": 2,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 1.1,
+        "station_0_radius_v_cm": 1.1,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 115,
+        "station_1_radius_u_cm": 1.1,
+        "station_1_radius_v_cm": 1.1,
+        "station_1_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.pedestrian_coat",
+      "version": "1.1.0",
+      "kind": "pedestrian",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "coat",
+          "ref": "urban.actor.person.coat@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              65
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "cloth_loft_smooth",
+            "cap": "cloth"
+          }
+        },
+        {
+          "role": "head",
+          "ref": "urban.actor.person.head@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              145
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "skin_loft_smooth",
+            "cap": "skin"
+          }
+        },
+        {
+          "role": "hat",
+          "ref": "urban.actor.person.hat@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              167
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "hat_loft_smooth",
+            "cap": "hat"
+          }
+        },
+        {
+          "role": "leg0",
+          "ref": "urban.actor.person.leg@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -10,
+              0,
+              7
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "trouser_loft_smooth",
+            "cap": "trouser"
+          }
+        },
+        {
+          "role": "shoe0",
+          "ref": "urban.actor.person.shoe@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -10,
+              -5,
+              4.5
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "shoe",
+            "edge": "shoe"
+          }
+        },
+        {
+          "role": "arm0",
+          "ref": "urban.actor.person.arm@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -22,
+              0,
+              85
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "cloth_loft_smooth",
+            "cap": "cloth"
+          }
+        },
+        {
+          "role": "leg1",
+          "ref": "urban.actor.person.leg@1.1.0",
+          "transform": {
+            "translation_cm": [
+              10,
+              0,
+              7
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "trouser_loft_smooth",
+            "cap": "trouser"
+          }
+        },
+        {
+          "role": "shoe1",
+          "ref": "urban.actor.person.shoe@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10,
+              -5,
+              4.5
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "shoe",
+            "edge": "shoe"
+          }
+        },
+        {
+          "role": "arm1",
+          "ref": "urban.actor.person.arm@1.1.0",
+          "transform": {
+            "translation_cm": [
+              22,
+              0,
+              85
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "cloth_loft_smooth",
+            "cap": "cloth"
+          }
+        },
+        {
+          "role": "hand_l",
+          "ref": "urban.actor.person.hand@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -22,
+              0,
+              77
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "skin_loft_smooth",
+            "cap": "skin"
+          }
+        },
+        {
+          "role": "hand_r",
+          "ref": "urban.actor.person.hand@1.1.0",
+          "transform": {
+            "translation_cm": [
+              22,
+              0,
+              77
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "skin_loft_smooth",
+            "cap": "skin"
+          }
+        },
+        {
+          "role": "collar",
+          "ref": "urban.actor.person.collar@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              143
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "hat_loft_smooth",
+            "cap": "hat"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.actor.pedestrian_umbrella",
+      "version": "1.1.0",
+      "kind": "pedestrian",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "coat",
+          "ref": "urban.actor.person.coat@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              65
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "cloth_loft_smooth",
+            "cap": "cloth"
+          }
+        },
+        {
+          "role": "head",
+          "ref": "urban.actor.person.head@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              145
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "skin_loft_smooth",
+            "cap": "skin"
+          }
+        },
+        {
+          "role": "hat",
+          "ref": "urban.actor.person.hat@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              167
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "hat_loft_smooth",
+            "cap": "hat"
+          }
+        },
+        {
+          "role": "leg0",
+          "ref": "urban.actor.person.leg@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -10,
+              0,
+              7
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "trouser_loft_smooth",
+            "cap": "trouser"
+          }
+        },
+        {
+          "role": "shoe0",
+          "ref": "urban.actor.person.shoe@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -10,
+              -5,
+              4.5
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "shoe",
+            "edge": "shoe"
+          }
+        },
+        {
+          "role": "arm0",
+          "ref": "urban.actor.person.arm@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -22,
+              0,
+              85
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "cloth_loft_smooth",
+            "cap": "cloth"
+          }
+        },
+        {
+          "role": "leg1",
+          "ref": "urban.actor.person.leg@1.1.0",
+          "transform": {
+            "translation_cm": [
+              10,
+              0,
+              7
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "trouser_loft_smooth",
+            "cap": "trouser"
+          }
+        },
+        {
+          "role": "shoe1",
+          "ref": "urban.actor.person.shoe@1.0.0",
+          "transform": {
+            "translation_cm": [
+              10,
+              -5,
+              4.5
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "shoe",
+            "edge": "shoe"
+          }
+        },
+        {
+          "role": "arm1",
+          "ref": "urban.actor.person.arm@1.1.0",
+          "transform": {
+            "translation_cm": [
+              22,
+              0,
+              85
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "cloth_loft_smooth",
+            "cap": "cloth"
+          }
+        },
+        {
+          "role": "umbrella",
+          "ref": "urban.actor.person.umbrella@1.0.0",
+          "transform": {
+            "translation_cm": [
+              22,
+              0,
+              200
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "hat_loft_smooth",
+            "cap": "hat"
+          }
+        },
+        {
+          "role": "shaft",
+          "ref": "urban.actor.person.umbrella_shaft@1.1.0",
+          "transform": {
+            "translation_cm": [
+              22,
+              0,
+              85
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "chrome",
+            "cap": "chrome"
+          }
+        },
+        {
+          "role": "hand_l",
+          "ref": "urban.actor.person.hand@1.1.0",
+          "transform": {
+            "translation_cm": [
+              -22,
+              0,
+              77
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "skin_loft_smooth",
+            "cap": "skin"
+          }
+        },
+        {
+          "role": "hand_r",
+          "ref": "urban.actor.person.hand@1.1.0",
+          "transform": {
+            "translation_cm": [
+              22,
+              0,
+              77
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "skin_loft_smooth",
+            "cap": "skin"
+          }
+        },
+        {
+          "role": "collar",
+          "ref": "urban.actor.person.collar@1.1.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              143
+            ],
+            "quarter_turns": 0
+          },
+          "slots": {
+            "surface": "hat_loft_smooth",
+            "cap": "hat"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.actor.car.rear_deck",
+      "version": "1.2.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 1,
+        "segments": 8,
+        "stations": 3,
+        "section_power": 2.3,
+        "station_0_at_cm": 97,
+        "station_0_radius_u_cm": 18,
+        "station_0_radius_v_cm": 55,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 147,
+        "station_1_radius_u_cm": 17,
+        "station_1_radius_v_cm": 60,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 198,
+        "station_2_radius_u_cm": 9,
+        "station_2_radius_v_cm": 48,
+        "station_2_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.car.tail_lens",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 12,
+        "depth_cm": 4,
+        "height_cm": 8
+      }
+    },
+    {
+      "id": "urban.actor.person.hand",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 8,
+        "stations": 3,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 3,
+        "station_0_radius_v_cm": 3,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 4,
+        "station_1_radius_u_cm": 4,
+        "station_1_radius_v_cm": 3.5,
+        "station_1_offset_v_cm": 0,
+        "station_2_at_cm": 9,
+        "station_2_radius_u_cm": 3.5,
+        "station_2_radius_v_cm": 3,
+        "station_2_offset_v_cm": 0
+      }
+    },
+    {
+      "id": "urban.actor.person.collar",
+      "version": "1.1.0",
+      "kind": "element",
+      "compiler": "loft-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "axis": 2,
+        "segments": 10,
+        "stations": 2,
+        "station_0_at_cm": 0,
+        "station_0_radius_u_cm": 11,
+        "station_0_radius_v_cm": 10,
+        "station_0_offset_v_cm": 0,
+        "station_1_at_cm": 5,
+        "station_1_radius_u_cm": 10,
+        "station_1_radius_v_cm": 9,
+        "station_1_offset_v_cm": 0
+      }
+    }
+  ],
+  "roots": [
+    "urban.actor.sedan_teal@1.2.0",
+    "urban.actor.sedan_wine@1.2.0",
+    "urban.actor.pedestrian_coat@1.1.0",
+    "urban.actor.pedestrian_umbrella@1.1.0"
+  ]
+}

@@ -1,0 +1,3244 @@
+{
+  "schema": 2,
+  "units": "cm",
+  "nodes": [
+    {
+      "id": "urban.box.345_18_80",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 345,
+        "depth_cm": 18,
+        "height_cm": 80
+      }
+    },
+    {
+      "id": "urban.box.328_6_64",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 328,
+        "depth_cm": 6,
+        "height_cm": 64
+      }
+    },
+    {
+      "id": "urban.box.350_24_7",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 350,
+        "depth_cm": 24,
+        "height_cm": 7
+      }
+    },
+    {
+      "id": "urban.box.12_40_58",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 12,
+        "depth_cm": 40,
+        "height_cm": 58
+      }
+    },
+    {
+      "id": "urban.commercial.atlas",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.ember",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.metro",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.crown",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.union",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.marquee",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.central",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.arcade",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "frame",
+          "ref": "urban.box.345_18_80@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "board",
+          "ref": "urban.box.328_6_64@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "rail_top",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "rail_bottom",
+          "ref": "urban.box.350_24_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -1,
+              -40
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "bracket_l",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "bracket_r",
+          "ref": "urban.box.12_40_58@1.0.0",
+          "transform": {
+            "translation_cm": [
+              154,
+              12,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.box.355_13_9",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 355,
+        "depth_cm": 13,
+        "height_cm": 9
+      }
+    },
+    {
+      "id": "urban.box.35.5_9_25",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 35.5,
+        "depth_cm": 9,
+        "height_cm": 25
+      }
+    },
+    {
+      "id": "urban.box.8_122_8",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 8,
+        "depth_cm": 122,
+        "height_cm": 8
+      }
+    },
+    {
+      "id": "urban.commercial.canopy_olive",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "canvas.0",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -6,
+              32
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.1",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -18,
+              28
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.2",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -30,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.3",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -42,
+              20
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.4",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -54,
+              16
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.5",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -66,
+              12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.6",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -78,
+              8
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.7",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -90,
+              4
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.8",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -102,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.9",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -114,
+              -4
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.0",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -159.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.1",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -124.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.2",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -88.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.3",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -53.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.4",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -17.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.5",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              17.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.6",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              53.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.7",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              88.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.8",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              124.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.9",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              159.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "support_l",
+          "ref": "urban.box.8_122_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -167,
+              -63,
+              -10
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "support_r",
+          "ref": "urban.box.8_122_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              167,
+              -63,
+              -10
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.canopy_wine",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "canvas.0",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -6,
+              32
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.1",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -18,
+              28
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.2",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -30,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.3",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -42,
+              20
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.4",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -54,
+              16
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.5",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -66,
+              12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.6",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -78,
+              8
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.7",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -90,
+              4
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.8",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -102,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.9",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -114,
+              -4
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.0",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -159.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.1",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -124.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.2",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -88.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.3",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -53.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.4",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -17.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.5",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              17.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.6",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              53.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.7",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              88.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.8",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              124.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.9",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              159.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "support_l",
+          "ref": "urban.box.8_122_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -167,
+              -63,
+              -10
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "support_r",
+          "ref": "urban.box.8_122_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              167,
+              -63,
+              -10
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.canopy_teal",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "canvas.0",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -6,
+              32
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.1",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -18,
+              28
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.2",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -30,
+              24
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.3",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -42,
+              20
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.4",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -54,
+              16
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.5",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -66,
+              12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.6",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -78,
+              8
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.7",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -90,
+              4
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.8",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -102,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "canvas.9",
+          "ref": "urban.box.355_13_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -114,
+              -4
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.0",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -159.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.1",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -124.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.2",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -88.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.3",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -53.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.4",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -17.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.5",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              17.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.6",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              53.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.7",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              88.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "valance.8",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              124.25,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "canvas"
+          }
+        },
+        {
+          "role": "valance.9",
+          "ref": "urban.box.35.5_9_25@1.0.0",
+          "transform": {
+            "translation_cm": [
+              159.75,
+              -120,
+              -12
+            ]
+          },
+          "slots": {
+            "surface": "stripe"
+          }
+        },
+        {
+          "role": "support_l",
+          "ref": "urban.box.8_122_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -167,
+              -63,
+              -10
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "support_r",
+          "ref": "urban.box.8_122_8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              167,
+              -63,
+              -10
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.box.125_70_12",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 125,
+        "depth_cm": 70,
+        "height_cm": 12
+      }
+    },
+    {
+      "id": "urban.box.112_65_112",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 112,
+        "depth_cm": 65,
+        "height_cm": 112
+      }
+    },
+    {
+      "id": "urban.box.140_80_12",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 140,
+        "depth_cm": 80,
+        "height_cm": 12
+      }
+    },
+    {
+      "id": "urban.box.96_7_63",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 96,
+        "depth_cm": 7,
+        "height_cm": 63
+      }
+    },
+    {
+      "id": "urban.box.115_24_9",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 115,
+        "depth_cm": 24,
+        "height_cm": 9
+      }
+    },
+    {
+      "id": "urban.commercial.news_stand",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "base",
+          "ref": "urban.box.125_70_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              6
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "body",
+          "ref": "urban.box.112_65_112@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "body"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.box.140_80_12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              128
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "panel",
+          "ref": "urban.box.96_7_63@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -35,
+              88
+            ]
+          },
+          "slots": {
+            "surface": "sign_face"
+          }
+        },
+        {
+          "role": "shelf",
+          "ref": "urban.box.115_24_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -42,
+              49
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.box.82_47_45",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 82,
+        "depth_cm": 47,
+        "height_cm": 45
+      }
+    },
+    {
+      "id": "urban.box.90_55_9",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 90,
+        "depth_cm": 55,
+        "height_cm": 9
+      }
+    },
+    {
+      "id": "urban.box.73_40_7",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 73,
+        "depth_cm": 40,
+        "height_cm": 7
+      }
+    },
+    {
+      "id": "urban.box.14_24_26",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 14,
+        "depth_cm": 24,
+        "height_cm": 26
+      }
+    },
+    {
+      "id": "urban.box.14_24_39",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 14,
+        "depth_cm": 24,
+        "height_cm": 39
+      }
+    },
+    {
+      "id": "urban.commercial.cafe_planter",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "body",
+          "ref": "urban.box.82_47_45@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              22.5
+            ]
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        },
+        {
+          "role": "lip",
+          "ref": "urban.box.90_55_9@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              47
+            ]
+          },
+          "slots": {
+            "surface": "trim"
+          }
+        },
+        {
+          "role": "soil",
+          "ref": "urban.box.73_40_7@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              50
+            ]
+          },
+          "slots": {
+            "surface": "soil"
+          }
+        },
+        {
+          "role": "foliage.0",
+          "ref": "urban.box.14_24_26@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -30,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "foliage"
+          }
+        },
+        {
+          "role": "foliage.1",
+          "ref": "urban.box.14_24_39@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -18,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "foliage"
+          }
+        },
+        {
+          "role": "foliage.2",
+          "ref": "urban.box.14_24_26@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -6,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "foliage"
+          }
+        },
+        {
+          "role": "foliage.3",
+          "ref": "urban.box.14_24_39@1.0.0",
+          "transform": {
+            "translation_cm": [
+              6,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "foliage"
+          }
+        },
+        {
+          "role": "foliage.4",
+          "ref": "urban.box.14_24_26@1.0.0",
+          "transform": {
+            "translation_cm": [
+              18,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "foliage"
+          }
+        },
+        {
+          "role": "foliage.5",
+          "ref": "urban.box.14_24_39@1.0.0",
+          "transform": {
+            "translation_cm": [
+              30,
+              0,
+              66
+            ]
+          },
+          "slots": {
+            "surface": "foliage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.blade.profile.92_18_152_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 92,
+        "depth_cm": 18,
+        "height_cm": 152,
+        "bevel_cm": 5
+      }
+    },
+    {
+      "id": "urban.blade.profile.80_3_140_1",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 80,
+        "depth_cm": 3,
+        "height_cm": 140,
+        "bevel_cm": 1
+      }
+    },
+    {
+      "id": "urban.blade.profile.42_8_8_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 42,
+        "depth_cm": 8,
+        "height_cm": 8,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "urban.blade.profile.6_23_144_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 6,
+        "depth_cm": 23,
+        "height_cm": 144,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "urban.blade.profile.10_24_140_4",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 10,
+        "depth_cm": 24,
+        "height_cm": 140,
+        "bevel_cm": 4
+      }
+    },
+    {
+      "id": "urban.commercial.blade_atlas",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.92_18_152_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.80_3_140_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.80_3_140_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              59.0,
+              0,
+              -59.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              59.0,
+              0,
+              59.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_144_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              78.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_140_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -44.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.blade.profile.128_18_78_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 128,
+        "depth_cm": 18,
+        "height_cm": 78,
+        "bevel_cm": 5
+      }
+    },
+    {
+      "id": "urban.blade.profile.116_3_66_1",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 116,
+        "depth_cm": 3,
+        "height_cm": 66,
+        "bevel_cm": 1
+      }
+    },
+    {
+      "id": "urban.blade.profile.6_23_70_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 6,
+        "depth_cm": 23,
+        "height_cm": 70,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "urban.blade.profile.10_24_66_4",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 10,
+        "depth_cm": 24,
+        "height_cm": 66,
+        "bevel_cm": 4
+      }
+    },
+    {
+      "id": "urban.commercial.blade_ember",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.128_18_78_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.116_3_66_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.116_3_66_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              77.0,
+              0,
+              -22.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              77.0,
+              0,
+              22.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_70_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              96.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_66_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -62.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.blade.profile.102_18_106_5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 102,
+        "depth_cm": 18,
+        "height_cm": 106,
+        "bevel_cm": 5
+      }
+    },
+    {
+      "id": "urban.blade.profile.90_3_94_1",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 90,
+        "depth_cm": 3,
+        "height_cm": 94,
+        "bevel_cm": 1
+      }
+    },
+    {
+      "id": "urban.blade.profile.6_23_98_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 6,
+        "depth_cm": 23,
+        "height_cm": 98,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "urban.blade.profile.10_24_94_4",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 10,
+        "depth_cm": 24,
+        "height_cm": 94,
+        "bevel_cm": 4
+      }
+    },
+    {
+      "id": "urban.commercial.blade_metro",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.102_18_106_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.90_3_94_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.90_3_94_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              64.0,
+              0,
+              -36.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              64.0,
+              0,
+              36.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_98_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              83.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_94_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -49.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.blade_crown",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.102_18_106_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.90_3_94_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.90_3_94_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              64.0,
+              0,
+              -36.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              64.0,
+              0,
+              36.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_98_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              83.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_94_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -49.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.blade_union",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.128_18_78_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.116_3_66_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.116_3_66_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              77.0,
+              0,
+              -22.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              77.0,
+              0,
+              22.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_70_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              96.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_66_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -62.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.blade_marquee",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.128_18_78_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.116_3_66_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.116_3_66_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              77.0,
+              0,
+              -22.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              77.0,
+              0,
+              22.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_70_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              96.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_66_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -62.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.blade_central",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.92_18_152_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.80_3_140_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.80_3_140_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              59.0,
+              0,
+              -59.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              59.0,
+              0,
+              59.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_144_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              78.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_140_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -44.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban.commercial.blade_arcade",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "case",
+          "ref": "urban.blade.profile.102_18_106_5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "enamel_-1",
+          "ref": "urban.blade.profile.90_3_94_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              -10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "enamel_1",
+          "ref": "urban.blade.profile.90_3_94_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              10,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "sign_face",
+            "edge": "trim"
+          }
+        },
+        {
+          "role": "support_-1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              64.0,
+              0,
+              -36.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "support_1",
+          "ref": "urban.blade.profile.42_8_8_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              64.0,
+              0,
+              36.0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "wall_plate",
+          "ref": "urban.blade.profile.6_23_98_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              83.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal"
+          }
+        },
+        {
+          "role": "cap",
+          "ref": "urban.blade.profile.10_24_94_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -49.0,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "trim",
+            "edge": "trim"
+          }
+        }
+      ]
+    }
+  ],
+  "roots": [
+    "urban.commercial.atlas@1.0.0",
+    "urban.commercial.ember@1.0.0",
+    "urban.commercial.metro@1.0.0",
+    "urban.commercial.crown@1.0.0",
+    "urban.commercial.union@1.0.0",
+    "urban.commercial.marquee@1.0.0",
+    "urban.commercial.central@1.0.0",
+    "urban.commercial.arcade@1.0.0",
+    "urban.commercial.canopy_olive@1.0.0",
+    "urban.commercial.canopy_wine@1.0.0",
+    "urban.commercial.canopy_teal@1.0.0",
+    "urban.commercial.news_stand@1.0.0",
+    "urban.commercial.cafe_planter@1.0.0",
+    "urban.commercial.blade_atlas@1.0.0",
+    "urban.commercial.blade_ember@1.0.0",
+    "urban.commercial.blade_metro@1.0.0",
+    "urban.commercial.blade_crown@1.0.0",
+    "urban.commercial.blade_union@1.0.0",
+    "urban.commercial.blade_marquee@1.0.0",
+    "urban.commercial.blade_central@1.0.0",
+    "urban.commercial.blade_arcade@1.0.0"
+  ]
+}

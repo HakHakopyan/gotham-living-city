@@ -1,0 +1,2 @@
+# ADR-0021 — Verified Core handoff and artwork equivalence
+Same-run Core package built once and transferred with exact identity and binary hash; engine verifies before executing and rebuilds on mismatch/missing. Optional immutable GHCR Core digest only on trusted manual branch, same verifier and fallback. No reduction of domain validation. Artwork restore remains isolated; compare all declared output hashes to fresh art and report differences, no acceptance skips. Measure transport and build time before wider rollout. Actual CI and manual GHCR experiment pending.

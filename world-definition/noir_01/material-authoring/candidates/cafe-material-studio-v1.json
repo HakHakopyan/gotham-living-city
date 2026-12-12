@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "samples": [
+    {
+      "label": "Brick",
+      "family": "../../materials/brick/brick.json",
+      "clean": "noir.brick-wine-clean@1",
+      "aged": "noir.brick-wine-aged@1",
+      "geometry": "brick"
+    },
+    {
+      "label": "Canvas",
+      "family": "../../materials/fabric/fabric.json",
+      "clean": "noir.fabric-wine-clean@1",
+      "aged": "noir.fabric-wine-aged@1",
+      "geometry": "fabric"
+    },
+    {
+      "label": "Stone",
+      "family": "../../materials/stone/stone.json",
+      "clean": "noir.stone-slate-clean@1",
+      "aged": "noir.stone-slate-aged@1",
+      "geometry": "stone"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# ADR-0036 — Visual quality first, reject placeholder art
+01.12.2026 / Accepted art standard by owner; rendering experiment order is implementation proposal / PR #13 / S01 REWORK.
+
+Owner rejected actual build178 screenshots and approved stricter Gotham + Max Payne visual direction; subsequent feedback clarifies that architecture changes alone do not improve renderer quality. Adopt [World Lab graphics and art standard v2](../WORLD_LAB_ART_STANDARD.md). Preserve previous technical baseline, replace rejected art with quality assets, prioritize controlled offline vs Mobile render evidence and measurable graphics improvement over further architecture or pipeline work. RQ01–05 are bounded experimental execution steps inside CIN01–06, not new gates. No city expansion, renderer switch, new orchestration, acceptance or release. Actual experiments pending.

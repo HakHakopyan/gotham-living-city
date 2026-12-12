@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "platform": "linux-x86_64",
+  "tools": {
+    "blender": {
+      "version": "4.2.9",
+      "archive": "blender-4.2.9-linux-x64.tar.xz",
+      "bytes": 355259956,
+      "sha256": "dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846",
+      "digest_source": "https://mirrors.dotsrc.org/blender/release/Blender4.2/blender-4.2.9.sha256",
+      "urls": [
+        "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz",
+        "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz",
+        "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz",
+        "https://mirrors.dotsrc.org/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"
+      ]
+    },
+    "godot": {
+      "version": "4.5.1-stable",
+      "archive": "Godot_v4.5.1-stable_linux.x86_64.zip",
+      "bytes": 69572744,
+      "sha256": "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd",
+      "digest_source": "https://api.github.com/repos/godotengine/godot-builds/releases/tags/4.5.1-stable",
+      "urls": [
+        "https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip"
+      ]
+    },
+    "godot-templates": {
+      "version": "4.5.1-stable",
+      "archive": "Godot_v4.5.1-stable_export_templates.tpz",
+      "bytes": 1355592535,
+      "sha256": "1998af37f1387684e2c211cdb483daf492fc64dc6b12096bddcdca25b6910c86",
+      "digest_source": "https://api.github.com/repos/godotengine/godot-builds/releases/tags/4.5.1-stable",
+      "urls": [
+        "https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz"
+      ]
+    }
+  }
+}

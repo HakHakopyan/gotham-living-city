@@ -13,8 +13,6 @@ func _ready() -> void:
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var arch: Array[Transform3D] = []
 	for b: Dictionary in Layout.buildings():
-		if String(b["id"]) == "old_01" and ResourceLoader.exists("res://assets/generated/old_01.glb"):
-			continue
 		var x: float = float(b["x"])
 		var z: float = float(b["z"])
 		var w: float = float(b["w"])

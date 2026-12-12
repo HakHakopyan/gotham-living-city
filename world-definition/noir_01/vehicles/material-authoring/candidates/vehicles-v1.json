@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "noir-01.vehicles@1",
+  "parent": "noir-01@1",
+  "rules": {
+    "enamel-mass": "Окраска кузова и крыльев читается крупными формами с редкими бликами.",
+    "metal-separation": "Литой корпус, кромки и крышки механики получают разные уровни светлоты."
+  },
+  "materials": {
+    "enamel": "noir.enamel-midnight@1",
+    "cast": "noir.cast-dark@1",
+    "metal-cover": "noir.steel-cover@1",
+    "seat": "noir.leather-chestnut@1",
+    "bag": "noir.leather-chestnut@1",
+    "tire-sidewall": "noir.rubber-dark@1"
+  },
+  "overrides": []
+}

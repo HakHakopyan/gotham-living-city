@@ -1,0 +1,516 @@
+{
+  "schema": 2,
+  "units": "cm",
+  "nodes": [
+    {
+      "id": "author.bevel.25_80_400_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 25,
+        "depth_cm": 80,
+        "height_cm": 400,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "author.bevel.25_64_44_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 25,
+        "depth_cm": 64,
+        "height_cm": 44,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "author.bevel.8_22_363_1",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 8,
+        "depth_cm": 22,
+        "height_cm": 363,
+        "bevel_cm": 1
+      }
+    },
+    {
+      "id": "author.bevel.10_24_347_1",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 10,
+        "depth_cm": 24,
+        "height_cm": 347,
+        "bevel_cm": 1
+      }
+    },
+    {
+      "id": "author.bevel.112_16_76_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 112,
+        "depth_cm": 16,
+        "height_cm": 76,
+        "bevel_cm": 2
+      }
+    },
+    {
+      "id": "author.bevel.92_4_58_0p8",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 92,
+        "depth_cm": 4,
+        "height_cm": 58,
+        "bevel_cm": 0.8
+      }
+    },
+    {
+      "id": "author.bevel.10_32_40_1p5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 10,
+        "depth_cm": 32,
+        "height_cm": 40,
+        "bevel_cm": 1.5
+      }
+    },
+    {
+      "id": "author.handle.lathe",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "lathe/v1",
+      "output": "mesh",
+      "parameters": {
+        "base_radius_cm": 3.5,
+        "shaft_radius_cm": 2,
+        "top_radius_cm": 3.5,
+        "height_cm": 33,
+        "foot_cm": 5,
+        "segments": 12
+      }
+    },
+    {
+      "id": "author.cornice.260_80_12_2",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "cornice-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 260,
+        "depth_cm": 80,
+        "height_cm": 12,
+        "lip_cm": 2
+      }
+    },
+    {
+      "id": "author.cornice.260_80_25_4",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "cornice-profile/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 260,
+        "depth_cm": 80,
+        "height_cm": 25,
+        "lip_cm": 4
+      }
+    },
+    {
+      "id": "author.box.244_4_347",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 244,
+        "depth_cm": 4,
+        "height_cm": 347
+      }
+    },
+    {
+      "id": "author.bevel.244_22_8_1",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 244,
+        "depth_cm": 22,
+        "height_cm": 8,
+        "bevel_cm": 1
+      }
+    },
+    {
+      "id": "author.bevel.244_24_10_1p5",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "bevel-box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 244,
+        "depth_cm": 24,
+        "height_cm": 10,
+        "bevel_cm": 1.5
+      }
+    },
+    {
+      "id": "noir.storefront.entrance.authored",
+      "version": "0.3.0",
+      "kind": "storefront",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "jamb_l",
+          "ref": "author.bevel.25_80_400_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -142.5,
+              7,
+              200
+            ]
+          },
+          "slots": {
+            "surface": "stone",
+            "edge": "stone_edge"
+          }
+        },
+        {
+          "role": "plinth_l",
+          "ref": "author.bevel.25_64_44_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -142.5,
+              -1,
+              22
+            ]
+          },
+          "slots": {
+            "surface": "stone_base",
+            "edge": "stone_base_edge"
+          }
+        },
+        {
+          "role": "frame_l",
+          "ref": "author.bevel.8_22_363_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -126,
+              44,
+              193.5
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "leaf_stile_l",
+          "ref": "author.bevel.10_24_347_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -7.5,
+              40,
+              193.5
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "door_panel_l",
+          "ref": "author.bevel.112_16_76_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -65,
+              51,
+              54
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "panel_inset_l",
+          "ref": "author.bevel.92_4_58_0p8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -65,
+              41,
+              54
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "handle_mount_l",
+          "ref": "author.bevel.10_32_40_1p5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -16,
+              46,
+              112
+            ]
+          },
+          "slots": {
+            "surface": "touch",
+            "edge": "touch_edge"
+          }
+        },
+        {
+          "role": "handle_l",
+          "ref": "author.handle.lathe@1.0.0",
+          "transform": {
+            "translation_cm": [
+              -16,
+              27,
+              112
+            ]
+          },
+          "slots": {
+            "surface": "touch"
+          }
+        },
+        {
+          "role": "jamb_r",
+          "ref": "author.bevel.25_80_400_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              142.5,
+              7,
+              200
+            ]
+          },
+          "slots": {
+            "surface": "stone",
+            "edge": "stone_edge"
+          }
+        },
+        {
+          "role": "plinth_r",
+          "ref": "author.bevel.25_64_44_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              142.5,
+              -1,
+              22
+            ]
+          },
+          "slots": {
+            "surface": "stone_base",
+            "edge": "stone_base_edge"
+          }
+        },
+        {
+          "role": "frame_r",
+          "ref": "author.bevel.8_22_363_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              126,
+              44,
+              193.5
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "leaf_stile_r",
+          "ref": "author.bevel.10_24_347_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              7.5,
+              40,
+              193.5
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "door_panel_r",
+          "ref": "author.bevel.112_16_76_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              65,
+              51,
+              54
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "panel_inset_r",
+          "ref": "author.bevel.92_4_58_0p8@1.0.0",
+          "transform": {
+            "translation_cm": [
+              65,
+              41,
+              54
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "handle_mount_r",
+          "ref": "author.bevel.10_32_40_1p5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              16,
+              46,
+              112
+            ]
+          },
+          "slots": {
+            "surface": "touch",
+            "edge": "touch_edge"
+          }
+        },
+        {
+          "role": "handle_r",
+          "ref": "author.handle.lathe@1.0.0",
+          "transform": {
+            "translation_cm": [
+              16,
+              27,
+              112
+            ]
+          },
+          "slots": {
+            "surface": "touch"
+          }
+        },
+        {
+          "role": "threshold",
+          "ref": "author.cornice.260_80_12_2@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              7,
+              6
+            ]
+          },
+          "slots": {
+            "surface": "stone_base",
+            "edge": "stone_base_edge"
+          }
+        },
+        {
+          "role": "header",
+          "ref": "author.cornice.260_80_25_4@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              7,
+              387.5
+            ]
+          },
+          "slots": {
+            "surface": "stone",
+            "edge": "stone_edge"
+          }
+        },
+        {
+          "role": "glazing",
+          "ref": "author.box.244_4_347@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              63,
+              193.5
+            ]
+          },
+          "slots": {
+            "surface": "glass"
+          }
+        },
+        {
+          "role": "top",
+          "ref": "author.bevel.244_22_8_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              44,
+              371
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "bottom",
+          "ref": "author.bevel.244_22_8_1@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              44,
+              16
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        },
+        {
+          "role": "transom",
+          "ref": "author.bevel.244_24_10_1p5@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              40,
+              280.62
+            ]
+          },
+          "slots": {
+            "surface": "metal",
+            "edge": "metal_edge"
+          }
+        }
+      ]
+    }
+  ],
+  "roots": [
+    "noir.storefront.entrance.authored@0.3.0"
+  ]
+}

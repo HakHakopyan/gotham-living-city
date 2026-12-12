@@ -4,9 +4,13 @@ const Profiles = preload("res://city/architecture_profiles.gd")
 const Roofs = preload("res://city/landmark_roofs.gd")
 const PBR = preload("res://city/pbr_materials.gd")
 const HeroMaterials = preload("res://city/hero_materials.gd")
-const BLENDER_ASSET: String = "res://assets/generated/old_01.glb"
 
-var hero_glazing: Dictionary = {}
+## Product composition may inject already loaded scenes by placement ID.
+## Empty map means the existing diagnostic district primitives, not an accepted city.
+var prepared_scenes: Dictionary = {}
+var prepared_roles: Dictionary = {}
+var material_catalog: Dictionary = {}
+var prepared_glazing: Array[Dictionary] = []
 var window_material: StandardMaterial3D
 var cold_window: StandardMaterial3D
 var dark_window: StandardMaterial3D
@@ -63,8 +67,9 @@ func _ready() -> void:
 		add_child(building)
 		building.position = origin
 		_box(building, Vector3(0, 0.1, 0), Vector3(30, 0.3, 30), sidewalk)
-		if id == "old_01" and ResourceLoader.exists(BLENDER_ASSET):
-			_add_blender_building(building)
+		if prepared_scenes.has(id):
+			if not _add_prepared_building(building, prepared_scenes[id], prepared_roles.get(id, [])):
+				push_error("Invalid prepared scene binding: "+id)
 			continue
 		var wall_mesh: MeshInstance3D = _box(building, Vector3(0, h * 0.5 + 0.3, 0), Vector3(w, h, d), stone)
 		if pbr_available:
@@ -94,15 +99,25 @@ func _ready() -> void:
 	_add_windows(unlit, dark_window, "UnlitWindows")
 	set_pbr_enabled(pbr_available)
 
-func _add_blender_building(parent: Node3D) -> void:
-	var packed: PackedScene = load(BLENDER_ASSET) as PackedScene
-	if packed == null:
-		push_error("Blender asset is not an imported PackedScene")
-		return
+func _add_prepared_building(parent: Node3D, packed: Variant, roles: Array) -> bool:
+	if not packed is PackedScene:
+		return false
 	var asset := packed.instantiate() as Node3D
-	asset.name = "BlenderArchitecture"
+	if asset == null:
+		return false
 	parent.add_child(asset)
-	hero_glazing = HeroMaterials.bind(asset)
+	var labels: Array[String] = []
+	for role: Variant in roles:
+		if not role is String:
+			asset.queue_free()
+			return false
+		labels.append(role)
+	var bindings := HeroMaterials.bind_roles(asset, material_catalog, labels)
+	if bindings.size() != labels.size():
+		asset.queue_free()
+		return false
+	prepared_glazing.append(bindings)
+	return true
 
 func _register_pbr(target: MeshInstance3D, material: Material) -> void:
 	pbr_targets.append(target)
@@ -114,7 +129,8 @@ func set_pbr_enabled(enabled: bool) -> void:
 		pbr_targets[i].material_override = pbr_overrides[i] if pbr_enabled else null
 
 func set_daylight(day: float, hour: float) -> void:
-	HeroMaterials.set_daylight(hero_glazing,day)
+	for bindings: Dictionary in prepared_glazing:
+		HeroMaterials.set_daylight(bindings,day)
 	window_material.emission_energy_multiplier = lerpf(1.7, 0.035, day)
 	cold_window.emission_energy_multiplier = lerpf(0.95, 0.025, day)
 	road_material.set_shader_parameter("night", 1.0-day)

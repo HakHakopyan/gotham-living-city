@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "state": "candidate",
+  "reference": {
+    "path": "reference/approved-view.png",
+    "sha256": "9d56ca540dd1136475c2e4d1f29a28dba781c2a65eebc6aa8c6b0628fbaa426d"
+  },
+  "measurements": {
+    "path": "reference/reference-measurements.json",
+    "sha256": "6d0f463741a93b3fbdfe37458bb14e2ed4c273cf505ce66b87d109380789fb96"
+  },
+  "families": {
+    "fabric": {
+      "path": "../../materials/fabric/fabric-v2.json",
+      "sha256": "7829f24326b429cf8a740af9a42ef02945b435c82ebda5072d0bb4adf19a62a5"
+    },
+    "leather": {
+      "path": "../../materials/leather/leather-v3.json",
+      "sha256": "46bcc66691d4eeefa13e3b8d04565c870feca8cf2c939e1988582c9c2dcbd085"
+    }
+  },
+  "parts": {
+    "coat": {
+      "family": "fabric",
+      "variant": "noir.fabric-coat-indigo@1",
+      "region": "coat-back",
+      "tint_factors": [
+        0.84,
+        1.14
+      ]
+    },
+    "yoke": {
+      "family": "fabric",
+      "variant": "noir.fabric-coat-yoke-indigo@1",
+      "region": "coat-yoke",
+      "tint_factors": [
+        0.89,
+        1.14
+      ]
+    },
+    "cap_crown": {
+      "family": "fabric",
+      "variant": "noir.fabric-cap-warm-gray@1",
+      "region": "cap-crown",
+      "tint_factors": [
+        0.85,
+        1.1
+      ]
+    },
+    "cap_binding": {
+      "family": "fabric",
+      "variant": "noir.fabric-cap-brown-binding@1",
+      "region": "cap-binding",
+      "tint_factors": [
+        0.92,
+        1.08
+      ]
+    },
+    "bag": {
+      "family": "leather",
+      "variant": "noir.leather-courier-satchel@1",
+      "region": "leather-body",
+      "tint_factors": [
+        0.81,
+        1.15
+      ]
+    },
+    "bag_flap": {
+      "family": "leather",
+      "variant": "noir.leather-courier-flap@1",
+      "region": "leather-flap",
+      "tint_factors": [
+        0.82,
+        1.14
+      ]
+    },
+    "bag_strap": {
+      "family": "leather",
+      "variant": "noir.leather-courier-strap@1",
+      "region": "leather-strap",
+      "tint_factors": [
+        0.87,
+        1.13
+      ]
+    },
+    "boot_shaft": {
+      "family": "leather",
+      "variant": "noir.leather-boot-oiled-shaft@1",
+      "region": "boot-leather-shaft",
+      "tint_factors": [
+        0.84,
+        1.14
+      ]
+    },
+    "boot_upper": {
+      "family": "leather",
+      "variant": "noir.leather-boot-oiled-upper@1",
+      "region": "boot-leather-upper",
+      "tint_factors": [
+        0.84,
+        1.14
+      ]
+    }
+  }
+}

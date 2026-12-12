@@ -3,13 +3,22 @@ on:
   pull_request:
     paths:
       - 'sdk/**'
+      - 'components.lock.json'
+      - 'toolchain.lock.json'
+      - 'tools/integration/**'
       - 'tools/materials/fit_lighting.py'
+      - 'tools/materials/lighting_policy.json'
       - 'tools/materials/test_fit_lighting.py'
       - 'tools/materials/lighting_reference.lock.json'
       - 'tools/materials/verify_lighting_reference.py'
       - 'tools/visual/capture_lighting_sweep.gd'
       - '.github/workflows/lighting-studio.yml'
   workflow_dispatch:
+    inputs:
+      probe_preinstalled_vulkan:
+        description: 'C12: neutral profile only; use preinstalled packages if complete'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -17,15 +26,60 @@ concurrency:
   group: lighting-studio-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  calibrate:
+  profile-plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
+    outputs:
+      profile: ${{ steps.select.outputs.profile }}
     env:
-      GODOT_VERSION: 4.5.1-stable
+      REQUESTED_PROFILE: ${{ github.event_name == 'pull_request' && 'auto' || 'full' }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Require current local visual preflight
+        run: python3 tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json gate
+      - uses: actions/setup-go@v5
+        if: env.REQUESTED_PROFILE != 'full'
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Select and verify tool profile
+        id: select
+        shell: bash
+        run: bash tools/integration/select_ci_profile.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-profile-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/gotham-profile/route.json
+            ${{ runner.temp }}/gotham-profile/asset-proof.json
+            ${{ runner.temp }}/gotham-profile/fallback.json
+            ${{ runner.temp }}/gotham-profile/selected.txt
+          if-no-files-found: warn
+          retention-days: 14
+  calibrate:
+    needs: profile-plan
+    if: needs.profile-plan.outputs.profile != 'asset-build'
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [neutral, warm, night]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: 4.5.1-stable
+      GOTHAM_LIGHTING_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify central component lock
+        run: python3 tools/integration/verify_components.py
       - name: Read locked reference run
         id: reference
         run: |
@@ -45,7 +99,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
-          cache: false
+          cache: true
+          cache-dependency-path: sdk/go.mod
       - name: Install diagnostic dependencies and build SDK
         shell: bash
         run: |
@@ -53,22 +108,36 @@ jobs:
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           mkdir -p build
           (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
+      - name: Restore godot vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Install pinned Godot
         shell: bash
-        run: |
-          set -euo pipefail
-          archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          curl -fL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/$archive" -o "$RUNNER_TEMP/godot.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
-          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+        run: bash tools/integration/provision_godot.sh
       - name: Install and verify software Vulkan
+        env:
+          C12_PROBE: ${{ inputs.probe_preinstalled_vulkan || false }}
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
+          started=$SECONDS
+          packages=(xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools)
+          complete=1
+          for package in "${packages[@]}"; do
+            if ! dpkg-query -W -f='${Status}\n' "$package" 2>/dev/null | grep -Fxq 'install ok installed'; then complete=0; fi
+          done
+          mode=install
+          if [[ "$C12_PROBE" == true && "$GOTHAM_LIGHTING_PROFILE" == neutral && "$complete" == 1 ]]; then
+            mode=preinstalled
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          fi
+          printf 'C12 provisioning mode=%s elapsed=%ss complete_before=%s\n' "$mode" "$((SECONDS-started))" "$complete" | tee -a "$GITHUB_STEP_SUMMARY"
+          dpkg-query -W -f='${Package} ${Version}\n' "${packages[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          verify_started=$SECONDS
           icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
           test -n "$icd"
           runtime="$RUNNER_TEMP/xdg-runtime"
@@ -79,23 +148,50 @@ jobs:
           grep -F 'VK_KHR_surface' "$RUNNER_TEMP/vulkan.log"
           grep -Ei 'llvmpipe|lavapipe' "$RUNNER_TEMP/vulkan.log"
           printf 'VK_DRIVER_FILES=%s\nXDG_RUNTIME_DIR=%s\n' "$icd" "$runtime" >> "$GITHUB_ENV"
+          printf 'C12 backend verification elapsed=%ss\n' "$((SECONDS-verify_started))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pipeline Core — lighting diagnostics
         env:
           GOTHAM_CAPTURE_XVFB: '1'
         run: |
           set -euo pipefail
-          build/gotham-sdk pipeline run old_01 lighting
+          # Compose a minimal project from explicitly selected laboratory inputs only.
+          lab="$RUNNER_TEMP/lighting-portable"
+          export LAB_ROOT="$lab"
+          python3 - <<'PY'
+          import json,os,pathlib,shutil
+          root=pathlib.Path.cwd()
+          target=pathlib.Path(os.environ["LAB_ROOT"])
+          target.mkdir()
+          source=root/"docs/examples/lighting-lab-job.json"
+          doc=json.loads(source.read_text())
+          for rel in doc["inputs"]:
+              src=root/rel
+              assert src.is_file() and not src.is_symlink() and src.resolve().is_relative_to(root)
+              out=target/rel
+              out.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src,out)
+          shutil.copyfile(source,target/"job.json")
+          (target/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Portable Lighting Lab"\n[rendering]\nrenderer/rendering_method="mobile"\nrenderer/rendering_method.mobile="mobile"\n')
+          assert sorted(p.name for p in (target/"assets/generated").iterdir())==["material-studio.json","material_lab"]
+          assert not (target/"sdk").exists() and not (target/"world-definition").exists()
+          PY
+          GOTHAM_ROOT="$lab" build/gotham-sdk pipeline lighting-lab run job.json
+          for folder in lighting-sweep lighting-fit lighting-actual lighting-review; do
+            cp -R "$lab/build/$folder" "build/$folder"
+          done
+          mkdir -p build/pipeline
+          cp "$lab/build/pipeline/lighting_lab-lighting.json" build/pipeline/
           cat build/lighting-review/lighting-validation.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gotham-pipeline-lighting-journal
-          path: build/pipeline/old_01-lighting.json
+          name: gotham-pipeline-lighting-journal-${{ matrix.profile }}
+          path: build/pipeline/lighting_lab-lighting.json
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-lighting-studio
+          name: gotham-lighting-studio-${{ matrix.profile }}
           path: |
             build/lighting-sweep/
             build/lighting-fit/

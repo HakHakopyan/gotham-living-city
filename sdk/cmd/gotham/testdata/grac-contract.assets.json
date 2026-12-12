@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "units": "cm",
+  "nodes": [
+    {
+      "id": "fixture.primitive",
+      "version": "1.0.0",
+      "kind": "element",
+      "compiler": "box/v1",
+      "output": "mesh",
+      "parameters": {
+        "width_cm": 100,
+        "depth_cm": 200,
+        "height_cm": 300
+      }
+    },
+    {
+      "id": "fixture.composition",
+      "version": "1.0.0",
+      "kind": "module",
+      "compiler": "assembly/v1",
+      "output": "mesh",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "repeat",
+          "ref": "fixture.primitive@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              0
+            ]
+          },
+          "repeat": {
+            "count": 2,
+            "step_cm": [
+              200,
+              0,
+              0
+            ]
+          },
+          "slots": {
+            "surface": "stone"
+          }
+        },
+        {
+          "role": "rotated",
+          "ref": "fixture.primitive@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0,
+              400
+            ],
+            "quarter_turns": 1
+          },
+          "slots": {
+            "surface": "metal"
+          }
+        }
+      ]
+    }
+  ],
+  "roots": [
+    "fixture.composition@1.0.0"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "materials": {
+    "noir.frame-indigo@1": {
+      "base_srgb": "#242333",
+      "roughness": 0.62,
+      "metallic": 0.28,
+      "rationale": "Тёмная рама поддерживает силуэт и уступает по светлоте крышке двигателя."
+    },
+    "noir.steel-dulled@1": {
+      "base_srgb": "#433A46",
+      "roughness": 0.62,
+      "metallic": 0.35,
+      "rationale": "Приглушённая сталь удерживает локальные блики на вилке, крепеже и спицах."
+    },
+    "noir.enamel-midnight@1": {
+      "base_srgb": "#222641",
+      "roughness": 0.36,
+      "metallic": 0.18,
+      "rationale": "Тёмно-синяя эмаль даёт крупные массы на баке и крыльях, согласованные с холодными тенями Noir."
+    },
+    "noir.cast-dark@1": {
+      "base_srgb": "#392E35",
+      "roughness": 0.64,
+      "metallic": 0.3,
+      "disable_normal": true,
+      "rationale": "Матовый тёмный корпус отделяет основную массу двигателя от более светлой крышки."
+    },
+    "noir.steel-cover@1": {
+      "base_srgb": "#64545A",
+      "roughness": 0.6,
+      "metallic": 0.35,
+      "rationale": "Средняя светлота оставляет крышку читаемой на фоне тёмного литья."
+    },
+    "noir.leather-chestnut@1": {
+      "base_srgb": "#552F2A",
+      "roughness": 0.82,
+      "metallic": 0,
+      "disable_normal": true,
+      "rationale": "Каштановая кожа кофра задаёт тёплую малую массу с умеренным контрастом."
+    },
+    "noir.rubber-dark@1": {
+      "base_srgb": "#25232C",
+      "roughness": 0.85,
+      "metallic": 0,
+      "rationale": "Тёмная боковина поддерживает читаемый контур колеса и связывает его с матовой резиной протектора."
+    },
+    "noir.leather-oxblood@1": {
+      "base_srgb": "#60323E",
+      "roughness": 0.78,
+      "metallic": 0,
+      "rationale": "Седло в референсе бордовое. Его оттенок отделяет сиденье от каштанового кофра."
+    },
+    "noir.enamel-wine@1": {
+      "base_srgb": "#512735",
+      "roughness": 0.38,
+      "metallic": 0.12,
+      "rationale": "Винный тон служит крупной вставкой внутри тёмной массы бака."
+    },
+    "noir.glass-headlamp@1": {
+      "base_srgb": "#A7663A",
+      "roughness": 0.34,
+      "metallic": 0,
+      "emission_srgb": "#FFB76B",
+      "emission_strength": 1.1,
+      "rationale": "Круглая линза образует локальный янтарный акцент. Эмиссия материала отделена от освещения сцены."
+    },
+    "noir.glass-signal@1": {
+      "emission_strength": 0,
+      "rationale": "Цвет сигнальных стёкол берётся из исходной модели. В тесте основной акцент даёт передняя фара."
+    }
+  }
+}

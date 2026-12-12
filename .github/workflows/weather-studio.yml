@@ -1,0 +1,147 @@
+name: Weather Studio
+on:
+  push:
+    branches: [feature/weather-studio, feature/component-integration, feature/weather-optimization-validation]
+    paths: ['weather-studio/**', '.github/workflows/weather-studio.yml', 'toolchain.lock.json', 'tools/integration/toolchain.py', 'tools/integration/verify_weather_evidence.py', 'tools/integration/test_verify_weather_evidence.py', 'tools/integration/content_free_weather.py']
+  workflow_dispatch:
+    inputs:
+      diagnostic_profile:
+        description: 'Additional view of full validated evidence (no gate skipped)'
+        type: choice
+        options: [none, snapshot, motion, comparison]
+        default: none
+permissions:
+  contents: read
+jobs:
+  weather:
+    if: github.ref == 'refs/heads/feature/weather-studio' || github.ref == 'refs/heads/feature/component-integration' || github.ref == 'refs/heads/feature/weather-optimization-validation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Restore Blender vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/blender
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-blender-${{ hashFiles('toolchain.lock.json') }}
+      - name: Restore Godot vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
+      - name: Install pinned Blender and Godot with display dependencies
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/weather-evidence"
+          git rev-parse HEAD > "$RUNNER_TEMP/weather-evidence/source-commit.txt"
+          cp toolchain.lock.json "$RUNNER_TEMP/weather-evidence/toolchain.lock.json"
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri ffmpeg python3-pil python3-jsonschema
+          blender_archive="$(python3 tools/integration/toolchain.py blender 4.2.9 "$RUNNER_TEMP/gotham-toolchain/blender")"
+          tar -xf "$blender_archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
+          godot_archive="$(python3 tools/integration/toolchain.py godot 4.5.1-stable "$RUNNER_TEMP/gotham-toolchain/godot")"
+          unzip -q "$godot_archive" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import and run contract tests
+        run: |
+          set -euxo pipefail
+          evidence="$RUNNER_TEMP/weather-evidence"
+          mkdir -p "$evidence"
+          git rev-parse HEAD > "$evidence/source-commit.txt"
+          godot=Godot_v4.5.1-stable_linux.x86_64
+          "$godot" --version
+          /usr/bin/python3 tools/integration/content_free_weather.py --godot "$godot" --output "$evidence/content-free"
+          # Preserve legacy evidence filenames for the existing verifier.
+          for test in test_weather test_component_sdk test_weather_surface test_surface_memory test_contact_grid test_cinematic_snow; do
+            cp "$evidence/content-free/$test.log" "$evidence/$test.log"
+          done
+          "$godot" --headless --path weather-studio --editor --import --quit 2>&1 | tee "$evidence/import.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/"*.log; then exit 1; fi
+      - name: Blender GLB surface roundtrip
+        run: |
+          set -euxo pipefail
+          evidence="$RUNNER_TEMP/weather-evidence"
+          mkdir "$evidence/roundtrip"
+          blender --background --factory-startup --python-exit-code 1 --python weather-studio/tools/export_surface.py -- "$evidence/roundtrip" 2>&1 | tee "$evidence/export.log"
+          /usr/bin/python3 weather-studio/tools/validate_surface.py "$evidence/roundtrip"
+          timeout 90 Godot_v4.5.1-stable_linux.x86_64 --headless --path weather-studio --script res://tests/test_surface_roundtrip.gd -- "$evidence/roundtrip" 2>&1 | tee "$evidence/roundtrip.log"
+          grep -q 'Blender GLB surface roundtrip PASS' "$evidence/roundtrip.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/roundtrip.log"; then exit 1; fi
+      - name: Capture actual Godot frames twice
+        run: |
+          set -euxo pipefail
+          evidence="$RUNNER_TEMP/weather-evidence"
+          for pass in first repeat; do
+            mkdir "$evidence/$pass"
+            timeout 180 xvfb-run -a -s '-screen 0 1280x1200x24' Godot_v4.5.1-stable_linux.x86_64 --audio-driver Dummy --path weather-studio --script res://lab/capture.gd -- "$evidence/$pass" 2>&1 | tee "$evidence/$pass.log"
+            if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/$pass.log"; then exit 1; fi
+          done
+          /usr/bin/python3 weather-studio/tests/validate_capture.py "$evidence"
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i "$evidence/first/frame_%04d.png" -c:v libx264 -pix_fmt yuv420p "$evidence/snow.mp4"
+          mkdir "$evidence/cycle"
+          timeout 600 xvfb-run -a -s '-screen 0 1280x1200x24' Godot_v4.5.1-stable_linux.x86_64 --audio-driver Dummy --path weather-studio --script res://lab/capture_cycle.gd -- "$evidence/cycle" 2>&1 | tee "$evidence/cycle.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/cycle.log"; then exit 1; fi
+          /usr/bin/python3 weather-studio/tests/validate_cycle.py "$evidence/cycle"
+          ffmpeg -hide_banner -loglevel error -framerate 15 -i "$evidence/cycle/frame_%04d.png" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$evidence/weather-cycle.mp4"
+          mkdir "$evidence/cinematic"
+          time timeout 600 xvfb-run -a -s '-screen 0 1280x1200x24' Godot_v4.5.1-stable_linux.x86_64 --audio-driver Dummy --path weather-studio --script res://lab/capture_cinematic.gd -- "$evidence/cinematic" 2>&1 | tee "$evidence/cinematic.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$evidence/cinematic.log"; then exit 1; fi
+          /usr/bin/python3 weather-studio/tests/validate_cycle.py "$evidence/cinematic"
+          /usr/bin/python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert json.loads((p/"cycle/cycle.json").read_text()) == json.loads((p/"cinematic/cycle.json").read_text())' "$evidence"
+          ffmpeg -hide_banner -loglevel error -framerate 15 -i "$evidence/cinematic/frame_%04d.png" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$evidence/cinematic-snow.mp4"
+          cd "$evidence"
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weather-lab-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weather-evidence
+          if-no-files-found: error
+      - name: Publish compact review videos
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weather-review-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/weather-evidence/snow.mp4
+            ${{ runner.temp }}/weather-evidence/weather-cycle.mp4
+            ${{ runner.temp }}/weather-evidence/cinematic-snow.mp4
+            ${{ runner.temp }}/weather-evidence/source-commit.txt
+          if-no-files-found: error
+          compression-level: 0
+  verify-evidence:
+    needs: weather
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Test evidence verifier
+        run: python3 -m unittest discover -s tools/integration -p 'test_verify_weather_evidence.py'
+      - uses: actions/download-artifact@v4
+        with:
+          name: weather-lab-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full
+      - uses: actions/download-artifact@v4
+        with:
+          name: weather-review-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compact
+      - name: Verify actual downloaded artifact bytes and optional diagnostic profile
+        env:
+          DIAGNOSTIC_PROFILE: ${{ inputs.diagnostic_profile || 'comparison' }}
+        run: |
+          set -euo pipefail
+          time python3 tools/integration/verify_weather_evidence.py "$RUNNER_TEMP/full" "$RUNNER_TEMP/compact" "$RUNNER_TEMP/evidence-report" "$GITHUB_SHA" "$DIAGNOSTIC_PROFILE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weather-evidence-verification-${{ github.run_id }}-r${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence-report/
+          if-no-files-found: error

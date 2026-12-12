@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "district.appearance@1.0.0",
+  "age_cap_years": 80,
+  "wear_min": 0.2,
+  "wear_max": 1.2,
+  "roughness_delta": 0.15,
+  "road_material": "asphalt_reference_01"
+}

@@ -1,0 +1,16 @@
+# ADR-0025 — Scoped asset task packages
+2026-11-30; PR #13; owner approved; base 3dc1001fe962e1cb4a76ca97770f18a8e58f5162; AC02; implementation pending real validation.
+
+## Decision
+Reuse the existing serial Go art DAG. Each materials/lab_blender/hero_blender task has its own candidate build identity: exact actual Go input hashes, relevant unit versions/source bytes, task output/dependency contract, shared adapter/config/toolchain bytes, captured runner image, CPU, OS packages, Python/Pillow and Blender identity where applicable. Material generation requires complete locked source seed. Global Git SHA/run is producer provenance only. Unknown paths or changes in shared policy, missing/nonancestor history, dirty/untracked checkout or incomplete identity require fresh task. Current environment identity is conservative and not proven complete; no production reuse.
+
+Trusted manual fresh integration may publish three independently verified GHCR packages after successful art and engine jobs. Key tags are discovery, digest references immutable; verify exact archive inventory, hashes, producer and identity. Compare an existing key against fresh bytes; never silently replace different content; quarantine the candidate key on observed mismatch and exclude it from later lookup. Manual asset_layers mode resolves candidates at the existing task execution point, validates actual input hashes and outputs, restores atomically without overwriting, or runs the existing Action on miss. Any incomplete cleanup fails. Record REUSED_VERIFIED and separate receipt; all preflight/validators/current art packaging and engine checks fresh, journal DIAGNOSTIC_PASS. No default PR, APK, FULL or release reuse. v2 provisions Blender for measured environment and safe fallback; v1 exact-checkout bundle pilot can avoid provisioning. GLB and reference frames remain atomic within each existing Blender task.
+
+## Alternatives
+Version-only/global SHA keys rejected; separate executor/workflow rejected. Splitting geometry and frame generation requires a future verified adapter contract, not invented independent packages. Same candidate key is not proof of output reproducibility.
+
+## Validation
+Go eligibility/diagnostic-state tests, Python scoped key/negative archive/history tests, normal CI. Manual fresh publication then same-SHA and cross-commit diagnostic restore, compare actual hashes and frame metrics; record task and job times, misses and restored digest provenance. Clean repeat and FULL acceptance remain mandatory. No acceleration claim until measured. S01 REWORK; S02 blocked; no prod/PR14 changes.
+
+## A/B execution mechanism
+Because the connected GitHub interface has no parameterized workflow_dispatch, run a one-time trusted integration-branch push marker via the existing component-packages workflow. Its two sequential reusable calls to android-preview share checkout SHA but use namespaced evidence. Explicit trusted push-caller provenance accepted only for that benchmark producer. Fresh producer publishes candidates, diagnostic consumer uses read-only active jobs, compare actual downloaded runtime/artwork bytes, journal outputs, receipts and elapsed task/job seconds. No automatic future benchmark or promotion.

@@ -1,255 +1,105 @@
-name: Blender to Android pipeline
+name: Prepared assets to Android integration
 on:
   pull_request:
   workflow_dispatch:
-
+    inputs:
+      profile:
+        description: 'Current integration; unavailable release/producer profiles fail explicitly'
+        type: choice
+        options: [full, asset-build, art-production, engine-integration, apk-release]
+        default: full
 permissions:
   contents: read
-
-concurrency:
-  group: art-pipeline-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  artwork:
+  prepared-candidate-producer:
+    if: github.event_name == 'pull_request' || inputs.profile == 'full' || inputs.profile == 'engine-integration'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      BLENDER_VERSION: 4.2.9
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install pinned Blender and verify official checksum
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxext6 libxxf86vm1 libgomp1
-          cd "$RUNNER_TEMP"
-          archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          verified=0
-          for base in \
-            https://download.blender.org/release/Blender4.2 \
-            https://mirror.clarkson.edu/blender/release/Blender4.2 \
-            https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2 \
-            https://mirror.dotsrc.org/blender/release/Blender4.2; do
-            echo "Trying published Blender mirror: $base"
-            rm -f "$archive" blender.sha256
-            if curl -fL --retry 2 --connect-timeout 20 --max-time 240 "$base/blender-${BLENDER_VERSION}.sha256" -o blender.sha256 && \
-               curl -fL --retry 2 --connect-timeout 20 --max-time 300 "$base/$archive" -o "$archive" && \
-               grep -F "$archive" blender.sha256 | sha256sum --check --strict; then
-              verified=1
-              break
-            fi
-          done
-          test "$verified" = 1
-          tar -xf "$archive"
-          echo "$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Require current local visual preflight
+        run: python3 tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json gate
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.12'
-          cache: false
-      - name: Install Material Studio dependencies
-        run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
-      - name: Pipeline Core — artwork
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Produce current native prepared candidates
         shell: bash
         run: |
           set -euo pipefail
+          python3 tools/integration/verify_components.py
+          python3 tools/integration/validate_art_direction.py
+          python3 -m unittest discover -s tools/integration -p 'test_prepared_runtime_handoff.py'
           mkdir -p build
           (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
-          build/gotham-sdk pipeline run old_01 art
-          cat assets/generated/validation.json >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: gotham-pipeline-art-journal
-          path: build/pipeline/old_01-art.json
-          if-no-files-found: warn
-          retention-days: 14
+          build/gotham-sdk city bake world-definition/cities/gotham.json docs/examples/library-v1-family.json docs/examples/concept-lock-v1.json docs/examples/asset-art-passports.json docs/examples/district-appearance-policy.json assets/materials/catalog.json "$RUNNER_TEMP/raw-cas" "$RUNNER_TEMP/bake-cas" build/current-candidates 4 docs/examples/gotham-art-direction-v1.json
+          python3 tools/integration/prepared_runtime_handoff.py prepare build/current-candidates build/runtime-handoff "$(git rev-parse HEAD)"
+          python3 tools/integration/prepared_runtime_handoff.py verify build/runtime-handoff "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@v4
         with:
-          name: gotham-blender-review
-          path: build/artwork/
+          name: gotham-current-runtime-handoff
+          path: build/runtime-handoff/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gotham-runtime-assets
-          path: |
-            assets/pbr_downloaded/
-            assets/generated/
-          if-no-files-found: error
-          retention-days: 14
-  apk:
-    needs: artwork
+  prepared-candidate-consumer:
+    needs: prepared-candidate-producer
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
     env:
       GODOT_VERSION: 4.5.1-stable
-      GOTHAM_REQUIRE_PBR: "1"
-      GOTHAM_REQUIRE_BLENDER: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0"
-      - name: Install Android SDK packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdkmanager "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
-      - name: Install Godot and Android export templates
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
-          curl -fL --retry 3 "$base/$archive" -o "$RUNNER_TEMP/godot.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
-          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
-          curl -fL --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
-          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
-          mkdir -p "$HOME/.local/share/godot/export_templates"
-          mv "$RUNNER_TEMP/templates/templates" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
-      - name: Prepare version-matched Gradle project
-        shell: bash
-        run: |
-          set -euo pipefail
-          template_version="${GODOT_VERSION/-/.}"
-          mkdir -p android/build
-          unzip -q "$HOME/.local/share/godot/export_templates/$template_version/android_source.zip" -d android/build
-          printf '%s\n' "$template_version" > android/.build_version
-          touch android/build/.gdignore
-          chmod +x android/build/gradlew
-      - name: Configure SDK and temporary debug signing
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.config/godot" "$HOME/.android"
-          rm -f "$HOME/.android/debug.keystore"
-          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: gotham-runtime-assets
-          path: assets/
-      - uses: actions/setup-go@v5
+          name: gotham-current-runtime-handoff
+          path: ${{ runner.temp }}/runtime-handoff
+      - name: Verify independent handoff bytes
+        run: python3 tools/integration/prepared_runtime_handoff.py verify "$RUNNER_TEMP/runtime-handoff" "$(git rev-parse HEAD)"
+      - uses: actions/cache@v4
         with:
-          go-version: '1.23.12'
-          cache: false
-      - name: Build SDK and verify registry geometry budget
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
+      - name: Install pinned Godot
+        run: bash tools/integration/provision_godot.sh
+      - name: Validate downloaded prepared resources in isolated Godot
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build
-          (cd sdk && go build -trimpath -o ../build/gotham-sdk ./cmd/gotham)
-          build/gotham-sdk check
-          build/gotham-sdk plan old_01 full > build/sdk-plan.json
-      - name: Install and verify software Vulkan for Godot import
+          project="$RUNNER_TEMP/portable-runtime"
+          mkdir "$project"
+          printf '%s\n' 'config_version=5' '[application]' 'config/name="Prepared Runtime Contract"' '[rendering]' 'renderer/rendering_method="gl_compatibility"' > "$project/project.godot"
+          cp tools/visual/check_prepared_runtime.gd "$project/"
+          godot --headless --path "$project" --script res://check_prepared_runtime.gd -- "$RUNNER_TEMP/runtime-handoff" "$(git rev-parse HEAD)" 2>&1 | tee "$RUNNER_TEMP/runtime-handoff/runtime.log"
+          grep -q 'Prepared runtime handoff PASS' "$RUNNER_TEMP/runtime-handoff/runtime.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/runtime-handoff/runtime.log"; then exit 1; fi
+      - name: Check existing preview layout and clock
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
-          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
-          test -n "$icd"
-          runtime="$RUNNER_TEMP/xdg-runtime"
-          mkdir -p "$runtime"
-          chmod 700 "$runtime"
-          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$runtime"
-          xvfb-run -a vulkaninfo --summary | tee "$RUNNER_TEMP/vulkan.log"
-          grep -F 'VK_KHR_surface' "$RUNNER_TEMP/vulkan.log"
-          grep -Ei 'llvmpipe|lavapipe' "$RUNNER_TEMP/vulkan.log"
-          printf 'VK_DRIVER_FILES=%s\nXDG_RUNTIME_DIR=%s\n' "$icd" "$runtime" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
-        with:
-          name: gotham-blender-review
-          path: build/artwork/
-      - name: Install visual review dependencies
-        run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
-      - name: Pipeline Core — engine and visual evidence
-        shell: bash
-        env:
-          GOTHAM_CAPTURE_XVFB: '1'
-        run: |
-          set -euo pipefail
-          build/gotham-sdk pipeline run old_01 engine
+          godot --headless --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/import-current.log"
+          godot --headless --path . --script res://tests/preview_checks.gd 2>&1 | tee "$RUNNER_TEMP/preview-current.log"
+          godot --headless --path . --quit-after 120 2>&1 | tee "$RUNNER_TEMP/smoke-current.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/"{import,preview,smoke}-current.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gotham-pipeline-engine-journal
-          path: build/pipeline/old_01-engine.json
-          if-no-files-found: warn
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gotham-material-lab
+          name: gotham-current-runtime-evidence
           path: |
-            build/artwork/material-lab/
-            build/material-lab-godot/
-            build/material-lab-review/
+            ${{ runner.temp }}/runtime-handoff/handoff.json
+            ${{ runner.temp }}/runtime-handoff/runtime-evidence.json
+            ${{ runner.temp }}/runtime-handoff/runtime.log
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gotham-godot-review
-          path: build/godot-review/
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gotham-visual-review
-          path: build/visual-review/
-          if-no-files-found: error
-          retention-days: 14
-      - name: Export signed debug APK
-        shell: bash
+  unsupported-profile:
+    if: github.event_name == 'workflow_dispatch' && inputs.profile != 'full' && inputs.profile != 'engine-integration'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Reject retired producer or unapproved APK release
         run: |
-          set -euo pipefail
-          mkdir -p build
-          godot --headless --path . --export-debug Android build/gotham-preview.apk 2>&1 | tee "$RUNNER_TEMP/export.log"
-          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
-          test -s build/gotham-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/gotham-preview.apk
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/aapt2" dump xmltree build/gotham-preview.apk --file AndroidManifest.xml | tee build/manifest-tree.txt
-          "$tools/aapt2" dump badging build/gotham-preview.apk | tee build/badging.txt
-          grep -F "package: name='org.livingcity.artpipeline'" build/badging.txt
-          grep -F "arm64-v8a" build/badging.txt
-          "$tools/aapt" dump badging build/gotham-preview.apk
-          unzip -tq build/gotham-preview.apk
-          apk="$(build/gotham-sdk apk-name "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")"
-          mv build/gotham-preview.apk "build/$apk"
-          (cd build && sha256sum "$apk" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
-          printf 'APK: %s\n' "$apk" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gotham-artpipeline-arm64
-          path: |
-            build/gotham-v*.apk
-            build/sdk-plan.json
-            build/SHA256SUMS.txt
-            build/manifest-tree.txt
-            build/badging.txt
-            assets/pbr_downloaded/provenance.json
-            assets/generated/manifest.json
-            assets/generated/validation.json
-            assets/generated/material-studio.json
-          if-no-files-found: error
-          retention-days: 14
+          echo "::error::Release or retired producer request blocked: current prepared content requires explicit artistic and device acceptance and a migrated release contract."
+          exit 1

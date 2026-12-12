@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "concept": "gotham-stylized-noir@1.0.0",
+  "catalog": "world-definition/urban-actors.assets.json",
+  "assets": [
+    {
+      "name": "sedan_teal",
+      "ref": "urban.actor.sedan_teal@1.2.0",
+      "appearance": "world-definition/urban-sedan_teal.appearance.json"
+    },
+    {
+      "name": "sedan_wine",
+      "ref": "urban.actor.sedan_wine@1.2.0",
+      "appearance": "world-definition/urban-sedan_wine.appearance.json"
+    },
+    {
+      "name": "pedestrian_coat",
+      "ref": "urban.actor.pedestrian_coat@1.1.0",
+      "appearance": "world-definition/urban-pedestrian_coat.appearance.json"
+    },
+    {
+      "name": "pedestrian_umbrella",
+      "ref": "urban.actor.pedestrian_umbrella@1.1.0",
+      "appearance": "world-definition/urban-pedestrian_umbrella.appearance.json"
+    }
+  ]
+}
