@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "noir.soil",
+  "defaults": {
+    "metallic": 0,
+    "roughness": 0.9
+  },
+  "finishes": {
+    "damp": {
+      "roughness": 0.88,
+      "clod_size_m": 0.036,
+      "crumb_size_m": 0.009,
+      "relief_m": 0.0025
+    }
+  },
+  "shades": {
+    "dark-loam": "#36261F"
+  },
+  "variants": {
+    "noir.soil-dark-loam-damp@1": {
+      "finish": "damp",
+      "shade": "dark-loam",
+      "label": "Влажная тёмная земля"
+    }
+  }
+}

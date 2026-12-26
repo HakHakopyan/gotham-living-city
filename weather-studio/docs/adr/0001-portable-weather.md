@@ -1,0 +1,5 @@
+# W00 / ADR 0001 — standalone weather laboratory
+Status: accepted for prototype only. 2026-11-30.
+Base: 27ea10b4cfd3e299de2c8aaf1ee0c04a79878ec7. Scope: weather-studio directory only; owner approved isolated research. No S02, city integration, APK or changes to central lock.
+Decision: standalone Godot 4.5.1 project with portable addon, no Gotham dependencies. Host supplies camera/lighting and visibility; weather owns precipitation and wind. SI units, Y-up, seconds, seed, bounded intensity. No external assets/network. Future lighting/surface adapters consume versioned state rather than mutating host materials. Alternative: direct integration rejected because S01 remains REWORK. GPU particles preferred for mobile; CPU reference implementation initially provides deterministic test oracle, not production performance. Compatibility renderer first for portability; Mobile/Vulkan and phone profiling pending. No claim of artistic acceptance.
+Validation: headless contract test, real scene capture and clean repeat; video review, mobile profiling pending. No integration until explicit gate and component lock/ICD update.

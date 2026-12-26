@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "noir.metal@1",
+  "defaults": {},
+  "finishes": {
+    "frame-coated": {
+      "roughness": 0.62,
+      "metallic": 0.28
+    },
+    "steel-matte": {
+      "roughness": 0.62,
+      "metallic": 0.35
+    },
+    "cast-matte": {
+      "roughness": 0.64,
+      "metallic": 0.3,
+      "disable_normal": true
+    },
+    "steel-cover": {
+      "roughness": 0.6,
+      "metallic": 0.35
+    },
+    "brass-aged": {
+      "roughness": 0.29,
+      "metallic": 0.83
+    },
+    "chrome-smoked": {
+      "roughness": 0.38,
+      "metallic": 0.82
+    },
+    "chrome-polished": {
+      "roughness": 0.24,
+      "metallic": 0.81
+    },
+    "chrome-satin": {
+      "roughness": 0.37,
+      "metallic": 0.67
+    }
+  },
+  "shades": {
+    "frame-indigo": "#242333",
+    "steel-dulled": "#433A46",
+    "cast-dark": "#392E35",
+    "steel-cover": "#64545A",
+    "brass-aged": "#AE8152",
+    "chrome-smoked": "#605157",
+    "chrome-polished": "#D7CECA",
+    "chrome-satin": "#BEB4AE"
+  },
+  "variants": {
+    "noir.frame-indigo@1": {
+      "finish": "frame-coated",
+      "shade": "frame-indigo",
+      "label": "Рама в тёмном индиго"
+    },
+    "noir.steel-dulled@1": {
+      "finish": "steel-matte",
+      "shade": "steel-dulled",
+      "label": "Приглушённая сталь"
+    },
+    "noir.cast-dark@1": {
+      "finish": "cast-matte",
+      "shade": "cast-dark",
+      "label": "Тёмное литьё"
+    },
+    "noir.steel-cover@1": {
+      "finish": "steel-cover",
+      "shade": "steel-cover",
+      "label": "Сталь светлой крышки"
+    },
+    "noir.brass-aged@1": {
+      "finish": "brass-aged",
+      "shade": "brass-aged",
+      "label": "Состаренная латунь"
+    },
+    "noir.chrome-smoked@1": {
+      "finish": "chrome-smoked",
+      "shade": "chrome-smoked",
+      "label": "Приглушённый хром"
+    },
+    "noir.chrome-polished@1": {
+      "finish": "chrome-polished",
+      "shade": "chrome-polished",
+      "label": "Полированный хром"
+    },
+    "noir.chrome-satin@1": {
+      "finish": "chrome-satin",
+      "shade": "chrome-satin",
+      "label": "Сатинированный хром"
+    }
+  }
+}

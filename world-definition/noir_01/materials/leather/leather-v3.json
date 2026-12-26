@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "noir.leather@3",
+  "defaults": {
+    "metallic": 0
+  },
+  "finishes": {
+    "luggage-matte": {
+      "roughness": 0.82,
+      "disable_normal": true
+    },
+    "upholstery-matte-initial": {
+      "roughness": 0.78
+    },
+    "upholstery-soft": {
+      "roughness": 0.6
+    },
+    "upholstery-muted": {
+      "roughness": 0.65
+    },
+    "sidewall-matte": {
+      "roughness": 0.71
+    },
+    "upholstery-piping": {
+      "roughness": 0.61
+    },
+    "luggage-piping": {
+      "roughness": 0.54
+    },
+    "garment-matte": {
+      "roughness": 0.73
+    },
+    "luggage-supple": {
+      "roughness": 0.73
+    },
+    "footwear-oiled": {
+      "roughness": 0.69
+    }
+  },
+  "shades": {
+    "chestnut": "#552F2A",
+    "oxblood": "#60323E",
+    "oxblood-upholstery": "#51252B",
+    "oxblood-pillion": "#4B2227",
+    "oxblood-skirt": "#3A1920",
+    "oxblood-gusset": "#4E242A",
+    "oxblood-piping": "#67363A",
+    "chestnut-piping": "#70412F",
+    "charcoal-glove": "#332829",
+    "courier-satchel": "#743B40",
+    "courier-flap": "#884549",
+    "courier-strap": "#68383A",
+    "boot-oiled-shaft": "#49313A",
+    "boot-oiled-upper": "#3C2A32"
+  },
+  "variants": {
+    "noir.leather-chestnut@1": {
+      "finish": "luggage-matte",
+      "shade": "chestnut",
+      "label": "Каштановая кожа"
+    },
+    "noir.leather-oxblood@1": {
+      "finish": "upholstery-matte-initial",
+      "shade": "oxblood",
+      "label": "Бордовая кожа первого прогона"
+    },
+    "noir.leather-oxblood-upholstery@1": {
+      "finish": "upholstery-soft",
+      "shade": "oxblood-upholstery",
+      "label": "Бордовая кожа обивки"
+    },
+    "noir.leather-oxblood-pillion@1": {
+      "finish": "upholstery-muted",
+      "shade": "oxblood-pillion",
+      "label": "Бордовая кожа задней подушки"
+    },
+    "noir.leather-oxblood-skirt@1": {
+      "finish": "sidewall-matte",
+      "shade": "oxblood-skirt",
+      "label": "Бордовая кожа боковины"
+    },
+    "noir.leather-oxblood-gusset@1": {
+      "finish": "upholstery-muted",
+      "shade": "oxblood-gusset",
+      "label": "Бордовая кожа бокового лоскута"
+    },
+    "noir.leather-oxblood-piping@1": {
+      "finish": "upholstery-piping",
+      "shade": "oxblood-piping",
+      "label": "Бордовый кожаный кант"
+    },
+    "noir.leather-chestnut-piping@1": {
+      "finish": "luggage-piping",
+      "shade": "chestnut-piping",
+      "label": "Каштановый кожаный кант"
+    },
+    "noir.leather-charcoal-glove@1": {
+      "finish": "garment-matte",
+      "shade": "charcoal-glove",
+      "label": "Тёмная кожа перчаток"
+    },
+    "noir.leather-courier-satchel@1": {
+      "finish": "luggage-supple",
+      "shade": "courier-satchel",
+      "label": "Красно-коричневая кожа сумки курьера"
+    },
+    "noir.leather-courier-flap@1": {
+      "finish": "luggage-supple",
+      "shade": "courier-flap",
+      "label": "Кожа клапана сумки курьера"
+    },
+    "noir.leather-courier-strap@1": {
+      "finish": "luggage-supple",
+      "shade": "courier-strap",
+      "label": "Кожа ремней сумки курьера"
+    },
+    "noir.leather-boot-oiled-shaft@1": {
+      "finish": "footwear-oiled",
+      "shade": "boot-oiled-shaft",
+      "label": "Кожа высокого голенища курьера"
+    },
+    "noir.leather-boot-oiled-upper@1": {
+      "finish": "footwear-oiled",
+      "shade": "boot-oiled-upper",
+      "label": "Кожа верха ботинка курьера"
+    }
+  }
+}

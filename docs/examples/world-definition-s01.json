@@ -1,0 +1,71 @@
+{
+  "schema_version": "0.1-draft",
+  "status": "design_fixture_not_runtime",
+  "units": "m",
+  "coordinate_system": "Godot Y-up",
+  "city": {
+    "id": "gotham",
+    "preset": "city.urban_gothic_noir"
+  },
+  "district": {
+    "id": "district_demo",
+    "city_id": "gotham",
+    "preset": "district.commercial"
+  },
+  "street": {
+    "id": "street_demo",
+    "district_id": "district_demo",
+    "preset": "street.commercial",
+    "axis": "x",
+    "center_z": -22,
+    "width": 12
+  },
+  "entities": [
+    {
+      "id": "car_demo_01",
+      "kind": "vehicle",
+      "street_id": "street_demo",
+      "preset": "vehicle.sedan.parked",
+      "position": [
+        -39,
+        0,
+        -26
+      ]
+    },
+    {
+      "id": "lamp_demo_01",
+      "kind": "street_light",
+      "street_id": "street_demo",
+      "preset": "lamp.heritage",
+      "position": [
+        -34,
+        0,
+        -29
+      ]
+    },
+    {
+      "id": "pedestrian_demo_01",
+      "kind": "pedestrian",
+      "street_id": "street_demo",
+      "preset": "person.commuter",
+      "position": [
+        -45,
+        0,
+        -30
+      ]
+    },
+    {
+      "id": "tree_demo_01",
+      "kind": "vegetation",
+      "street_id": "street_demo",
+      "preset": "tree.street_deciduous",
+      "position": [
+        -53,
+        0,
+        -29
+      ]
+    }
+  ],
+  "preset_references": "illustrative; catalog/resolver not implemented",
+  "new_positions": "provisional; not canonical"
+}

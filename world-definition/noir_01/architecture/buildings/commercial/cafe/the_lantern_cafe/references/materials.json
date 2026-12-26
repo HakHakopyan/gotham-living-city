@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "reference": "world-definition/noir_01/references/primary/3403.webp",
+  "reference_sha256": "10fb375f3395f3a7a99c1d19f1490fab90d74799a6b4ac917c2d513f1dae10b1",
+  "observation_scope": "Painted image tones include lighting and moisture. Base sRGB values are authored candidates.",
+  "observations": {
+    "brick": {
+      "role": "Кирпич",
+      "samples": [
+        {
+          "box_uv": [
+            0.352,
+            0.08703374777975133,
+            0.366,
+            0.11190053285968028
+          ],
+          "observed_srgb": "#46142A"
+        },
+        {
+          "box_uv": [
+            0.563,
+            0.17584369449378331,
+            0.571,
+            0.19715808170515098
+          ],
+          "observed_srgb": "#6E3A5A"
+        }
+      ]
+    },
+    "stone": {
+      "role": "Каменный пояс и пилоны",
+      "samples": [
+        {
+          "box_uv": [
+            0.254,
+            0.15985790408525755,
+            0.28,
+            0.17406749555950266
+          ],
+          "observed_srgb": "#090917"
+        },
+        {
+          "box_uv": [
+            0.026,
+            0.6269982238010657,
+            0.043,
+            0.6571936056838366
+          ],
+          "observed_srgb": "#474174"
+        }
+      ]
+    },
+    "awning": {
+      "role": "Бордовая ткань навеса",
+      "samples": [
+        {
+          "box_uv": [
+            0.387,
+            0.36767317939609234,
+            0.408,
+            0.38188277087033745
+          ],
+          "observed_srgb": "#5B1022"
+        },
+        {
+          "box_uv": [
+            0.222,
+            0.30017761989342806,
+            0.244,
+            0.3268206039076377
+          ],
+          "observed_srgb": "#5B0D26"
+        }
+      ]
+    },
+    "iron": {
+      "role": "Окрашенный металл окон",
+      "samples": [
+        {
+          "box_uv": [
+            0.262,
+            0.42451154529307283,
+            0.281,
+            0.4369449378330373
+          ],
+          "observed_srgb": "#E56628"
+        },
+        {
+          "box_uv": [
+            0.33,
+            0.5399644760213144,
+            0.336,
+            0.5648312611012434
+          ],
+          "observed_srgb": "#1A0A0D"
+        }
+      ]
+    },
+    "wood": {
+      "role": "Деревянная дверь",
+      "samples": [
+        {
+          "box_uv": [
+            0.374,
+            0.7122557726465364,
+            0.398,
+            0.7406749555950266
+          ],
+          "observed_srgb": "#351314"
+        },
+        {
+          "box_uv": [
+            0.473,
+            0.7122557726465364,
+            0.479,
+            0.7335701598579041
+          ],
+          "observed_srgb": "#17162B"
+        }
+      ]
+    },
+    "warm_glass": {
+      "role": "Окно с интерьерным светом",
+      "samples": [
+        {
+          "box_uv": [
+            0.247,
+            0.5186500888099467,
+            0.26,
+            0.5452930728241563
+          ],
+          "observed_srgb": "#D6632C"
+        },
+        {
+          "box_uv": [
+            0.45,
+            0.5417406749555951,
+            0.456,
+            0.5701598579040853
+          ],
+          "observed_srgb": "#76372D"
+        }
+      ]
+    },
+    "street_slate": {
+      "role": "Плиты у окна",
+      "samples": [
+        {
+          "box_uv": [
+            0.518,
+            0.7602131438721137,
+            0.537,
+            0.7761989342806395
+          ],
+          "observed_srgb": "#241E34"
+        },
+        {
+          "box_uv": [
+            0.382,
+            0.8436944937833037,
+            0.397,
+            0.8579040852575488
+          ],
+          "observed_srgb": "#FA9C4B"
+        }
+      ]
+    },
+    "street_asphalt": {
+      "role": "Мокрая дорога между бликами",
+      "samples": [
+        {
+          "box_uv": [
+            0.588,
+            0.8952042628774423,
+            0.603,
+            0.9147424511545293
+          ],
+          "observed_srgb": "#121634"
+        },
+        {
+          "box_uv": [
+            0.675,
+            0.8561278863232682,
+            0.693,
+            0.8756660746003553
+          ],
+          "observed_srgb": "#232142"
+        }
+      ]
+    },
+    "brass": {
+      "role": "Кромка и фурнитура",
+      "samples": [
+        {
+          "box_uv": [
+            0.326,
+            0.7087033747779752,
+            0.341,
+            0.7211367673179396
+          ],
+          "observed_srgb": "#231122"
+        },
+        {
+          "box_uv": [
+            0.38,
+            0.6287744227353463,
+            0.386,
+            0.6394316163410302
+          ],
+          "observed_srgb": "#3D170C"
+        }
+      ]
+    },
+    "foliage": {
+      "role": "Листья в цветочнице",
+      "samples": [
+        {
+          "box_uv": [
+            0.085,
+            0.6731793960923623,
+            0.102,
+            0.6891651865008881
+          ],
+          "observed_srgb": "#110A0B"
+        },
+        {
+          "box_uv": [
+            0.129,
+            0.655417406749556,
+            0.141,
+            0.6749555950266429
+          ],
+          "observed_srgb": "#180A18"
+        }
+      ]
+    },
+    "flower": {
+      "role": "Красные цветы",
+      "samples": [
+        {
+          "box_uv": [
+            0.105,
+            0.5950266429840142,
+            0.112,
+            0.6074600355239786
+          ],
+          "observed_srgb": "#5A291C"
+        },
+        {
+          "box_uv": [
+            0.149,
+            0.6198934280639432,
+            0.155,
+            0.6323268206039077
+          ],
+          "observed_srgb": "#5E0C1C"
+        }
+      ]
+    },
+    "street_glint_amber": {
+      "role": "Отражённый свет витрины",
+      "samples": [
+        {
+          "box_uv": [
+            0.406,
+            0.9182948490230906,
+            0.418,
+            0.9342806394316163
+          ],
+          "observed_srgb": "#261727"
+        },
+        {
+          "box_uv": [
+            0.389,
+            0.8916518650088809,
+            0.403,
+            0.9040852575488455
+          ],
+          "observed_srgb": "#0F0C1A"
+        }
+      ]
+    },
+    "street_glint_cool": {
+      "role": "Отражённый свет улицы",
+      "samples": [
+        {
+          "box_uv": [
+            0.76,
+            0.9058614564831261,
+            0.774,
+            0.9236234458259325
+          ],
+          "observed_srgb": "#4A54B3"
+        },
+        {
+          "box_uv": [
+            0.819,
+            0.9058614564831261,
+            0.833,
+            0.9200710479573713
+          ],
+          "observed_srgb": "#3D4D99"
+        }
+      ]
+    }
+  },
+  "materials": {
+    "brick": {
+      "base_srgb": "#963D52",
+      "roughness": 0.82,
+      "metallic": 0
+    },
+    "brick_dark": {
+      "base_srgb": "#4C2545",
+      "roughness": 0.85,
+      "metallic": 0
+    },
+    "brick_light": {
+      "base_srgb": "#A4545E",
+      "roughness": 0.81,
+      "metallic": 0
+    },
+    "mortar": {
+      "base_srgb": "#342039",
+      "roughness": 0.88,
+      "metallic": 0
+    },
+    "stone": {
+      "base_srgb": "#777897",
+      "roughness": 0.78,
+      "metallic": 0
+    },
+    "stone_dark": {
+      "base_srgb": "#3B4161",
+      "roughness": 0.84,
+      "metallic": 0
+    },
+    "awning": {
+      "base_srgb": "#701C43",
+      "roughness": 0.88,
+      "metallic": 0
+    },
+    "awning_light": {
+      "base_srgb": "#8D2851",
+      "roughness": 0.83,
+      "metallic": 0
+    },
+    "iron": {
+      "base_srgb": "#202239",
+      "roughness": 0.45,
+      "metallic": 0.35
+    },
+    "wood": {
+      "base_srgb": "#583042",
+      "roughness": 0.56,
+      "metallic": 0
+    },
+    "brass": {
+      "base_srgb": "#C68449",
+      "roughness": 0.4,
+      "metallic": 0.52
+    },
+    "warm_glass": {
+      "base_srgb": "#EF962F",
+      "roughness": 0.3,
+      "metallic": 0,
+      "emission_strength": 0.86
+    },
+    "warm_glass_low": {
+      "base_srgb": "#AF5326",
+      "roughness": 0.36,
+      "metallic": 0,
+      "emission_strength": 0.41
+    },
+    "cool_glass": {
+      "base_srgb": "#242C5B",
+      "roughness": 0.34,
+      "metallic": 0,
+      "emission_strength": 0.21
+    },
+    "storefront_clear": {
+      "base_srgb": "#4A3952",
+      "roughness": 0.21,
+      "metallic": 0,
+      "opacity": 0.27
+    },
+    "letter": {
+      "base_srgb": "#FFD089",
+      "roughness": 0.64,
+      "metallic": 0,
+      "emission_strength": 0.45
+    },
+    "lamp": {
+      "base_srgb": "#FFC573",
+      "roughness": 0.32,
+      "metallic": 0,
+      "emission_strength": 2.8
+    },
+    "foliage": {
+      "base_srgb": "#233F38",
+      "roughness": 0.84,
+      "metallic": 0
+    },
+    "flower": {
+      "base_srgb": "#BD3738",
+      "roughness": 0.77,
+      "metallic": 0
+    },
+    "street_asphalt": {
+      "base_srgb": "#171733",
+      "roughness": 0.35,
+      "metallic": 0
+    },
+    "street_joint": {
+      "base_srgb": "#242239",
+      "roughness": 0.58,
+      "metallic": 0
+    },
+    "street_slate": {
+      "base_srgb": "#4C4964",
+      "roughness": 0.5,
+      "metallic": 0
+    },
+    "street_slate_light": {
+      "base_srgb": "#666179",
+      "roughness": 0.54,
+      "metallic": 0
+    },
+    "street_slate_dark": {
+      "base_srgb": "#39364E",
+      "roughness": 0.59,
+      "metallic": 0
+    },
+    "street_curb": {
+      "base_srgb": "#696986",
+      "roughness": 0.59,
+      "metallic": 0
+    },
+    "street_wet": {
+      "base_srgb": "#232349",
+      "roughness": 0.24,
+      "metallic": 0
+    },
+    "street_glint_amber": {
+      "base_srgb": "#CB792D",
+      "roughness": 0.26,
+      "metallic": 0,
+      "emission_strength": 0.54
+    },
+    "street_glint_cool": {
+      "base_srgb": "#6877BD",
+      "roughness": 0.22,
+      "metallic": 0,
+      "emission_strength": 0.32
+    }
+  },
+  "scene_light": {
+    "warm_practical": "#FF9D59",
+    "cold_fill": "#7789F7",
+    "sky": "#3D326F"
+  }
+}

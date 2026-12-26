@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "noir.brick",
+  "defaults": {
+    "metallic": 0,
+    "roughness": 0.82,
+    "weather_response": {
+      "wet_darkening": 0.32,
+      "wet_roughness": 0.44,
+      "snow_retention": 0.63
+    }
+  },
+  "finishes": {
+    "clean": {},
+    "aged": {
+      "wear": {
+        "tint_srgb": "#A77676",
+        "amount": 0.68,
+        "zone": "edge"
+      }
+    }
+  },
+  "shades": {
+    "wine": "#963D52"
+  },
+  "variants": {
+    "noir.brick-wine-clean@1": {
+      "finish": "clean",
+      "shade": "wine",
+      "label": "Бордовая кладка"
+    },
+    "noir.brick-wine-aged@1": {
+      "finish": "aged",
+      "shade": "wine",
+      "label": "Кирпич с потёртыми кромками"
+    }
+  }
+}

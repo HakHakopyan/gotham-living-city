@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Замечания к модели</title><style>
+*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:16px;background:#1a1d24;color:#eef0f5;font:16px/1.45 system-ui,sans-serif}h1{font-size:1.4rem}label{display:flex;flex-direction:column;gap:4px}select,button,textarea,input{font:inherit}select,textarea,button{background:#303746;color:#fff;border:1px solid #8791a1;border-radius:4px;padding:8px}button{cursor:pointer}button[aria-pressed=true]{background:#76511b;border-color:#ffc66d}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.controls label{flex:1;min-width:170px}.toolbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 18px;background:#1a1d24}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.frames{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.frames figure{margin:0;min-width:0}.frames figcaption{font-size:.875rem;font-weight:600;margin-bottom:4px}@media (min-width:900px){.frames[data-layout=both]{grid-template-columns:repeat(2,minmax(0,1fr))}}.frame{position:relative;overflow:hidden;background:#101319;width:100%;touch-action:none}.frame img{position:absolute;display:block;pointer-events:none}.frame .layer{inset:0;width:100%;height:100%}.frame .source{height:auto}.frame canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.frames[data-tool=comment] .frame,.frames[data-tool=comment] canvas{touch-action:pan-y}textarea{width:100%;min-height:70px}li{margin:8px 0;overflow-wrap:anywhere}li button{margin-left:8px}#status{min-height:1.5em;color:#ffdb9a}small{color:#c6ccd8}.io{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=file]{max-width:100%}.popover{position:absolute;z-index:2;width:min(280px,80%);padding:10px;background:#303746;border:1px solid #ffc66d;border-radius:6px;box-shadow:0 4px 20px #0009}.popover[hidden]{display:none} details{margin:8px 0}
+dialog{max-width:min(420px,calc(100% - 32px));padding:20px;background:#303746;color:inherit;border:1px solid #8791a1;border-radius:8px}dialog::backdrop{background:#101319b0}.dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.danger{color:#ffd2ce;border-color:#c77d76}button:disabled{opacity:.55;cursor:default}
+</style></head><body>
+<h1 id="title">Замечания к модели</h1><p id="template-message" hidden>Откройте готовый отчёт и перейдите в «Разметка». Этот файл — шаблон без изображения.</p><div id="editor"><p><a id="open-report" href="index.html">Сравнение с референсом</a></p><details><summary>Элемент и ракурс</summary>
+<div class="controls"><label>Элемент<select id="node-select"></select></label><label>Ракурс<select id="view-select"></select></label></div></details>
+<div class="toolbar"><div class="tools" role="group" aria-label="Кадры"><button type="button" id="candidate-layout" aria-pressed="true">Модель</button><button type="button" id="reference-layout" aria-pressed="false">Референс</button><button type="button" id="both-layout" aria-pressed="false">Рядом</button></div>
+<div class="tools" role="group" aria-label="Инструменты разметки"><button type="button" id="comment-mode" aria-pressed="true">Точка</button><button type="button" id="polyline-mode" aria-pressed="false">Контур</button><button type="button" id="arrow-mode" aria-pressed="false">Стрелка</button></div></div>
+<div class="frames" id="frames">
+ <figure id="reference-panel" hidden><figcaption>Референс</figcaption><div class="frame" id="reference-frame">
+  <img id="reference-image" alt="Референс"><canvas id="reference-canvas" aria-label="Разметка референса"></canvas>
+ </div></figure>
+ <figure id="candidate-panel"><figcaption>Модель</figcaption><div class="frame" id="frame">
+  <img id="image" alt="Модель"><canvas id="markup-canvas" aria-label="Разметка модели"></canvas>
+  <div id="note-popover" class="popover" hidden><label for="note-text">Комментарий</label><textarea id="note-text" maxlength="4000" placeholder="Что изменить или проверить?"></textarea><p><button id="add-note" type="button">Сохранить</button> <button id="clear-drawing" type="button">Отмена</button></p></div>
+ </div></figure>
+</div>
+<p><small id="draw-help">Нажмите на место, чтобы оставить комментарий.</small></p>
+<div class="io"><button type="button" id="export-notes">Сохранить JSON</button><label>Загрузить JSON<input type="file" id="import-notes" accept="application/json,.json"></label><button type="button" id="clear-notes" class="danger" disabled>Очистить все заметки</button><button type="button" id="undo-clear-notes" hidden>Отменить очистку</button></div>
+<dialog id="clear-notes-dialog" aria-labelledby="clear-notes-title"><form method="dialog">
+ <h2 id="clear-notes-title">Очистить все заметки?</h2>
+ <p id="clear-notes-count"></p>
+ <div class="dialog-actions"><button value="cancel" autofocus>Отмена</button><button id="confirm-clear-notes" class="danger" value="clear">Очистить</button></div>
+</form></dialog><p id="status" role="status"></p><h2>Заметки для выбранного кадра</h2><ol id="notes-list"></ol></div>
+<script type="application/json" id="report-data">__REPORT_DATA__</script>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const raw=$('report-data').textContent.trim();
+if(!raw.startsWith('{')){ $('template-message').hidden=false; $('editor').hidden=true; return; }
+const data=JSON.parse(raw);
+const nodes=new Map(), views=data.views;
+const panels={
+ reference:{panel:$('reference-panel'),frame:$('reference-frame'),img:$('reference-image'),canvas:$('reference-canvas')},
+ candidate:{panel:$('candidate-panel'),frame:$('frame'),img:$('image'),canvas:$('markup-canvas')},
+};
+const surfaces=Object.keys(panels);
+const surfaceName={reference:'Референс',candidate:'Модель'};
+const popover=$('note-popover');
+const commentField=$('note-text');
+const assetPath=v=>typeof v==='string'?v:(v && (v.path || v.file));
+function addNodes(node,depth){if(!node || typeof node.id!=='string' || nodes.has(node.id)) throw Error('Некорректное дерево элементов');nodes.set(node.id,node);const o=document.createElement('option');o.value=node.id;o.textContent='  '.repeat(depth)+(node.label || data.labels?.[node.id] || node.id);$('node-select').append(o);for(const child of node.children || []) addNodes(child,depth+1)}
+const viewNames = {profile:'Сбоку', 'front-quarter':'В три четверти', front:'Спереди', rear:'Сзади'};
+addNodes(data.tree,0);
+for(const [id, view] of Object.entries(views)){
+ const option = document.createElement('option');
+ option.value = id;
+ option.textContent = view.label || viewNames[id] || id;
+ $('view-select').append(option);
+}
+$('title').textContent=data.title || 'Замечания к модели';document.title=$('title').textContent;
+const initial=new URLSearchParams(location.hash.slice(1));
+if(nodes.has(initial.get('node'))) $('node-select').value=initial.get('node');
+const limit = {notes:250, points:1000, fileBytes:5*1024*1024};
+const drafts = new Map();
+const clearDialog=$('clear-notes-dialog');
+let clearedNotes=null;
+let notes=[], mode='comment', pending=[], pointer=null, frameKey='', storageAvailable=true;
+let layout='candidate', activeSurface='candidate';
+const identity={schema_version:2,definition_node:data.definitionNode,candidate_sha256:data.inputs.candidate,reference_sha256:data.inputs.reference_path};
+if(data.inputs.cameras) identity.cameras_sha256=data.inputs.cameras;
+const key='wf-markup-v2:'+JSON.stringify(identity);
+const noteKey=n=>JSON.stringify([n.node_id,n.view_id,n.surface,n.kind,n.points_uv,n.comment,n.frame_sha256]);
+const mergeNotes=(first,second)=>[...new Map([...first,...second].map(n=>[noteKey(n),n])).values()];
+const selected=(surface=activeSurface)=>({node:$('node-select').value,view:$('view-select').value,surface});
+function status(s){$('status').textContent=s}
+function validNote(n){
+ if(!n || typeof n!=='object' || !nodes.has(n.node_id) || !Object.hasOwn(views,n.view_id) || !['candidate','reference'].includes(n.surface) || !['polyline','arrow','comment'].includes(n.kind) || typeof n.comment!=='string' || n.comment.length>4000) return false;
+ const v=views[n.view_id], hash=n.surface==='reference'?data.inputs.reference_path:v.scene_frame.sha256;
+ if(n.frame_sha256!==hash || !Array.isArray(n.reference_crop_px) || JSON.stringify(n.reference_crop_px)!==JSON.stringify(v.crop_px)) return false;
+ if(n.kind==='comment' && !n.comment.trim()) return false;
+ if(n.kind==='comment' && Array.isArray(n.points_uv) && n.points_uv.length===0) return true;
+ return Array.isArray(n.points_uv) && n.points_uv.length<=limit.points && (n.kind==='comment'?n.points_uv.length===1:n.kind==='arrow'?n.points_uv.length===2:n.points_uv.length>=2) && n.points_uv.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1));
+}
+function validDoc(d){return d && Object.entries(identity).every(([k,v])=>d[k]===v) && (identity.cameras_sha256!==undefined || d.cameras_sha256===undefined) && Array.isArray(d.notes) && d.notes.length<=limit.notes && d.notes.every(validNote)}
+function saveLocal(){try{localStorage.setItem(key,JSON.stringify({...identity,notes}));storageAvailable=true;status('Сохранено в этом браузере. Для переноса сохраните JSON.')}catch(e){storageAvailable=false;status('Автосохранение недоступно. Сохраните JSON вручную.')}}
+try{const saved=localStorage.getItem(key);if(saved){const d=JSON.parse(saved);if(validDoc(d)){notes=d.notes;if(notes.length)status('Восстановлены заметки этого отчёта.')}else status('Локальные заметки не соответствуют текущим данным.')}}catch(e){storageAvailable=false;status('Автосохранение недоступно. Сохраните JSON вручную.')}
+function drawPath(canvas,kind,pts,color){const ctx=canvas.getContext('2d');if(kind==='comment' && pts.length===1){ctx.fillStyle=color;ctx.beginPath();ctx.arc(pts[0][0]*canvas.width,pts[0][1]*canvas.height,7,0,Math.PI*2);ctx.fill();return}if(pts.length<2)return;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0]*canvas.width,pts[0][1]*canvas.height);for(const p of pts.slice(1))ctx.lineTo(p[0]*canvas.width,p[1]*canvas.height);ctx.stroke();if(kind==='arrow'){const a=pts[0],b=pts[1],x=b[0]*canvas.width,y=b[1]*canvas.height,angle=Math.atan2(y-a[1]*canvas.height,x-a[0]*canvas.width);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-12*Math.cos(angle-.45),y-12*Math.sin(angle-.45));ctx.lineTo(x-12*Math.cos(angle+.45),y-12*Math.sin(angle+.45));ctx.closePath();ctx.fill()}}
+function frameNotes(surface) {
+ const s=selected(surface);
+ return notes.filter(n=>n.node_id===s.node && n.view_id===s.view && n.surface===s.surface);
+}
+function redraw() {
+ for(const surface of surfaces){
+  const {panel,canvas}=panels[surface];
+  if(panel.hidden) continue;
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  for(const note of frameNotes(surface)) drawPath(canvas,note.kind,note.points_uv,'#ffbc41');
+  if(surface===activeSurface) drawPath(canvas,mode,pending,'#ff553f');
+ }
+}
+function render() {
+ const list = $('notes-list');
+ list.replaceChildren();
+ const visible=layout==='both'?surfaces:[layout];
+ for (const note of visible.flatMap(frameNotes)) {
+  const li = document.createElement('li');
+  const content = document.createElement('span');
+  content.textContent = (layout==='both' ? surfaceName[note.surface]+' · ' : '') + ({polyline:'Контур',arrow:'Стрелка',comment:'Комментарий'})[note.kind] + (note.comment ? ' · ' + note.comment : '');
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.textContent = 'Удалить';
+  remove.addEventListener('click', () => {notes.splice(notes.indexOf(note),1);saveLocal();render()});
+  li.append(content,remove);
+  list.append(li);
+ }
+ $('export-notes').disabled = notes.length === 0;
+ $('clear-notes').disabled = notes.length === 0;
+ $('undo-clear-notes').hidden = !clearedNotes;
+ redraw();
+}
+function saveDraft() {
+ if (frameKey) drafts.set(frameKey,{mode,points:pending,comment:commentField.value});
+}
+function showPopover({focus=false}={}) {
+ const p=pending.at(-1);
+ if(!p) return;
+ const {frame}=panels[activeSurface];
+ frame.append(popover);
+ popover.hidden=false;
+ popover.style.left=Math.max(0,Math.min(p[0]*frame.clientWidth,frame.clientWidth-popover.offsetWidth))+'px';
+ popover.style.top=Math.max(0,Math.min(p[1]*frame.clientHeight,frame.clientHeight-popover.offsetHeight))+'px';
+ if(focus) commentField.focus({preventScroll:true});
+}
+function loadDraft(useSavedMode) {
+ frameKey=JSON.stringify(selected());
+ const draft=drafts.get(frameKey);
+ pointer=null;
+ setMode(useSavedMode ? (draft?.mode || 'comment') : mode,draft?.points || []);
+ commentField.value=draft?.comment || '';
+ if(pending.length) showPopover();
+}
+function updateFrames(){
+ saveDraft();
+ const s=selected(),v=views[s.view],[left,top,right,bottom]=v.crop_px,w=right-left,h=bottom-top;
+ for(const [surface,{frame,img,canvas}] of Object.entries(panels)){
+  frame.style.aspectRatio=`${w} / ${h}`;
+  const reference=surface==='reference';
+  img.src=reference ? assetPath(data.reference) : assetPath(v.scene_frame);
+  img.className=reference ? 'source' : 'layer';
+  img.style.width=reference ? `${100*data.referenceSize[0]/w}%` : '';
+  img.style.left=reference ? `${-100*left/w}%` : '';
+  img.style.top=reference ? `${-100*top/h}%` : '';
+  canvas.width=w;
+  canvas.height=h;
+ }
+ $('open-report').href='index.html#node='+encodeURIComponent(s.node);
+ loadDraft(true);
+ render();
+}
+function syncLocation() {
+ const params=new URLSearchParams({node:$('node-select').value});
+ if(layout!=='candidate')params.set('layout',layout);
+ history.replaceState(null,'','#'+params.toString());
+}
+function changeLayout(next) {
+ saveDraft();
+ layout=next;
+ $('frames').dataset.layout=layout;
+ for(const surface of surfaces) panels[surface].panel.hidden=layout!=='both' && surface!==layout;
+ for(const name of [...surfaces,'both']) $(name+'-layout').setAttribute('aria-pressed',String(name===layout));
+ if(layout!=='both') activeSurface=layout;
+ loadDraft(true);
+ render();
+}
+for(const name of [...surfaces,'both']) $(name+'-layout').addEventListener('click',()=>{changeLayout(name);syncLocation()});
+for(const id of ['node-select','view-select']) $(id).addEventListener('change',()=>{
+ if(id==='node-select')syncLocation();
+ updateFrames();
+});
+function setMode(m,points=[]){
+ mode=m;
+ $('frames').dataset.tool=mode;
+ pending=points;
+ pointer=null;
+ popover.hidden=true;
+ for(const x of ['polyline','arrow','comment']) $(x+'-mode').setAttribute('aria-pressed',String(x===m));
+ $('draw-help').textContent=m==='polyline'?'Проведите линию по нужному краю.':m==='arrow'?'Проведите стрелку от текущего положения к желаемому.':'Нажмите на место, чтобы оставить комментарий.';
+ redraw();
+}
+for(const m of ['polyline','arrow','comment']) $(m+'-mode').addEventListener('click',()=>setMode(m));
+function point(canvas,e){
+ const r=canvas.getBoundingClientRect();
+ return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];
+}
+for(const [surface,{canvas,img}] of Object.entries(panels)){
+ canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0||pointer!==null||!img.naturalWidth)return;
+  e.preventDefault();
+  if(surface!==activeSurface){
+   saveDraft();
+   activeSurface=surface;
+   loadDraft(false);
+  }
+  popover.hidden=true;
+  pointer=e.pointerId;
+  pending=[point(canvas,e)];
+  canvas.setPointerCapture(pointer);
+  redraw();
+ });
+ function extendStroke(e){
+  if(e.pointerId!==pointer || surface!==activeSurface || mode==='comment')return;
+  const p=point(canvas,e),last=pending.at(-1);
+  if(mode==='arrow') pending=[pending[0],p];
+  else if(pending.length<limit.points&&Math.hypot(p[0]-last[0],p[1]-last[1])>=.001) pending.push(p);
+  redraw();
+ }
+ canvas.addEventListener('pointermove',extendStroke);
+ canvas.addEventListener('pointerup',e=>{
+  if(e.pointerId!==pointer || surface!==activeSurface)return;
+  extendStroke(e);
+  pointer=null;
+  showPopover({focus:true});
+ });
+ canvas.addEventListener('pointercancel',e=>{
+  if(e.pointerId===pointer && surface===activeSurface){pointer=null;pending=[];redraw()}
+ });
+}
+$('clear-drawing').addEventListener('click',()=>{pending=[];$('note-popover').hidden=true;$('note-text').value='';render()});
+$('add-note').addEventListener('click',()=>{
+ const s=selected(),v=views[s.view],comment=$('note-text').value.trim();
+ if(mode==='comment'&&(!comment||pending.length!==1)){status('Выберите точку и введите комментарий.');return}
+ if(mode!=='comment'&&(pending.length<2||pending.every(p=>p[0]===pending[0][0]&&p[1]===pending[0][1]))){
+  status('Сначала нарисуйте контур или стрелку.');
+  return;
+ }
+ if(notes.length>=limit.notes){status('Достигнут предел заметок.');return}
+ notes.push({node_id:s.node,view_id:s.view,surface:s.surface,kind:mode,
+  points_uv:pending,comment,reference_crop_px:v.crop_px,
+  frame_sha256:s.surface==='reference'?data.inputs.reference_path:v.scene_frame.sha256});
+ pending=[];
+ $('note-popover').hidden=true;
+ $('note-text').value='';
+ saveLocal();
+ render();
+});
+$('clear-notes').addEventListener('click',()=>{
+ if(!notes.length || clearDialog.open)return;
+ clearDialog.returnValue='';
+ $('clear-notes-count').textContent='Заметок в этом отчёте: '+notes.length+'. Очистка затронет все элементы и ракурсы.';
+ clearDialog.showModal();
+});
+clearDialog.addEventListener('close',()=>{
+ if(clearDialog.returnValue!=='clear' || !notes.length)return;
+ const previous=notes;
+ notes=[];
+ saveLocal();
+ if(!storageAvailable){
+  notes=previous;
+  status('Не удалось очистить сохранённые заметки.');
+ }else{
+  clearedNotes=previous;
+  status('Заметки очищены.');
+ }
+ render();
+});
+$('undo-clear-notes').addEventListener('click',()=>{
+ if(!clearedNotes)return;
+ const combined=mergeNotes(clearedNotes,notes);
+ if(combined.length>limit.notes){status('Для восстановления нужно освободить место для заметок.');return}
+ const current=notes;
+ notes=combined;
+ saveLocal();
+ if(!storageAvailable){
+  notes=current;
+  status('Не удалось восстановить заметки.');
+ }else{
+  clearedNotes=null;
+  status('Заметки восстановлены.');
+ }
+ render();
+});
+$('export-notes').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...identity,notes},null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='world-factory-markup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$('import-notes').addEventListener('change',async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try {
+  if(file.size>limit.fileBytes)throw Error('Файл больше 5 МиБ');
+  const d=JSON.parse(await file.text());
+  if(!validDoc(d))throw Error('Данные, кадр или идентификаторы не совпадают с отчётом');
+  const combined=mergeNotes(notes,d.notes);
+  if(combined.length>limit.notes)throw Error('Достигнут предел заметок');
+  notes=combined;
+  saveLocal();
+  render();
+  if(storageAvailable)status('Заметки загружены и сохранены в браузере.');
+ }catch(err){
+  status('Не удалось загрузить: '+err.message);
+ }finally{
+  e.target.value='';
+ }
+});
+updateFrames();
+if([...surfaces,'both'].includes(initial.get('layout')))changeLayout(initial.get('layout'));
+})();
+</script></body></html>

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "static_offline_candidate",
+  "asset_ref": "street.lighting.bollard.heritage@1.0.0",
+  "seed": 127,
+  "age_years": 35,
+  "materials": {
+    "metal_smooth": {
+      "color": "#31383A",
+      "worn_color": "#B08042",
+      "patina_color": "#52666C",
+      "roughness": 0.48,
+      "metallic": 0.45,
+      "edge_wear": 0.63,
+      "touch_wear": 0.02,
+      "dirt": 0.28,
+      "patina": 0.62,
+      "contact": 0.26,
+      "relief": 0.11,
+      "expose_metal": 0.85,
+      "edge_width_cm": 0.7,
+      "scratch": 0.36,
+      "chip": 0.38,
+      "runoff": 0.17
+    }
+  },
+  "note": "Rounded cast iron bollard; same weathering family as historic lamps.",
+  "kind": "street_furniture"
+}

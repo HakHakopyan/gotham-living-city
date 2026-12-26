@@ -1,0 +1,160 @@
+{
+  "method": "sRGB encoded weighted brightness rank, per mask; not linear light or physical pigment; contours are small manual interior cores",
+  "regions": {
+    "canvas_cool_shadow": {
+      "pixels": 2335,
+      "median_srgb": "#370C29",
+      "luminance_rank_ladder": [
+        {
+          "percentile": "0-20",
+          "count": 457,
+          "median_srgb": "#360922"
+        },
+        {
+          "percentile": "20-40",
+          "count": 472,
+          "median_srgb": "#360A22"
+        },
+        {
+          "percentile": "40-60",
+          "count": 471,
+          "median_srgb": "#370C28"
+        },
+        {
+          "percentile": "60-80",
+          "count": 465,
+          "median_srgb": "#380F39"
+        },
+        {
+          "percentile": "80-100",
+          "count": 470,
+          "median_srgb": "#381142"
+        }
+      ]
+    },
+    "canvas_warm_body": {
+      "pixels": 518,
+      "median_srgb": "#3A0C2D",
+      "luminance_rank_ladder": [
+        {
+          "percentile": "0-20",
+          "count": 99,
+          "median_srgb": "#360921"
+        },
+        {
+          "percentile": "20-40",
+          "count": 108,
+          "median_srgb": "#390B27"
+        },
+        {
+          "percentile": "40-60",
+          "count": 102,
+          "median_srgb": "#3D0C2E"
+        },
+        {
+          "percentile": "60-80",
+          "count": 102,
+          "median_srgb": "#3E0D30"
+        },
+        {
+          "percentile": "80-100",
+          "count": 107,
+          "median_srgb": "#3C0E31"
+        }
+      ]
+    },
+    "canvas_dark_fold": {
+      "pixels": 1618,
+      "median_srgb": "#18050C",
+      "luminance_rank_ladder": [
+        {
+          "percentile": "0-20",
+          "count": 108,
+          "median_srgb": "#19020A"
+        },
+        {
+          "percentile": "20-40",
+          "count": 539,
+          "median_srgb": "#17040A"
+        },
+        {
+          "percentile": "40-60",
+          "count": 124,
+          "median_srgb": "#1A040C"
+        },
+        {
+          "percentile": "60-80",
+          "count": 523,
+          "median_srgb": "#18050C"
+        },
+        {
+          "percentile": "80-100",
+          "count": 324,
+          "median_srgb": "#5D1715"
+        }
+      ]
+    },
+    "brick_dark_body": {
+      "pixels": 828,
+      "median_srgb": "#29102E",
+      "luminance_rank_ladder": [
+        {
+          "percentile": "0-20",
+          "count": 165,
+          "median_srgb": "#220E2B"
+        },
+        {
+          "percentile": "20-40",
+          "count": 158,
+          "median_srgb": "#25102E"
+        },
+        {
+          "percentile": "40-60",
+          "count": 173,
+          "median_srgb": "#2B102E"
+        },
+        {
+          "percentile": "60-80",
+          "count": 165,
+          "median_srgb": "#2C102E"
+        },
+        {
+          "percentile": "80-100",
+          "count": 167,
+          "median_srgb": "#2B132F"
+        }
+      ]
+    },
+    "brick_warm_body": {
+      "pixels": 623,
+      "median_srgb": "#50152A",
+      "luminance_rank_ladder": [
+        {
+          "percentile": "0-20",
+          "count": 124,
+          "median_srgb": "#2F112C"
+        },
+        {
+          "percentile": "20-40",
+          "count": 125,
+          "median_srgb": "#35132F"
+        },
+        {
+          "percentile": "40-60",
+          "count": 123,
+          "median_srgb": "#501427"
+        },
+        {
+          "percentile": "60-80",
+          "count": 123,
+          "median_srgb": "#5C1522"
+        },
+        {
+          "percentile": "80-100",
+          "count": 128,
+          "median_srgb": "#5A1929"
+        }
+      ]
+    }
+  }
+}

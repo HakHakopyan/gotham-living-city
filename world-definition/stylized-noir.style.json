@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "scope": "authoring_preview_candidates_not_runtime",
+  "profile": "stylized_noir_v1",
+  "materials": {
+    "stone": {
+      "id": "stylized_stone_noir",
+      "preview_color": "#A6A09A",
+      "roughness": 0.83,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "masonry": {
+      "id": "stylized_brick_noir",
+      "preview_color": "#815A5C",
+      "roughness": 0.91,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "metal": {
+      "id": "stylized_metal_noir",
+      "preview_color": "#343C40",
+      "roughness": 0.38,
+      "metallic": 0.55,
+      "emission_strength": 0
+    },
+    "roof": {
+      "id": "stylized_roof_noir",
+      "preview_color": "#343C40",
+      "roughness": 0.89,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "unlit_windows": {
+      "id": "stylized_window_dark",
+      "preview_color": "#18243B",
+      "roughness": 0.24,
+      "metallic": 0.05,
+      "emission_strength": 0
+    },
+    "warm_windows": {
+      "id": "stylized_window_warm",
+      "preview_color": "#E7AA63",
+      "roughness": 0.3,
+      "metallic": 0,
+      "emission_strength": 0.35
+    },
+    "cool_windows": {
+      "id": "stylized_window_cool",
+      "preview_color": "#607488",
+      "roughness": 0.28,
+      "metallic": 0,
+      "emission_strength": 0.15
+    },
+    "glass": {
+      "id": "stylized_glass_preview",
+      "preview_color": "#607488",
+      "roughness": 0.23,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "surface": {
+      "id": "stylized_neutral_preview",
+      "preview_color": "#A6A09A",
+      "roughness": 0.85,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "masonry_dark": {
+      "id": "stylized_masonry_dark",
+      "preview_color": "#5C4D45",
+      "roughness": 0.91,
+      "metallic": 0,
+      "emission_strength": 0
+    },
+    "masonry_ochre": {
+      "id": "stylized_masonry_ochre",
+      "preview_color": "#8B6C50",
+      "roughness": 0.91,
+      "metallic": 0,
+      "emission_strength": 0
+    }
+  },
+  "note": "Diagnostic colors and unvalidated starting PBR coefficients; not a runtime catalog or shader; no promotion until Godot A/B."
+}

@@ -1,0 +1,408 @@
+{
+  "status": "candidate",
+  "source_blend_sha256": "c712ab2b708ba7c677d96f2bead24eda3e9e1cfe7769290c91cf770c81077240",
+  "units": "cm",
+  "pivot": "minimum local x, minimum local y, base z; +X along curb, +Y towards road, +Z up",
+  "texture_sha256": {
+    "albedo": "76cb066e82cb547d56eaa5cbecd8264100025048b107a3d4af59b781cb8f13c7",
+    "roughness": "826d828814ce5ee8829b2f00dd6442c248385cd2cb1e80aa1f29adcaf7ffa19b"
+  },
+  "stones": [
+    {
+      "id": "noir.urban-surfaces.curb-01",
+      "source_object": "street_curb_2",
+      "source_anchor_world_cm": [
+        -599.170208,
+        305.450988,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9980525970458984,
+        -0.062377896159887314,
+        0.0
+      ],
+      "prepared_sha256": "7881db4fb9c0d25678c718c3f7b7dfbfaf88d1a59696809c66511403bb42fb7a",
+      "size_cm": [
+        56.66643,
+        18.85963,
+        14.50999
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-01@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-02",
+      "source_object": "street_curb_2",
+      "source_anchor_world_cm": [
+        -539.547968,
+        302.365899,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9980525970458984,
+        -0.062377896159887314,
+        0.0
+      ],
+      "prepared_sha256": "15c292cf5f7b00ab6ffc56b5324269a6d132a7ab1e54d3120c871eab47c40c01",
+      "size_cm": [
+        74.13187,
+        18.13271,
+        15.02391
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-02@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-03",
+      "source_object": "street_curb_2",
+      "source_anchor_world_cm": [
+        -462.540722,
+        297.701788,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9980525970458984,
+        -0.062377896159887314,
+        0.0
+      ],
+      "prepared_sha256": "13791777aa5b350531ff866e1b6b15ccc978ec9d591e434a45e6ddf1d1b3b1aa",
+      "size_cm": [
+        63.05412,
+        18.32741,
+        14.58312
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-03@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-04",
+      "source_object": "street_curb_2",
+      "source_anchor_world_cm": [
+        -397.791648,
+        292.699885,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9980525970458984,
+        -0.062377896159887314,
+        0.0
+      ],
+      "prepared_sha256": "8f3695acc4c3e25a773eb53395adcbe3ca105e591bb19f692759a2c75d7d760c",
+      "size_cm": [
+        67.75823,
+        18.78556,
+        15.14231
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-04@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-05",
+      "source_object": "street_curb_2",
+      "source_anchor_world_cm": [
+        -327.694225,
+        288.111758,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9980525970458984,
+        -0.062377896159887314,
+        0.0
+      ],
+      "prepared_sha256": "af473140e11e8c8ba1a61d4a790c2e697fa7ff6ab0f5b8f54d1567d35572e9b8",
+      "size_cm": [
+        56.16244,
+        19.16774,
+        15.59169
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-05@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-06",
+      "source_object": "street_curb_2",
+      "source_anchor_world_cm": [
+        -268.911457,
+        284.994411,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9980525970458984,
+        -0.062377896159887314,
+        0.0
+      ],
+      "prepared_sha256": "0af56c0f6bb2bce1cc87fd9637184fdb673caee6d3560c8dd15cd63b4bb5269a",
+      "size_cm": [
+        67.63882,
+        18.97647,
+        15.55182
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-06@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-07",
+      "source_object": "street_curb_3",
+      "source_anchor_world_cm": [
+        -198.564231,
+        281.147552,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9999218583106995,
+        0.012498628348112106,
+        0.0
+      ],
+      "prepared_sha256": "5cbd7983cdbf595ec141c831cd6afb03dc9682436b72ba92d4efe81ed6d777ff",
+      "size_cm": [
+        60.84692,
+        18.54445,
+        14.45504
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-07@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-08",
+      "source_object": "street_curb_3",
+      "source_anchor_world_cm": [
+        -134.366417,
+        282.096505,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9999218583106995,
+        0.012498628348112106,
+        0.0
+      ],
+      "prepared_sha256": "ebb40d40608e54030b0a7388a8018f43114a38874ea8d327cfab2004e70677a0",
+      "size_cm": [
+        65.61691,
+        18.46902,
+        15.10022
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-08@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-09",
+      "source_object": "street_curb_3",
+      "source_anchor_world_cm": [
+        -66.244155,
+        281.956148,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9999218583106995,
+        0.012498628348112106,
+        0.0
+      ],
+      "prepared_sha256": "4a72a2960cd0dccaa1d842db69a83e5f6c92f3a0cfa8ccb429700113065d31fe",
+      "size_cm": [
+        58.93468,
+        19.34715,
+        14.71476
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-09@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-10",
+      "source_object": "street_curb_3",
+      "source_anchor_world_cm": [
+        -4.799087,
+        283.215523,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9999218583106995,
+        0.012498628348112106,
+        0.0
+      ],
+      "prepared_sha256": "b67452546b10205946aa6d65bd2fd79eefd4bad00290a2d34982528457c7b26e",
+      "size_cm": [
+        77.58791,
+        18.34325,
+        15.03593
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-10@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-11",
+      "source_object": "street_curb_3",
+      "source_anchor_world_cm": [
+        75.078613,
+        283.811116,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9999218583106995,
+        0.012498628348112106,
+        0.0
+      ],
+      "prepared_sha256": "e8fb8d959412a6c20c414c4ac34031b58dbfb11b3cb55b572842b6360cbb65c5",
+      "size_cm": [
+        50.15901,
+        18.72723,
+        15.37191
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-11@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-12",
+      "source_object": "street_curb_3",
+      "source_anchor_world_cm": [
+        127.90997,
+        284.292746,
+        2.0
+      ],
+      "source_x_axis": [
+        0.9999218583106995,
+        0.012498628348112106,
+        0.0
+      ],
+      "prepared_sha256": "5e1530e82938d943b9d71f188bbd4e083d58b11a9fb21ee9b5c3fc0e0ead4ead",
+      "size_cm": [
+        70.54323,
+        18.9198,
+        14.38308
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-12@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-13",
+      "source_object": "street_curb_4",
+      "source_anchor_world_cm": [
+        201.501751,
+        285.701919,
+        2.0
+      ],
+      "source_x_axis": [
+        0.997199296951294,
+        0.07479017227888107,
+        0.0
+      ],
+      "prepared_sha256": "d48f53b40facd0d79452ee3ac8b8dac40f7bd8ac287ebb122a0a95526e376394",
+      "size_cm": [
+        56.00047,
+        18.4804,
+        14.3841
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-13@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-14",
+      "source_object": "street_curb_4",
+      "source_anchor_world_cm": [
+        260.958052,
+        290.674472,
+        2.0
+      ],
+      "source_x_axis": [
+        0.997199296951294,
+        0.07479017227888107,
+        0.0
+      ],
+      "prepared_sha256": "2e62fb723f1c6ca4e9d0f4cc2a794a6cd6f32ae1701909aa732d227313c83d21",
+      "size_cm": [
+        73.37575,
+        18.09158,
+        15.47184
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-14@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-15",
+      "source_object": "street_curb_4",
+      "source_anchor_world_cm": [
+        337.744451,
+        296.483231,
+        2.0
+      ],
+      "source_x_axis": [
+        0.997199296951294,
+        0.07479017227888107,
+        0.0
+      ],
+      "prepared_sha256": "05648f07712d66d0931ade3478f665f0e5f5c1dc7415e54d3acba8aac5fc0f2f",
+      "size_cm": [
+        60.91977,
+        18.57891,
+        15.53164
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-15@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-16",
+      "source_object": "street_curb_4",
+      "source_anchor_world_cm": [
+        400.272894,
+        301.314116,
+        2.0
+      ],
+      "source_x_axis": [
+        0.997199296951294,
+        0.07479017227888107,
+        0.0
+      ],
+      "prepared_sha256": "0502af5fb80ee415b4e342758e471ce59cb738aede9a9e812c75b6cd5f494a79",
+      "size_cm": [
+        66.04835,
+        17.83591,
+        14.65465
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-16@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-17",
+      "source_object": "street_curb_4",
+      "source_anchor_world_cm": [
+        469.556046,
+        306.301069,
+        2.0
+      ],
+      "source_x_axis": [
+        0.997199296951294,
+        0.07479017227888107,
+        0.0
+      ],
+      "prepared_sha256": "5a7d2a0a932222b0df0704c723c0277be693535cdbbc5c69849c6b10dd999fe0",
+      "size_cm": [
+        65.44159,
+        18.04979,
+        14.29819
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-17@1.0.0"
+    },
+    {
+      "id": "noir.urban-surfaces.curb-18",
+      "source_object": "street_curb_4",
+      "source_anchor_world_cm": [
+        537.126112,
+        310.659003,
+        2.0
+      ],
+      "source_x_axis": [
+        0.997199296951294,
+        0.07479017227888107,
+        0.0
+      ],
+      "prepared_sha256": "8aeb5fa1d3a2bdbeea28f492635f8981fad2898adb69de44193ed5edbe5f6d0c",
+      "size_cm": [
+        62.12243,
+        18.85992,
+        15.13021
+      ],
+      "triangles": 58,
+      "ref": "noir.urban-surfaces.curb-18@1.0.0"
+    }
+  ]
+}

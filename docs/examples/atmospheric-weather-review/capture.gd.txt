@@ -1,0 +1,122 @@
+extends SceneTree
+## Matched diagnostic capture. Never author or promote scene geometry or APKs here.
+const World = preload("res://city/first_street_world.gd")
+var rows: Array = []
+var out: String
+func _initialize() -> void:
+	call_deferred("_run")
+func fail(message: String) -> void:
+	push_error(message)
+	quit(1)
+# SceneTree node names include allocation counters. Compare physical geometry
+# independently across fresh worlds, retain native signature within each world.
+func geometry(street: Node) -> String:
+	var records: Array[String] = []
+	for n: MeshInstance3D in street.meshes:
+		records.append(JSON.stringify([str(n.global_transform),str(n.get_aabb())]))
+	for batch: MultiMeshInstance3D in street.factory_batches:
+		var instances: Array=[]
+		for i in batch.multimesh.instance_count:
+			if street.dynamic_batches.has(batch):
+				var row: Dictionary=street.dynamic_batches[batch][i]
+				instances.append([row["parent"],row["position"],row["quarter_turns"]])
+			else:
+				instances.append(str(batch.multimesh.get_instance_transform(i)))
+		records.append(JSON.stringify([str(batch.global_transform),str(batch.multimesh.mesh.get_aabb()),instances]))
+	records.sort()
+	return JSON.stringify(records).sha256_text()
+func frame(vp: SubViewport, street: Node, name: String, signature: String) -> bool:
+	if street._signature()!=signature:
+		return false
+	vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	for i in 3:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var png := name+".png"
+	var im := vp.get_texture().get_image()
+	if im.is_empty() or im.save_png(out+"/"+png)!=OK:
+		return false
+	vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	rows.append({"png":png,"sha256":FileAccess.get_sha256(out+"/"+png),"geometry":geometry(street),"native_geometry":signature,"actors":street._actor_snapshot(),"camera":str(street.camera.global_transform),"fov":street.camera.fov,"weather":street.weather_snapshot(),"atmosphere":street.weather_model.atmosphere_snapshot(),"fog_density":street.env.fog_density,"sun_energy":street.sun.light_energy,"cloud_shader":street.env.sky.sky_material is ShaderMaterial})
+	print(png)
+	return true
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size()!=5 or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!=args[4] or not args[4] in ["mobile","gl_compatibility"]:
+		fail("layout style staged_root new_output renderer required")
+		return
+	out=args[3]
+	if DirAccess.dir_exists_absolute(out) or FileAccess.file_exists(out) or DirAccess.make_dir_recursive_absolute(out)!=OK:
+		fail("new output required")
+		return
+	var input: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var conditions: Dictionary={}
+	var views: Dictionary={}
+	for c: Dictionary in input["conditions"]:
+		conditions[c["id"]]=c
+	for v: Dictionary in input["views"]:
+		views[v["id"]]=v
+	var fog: Dictionary=conditions["day"].duplicate(true)
+	fog.merge({"hour":7.5,"wetness":0.16,"cloud_cover":0.55,"fog_strength":0.85,"temperature_c":7.0,"atmosphere":{"fog_density_max":0.042,"cloud_layer":true}},true)
+	var storm: Dictionary=conditions["wet_night"].duplicate(true)
+	storm.merge({"cloud_cover":0.96,"fog_strength":0.56,"weather_intensity":0.95,"rain_rate_mm_s":0.006,"wind_mps":[4.0,0.0,1.2],"atmosphere":{"fog_density_max":0.022,"cloud_layer":true,"lightning":{"period_s":12.0,"onset_s":2.0,"duration_s":0.5,"energy":1.3}}},true)
+	var expected := ""
+	for name: String in ["fog","storm"]:
+		for variant: String in ["control","candidate"]:
+			var vp := SubViewport.new()
+			vp.size=Vector2i(640,360)
+			vp.own_world_3d=true
+			vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
+			root.add_child(vp)
+			var street := World.new()
+			vp.add_child(street)
+			if not street.build(args[0],args[1],args[2],true):
+				fail("street build failed")
+				return
+			var signature: String=street._signature()
+			var canonical:=geometry(street)
+			if expected.is_empty(): expected=canonical
+			if expected!=canonical:
+				fail("geometry not matched")
+				return
+			var c: Dictionary=(fog if name=="fog" else storm).duplicate(true)
+			if variant=="control": c.erase("atmosphere")
+			for view: String in ["street","reverse","alley","sidewalk_detail"]:
+				street.apply_condition(c,true,true)
+				street.apply_view(views[view])
+				street._advance_actors(0.0)
+				for t in 10: street.advance_weather(0.1)
+				if not await frame(vp,street,name+"_"+variant+"_"+view,signature):
+					fail("fixed frame failed")
+					return
+			if name=="storm" and variant=="candidate":
+				street.apply_condition(c,true,true)
+				street.apply_view(views["street"])
+				street._advance_actors(0.0)
+				for t in 19: street.advance_weather(0.1)
+				if not await frame(vp,street,"pulse_before",signature):
+					fail("pulse before")
+					return
+				for t in 2: street.advance_weather(0.095)
+				if not await frame(vp,street,"pulse_peak",signature):
+					fail("pulse peak")
+					return
+				for t in 6: street.advance_weather(0.1)
+				if not await frame(vp,street,"pulse_after",signature):
+					fail("pulse after")
+					return
+				var clear: Dictionary=conditions["day"].duplicate(true)
+				clear["hour"]=c["hour"]
+				street.apply_condition(clear,true,false)
+				if not await frame(vp,street,"storm_clearance",signature):
+					fail("clearance")
+					return
+			vp.queue_free()
+			await process_frame
+	var f:=FileAccess.open(out+"/receipt.json",FileAccess.WRITE)
+	if f==null:
+		fail("receipt write failed")
+		return
+	f.store_string(JSON.stringify({"scope":"optional_atmosphere_diagnostic_only","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"layout_sha256":FileAccess.get_sha256(args[0]),"style_sha256":FileAccess.get_sha256(args[1]),"rows":rows},"\t"))
+	f.close()
+	quit(0)

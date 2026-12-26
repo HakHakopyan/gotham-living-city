@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "status": "candidate",
+  "material_family": "noir.brick",
+  "masonry_study": {
+    "path": "../material-study-v1/masonry.json",
+    "sha256": "dc2c75fa06138bd2b905a4b67c3128b72c2911d7db3a65beb24391d80d2ebc75"
+  },
+  "brick": {
+    "reference": "brick-reference.png",
+    "layout_seed": 3403,
+    "variants": [
+      {
+        "id": "rear-01a",
+        "observed_srgb": "#511C49",
+        "base_srgb": "#6A394E",
+        "tone_group": "standard-brick-1",
+        "weight": 3,
+        "bake": {
+          "multiplier_linear": [
+            0.9106,
+            0.936,
+            1.1238
+          ],
+          "source_uv_order": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "id": "rear-01b",
+        "observed_srgb": "#661C43",
+        "base_srgb": "#8E443A",
+        "tone_group": "standard-brick-2",
+        "weight": 5,
+        "bake": {
+          "multiplier_linear": [
+            1.0569,
+            1.024,
+            0.9587
+          ],
+          "source_uv_order": [
+            1,
+            0,
+            3,
+            2
+          ]
+        }
+      },
+      {
+        "id": "rear-02a",
+        "observed_srgb": "#501C4A",
+        "base_srgb": "#683950",
+        "tone_group": "standard-brick-1",
+        "weight": 3,
+        "bake": {
+          "multiplier_linear": [
+            0.9025,
+            0.936,
+            1.1403
+          ],
+          "source_uv_order": [
+            2,
+            3,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "id": "rear-02b",
+        "observed_srgb": "#6A1B41",
+        "base_srgb": "#924438",
+        "tone_group": "standard-brick-2",
+        "weight": 5,
+        "bake": {
+          "multiplier_linear": [
+            1.0731,
+            1.024,
+            0.9422
+          ],
+          "source_uv_order": [
+            3,
+            2,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "id": "rear-03a",
+        "observed_srgb": "#6A1A42",
+        "base_srgb": "#924238",
+        "tone_group": "standard-brick-2",
+        "weight": 5,
+        "bake": {
+          "multiplier_linear": [
+            1.0731,
+            1.008,
+            0.9422
+          ],
+          "source_uv_order": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "id": "rear-04a",
+        "observed_srgb": "#521D4A",
+        "base_srgb": "#6A3A50",
+        "tone_group": "standard-brick-1",
+        "weight": 3,
+        "bake": {
+          "multiplier_linear": [
+            0.9106,
+            0.944,
+            1.1403
+          ],
+          "source_uv_order": [
+            1,
+            0,
+            3,
+            2
+          ]
+        }
+      },
+      {
+        "id": "rear-04b",
+        "observed_srgb": "#661E4A",
+        "base_srgb": "#8E4640",
+        "tone_group": "standard-brick-2",
+        "weight": 5,
+        "bake": {
+          "multiplier_linear": [
+            1.0569,
+            1.04,
+            1.0083
+          ],
+          "source_uv_order": [
+            2,
+            3,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "id": "rear-04c",
+        "observed_srgb": "#4B1B48",
+        "base_srgb": "#64384E",
+        "tone_group": "standard-brick-1",
+        "weight": 3,
+        "bake": {
+          "multiplier_linear": [
+            0.8862,
+            0.928,
+            1.1238
+          ],
+          "source_uv_order": [
+            3,
+            2,
+            1,
+            0
+          ]
+        }
+      }
+    ],
+    "palette_center_srgb": "#80413F",
+    "palette_mix": 0.58,
+    "bake_source_atlas_sha256": "e27ffe3e871a2aceb5531d8790861bbeca2e8d6a5164870c2792e6de75e1354a",
+    "bake_size_px": 1024
+  }
+}

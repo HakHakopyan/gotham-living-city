@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "scope": "diagnostic_only",
+  "execution_authorized": false,
+  "full_clean_required": true,
+  "ownership_source": "components.lock.json",
+  "unknown_change": "full",
+  "full_workflows": [
+    "android-preview.yml",
+    "component-packages.yml",
+    "godot-checks.yml",
+    "lighting-studio.yml",
+    "sdk-checks.yml",
+    "weather-studio.yml"
+  ],
+  "components": [
+    {
+      "id": "materials",
+      "workflows": [
+        "sdk-checks.yml",
+        "android-preview.yml",
+        "lighting-studio.yml"
+      ],
+      "tasks": []
+    },
+    {
+      "id": "render",
+      "workflows": [
+        "android-preview.yml",
+        "lighting-studio.yml"
+      ],
+      "tasks": [
+        "lighting_sweep",
+        "lighting_fit",
+        "lighting_actual"
+      ]
+    },
+    {
+      "id": "quality",
+      "workflows": [
+        "sdk-checks.yml",
+        "android-preview.yml",
+        "lighting-studio.yml"
+      ],
+      "tasks": [
+        "lighting_reference",
+        "lighting_compare"
+      ]
+    },
+    {
+      "id": "runtime",
+      "workflows": [
+        "godot-checks.yml",
+        "android-preview.yml",
+        "lighting-studio.yml"
+      ],
+      "tasks": [
+        "lighting_import",
+        "lighting_sweep",
+        "lighting_actual"
+      ]
+    },
+    {
+      "id": "core",
+      "workflows": [
+        "sdk-checks.yml",
+        "android-preview.yml",
+        "lighting-studio.yml",
+        "component-packages.yml"
+      ],
+      "tasks": []
+    },
+    {
+      "id": "world_definition",
+      "workflows": [
+        "sdk-checks.yml",
+        "component-packages.yml"
+      ],
+      "tasks": []
+    }
+  ],
+  "research": {
+    "id": "weather",
+    "path_prefix": "weather-studio/",
+    "workflow": "weather-studio.yml"
+  }
+}

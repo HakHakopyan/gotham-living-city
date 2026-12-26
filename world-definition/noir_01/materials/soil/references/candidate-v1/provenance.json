@@ -1,0 +1,12 @@
+{
+  "state": "candidate",
+  "source_kind": "generated_reference",
+  "generator": "ImageGen",
+  "image_sha256": "a87edda6e7a34d1aae43615beb109c5c27454a78b2e9fc687eaa24ec24a7f0b1",
+  "reference_role": "stylized dark moist loam texture and tone transitions",
+  "intent": "painterly top-down neutral light study, dark brown clods, fine crumbs and damp recesses",
+  "dimensions": [
+    1254,
+    1254
+  ]
+}

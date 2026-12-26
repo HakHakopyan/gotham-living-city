@@ -1,0 +1,10 @@
+config_version=5
+[application]
+config/name="Isolated source rig motion"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=640
+window/size/window_width_override=960
+window/size/window_height_override=640
+[rendering]
+renderer/rendering_method="gl_compatibility"

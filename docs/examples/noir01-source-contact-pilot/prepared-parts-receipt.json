@@ -1,0 +1,154 @@
+{
+  "articulation_runtime": "NOT_RUN",
+  "cold": {
+    "recipes": 5,
+    "release_authorized": false,
+    "roots": {
+      "1e91e2bca8939cd9cccd03b896715d26303b99ccce8a15ee16d9e52660d1cfdb": "15eb51db1635d1b00dee45487f4db6f79405e2b9154dbc107fdc8af2ee5d227d",
+      "20725561437f33af8b20b7cc07d54c2b01bf5735015c2afedcfa6eff10540e86": "e545a511d8b3d62d495d5fc474ed47cc96576175175f3b71066e50122dc83a73",
+      "44662b4a828bd79e74fef38a144dfca8d98980ae47f6d986328ed50937f32d78": "cd03ba439d839d468858a614c6c4a0aae73f81417c83e8ac36df528c803d3cfc",
+      "60c7edcc0224de9da06f26e5aa51c8a7a1dab2ea3236cd57c563e77c9b96cf96": "64e4095fe664498292312cc14bb4e45483246caf71493daed464a306481662ba",
+      "84dc034c328b26baf45e03d43ff3e86bae13a97e1d28cb132017c52be6b0d059": "a690cd12efe56ecc53eae448a471576e7c74626d1da4b295b5d530cb53b437ce"
+    },
+    "schema": 1,
+    "stats": {
+      "built": 5,
+      "reused": 0,
+      "shared": 0
+    }
+  },
+  "groups": [
+    {
+      "glb_sha256": "9e09fcac3afdd02aa52d090a1ab1f21845a30cb654408f9749c223d46c214a40",
+      "name": "Body",
+      "prepared_sha256": "e545a511d8b3d62d495d5fc474ed47cc96576175175f3b71066e50122dc83a73",
+      "surfaces": 7,
+      "triangles": 12524,
+      "uv_absent_surfaces": 0
+    },
+    {
+      "glb_sha256": "4fe37cc835791f8f1e445f68f8c4951cf4abb66cad80fb4a7d233bd081dbf894",
+      "name": "Fork",
+      "prepared_sha256": "64e4095fe664498292312cc14bb4e45483246caf71493daed464a306481662ba",
+      "surfaces": 6,
+      "triangles": 4955,
+      "uv_absent_surfaces": 0
+    },
+    {
+      "glb_sha256": "1bd7bbd77d7f7da24654ad59527ed52d692cd052c94d16d18b6e694549be77d5",
+      "name": "Side_Stand",
+      "prepared_sha256": "cd03ba439d839d468858a614c6c4a0aae73f81417c83e8ac36df528c803d3cfc",
+      "surfaces": 2,
+      "triangles": 400,
+      "uv_absent_surfaces": 2
+    },
+    {
+      "glb_sha256": "d89f955493ec1b6de482d4f74a80017a1cb852b17bd1d3e2245f00d76a74d924",
+      "name": "Wheel_Front",
+      "prepared_sha256": "15eb51db1635d1b00dee45487f4db6f79405e2b9154dbc107fdc8af2ee5d227d",
+      "surfaces": 4,
+      "triangles": 3366,
+      "uv_absent_surfaces": 0
+    },
+    {
+      "glb_sha256": "b50c438b457da1009901d8e876398ed51ae45e9c3b927c0ebb1dcb8f12795ce2",
+      "name": "Wheel_Rear",
+      "prepared_sha256": "a690cd12efe56ecc53eae448a471576e7c74626d1da4b295b5d530cb53b437ce",
+      "surfaces": 4,
+      "triangles": 3846,
+      "uv_absent_surfaces": 0
+    }
+  ],
+  "material_and_triangle_parity": true,
+  "release_authorized": false,
+  "source_credit": {
+    "source_credit": "Vintage Motorcycle by vinish.dev; CC BY 4.0; modified: palette, removal of paint-overlay shells, and per-part decimation",
+    "source_license": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://vinish.dev/free-3d-models/motorcycles"
+  },
+  "source_hierarchy": [
+    {
+      "mesh": 0,
+      "name": "Wheel_Front",
+      "rotation": [
+        0.23344536125659943,
+        0,
+        0,
+        0.972369909286499
+      ],
+      "translation": [
+        0,
+        -0.5600000619888306,
+        0.055000096559524536
+      ]
+    },
+    {
+      "children": [
+        0
+      ],
+      "mesh": 1,
+      "name": "Fork",
+      "rotation": [
+        -0.23344536125659943,
+        0,
+        0,
+        0.972369909286499
+      ],
+      "translation": [
+        0,
+        0.8089941740036011,
+        0.396759957075119
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Side_Stand",
+      "translation": [
+        0.08500000089406967,
+        0.20000000298023224,
+        0.019999999552965164
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "Wheel_Rear",
+      "translation": [
+        0,
+        0.33500000834465027,
+        -0.699999988079071
+      ]
+    },
+    {
+      "children": [
+        1,
+        2,
+        3
+      ],
+      "extras": {
+        "source_credit": "Vintage Motorcycle by vinish.dev; CC BY 4.0; modified: palette, removal of paint-overlay shells, and per-part decimation",
+        "source_license": "https://creativecommons.org/licenses/by/4.0/",
+        "source_url": "https://vinish.dev/free-3d-models/motorcycles"
+      },
+      "mesh": 4,
+      "name": "Body"
+    }
+  ],
+  "source_sha256": "a883550def28f013dd31a721c5c46b69f12e3c0f8eb5f3808c3f143c8a090134",
+  "warm": {
+    "recipes": 5,
+    "release_authorized": false,
+    "roots": {
+      "1e91e2bca8939cd9cccd03b896715d26303b99ccce8a15ee16d9e52660d1cfdb": "15eb51db1635d1b00dee45487f4db6f79405e2b9154dbc107fdc8af2ee5d227d",
+      "20725561437f33af8b20b7cc07d54c2b01bf5735015c2afedcfa6eff10540e86": "e545a511d8b3d62d495d5fc474ed47cc96576175175f3b71066e50122dc83a73",
+      "44662b4a828bd79e74fef38a144dfca8d98980ae47f6d986328ed50937f32d78": "cd03ba439d839d468858a614c6c4a0aae73f81417c83e8ac36df528c803d3cfc",
+      "60c7edcc0224de9da06f26e5aa51c8a7a1dab2ea3236cd57c563e77c9b96cf96": "64e4095fe664498292312cc14bb4e45483246caf71493daed464a306481662ba",
+      "84dc034c328b26baf45e03d43ff3e86bae13a97e1d28cb132017c52be6b0d059": "a690cd12efe56ecc53eae448a471576e7c74626d1da4b295b5d530cb53b437ce"
+    },
+    "schema": 1,
+    "stats": {
+      "built": 0,
+      "reused": 5,
+      "shared": 0
+    }
+  }
+}

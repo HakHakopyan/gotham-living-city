@@ -18,7 +18,7 @@ def calibrate(image, target, contrast, tint):
     channels = [gray.point([max(0,min(255,round((target+(i-mean)*contrast)*factor))) for i in range(256)]) for factor in tint]
     return Image.merge("RGB", channels)
 
-def build(source, output, report_path, recipe):
+def build(source, output, report_path, recipe, recipe_sha256=None):
     output.mkdir(parents=True, exist_ok=True)
     records = {}
     for label, spec in recipe["materials"].items():
@@ -43,7 +43,8 @@ def build(source, output, report_path, recipe):
                     revised.save(dest,format="PNG",compress_level=6)
                     record["derived_albedo"]={"file":dest.name,"sha256":sha(dest),"mean_rgb":ImageStat.Stat(revised).mean,"source_mean_rgb":ImageStat.Stat(im.convert("RGB")).mean}
         records[label]=record
-    report={"schema":1,"recipe_sha256":sha(RECIPE),"pillow":Image.__version__,"materials":records}
+    recipe_hash=recipe_sha256 or hashlib.sha256(json.dumps(recipe,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    report={"schema":1,"recipe_sha256":recipe_hash,"pillow":Image.__version__,"materials":records}
     report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(json.dumps(report,indent=2)+"\n")
     # This is a texture swatch sheet, not a 3D render or art approval.
@@ -68,4 +69,4 @@ def build(source, output, report_path, recipe):
     print(json.dumps(report,indent=2))
 
 if __name__=="__main__":
-    build(ROOT/"assets/pbr_downloaded",ROOT/"build/material-studio",ROOT/"assets/generated/material-studio.json",json.loads(RECIPE.read_text()))
+    build(ROOT/"assets/pbr_downloaded",ROOT/"build/material-studio",ROOT/"assets/generated/material-studio.json",json.loads(RECIPE.read_text()),sha(RECIPE))

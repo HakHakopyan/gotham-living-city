@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Verify the exact commit being published, not the current working tree.
+set -euo pipefail
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ "$local_ref" == "(delete)" ]] && continue
+  [[ "$remote_ref" == refs/heads/feature/component-integration ]] || continue
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  git archive "$local_sha" | tar -x -C "$tmp"
+  (cd "$tmp" && python3 tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json gate)
+  rm -rf "$tmp"
+  trap - EXIT
+done

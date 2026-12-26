@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "concept": "gotham-stylized-noir@1.0.0",
+  "catalog": "world-definition/urban-commercial.assets.json",
+  "assets": [
+    {
+      "name": "atlas",
+      "ref": "urban.commercial.atlas@1.0.0",
+      "appearance": "world-definition/urban-atlas.appearance.json"
+    },
+    {
+      "name": "ember",
+      "ref": "urban.commercial.ember@1.0.0",
+      "appearance": "world-definition/urban-ember.appearance.json"
+    },
+    {
+      "name": "metro",
+      "ref": "urban.commercial.metro@1.0.0",
+      "appearance": "world-definition/urban-metro.appearance.json"
+    },
+    {
+      "name": "crown",
+      "ref": "urban.commercial.crown@1.0.0",
+      "appearance": "world-definition/urban-crown.appearance.json"
+    },
+    {
+      "name": "union",
+      "ref": "urban.commercial.union@1.0.0",
+      "appearance": "world-definition/urban-union.appearance.json"
+    },
+    {
+      "name": "marquee",
+      "ref": "urban.commercial.marquee@1.0.0",
+      "appearance": "world-definition/urban-marquee.appearance.json"
+    },
+    {
+      "name": "central",
+      "ref": "urban.commercial.central@1.0.0",
+      "appearance": "world-definition/urban-central.appearance.json"
+    },
+    {
+      "name": "arcade",
+      "ref": "urban.commercial.arcade@1.0.0",
+      "appearance": "world-definition/urban-arcade.appearance.json"
+    },
+    {
+      "name": "canopy_olive",
+      "ref": "urban.commercial.canopy_olive@1.0.0",
+      "appearance": "world-definition/urban-canopy_olive.appearance.json"
+    },
+    {
+      "name": "canopy_wine",
+      "ref": "urban.commercial.canopy_wine@1.0.0",
+      "appearance": "world-definition/urban-canopy_wine.appearance.json"
+    },
+    {
+      "name": "canopy_teal",
+      "ref": "urban.commercial.canopy_teal@1.0.0",
+      "appearance": "world-definition/urban-canopy_teal.appearance.json"
+    },
+    {
+      "name": "news_stand",
+      "ref": "urban.commercial.news_stand@1.0.0",
+      "appearance": "world-definition/urban-news_stand.appearance.json"
+    },
+    {
+      "name": "cafe_planter",
+      "ref": "urban.commercial.cafe_planter@1.0.0",
+      "appearance": "world-definition/urban-cafe_planter.appearance.json"
+    },
+    {
+      "name": "blade_atlas",
+      "ref": "urban.commercial.blade_atlas@1.0.0",
+      "appearance": "world-definition/urban-blade_atlas.appearance.json"
+    },
+    {
+      "name": "blade_ember",
+      "ref": "urban.commercial.blade_ember@1.0.0",
+      "appearance": "world-definition/urban-blade_ember.appearance.json"
+    },
+    {
+      "name": "blade_metro",
+      "ref": "urban.commercial.blade_metro@1.0.0",
+      "appearance": "world-definition/urban-blade_metro.appearance.json"
+    },
+    {
+      "name": "blade_crown",
+      "ref": "urban.commercial.blade_crown@1.0.0",
+      "appearance": "world-definition/urban-blade_crown.appearance.json"
+    },
+    {
+      "name": "blade_union",
+      "ref": "urban.commercial.blade_union@1.0.0",
+      "appearance": "world-definition/urban-blade_union.appearance.json"
+    },
+    {
+      "name": "blade_marquee",
+      "ref": "urban.commercial.blade_marquee@1.0.0",
+      "appearance": "world-definition/urban-blade_marquee.appearance.json"
+    },
+    {
+      "name": "blade_central",
+      "ref": "urban.commercial.blade_central@1.0.0",
+      "appearance": "world-definition/urban-blade_central.appearance.json"
+    },
+    {
+      "name": "blade_arcade",
+      "ref": "urban.commercial.blade_arcade@1.0.0",
+      "appearance": "world-definition/urban-blade_arcade.appearance.json"
+    }
+  ]
+}

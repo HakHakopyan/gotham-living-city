@@ -1,0 +1,534 @@
+{
+  "schema": 1,
+  "status": "CANDIDATE",
+  "source": {
+    "path": "../../../../../../../references/primary/3403.webp",
+    "sha256": "10fb375f3395f3a7a99c1d19f1490fab90d74799a6b4ac917c2d513f1dae10b1",
+    "dimensions_px": [
+      1536,
+      864
+    ]
+  },
+  "decoded_source_sha256": "1d891dc0711bdd78027e927ba3176abc7884e79c68a236f69cfbd6270fe05e7e",
+  "measurement": "Observed illustration colors. Local light, reflections, and wetness contribute to the samples.",
+  "regions": [
+    {
+      "id": "awning",
+      "category": "fabric",
+      "sample_box_xyxy": [
+        245,
+        177,
+        390,
+        235
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#370E35",
+          "#360B23",
+          "#190D23"
+        ],
+        [
+          "#360B24",
+          "#360C28",
+          "#380F37"
+        ],
+        [
+          "#4D0E28",
+          "#360D32",
+          "#360D32"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    },
+    {
+      "id": "brick",
+      "category": "masonry",
+      "sample_box_xyxy": [
+        530,
+        37,
+        610,
+        100
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#2A1130",
+          "#35122A",
+          "#24122E"
+        ],
+        [
+          "#32122E",
+          "#2A122E",
+          "#451932"
+        ],
+        [
+          "#551528",
+          "#3B142C",
+          "#40162E"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    },
+    {
+      "id": "stone",
+      "category": "stone",
+      "sample_box_xyxy": [
+        8,
+        393,
+        82,
+        470
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#222651",
+          "#181C40",
+          "#191D40"
+        ],
+        [
+          "#242550",
+          "#2F2D54",
+          "#382C56"
+        ],
+        [
+          "#322F5C",
+          "#352F5A",
+          "#482D55"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    },
+    {
+      "id": "metal",
+      "category": "metal",
+      "sample_box_xyxy": [
+        1010,
+        44,
+        1060,
+        125
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#12285E",
+          "#102150",
+          "#212864"
+        ],
+        [
+          "#0C1B3F",
+          "#17275F",
+          "#22285D"
+        ],
+        [
+          "#0A1734",
+          "#132451",
+          "#21265B"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    },
+    {
+      "id": "wood",
+      "category": "wood",
+      "sample_box_xyxy": [
+        550,
+        564,
+        608,
+        638
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#34150D",
+          "#321110",
+          "#37130F"
+        ],
+        [
+          "#321210",
+          "#341212",
+          "#3A1310"
+        ],
+        [
+          "#301116",
+          "#331316",
+          "#361314"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    },
+    {
+      "id": "glass",
+      "category": "glass/light",
+      "sample_box_xyxy": [
+        330,
+        420,
+        385,
+        490
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#642F33",
+          "#73332E",
+          "#7A342B"
+        ],
+        [
+          "#763635",
+          "#82362A",
+          "#9B3F2B"
+        ],
+        [
+          "#2D1B1D",
+          "#CC4E21",
+          "#BD4F2E"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    },
+    {
+      "id": "pavement",
+      "category": "wet pavement",
+      "sample_box_xyxy": [
+        690,
+        732,
+        825,
+        810
+      ],
+      "grid_3x3_observed_median_srgb": [
+        [
+          "#1B1427",
+          "#21162A",
+          "#211621"
+        ],
+        [
+          "#913C2C",
+          "#722F34",
+          "#33192A"
+        ],
+        [
+          "#A93D30",
+          "#46273C",
+          "#642839"
+        ]
+      ],
+      "grid_note": "rectangular observation patch, not object segmentation or pigment"
+    }
+  ],
+  "manual_contours": {
+    "awning": [
+      [
+        215,
+        153
+      ],
+      [
+        756,
+        270
+      ],
+      [
+        782,
+        279
+      ],
+      [
+        815,
+        307
+      ],
+      [
+        853,
+        357
+      ],
+      [
+        865,
+        378
+      ],
+      [
+        860,
+        399
+      ],
+      [
+        851,
+        407
+      ],
+      [
+        839,
+        410
+      ],
+      [
+        829,
+        405
+      ],
+      [
+        822,
+        413
+      ],
+      [
+        811,
+        416
+      ],
+      [
+        800,
+        410
+      ],
+      [
+        792,
+        416
+      ],
+      [
+        779,
+        411
+      ],
+      [
+        771,
+        403
+      ],
+      [
+        760,
+        410
+      ],
+      [
+        749,
+        408
+      ],
+      [
+        735,
+        400
+      ],
+      [
+        725,
+        405
+      ],
+      [
+        710,
+        403
+      ],
+      [
+        699,
+        395
+      ],
+      [
+        687,
+        400
+      ],
+      [
+        676,
+        399
+      ],
+      [
+        662,
+        390
+      ],
+      [
+        652,
+        395
+      ],
+      [
+        638,
+        393
+      ],
+      [
+        626,
+        385
+      ],
+      [
+        614,
+        389
+      ],
+      [
+        600,
+        384
+      ],
+      [
+        587,
+        375
+      ],
+      [
+        574,
+        380
+      ],
+      [
+        560,
+        377
+      ],
+      [
+        546,
+        368
+      ],
+      [
+        534,
+        372
+      ],
+      [
+        520,
+        369
+      ],
+      [
+        508,
+        361
+      ],
+      [
+        493,
+        365
+      ],
+      [
+        481,
+        362
+      ],
+      [
+        468,
+        353
+      ],
+      [
+        456,
+        358
+      ],
+      [
+        440,
+        353
+      ],
+      [
+        428,
+        345
+      ],
+      [
+        414,
+        350
+      ],
+      [
+        402,
+        346
+      ],
+      [
+        389,
+        337
+      ],
+      [
+        375,
+        342
+      ],
+      [
+        362,
+        340
+      ],
+      [
+        350,
+        332
+      ],
+      [
+        336,
+        335
+      ],
+      [
+        322,
+        332
+      ],
+      [
+        310,
+        325
+      ],
+      [
+        297,
+        329
+      ],
+      [
+        282,
+        326
+      ],
+      [
+        270,
+        317
+      ],
+      [
+        258,
+        322
+      ],
+      [
+        244,
+        319
+      ],
+      [
+        232,
+        311
+      ],
+      [
+        218,
+        314
+      ],
+      [
+        204,
+        310
+      ],
+      [
+        194,
+        301
+      ],
+      [
+        180,
+        307
+      ],
+      [
+        167,
+        305
+      ],
+      [
+        155,
+        296
+      ],
+      [
+        142,
+        298
+      ],
+      [
+        133,
+        290
+      ],
+      [
+        136,
+        244
+      ],
+      [
+        145,
+        208
+      ],
+      [
+        160,
+        182
+      ],
+      [
+        184,
+        165
+      ]
+    ],
+    "stone": [
+      [
+        0,
+        366
+      ],
+      [
+        96,
+        376
+      ],
+      [
+        98,
+        493
+      ],
+      [
+        0,
+        489
+      ]
+    ],
+    "brick": [
+      [
+        534,
+        52
+      ],
+      [
+        590,
+        67
+      ],
+      [
+        590,
+        82
+      ],
+      [
+        534,
+        67
+      ]
+    ]
+  },
+  "manual_contours_status": "approximate",
+  "grid_implementation": "Ruby, shared checked PNG reader; RGB channel median per rectangle cell"
+}

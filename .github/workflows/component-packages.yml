@@ -1,0 +1,488 @@
+name: Component packages
+on:
+  push:
+    branches: [feature/component-integration]
+    paths:
+      - 'sdk/**'
+      - 'world-definition/**'
+      - 'components.lock.json'
+      - 'toolchain.lock.json'
+      - 'tools/integration/package_core.py'
+      - 'docs/examples/submodules.lock.json'
+      - 'tools/integration/test_package_core.py'
+      - '.github/workflows/component-packages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish-core:
+    if: github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Verify source and build tested Core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          python3 -m unittest discover -s tools/integration -p 'test_package_core.py'
+          (cd sdk && go test -count=1 -race ./... && go vet ./...)
+          mkdir -p "$RUNNER_TEMP/core-package"
+          python3 tools/integration/package_core.py build "$RUNNER_TEMP/core-package/gotham-sdk"
+          mkdir -p "$RUNNER_TEMP/core-clean-cache"
+          GOCACHE="$RUNNER_TEMP/core-clean-cache" python3 tools/integration/package_core.py build "$RUNNER_TEMP/core-repeat"
+          cmp "$RUNNER_TEMP/core-package/gotham-sdk" "$RUNNER_TEMP/core-repeat"
+          CORE_CLEAN_REPEAT=1 python3 tools/integration/package_core.py create "$RUNNER_TEMP/core-package"
+      - name: Install ORAS
+        uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish and pull by immutable digest
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$RUNNER_TEMP/registry-auth"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-core"
+          tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          key="$(python3 tools/integration/package_core.py key)"
+          cd "$RUNNER_TEMP/core-package"
+          oras push "$package:$tag" --artifact-type application/vnd.gotham.core.v1 --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" gotham-sdk:application/octet-stream manifest.json:application/json
+          digest="$(oras resolve "$package:$tag")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '%s@%s\n' "$package" "$digest" > "$RUNNER_TEMP/core-package-reference.txt"
+          mkdir "$RUNNER_TEMP/core-package-pull"
+          oras pull "$package@$digest" -o "$RUNNER_TEMP/core-package-pull"
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/integration/package_core.py verify-registry "$RUNNER_TEMP/core-package-pull"
+          cmp "$RUNNER_TEMP/core-package/gotham-sdk" "$RUNNER_TEMP/core-package-pull/gotham-sdk"
+          existing="$(oras resolve "$package:key-$key" 2>/dev/null || true)"
+          if [[ -n "$existing" ]]; then
+            [[ "$existing" =~ ^sha256:[0-9a-f]{64}$ ]]
+            mkdir "$RUNNER_TEMP/core-key-pull"
+            oras pull "$package@$existing" -o "$RUNNER_TEMP/core-key-pull"
+            python3 tools/integration/package_core.py verify-registry "$RUNNER_TEMP/core-key-pull"
+            cmp "$RUNNER_TEMP/core-package/gotham-sdk" "$RUNNER_TEMP/core-key-pull/gotham-sdk"
+            echo "Core key existing digest verified: $existing" >> "$GITHUB_STEP_SUMMARY"
+          else
+            oras tag "$package@$digest" "key-$key"
+            test "$(oras resolve "$package:key-$key")" = "$digest"
+          fi
+          cat "$RUNNER_TEMP/core-package-reference.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-package-reference
+          path: |
+            ${{ runner.temp }}/core-package-reference.txt
+            ${{ runner.temp }}/core-package/manifest.json
+          if-no-files-found: error
+  publish-definition:
+    if: github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Compile and verify definitions
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go test -count=1 -race ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          mkdir -p build/world-definition
+          "$RUNNER_TEMP/gotham" city resolve world-definition/cities/gotham.json world-definition/library-v1.assets.json > build/world-definition/resolved.json
+          "$RUNNER_TEMP/gotham" city resolve world-definition/cities/gotham.json world-definition/library-v1.assets.json > "$RUNNER_TEMP/repeat.json"
+          cmp "$RUNNER_TEMP/repeat.json" build/world-definition/resolved.json
+          python3 -c 'import json; d=json.load(open("build/world-definition/resolved.json")); assert d["choices"] and d["release_authorized"] is False'
+          cd build/world-definition
+          sha256sum resolved.json > SHA256SUMS.txt
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish and pull verified definitions
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-city-definition"
+          tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cd build/world-definition
+          oras push "$package:$tag" --artifact-type application/vnd.gotham.city-definition.v1 --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" resolved.json:application/json SHA256SUMS.txt:text/plain
+          digest="$(oras resolve "$package:$tag")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          oras pull "$package@$digest" -o "$RUNNER_TEMP/definition-pull"
+          (cd "$RUNNER_TEMP/definition-pull" && sha256sum -c SHA256SUMS.txt)
+          cmp resolved.json "$RUNNER_TEMP/definition-pull/resolved.json"
+          printf '%s@%s\n' "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  grac-publish:
+    if: >-
+      github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'CI: run EC10 controlled GRAC benchmark')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    concurrency:
+      group: grac-trusted-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Build and verify GRAC geometry without Blender
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go test -count=1 -race ./... && go vet ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          mkdir -p build/grac-publish
+          catalog=sdk/cmd/gotham/testdata/grac-contract.assets.json
+          "$RUNNER_TEMP/gotham" grac ab "$catalog" "$RUNNER_TEMP/grac-cas" "$RUNNER_TEMP/grac-mesh" | tee build/grac-publish/fresh.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/grac-mesh/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          python3 -c 'import hashlib,json,sys; p=open(sys.argv[1],"rb").read(); m=json.loads(p); assert m["schema"]==2 and len(m["faces"])==18; v=m["vertices_cm"]; assert [max(x[i] for x in v)-min(x[i] for x in v) for i in range(3)]==[350,200,700]; print(json.dumps({"mesh_sha256":hashlib.sha256(p).hexdigest(),"faces":len(m["faces"])}))' "${meshes[0]}" | tee build/grac-publish/geometry.json
+          "$RUNNER_TEMP/gotham" grac pack "$catalog" "$RUNNER_TEMP/grac-cas" "$RUNNER_TEMP/grac-package"
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish immutable GRAC package
+        id: publish
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/grac-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-grac"
+          tag="ci-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          (cd "$RUNNER_TEMP/grac-package" && oras push "$package:$tag" --artifact-type application/vnd.gotham.grac.mesh.v2 --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" objects.zip:application/zip manifest.json:application/json)
+          digest="$(oras resolve "$package:$tag")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf '%s@%s\n' "$package" "$digest" | tee build/grac-publish/reference.txt >> "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/grac-package/manifest.json" build/grac-publish/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grac-package-evidence
+          path: build/grac-publish/
+          if-no-files-found: error
+
+  grac-restore:
+    needs: grac-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: grac-package-evidence
+          path: build/grac-publish/
+      - name: Restore on independent runner and compare actual mesh
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GRAC_DIGEST: ${{ needs.grac-publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          mkdir -p build/grac-restore
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/grac-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          catalog=sdk/cmd/gotham/testdata/grac-contract.assets.json
+          "$RUNNER_TEMP/gotham" grac pull "$catalog" "$RUNNER_TEMP/grac-cas" "$GRAC_DIGEST" | tee build/grac-restore/import.json
+          "$RUNNER_TEMP/gotham" grac build "$catalog" "$RUNNER_TEMP/grac-cas" "$RUNNER_TEMP/grac-mesh" | tee build/grac-restore/restored.json
+          shopt -s nullglob
+          meshes=("$RUNNER_TEMP/grac-mesh/"*.mesh.json)
+          test "${#meshes[@]}" = 1
+          python3 -c 'import hashlib,json,sys; p=open(sys.argv[1],"rb").read(); m=json.loads(p); assert m["schema"]==2 and len(m["faces"])==18; v=m["vertices_cm"]; assert [max(x[i] for x in v)-min(x[i] for x in v) for i in range(3)]==[350,200,700]; print(json.dumps({"mesh_sha256":hashlib.sha256(p).hexdigest(),"faces":len(m["faces"])}))' "${meshes[0]}" | tee build/grac-restore/geometry.json
+          python3 -c 'import json; a=json.load(open("build/grac-publish/fresh.json")); b=json.load(open("build/grac-restore/restored.json")); assert b["first"]["built"]==0 and a["roots"]==b["roots"]'
+          cat build/grac-restore/restored.json build/grac-restore/geometry.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grac-restore-evidence
+          path: build/grac-restore/
+          if-no-files-found: error
+
+  cp04-controlled-route:
+    if: >-
+      github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'CI: run CP04 and EC19 functional proof')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Verify actual committed narrow and mixed diffs
+        run: python3 tools/integration/probe_ci_route.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp04-route-evidence
+          path: ${{ runner.temp }}/cp04-report/
+          if-no-files-found: error
+
+  ec19-node-producer:
+    if: >-
+      github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'CI: run CP04 and EC19 functional proof')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: grac-node-trusted-publication
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Compile prepared assets and publish independent nodes
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go test -count=1 -race ./... && go vet ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          python3 tools/integration/fixture_prepared_assets.py
+          mkdir -p build/ec19-evidence
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/node-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          "$RUNNER_TEMP/gotham" prepared registry-publish build/ec19-fixture/catalog.json build/ec19-fixture/leaves "$RUNNER_TEMP/cas" build/ec19-evidence/models | tee build/ec19-evidence/producer.json
+          python3 -c 'import json; d=json.load(open("build/ec19-evidence/producer.json")); assert d["recipes"]==3 and d["stats"]["built"]==3'
+          (cd build/ec19-evidence/models && sha256sum *.glb *.prepared.json) > build/ec19-evidence/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ec19-prepared-producer
+          path: build/ec19-evidence/
+          if-no-files-found: error
+  ec19-node-consumer:
+    needs: ec19-node-producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: ec19-prepared-producer
+          path: build/ec19-original/
+      - name: Independent restore and parent-only rebuild
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          python3 tools/integration/fixture_prepared_assets.py --no-sources
+          python3 tools/integration/fixture_prepared_assets.py --no-sources --changed
+          test ! -e build/ec19-fixture/leaves
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/node-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          mkdir -p build/ec19-consumer
+          "$RUNNER_TEMP/gotham" prepared registry-build build/ec19-fixture/catalog.json build/ec19-fixture/leaves "$RUNNER_TEMP/restore-cas" build/ec19-consumer/restored | tee build/ec19-consumer/restored.json
+          (cd build/ec19-consumer/restored && sha256sum -c ../../ec19-original/SHA256SUMS.txt)
+          "$RUNNER_TEMP/gotham" prepared registry-build build/ec19-fixture/changed.json build/ec19-fixture/leaves "$RUNNER_TEMP/changed-cas" build/ec19-consumer/changed | tee build/ec19-consumer/changed.json
+          python3 -c 'import json; a=json.load(open("build/ec19-original/producer.json")); b=json.load(open("build/ec19-consumer/restored.json")); c=json.load(open("build/ec19-consumer/changed.json")); assert b["stats"]["built"]==0 and a["roots"]==b["roots"] and c["stats"]["built"]==1 and c["stats"]["reused"]==2 and c["roots"]!=a["roots"]'
+          cat build/ec19-consumer/restored.json build/ec19-consumer/changed.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ec19-independent-restore
+          path: build/ec19-consumer/
+          if-no-files-found: error
+
+  # One-shot C09–C13/O1 closeout: fresh FULL producer and independent
+  # repeat on the exact same push SHA, no generated result reuse or APK.
+  af-family-producer:
+    if: >-
+      github.event_name == 'push' && github.repository == 'HakHakopyan/gotham-living-city' && github.ref == 'refs/heads/feature/component-integration' && github.event.head_commit.message == 'CI: verify AF05 immutable family transport'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: grac-node-trusted-publication
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - name: Publish actual admitted family leaves
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          python3 tools/integration/validate_art_direction.py
+          (cd sdk && go test -count=1 -race ./... && go vet ./... && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          bin="$RUNNER_TEMP/gotham"
+          "$bin" author-family docs/examples/library-v1-family.json "$RUNNER_TEMP/raw-cas" "$RUNNER_TEMP/bake-cas" "$RUNNER_TEMP/af-family" both 4
+          evidence=build/af-registry-producer
+          mkdir -p "$evidence"
+          cp "$RUNNER_TEMP/af-family/resources.json" "$evidence/"
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/af-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          package="ghcr.io/${GITHUB_REPOSITORY,,}-grac"
+          for name in entry window; do
+            for mode in clean aged; do
+              source="$RUNNER_TEMP/af-family/$name/baked"
+              dst="$evidence/$name-$mode"
+              mkdir -p "$dst"
+              cp "$source/$mode/catalog.json" "$dst/catalog.json"
+              "$bin" prepared registry-publish "$dst/catalog.json" "$source/prepared-input" "$RUNNER_TEMP/cas-$name-$mode" "$RUNNER_TEMP/models-$name-$mode" > "$dst/producer.json"
+              cat "$dst/producer.json"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["recipes"]==2 and d["stats"]["built"]==2 and len(d["roots"])==1 and len(d["published_nodes"])==2,d; print(*sorted(d["published_nodes"]),sep=chr(10))' "$dst/producer.json" > "$dst/keys.txt"
+              while IFS= read -r key; do
+                [[ "$key" =~ ^[0-9a-f]{64}$ ]]
+                digest="$(oras resolve "$package:key-$key")"
+                [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+                printf '%s %s\n' "$key" "$digest"
+              done < "$dst/keys.txt" > "$dst/digests.txt"
+              python3 -c 'import json,sys; p=dict(line.split() for line in open(sys.argv[1])); assert len(p)==2; print(json.dumps(p,sort_keys=True))' "$dst/digests.txt" > "$dst/pins.json"
+              (cd "$RUNNER_TEMP/models-$name-$mode" && sha256sum *.glb *.prepared.json) > "$dst/SHA256SUMS.txt"
+              printf '%s %s\n' "$name-$mode" "$package" >> "$GITHUB_STEP_SUMMARY"
+              cat "$dst/pins.json" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: af-family-registry-pins
+          path: build/af-registry-producer/
+          if-no-files-found: error
+  af-family-consumer:
+    needs: af-family-producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: af-family-registry-pins
+          path: build/af-registry-pins/
+      - name: Restore four actual leaves from pinned digests without source or bake
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/integration/verify_components.py
+          (cd sdk && go build -trimpath -o "$RUNNER_TEMP/gotham" ./cmd/gotham)
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/af-auth.XXXXXX")"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          mkdir -p build/af-registry-consumer
+          for name in entry window; do
+            for mode in clean aged; do
+              src="build/af-registry-pins/$name-$mode"
+              dst="build/af-registry-consumer/$name-$mode"
+              mkdir -p "$dst"
+              test ! -e "$RUNNER_TEMP/af-no-source"
+              "$RUNNER_TEMP/gotham" prepared registry-restore "$src/catalog.json" "$RUNNER_TEMP/af-no-source" "$RUNNER_TEMP/af-restore-$name-$mode" "$dst/models" "$src/pins.json" > "$dst/restore.json"
+              (cd "$dst/models" && sha256sum -c "$GITHUB_WORKSPACE/$src/SHA256SUMS.txt")
+              python3 -c 'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; assert a["roots"]==b["roots"] and a["recipes"]==b["recipes"]==2 and b["stats"]["built"]==0 and b["stats"]["reused"]==1' "$src/producer.json" "$dst/restore.json"
+              cp "$src/pins.json" "$src/SHA256SUMS.txt" "$dst/"
+              cat "$dst/restore.json" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: af-family-registry-restore
+          path: build/af-registry-consumer/
+          if-no-files-found: error

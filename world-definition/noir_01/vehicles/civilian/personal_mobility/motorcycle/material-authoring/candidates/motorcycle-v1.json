@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "noir-01.motorcycle@1",
+  "parent": "noir-01.vehicles@1",
+  "rules": {
+    "motorcycle-character": "Сохранить низкую посадку, округлую массу бака и крыльев, круглую фару и один кожаный кофр."
+  },
+  "materials": {
+    "seat": "noir.leather-oxblood@1",
+    "tank-panel": "noir.enamel-wine@1",
+    "headlamp": "noir.glass-headlamp@1",
+    "signal-glass": "noir.glass-signal@1"
+  },
+  "overrides": [
+    "seat"
+  ],
+  "slots": {
+    "Cruiser_Paint_Teal": "enamel",
+    "Cruiser_Paint_Cream": "enamel",
+    "Cruiser_Paint_Crimson": "tank-panel",
+    "Cruiser_Seat_Brown": "seat",
+    "Seat_Brown": "bag",
+    "Cruiser_Frame_Black": "frame",
+    "Cruiser_Chrome": "structural-steel",
+    "Cruiser_Polished": "structural-steel",
+    "Cruiser_Steel": "structural-steel",
+    "Cruiser_Bolt": "structural-steel",
+    "Cruiser_Spoke": "structural-steel",
+    "Cruiser_Nipple": "structural-steel",
+    "Cruiser_Disc": "structural-steel",
+    "Brass": "structural-steel",
+    "Cruiser_Alu": "metal-cover",
+    "Cruiser_Cast": "cast",
+    "Cruiser_Engine_Black": "cast",
+    "Cruiser_Tyre_White": "tire-sidewall",
+    "Cruiser_Lens": "headlamp",
+    "Cruiser_Lamp_Amber": "signal-glass",
+    "Cruiser_Lamp_Red": "signal-glass"
+  },
+  "references": {
+    "enamel": "front-fender",
+    "tank-panel": "tank-insert",
+    "seat": "leather-seat",
+    "structural-steel": "engine-cover",
+    "metal-cover": "engine-cover",
+    "cast": "engine-cover",
+    "headlamp": "lamp"
+  },
+  "face_routes": [
+    {
+      "object": "Body",
+      "from": "Cruiser_Paint_Cream",
+      "to": "Cruiser_Paint_Crimson",
+      "min_m": [
+        -10,
+        -0.34,
+        0.72
+      ],
+      "max_m": [
+        10,
+        0.16,
+        2
+      ],
+      "expected_faces": 560
+    }
+  ]
+}

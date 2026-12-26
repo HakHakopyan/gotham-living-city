@@ -1,0 +1,92 @@
+extends SceneTree
+## Isolated live-weather diagnostic using the existing staged street consumer.
+const StreetWorld = preload("res://city/first_street_world.gd")
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size()!=5 or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!=args[4] or not args[4] in ["mobile","gl_compatibility"]:
+		_fail("layout style staged_root new_output renderer required")
+		return
+	var out: String = args[3]
+	if DirAccess.dir_exists_absolute(out) or FileAccess.file_exists(out) or DirAccess.make_dir_recursive_absolute(out)!=OK:
+		_fail("new output required")
+		return
+	var vp := SubViewport.new()
+	vp.size=Vector2i(768,432)
+	vp.own_world_3d=true
+	vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	root.add_child(vp)
+	var street := StreetWorld.new()
+	vp.add_child(street)
+	if not street.build(args[0],args[1],args[2],true):
+		_fail("street build failed")
+		return
+	var conditions: Dictionary = {}
+	for row: Dictionary in street.layout["conditions"]:
+		conditions[row["id"]]=row
+	var view: Dictionary = {}
+	for row: Dictionary in street.layout["views"]:
+		if row["id"]=="sidewalk_detail":
+			view=row
+	if view.is_empty() or not conditions.has_all(["day","wet_night","snow_night"]):
+		_fail("missing diagnostic inputs")
+		return
+	street.apply_view(view)
+	street._advance_actors(0.0)
+	var signature: String = street._signature()
+	var camera: String = str(street.camera.global_transform)
+	var tracks := {"rain":[["day",5,[5]],["wet_night",2500,[5,1250,2500]],["day",4000,[5,4000]]],"snow":[["day",5,[5]],["snow_night",36000,[5,18000,36000]],["day",45000,[5,22500,45000]]]}
+	var results: Dictionary = {}
+	for track: String in tracks:
+		var rows: Array = []
+		var elapsed := 0
+		for phase: int in range(tracks[track].size()):
+			var spec: Array = tracks[track][phase]
+			var condition: Dictionary = conditions[spec[0]].duplicate(true)
+			# Isolate forcing from time-of-day changes. Keep actual authored rates and temperature.
+			condition["hour"]=12.0
+			street.apply_condition(condition,false,phase==0)
+			if not street.weather_live:
+				_fail("live weather not enabled")
+				return
+			for tick: int in range(1,int(spec[1])+1):
+				street.advance_weather(0.1)
+				elapsed+=1
+				if tick%1000==0:
+					await process_frame
+				if not tick in spec[2]:
+					continue
+				if street._signature()!=signature or str(street.camera.global_transform)!=camera:
+					_fail("scene or camera changed")
+					return
+				var snapshot: Dictionary = street.weather_snapshot()
+				var wet: float = street.road.get_shader_parameter("wetness")
+				var tiles: Array = []
+				for tile: ShaderMaterial in street.tile_materials:
+					tiles.append([tile.get_shader_parameter("wetness"),tile.get_shader_parameter("snow_cover")])
+				vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+				for i: int in range(3):
+					await process_frame
+					await RenderingServer.frame_post_draw
+				var filename := "%s_%d_%05d.png"%[track,phase,tick]
+				var im := vp.get_texture().get_image()
+				if im.is_empty() or im.save_png(out+"/"+filename)!=OK:
+					_fail("frame write failed")
+					return
+				vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
+				rows.append({"phase":phase,"tick":tick,"elapsed_ticks":elapsed,"weather":snapshot,"road_wetness":wet,"tiles":tiles,"png":filename,"sha256":FileAccess.get_sha256(out+"/"+filename)})
+				print(filename," ",snapshot["surface_memory"])
+		results[track]=rows
+	var f := FileAccess.open(out+"/receipt.json",FileAccess.WRITE)
+	if f==null:
+		_fail("receipt write failed")
+		return
+	f.store_string(JSON.stringify({"scope":"live_weather_diagnostic_only","renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"layout_sha256":FileAccess.get_sha256(args[0]),"style_sha256":FileAccess.get_sha256(args[1]),"geometry_signature":signature,"camera":camera,"view":view,"tracks":results},"\t"))
+	f.close()
+	quit(0)

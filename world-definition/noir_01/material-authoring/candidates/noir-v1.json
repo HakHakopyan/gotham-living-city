@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "noir-01@1",
+  "parent": null,
+  "rules": {
+    "broad-pigment": "Крупные цветовые массы читаются при одном и том же освещении.",
+    "light-roles": "Холодные тени и локальный янтарный свет определяются светом сцены. Свечение материалов задаётся отдельным назначением."
+  },
+  "materials": {
+    "frame": "noir.frame-indigo@1",
+    "structural-steel": "noir.steel-dulled@1"
+  },
+  "overrides": []
+}

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "concept": "gotham-stylized-noir@1.0.0",
+  "catalog": "world-definition/street-openings-family.assets.json",
+  "assets": [
+    {
+      "name": "storefront_display",
+      "ref": "noir.storefront.display.factory@1.0.1",
+      "appearance": "world-definition/factory-storefront_display-seated.appearance.json"
+    },
+    {
+      "name": "window_attic",
+      "ref": "noir.window.attic.factory@1.0.1",
+      "appearance": "world-definition/factory-window_attic-seated.appearance.json"
+    },
+    {
+      "name": "entrance_portal_deco",
+      "ref": "street.art.entrance.portal.deco.factory@1.1.0",
+      "appearance": "world-definition/factory-entrance_portal_deco-r6.appearance.json"
+    },
+    {
+      "name": "entrance_residential",
+      "ref": "street.art.entrance.residential.factory@1.0.0",
+      "appearance": "world-definition/factory-entrance_residential.appearance.json"
+    },
+    {
+      "name": "entrance_service",
+      "ref": "street.art.entrance.service.factory@1.0.0",
+      "appearance": "world-definition/factory-entrance_service.appearance.json"
+    },
+    {
+      "name": "window_cellar",
+      "ref": "street.art.window.cellar.factory@1.0.1",
+      "appearance": "world-definition/factory-window_cellar-seated.appearance.json"
+    },
+    {
+      "name": "window_factory",
+      "ref": "street.art.window.factory.factory@1.0.1",
+      "appearance": "world-definition/factory-window_factory-seated.appearance.json"
+    },
+    {
+      "name": "window_french",
+      "ref": "street.art.window.french.factory@1.0.2",
+      "appearance": "world-definition/factory-window_french-seated-r6.appearance.json"
+    },
+    {
+      "name": "window_sash",
+      "ref": "street.art.window.sash.factory@1.0.2",
+      "appearance": "world-definition/factory-window_sash-seated-r6.appearance.json"
+    },
+    {
+      "name": "storefront_books",
+      "ref": "noir.storefront.display.books@1.0.0",
+      "appearance": "world-definition/factory-storefront_display-books.appearance.json"
+    },
+    {
+      "name": "storefront_cafe",
+      "ref": "noir.storefront.display.cafe@1.0.0",
+      "appearance": "world-definition/factory-storefront_display-cafe.appearance.json"
+    },
+    {
+      "name": "storefront_atelier",
+      "ref": "noir.storefront.display.atelier@1.0.0",
+      "appearance": "world-definition/factory-storefront_display-atelier.appearance.json"
+    },
+    {
+      "name": "storefront_hotel",
+      "ref": "noir.storefront.display.hotel@1.1.0",
+      "appearance": "world-definition/factory-storefront_display-hotel-r6.appearance.json"
+    },
+    {
+      "name": "storefront_market",
+      "ref": "noir.storefront.display.market@1.1.0",
+      "appearance": "world-definition/factory-storefront_display-market-r6.appearance.json"
+    },
+    {
+      "name": "storefront_pharmacy",
+      "ref": "noir.storefront.display.pharmacy@1.0.0",
+      "appearance": "world-definition/factory-storefront_display-pharmacy.appearance.json"
+    }
+  ]
+}

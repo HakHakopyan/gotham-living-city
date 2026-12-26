@@ -1,54 +1,8 @@
 package main
-
-import (
- "encoding/json"
- "fmt"
- "os"
- "os/exec"
- "strings"
-)
-
+import("encoding/json";"fmt";"os")
 func pipelineCLI(root string,args []string)error{
- if len(args)<2||len(args)>3{return fmt.Errorf("usage: gotham pipeline plan|run|resume|status|diagnose old_01 [fast|art|engine|review|lighting]")}
- op,id:=args[0],args[1];mode:="review";if len(args)==3{mode=args[2]}
- r,assets,err:=loadRegistry(root);if err!=nil{return err}
- a,ok:=assets[id];if !ok||id!="old_01"||len(a.Dependencies)!=0{return fmt.Errorf("pipeline v1 supports old_01 only")}
- tasks,err:=pipelineTasks(root,mode,a);if err!=nil{return err}
- tasks,err=sortTasks(tasks);if err!=nil{return err}
- e:=json.NewEncoder(os.Stdout);e.SetIndent("","  ")
- switch op{
- case "plan":return e.Encode(struct{Stage string `json:"stage"`;Asset string `json:"asset"`;Mode string `json:"mode"`;Tasks []pipelineTask `json:"tasks"`;Gate string `json:"remaining_gate"`}{r.Stage,id,mode,tasks,"visual review, clean repeat validation and physical acceptance remain external"})
- case "status","diagnose":
-  path,err:=outputPath(root,"build/pipeline/"+id+"-"+mode+".json");if err!=nil{return err}
-  var j pipelineJournal;if err=readJSON(path,&j);err!=nil{return err}
-  if op=="status"{return e.Encode(j)}
-  type result struct{ID string `json:"id"`;Status string `json:"status"`;Issue string `json:"issue,omitempty"`}
-  rows:=[]result{}; healthy:=map[string]bool{}
-  for _,t:=range tasks{
-   rec,ok:=j.Tasks[t.ID];row:=result{ID:t.ID,Status:"NOT_RUN"}
-   if ok{
-    row.Status=rec.Status;row.Issue=rec.Error
-    if rec.Status=="PASS"{
-     inputs,ie:=fileHashes(root,t.Inputs);outputs,oe:=fileHashes(root,t.Outputs)
-     if ie!=nil||oe!=nil||!sameHashes(inputs,rec.Inputs)||!sameHashes(outputs,rec.Outputs){row.Status="STALE";row.Issue="declared inputs or outputs changed or missing"}
-    }
-   }
-   if row.Status=="PASS"{for _,dep:=range t.Deps{if !healthy[dep]{row.Status="STALE";row.Issue="dependency not verified: "+dep;break}}}
-   healthy[t.ID]=row.Status=="PASS";rows=append(rows,row)
-  }
-  return e.Encode(rows)
- case "run","resume":
-  p,err:=plan(root,r,assets,id,"full");if err!=nil{return err}
-  ids,err:=toolIdentities(mode);if err!=nil{return err}
-  // Pin exact checked-out sources, including scripts not in the asset registry.
-  cmd:=exec.Command("git","ls-files","-z");cmd.Dir=root
-  raw,err:=cmd.Output();if err!=nil{return err}
-  for _,rel:=range strings.Split(string(raw),"\x00"){
-   if rel==""{continue};f,err:=inside(root,rel);if err!=nil{return err};sum,err:=digest(f);if err!=nil{return err};ids=append(ids,rel+":"+sum)
-  }
-  source,err:=pipelineSource(root,p[0].SourceKey,tasks,ids);if err!=nil{return err}
-  return runPipeline(root,id,mode,source,tasks,op=="resume")
- default:return fmt.Errorf("unknown pipeline operation %s",op)
- }
+ if len(args)>0&&args[0]=="job"{return pipelineJobCLI(root,args[1:])}
+ if len(args)>0&&args[0]=="lighting-lab"{return lightingLabCLI(root,args[1:])}
+ if len(args)==2&&args[0]=="modules"{report,e:=modulePlan(root,Asset{},args[1]);if e!=nil{return e};return json.NewEncoder(os.Stdout).Encode(report)}
+ return fmt.Errorf("usage: gotham pipeline job plan|run|resume MANIFEST | lighting-lab plan|run MANIFEST | modules BASE_SHA")
 }
-

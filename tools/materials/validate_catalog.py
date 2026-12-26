@@ -9,7 +9,6 @@ ID = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 HASH = re.compile(r"^[0-9a-f]{64}$")
 ROLES = {"albedo", "normal_gl", "roughness"}
-GROUPS = {"Masonry","Stone","Roof","Metal","WarmWindows","CoolWindows","UnlitWindows"}
 FIELDS = {"revision","state","name","maps","base_color","roughness","metallic","normal_strength","tile_m","emission_color","emission_strength"}
 
 def require(condition, message):
@@ -19,12 +18,15 @@ def require(condition, message):
 def number(v, lo, hi):
     return type(v) in (float,int) and math.isfinite(v) and lo<=v<=hi
 
-def validate(catalog, recipe):
+def validate(catalog, recipe, required_bindings=None):
     require(catalog["schema"]==1 and recipe["schema"]==1,"unsupported schema")
     materials=catalog["materials"]
     require(isinstance(materials,dict) and bool(materials),"empty material catalog")
-    require(set(catalog["bindings"])==GROUPS,"incomplete building bindings")
-    require(all(v in materials for v in catalog["bindings"].values()),"unknown material binding")
+    bindings=catalog["bindings"]
+    require(isinstance(bindings,dict) and all(isinstance(k,str) and k.strip() for k in bindings),"invalid semantic bindings")
+    if required_bindings is not None:
+        require(set(bindings)==set(required_bindings),"incomplete consumer bindings")
+    require(all(v in materials for v in bindings.values()),"unknown material binding")
     for label, spec in recipe["materials"].items():
         require(ID.fullmatch(label) is not None, "invalid source map ID")
         require(set(spec["hashes"])==ROLES and all(HASH.fullmatch(v) for v in spec["hashes"].values()),"invalid source lock")

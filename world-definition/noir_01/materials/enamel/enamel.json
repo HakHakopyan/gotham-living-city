@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "noir.enamel@1",
+  "defaults": {},
+  "finishes": {
+    "body-satin": {
+      "roughness": 0.36,
+      "metallic": 0.18
+    },
+    "insert-satin": {
+      "roughness": 0.38,
+      "metallic": 0.12
+    }
+  },
+  "shades": {
+    "midnight": "#222641",
+    "wine": "#512735"
+  },
+  "variants": {
+    "noir.enamel-midnight@1": {
+      "finish": "body-satin",
+      "shade": "midnight",
+      "label": "Полуночная эмаль"
+    },
+    "noir.enamel-wine@1": {
+      "finish": "insert-satin",
+      "shade": "wine",
+      "label": "Бордовая эмаль"
+    }
+  }
+}

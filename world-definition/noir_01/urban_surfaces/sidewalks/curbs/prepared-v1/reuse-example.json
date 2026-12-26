@@ -1,0 +1,427 @@
+{
+  "schema": 2,
+  "units": "cm",
+  "nodes": [
+    {
+      "id": "noir.urban-surfaces.curb-01",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/7881db4fb9c0d25678c718c3f7b7dfbfaf88d1a59696809c66511403bb42fb7a",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-02",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/15c292cf5f7b00ab6ffc56b5324269a6d132a7ab1e54d3120c871eab47c40c01",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-03",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/13791777aa5b350531ff866e1b6b15ccc978ec9d591e434a45e6ddf1d1b3b1aa",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-04",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/8f3695acc4c3e25a773eb53395adcbe3ca105e591bb19f692759a2c75d7d760c",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-05",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/af473140e11e8c8ba1a61d4a790c2e697fa7ff6ab0f5b8f54d1567d35572e9b8",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-06",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/0af56c0f6bb2bce1cc87fd9637184fdb673caee6d3560c8dd15cd63b4bb5269a",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-07",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/5cbd7983cdbf595ec141c831cd6afb03dc9682436b72ba92d4efe81ed6d777ff",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-08",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/ebb40d40608e54030b0a7388a8018f43114a38874ea8d327cfab2004e70677a0",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-09",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/4a72a2960cd0dccaa1d842db69a83e5f6c92f3a0cfa8ccb429700113065d31fe",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-10",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/b67452546b10205946aa6d65bd2fd79eefd4bad00290a2d34982528457c7b26e",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-11",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/e8fb8d959412a6c20c414c4ac34031b58dbfb11b3cb55b572842b6360cbb65c5",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-12",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/5e1530e82938d943b9d71f188bbd4e083d58b11a9fb21ee9b5c3fc0e0ead4ead",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-13",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/d48f53b40facd0d79452ee3ac8b8dac40f7bd8ac287ebb122a0a95526e376394",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-14",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/2e62fb723f1c6ca4e9d0f4cc2a794a6cd6f32ae1701909aa732d227313c83d21",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-15",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/05648f07712d66d0931ade3478f665f0e5f5c1dc7415e54d3acba8aac5fc0f2f",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-16",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/0502af5fb80ee415b4e342758e471ce59cb738aede9a9e812c75b6cd5f494a79",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-17",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/5a7d2a0a932222b0df0704c723c0277be693535cdbbc5c69849c6b10dd999fe0",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-18",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared/8aeb5fa1d3a2bdbeea28f492635f8981fad2898adb69de44193ed5edbe5f6d0c",
+      "output": "prepared",
+      "parameters": {}
+    },
+    {
+      "id": "noir.urban-surfaces.curb-reuse-review",
+      "version": "1.0.0",
+      "kind": "street_furniture",
+      "compiler": "prepared-assembly/v1",
+      "output": "prepared",
+      "parameters": {},
+      "parts": [
+        {
+          "role": "stone-01",
+          "ref": "noir.urban-surfaces.curb-06@1.0.0",
+          "transform": {
+            "translation_cm": [
+              0,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-02",
+          "ref": "noir.urban-surfaces.curb-11@1.0.0",
+          "transform": {
+            "translation_cm": [
+              69.63882,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-03",
+          "ref": "noir.urban-surfaces.curb-01@1.0.0",
+          "transform": {
+            "translation_cm": [
+              123.09783,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-04",
+          "ref": "noir.urban-surfaces.curb-13@1.0.0",
+          "transform": {
+            "translation_cm": [
+              181.66426,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-05",
+          "ref": "noir.urban-surfaces.curb-16@1.0.0",
+          "transform": {
+            "translation_cm": [
+              240.36473,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-06",
+          "ref": "noir.urban-surfaces.curb-02@1.0.0",
+          "transform": {
+            "translation_cm": [
+              309.81308,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-07",
+          "ref": "noir.urban-surfaces.curb-09@1.0.0",
+          "transform": {
+            "translation_cm": [
+              386.54495,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-08",
+          "ref": "noir.urban-surfaces.curb-15@1.0.0",
+          "transform": {
+            "translation_cm": [
+              447.47963,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-09",
+          "ref": "noir.urban-surfaces.curb-03@1.0.0",
+          "transform": {
+            "translation_cm": [
+              511.6994,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-10",
+          "ref": "noir.urban-surfaces.curb-07@1.0.0",
+          "transform": {
+            "translation_cm": [
+              576.65352,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-11",
+          "ref": "noir.urban-surfaces.curb-10@1.0.0",
+          "transform": {
+            "translation_cm": [
+              640.20044,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-12",
+          "ref": "noir.urban-surfaces.curb-05@1.0.0",
+          "transform": {
+            "translation_cm": [
+              721.18835,
+              0.0,
+              2.0
+            ],
+            "quarter_turns": 0
+          }
+        },
+        {
+          "role": "stone-13",
+          "ref": "noir.urban-surfaces.curb-16@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              22.24715,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-14",
+          "ref": "noir.urban-surfaces.curb-14@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              90.2955,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-15",
+          "ref": "noir.urban-surfaces.curb-12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              166.97125,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-16",
+          "ref": "noir.urban-surfaces.curb-04@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              239.41448,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-17",
+          "ref": "noir.urban-surfaces.curb-08@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              309.87271,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-18",
+          "ref": "noir.urban-surfaces.curb-17@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              378.88962,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-19",
+          "ref": "noir.urban-surfaces.curb-18@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              446.93121,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-20",
+          "ref": "noir.urban-surfaces.curb-06@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              511.05364,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-21",
+          "ref": "noir.urban-surfaces.curb-09@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              581.99246,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        },
+        {
+          "role": "stone-22",
+          "ref": "noir.urban-surfaces.curb-12@1.0.0",
+          "transform": {
+            "translation_cm": [
+              777.35079,
+              642.82714,
+              2.0
+            ],
+            "quarter_turns": 1
+          }
+        }
+      ]
+    }
+  ],
+  "roots": [
+    "noir.urban-surfaces.curb-reuse-review@1.0.0"
+  ]
+}

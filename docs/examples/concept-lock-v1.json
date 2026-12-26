@@ -1,0 +1,200 @@
+{
+  "id": "gotham-stylized-noir@1.0.0",
+  "schema": 1,
+  "source": {
+    "kind": "owner_selected_chat_collage",
+    "sha256": "963bca6d4d518845a18b19efbe8d62f53a62fc8a28d4ea425040e38363693726",
+    "width": 1536,
+    "height": 1211,
+    "availability": "private_chat_reference_only",
+    "note": "Exact screenshot retained by owner in chat; not an original licensed asset, no public image reproduction or reuse as texture."
+  },
+  "references": [
+    {
+      "id": "R1",
+      "position": "large left",
+      "priority": 1,
+      "roles": [
+        "architecture",
+        "silhouette",
+        "vehicles",
+        "street_furniture",
+        "signage",
+        "night_light",
+        "wet_reflections"
+      ],
+      "description": "Tall vertically articulated dark masonry city, stepped tower crowns, rounded period automobiles, warm commercial storefronts, street lamps, wet reflective roadway, distant blue-green haze."
+    },
+    {
+      "id": "R2",
+      "position": "upper right",
+      "priority": 2,
+      "roles": [
+        "weathering",
+        "detail",
+        "snow",
+        "depth"
+      ],
+      "description": "Aged layered street facades, projecting signs, localized snow on ledges, warm entrance glow, cold distant haze. Do not copy its distinct architectural style."
+    },
+    {
+      "id": "R3",
+      "position": "lower right",
+      "priority": 3,
+      "roles": [
+        "dusk_palette",
+        "soft_light"
+      ],
+      "description": "Muted violet-pink twilight, warm local lighting, wet street, atmospheric separation. Do not adopt its vehicles or architecture as canonical."
+    }
+  ],
+  "palette": [
+    "#15252E",
+    "#26434D",
+    "#52666C",
+    "#B08042",
+    "#DDA151",
+    "#9E482E"
+  ],
+  "allowed_scope": {
+    "stage": "S01",
+    "slots": {
+      "road_demo_01": [
+        "road",
+        "surface"
+      ],
+      "sidewalk_demo_01": [
+        "sidewalk",
+        "curb",
+        "surface"
+      ],
+      "car_demo_01": [
+        "vehicle"
+      ],
+      "lamp_demo_01": [
+        "street_light"
+      ],
+      "traffic_demo_01": [
+        "traffic_light"
+      ],
+      "pedestrian_demo_01": [
+        "pedestrian"
+      ],
+      "tree_demo_01": [
+        "vegetation"
+      ],
+      "library_review": [
+        "window",
+        "storefront"
+      ],
+      "street_review": [
+        "building",
+        "window",
+        "storefront",
+        "floor",
+        "facade",
+        "roof",
+        "road",
+        "surface",
+        "sidewalk",
+        "curb",
+        "street_light",
+        "vehicle",
+        "pedestrian",
+        "street_furniture",
+        "signage"
+      ]
+    }
+  },
+  "forbidden": [
+    "medieval_castle",
+    "futuristic_cyberpunk",
+    "modern_glass_tower",
+    "toy_low_poly",
+    "random_ornament",
+    "sterile_plastic"
+  ],
+  "review_modes": [
+    "geometry",
+    "material",
+    "lighting",
+    "context"
+  ],
+  "criteria": {
+    "style": 25,
+    "shape": 20,
+    "materials": 20,
+    "context": 15,
+    "detail_wear": 10,
+    "lighting": 10
+  },
+  "note": "Palette is an artistic target, not a mandatory flat albedo. Scores are expert aids, not an automated beauty verdict.",
+  "street_reference": {
+    "id": "street.noir-first@1.0.0",
+    "status": "OWNER_APPROVED_ART_DIRECTION_ONLY",
+    "approved_on": "2026-12-01",
+    "source": "three_generated_images_approved_in_chat",
+    "availability": "original_chat_images_and_exported_archive; binary images not in Git",
+    "archive": "gotham-street-references-v1.zip",
+    "references": [
+      {
+        "id": "S1",
+        "priority": 1,
+        "filename": "S1-street-composition.png",
+        "source_filename": "a_cinematic_hyper_detailed_noir_city_street_scene.png",
+        "sha256": "fb889bd38d18da4602fc397074359d3e55923a28c491111f388f28ea0be8487d",
+        "width": 1672,
+        "height": 941,
+        "roles": [
+          "street_composition",
+          "building_massing",
+          "silhouette",
+          "street_scale"
+        ],
+        "description": "Primary composition: closed street wall with brick and stone mid-rise buildings, vertical Art Deco skyline, contrasting warm commercial frontage and cold background, strong continuous perspective."
+      },
+      {
+        "id": "S2",
+        "priority": 2,
+        "filename": "S2-facade-details.png",
+        "source_filename": "a_cinematic_highly_detailed_photoreal_cgi_style_u.png",
+        "sha256": "ffa6d07db47834a4cf08fb41caefa55b9cf67c80ad8eb93afa3b61d57b890df2",
+        "width": 1672,
+        "height": 941,
+        "roles": [
+          "facade_depth",
+          "materials",
+          "street_level_detail"
+        ],
+        "description": "Secondary details: recessed windows, layered cornices, functional fire escapes, stone plinths, awnings, glazing, readable shop entrances and human-scale street furniture."
+      },
+      {
+        "id": "S3",
+        "priority": 3,
+        "filename": "S3-street-atmosphere.png",
+        "source_filename": "a_cinematic_highly_detailed_rainy_dusk_early_nigh.png",
+        "sha256": "0897beec1fb52557bc23968550384b427039c2ab84497f10df838b40d74f95a5",
+        "width": 1672,
+        "height": 941,
+        "roles": [
+          "night_light",
+          "wet_reflections",
+          "atmospheric_depth"
+        ],
+        "description": "Secondary atmosphere: motivated warm lamps and storefronts, cool distant haze, wet surfaces with spatially varied reflections and readable silhouettes."
+      }
+    ],
+    "scope": "one_diagnostic_street_not_city_expansion",
+    "rules": [
+      "S1 wins if geometry/composition conflicts. S2 and S3 never override spatial layout.",
+      "These images differ; they are not registered camera views, surveys or exact geometric blueprints.",
+      "Reference fidelity means illustrated 3D silhouette, material masses, depth and lighting composition, not photographic microdetail or offline ray tracing.",
+      "Generate a single fixed layout and reusable building Definitions; identical geography and asset identities at every viewpoint and weather/time condition.",
+      "Approximately 150 m, two-sided continuous urban block, 8–12 buildings as a design target; dimensions and count may be adjusted to achieve reference composition before fixing the first street Definition.",
+      "Three reusable typologies: residential brick mid-rise, commercial storefront building, vertically articulated office/Art Deco tower; use existing modules, CAS and native Go pipeline.",
+      "Produce actual Godot day-neutral and wet-night/dusk frames, overview, street-level and reverse view; compare geometry separately from weather/light. No image-generation output as evidence of implemented geometry.",
+      "Only create assets needed by street composition; no new renderer, cache framework, unrelated asset families, device/production expansion or APK.",
+      "Existing R1–R3 remain broad art constraints; new S1–S3 govern first-street execution. Concept approval is not asset or release acceptance."
+    ]
+  }
+}

@@ -6,21 +6,29 @@ import unittest
 from pathlib import Path
 from PIL import Image,ImageStat
 from studio import build,calibrate
-from validate_catalog import load,validate
+from validate_catalog import validate
 
 class StudioTests(unittest.TestCase):
     def test_catalog(self):
-        catalog,recipe=load()
-        self.assertEqual(validate(catalog,recipe),8)
-        bad=copy.deepcopy(catalog)
-        bad["bindings"]["Stone"]="unknown"
-        with self.assertRaises(ValueError): validate(bad,recipe)
-        bad=copy.deepcopy(catalog)
-        bad["materials"]["glass_dark_01"]["roughness"]=-.1
-        with self.assertRaises(ValueError): validate(bad,recipe)
-        bad=copy.deepcopy(catalog)
-        bad["materials"]["brick_weathered_01"]["tile_m"]=[0,1]
-        with self.assertRaises(ValueError): validate(bad,recipe)
+        for prefix in ("sample","alternative"):
+            mid=prefix+"_finish"
+            material={"revision":1,"state":"REWORK","name":"Fixture","maps":None,
+                      "base_color":"#BBAAAA","roughness":.7,"metallic":.2,
+                      "normal_strength":.5,"tile_m":[1,2],"emission_color":"#000000","emission_strength":0}
+            catalog={"schema":1,"materials":{mid:material},"bindings":{"surface":mid}}
+            recipe={"schema":1,"materials":{}}
+            self.assertEqual(validate(catalog,recipe,["surface"]),1)
+            self.assertEqual(validate(catalog,recipe),1)
+            with self.assertRaises(ValueError): validate(catalog,recipe,["unknown"])
+            bad=copy.deepcopy(catalog)
+            bad["bindings"]["surface"]="unknown"
+            with self.assertRaises(ValueError): validate(bad,recipe)
+            bad=copy.deepcopy(catalog)
+            bad["materials"][mid]["roughness"]=-.1
+            with self.assertRaises(ValueError): validate(bad,recipe)
+            bad=copy.deepcopy(catalog)
+            bad["materials"][mid]["tile_m"]=[0,1]
+            with self.assertRaises(ValueError): validate(bad,recipe)
     def test_calibration(self):
         im=Image.new("RGB",(16,16))
         im.putdata([(30+i%60,40+i%60,10+i%60) for i in range(256)])

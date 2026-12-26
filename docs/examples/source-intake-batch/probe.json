@@ -1,0 +1,885 @@
+{
+  "schema": 1,
+  "scope": "cross_family_source_byte_probe",
+  "base": "75cf60cb04613c2457ecb1ce9ddc8acbb9e11512",
+  "sha256_selftest": "abc PASS",
+  "license_evidence": {
+    "quaternius_mirror": "https://github.com/trebeljahr/quaternius-showcase/blob/0128ca510d653bb04d6d1e4885bd8890b5050b4f/LICENSES.md",
+    "neill_license": "https://github.com/nbogie/three-js-cars-2/blob/ca560f142239376952b9ca09c992095c95a04e65/models/LICENSE",
+    "neill_license_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c"
+  },
+  "method": "Connector full bytes; independent JS GLB numeric scan; no local Python intake, geometry adaptation, image decode or rendered evidence; not style-approved, license authentication, P02–P10, or production admission.",
+  "rows": [
+    {
+      "repository": "trebeljahr/quaternius-showcase",
+      "revision": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+      "path": "public/glb/animals_pack/ShibaInu.glb",
+      "blob": "021a72f7b781bf7a0e62a6000966c253970e5897",
+      "sha256": "4c8d4d9361a3abd4ef08a9a09aeabf1eb5d4cbddfd4ce271aacf64a254f1dbc1",
+      "bytes": 540592,
+      "family": "animal",
+      "route": "skinned",
+      "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+      "license": "CC0-1.0",
+      "creator": "Quaternius",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 1950,
+        "vertices_per_primitive": 3966,
+        "primitives": 6,
+        "nodes": 65,
+        "mesh_nodes": [
+          {
+            "index": 64,
+            "name": "ShibaInu",
+            "mesh": 0,
+            "skin": 0,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0.0615799352526665
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          }
+        ],
+        "skins": [
+          46
+        ],
+        "skinned_vertices_per_instance": 3966,
+        "max_weight_sum_error": 1.4901161193847656e-7,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [
+          "AnimalArmature|Attack",
+          "AnimalArmature|Death",
+          "AnimalArmature|Eating",
+          "AnimalArmature|Gallop",
+          "AnimalArmature|Gallop_Jump",
+          "AnimalArmature|Idle",
+          "AnimalArmature|Idle_2",
+          "AnimalArmature|Idle_2_HeadLow",
+          "AnimalArmature|Idle_HitReact_Left",
+          "AnimalArmature|Idle_HitReact_Right",
+          "AnimalArmature|Jump_ToIdle",
+          "AnimalArmature|Walk"
+        ],
+        "animation_channels": 360,
+        "animation_time_range": [
+          0,
+          4
+        ],
+        "materials": [
+          {
+            "name": "Main",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Main_Light",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Black",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Eyes_White",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Eyes_Pupil",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Eyes_Black",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          }
+        ],
+        "images": [],
+        "missing_uv_primitives": 6,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "55ec9332245e089ec5e44ce558911ba807453f57d57322aa63cf4b0963686071",
+          "72b72f8647a8bc30a3629e6d3372a5f568e09cd8d08d9fd07d5baab43a7f2106",
+          "34936761bdf88b153659ac1b1f747eedf6b9ad4c43eb84b2aa75f219ec24f40c",
+          "0ccf426036c6b875f48107d5348b22fac9340ff36cc56e55077309295ba36f25",
+          "a0be9d211028897075785bac9bbe7529a541ca88e940a1611a144ebf5084497f",
+          "b1418a3b19c1e8b8c3565dd469cc57c9d9a8899278c5596e06de81eded05d58c"
+        ],
+        "index_hashes": [
+          "64d7e1a5dd15e85118f0ea78d7a3c5382f3a91763004c6c83a13202a9e298909",
+          "a4d5e1f7a8cc8b333d8d4d87ab0507b70b97075795fd188b587b0c70bd7d5c6d",
+          "ad5fb4aa096d3691242add11d3780e941bb90e8b9125f281e8dc5b0ef9dc6f07",
+          "4202970da584c3834ca9104e9d4259c527398ea0797422603e4828ba9283f093",
+          "c73dc2f9b492728bccb1660d851e0ed0747d5fd867a94c079c54766dd8a8b5bb",
+          "7ed4ecc9646208ede42201aeaca954a3f6c883d288fcc986a1078db7e9657528"
+        ],
+        "normal_hashes": [
+          "3f000ebfa1ea5b93d0ca0f132fc2706953d182ac97e307d52a60e1add86e32a3",
+          "8592c1740c97a73d63bd7955cb7426cbb42c612077df167d7766d0c84fbbbebc",
+          "fc09dbc6f2759f86b7a7f8e3c52266956985ae6dab5e96a8d13839e744416190",
+          "e4a9389475b56645d8ad99796aeb8f73401bd39810dd8a2390041ca31c9fe085",
+          "b9508292332311554803c9acf875783bce47dce7a43dbc1d18d884752c815069",
+          "437d4275e15a10a8b4c19b79e1917c2117d2aff27f52030cba42bfcedb675f23"
+        ],
+        "uv_hashes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "repository": "trebeljahr/quaternius-showcase",
+      "revision": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+      "path": "public/glb/modular_men/Suit.glb",
+      "blob": "7de8d95b6ad1cab6119e4bea4e08ae6f258604ca",
+      "sha256": "a9896c1468fadbd24a89a2f86eecd8d47ae5ec6b3ef267b2194dc3b8bb9fb3d0",
+      "bytes": 857732,
+      "family": "person",
+      "route": "skinned",
+      "source": "https://quaternius.com/packs/ultimatemodularcharacters.html",
+      "license": "CC0-1.0",
+      "creator": "Quaternius",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 6634,
+        "vertices_per_primitive": 13333,
+        "primitives": 10,
+        "nodes": 68,
+        "mesh_nodes": [
+          {
+            "index": 64,
+            "name": "Suit_Body",
+            "mesh": 1,
+            "skin": 0,
+            "children": [],
+            "translation": [
+              0,
+              0.00658309506252408,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          },
+          {
+            "index": 65,
+            "name": "Suit_Feet",
+            "mesh": 3,
+            "skin": 1,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          },
+          {
+            "index": 66,
+            "name": "Suit_Head",
+            "mesh": 2,
+            "skin": 2,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          },
+          {
+            "index": 67,
+            "name": "Suit_Legs",
+            "mesh": 0,
+            "skin": 3,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          }
+        ],
+        "skins": [
+          49,
+          49,
+          49,
+          49
+        ],
+        "skinned_vertices_per_instance": 13333,
+        "max_weight_sum_error": 1.341104507446289e-7,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [],
+        "animation_channels": 0,
+        "animation_time_range": null,
+        "materials": [
+          {
+            "name": "Suit",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "White",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Tie",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Skin",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Black",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Hair",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Eyebrows",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Eye",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          }
+        ],
+        "images": [],
+        "missing_uv_primitives": 0,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "f72c6b62449f9fd4eae30e0ea480c44caea708eed43eff77a7714f71a50f4796",
+          "232cd41a7bd3300cce9e1385531d17d3abeca58514b9759d040abab8b98a64c7",
+          "6d4ba5525288d2e1a528000a9f5927d5994dd019e0ed34d77ff6726133074ce0",
+          "0cca820960e4bdc4b466a0869e4ecfcee96daed7227a400085dd98ab7f3ee977",
+          "088dfe2a6a2256fc742a92437b7cafdaba6c7fa34ff0155614c8c019130d28d6",
+          "5a49768dd70a13c40b0683f814aa17100458091156a6c6ec5929faede295406e",
+          "370697e0c75c235cc92e2031d3ef430b5b46e22dd6106d6519d40266a373b951",
+          "137a5429065a943c0593ee2f73cb6343f25b92bcdb3447d057bcb29970901375",
+          "f4ac01d34c01c1f5d6e66451ee6147e5c2b2dc4ac44bae15b8fb15e8d0d620f9",
+          "dcbeeef25530043c02dd21ae40a304e25d26691e2a84810b90d68f9d303191f4"
+        ],
+        "index_hashes": [
+          "f620975a34d052daf407357f53b329332496119835bb938fcd5db26c7e184c03",
+          "ea47135399b60c785c618bdb48ab4437dd53a4ee6127690951d755ed08af7510",
+          "70b540f94a7775a0428c9a661169db74d735c278a09e538e3d45ba0141e5c7e1",
+          "b188ce5aa44fd4a5fb926879ac481e4e38b18202f1df553c8b4edec4792784cc",
+          "50ab64ca3b89e7f5e25c6db2865cb8a3025b892fbf3b124b175a1b67d7c207a1",
+          "6af11ebef80fb877559a18ac2d5aa7477a3bdb2f3690dfb1c9172b2b979c06f1",
+          "db8b695aacbcb64924ff816065dd45e0057f8c1062331f390dd69bcee181707d",
+          "cfa36a206b3b6cbdfbd81c58fd92cac46e8edc24884ca1d570f29402eb45ec33",
+          "327025b621aa5dc1d976bbc00396046b761922cbfe5390be941569d08fcd3f4b",
+          "fec82adabad17732f50e44ffbe8c4b174df6fca127d8c88bf88d9777448ecc5b"
+        ],
+        "normal_hashes": [
+          "7e392db427324fc04f61cc122ccfe2cd780fc4043399fd9c0c307034dbbac766",
+          "d5c095ad8ba8816f713e6cd21022811c5d9277a7a1031b42d6f342ac86d0c298",
+          "2afaf6218b1564c7978b928cc8e66873dae9edfbf10a2a02b46d1f9dd7051b23",
+          "27ae22c89f1eee4cd2afa085b355975e66bf17309b5ce1f8f8d6471c8b5d75bd",
+          "8e8a3b72925c56925fddc118785d22ae7363949ab15f88f95fddc0e746dfda7d",
+          "f4bbdec93919222a3a379241847cda1e4dab2f8c6973fdb6a099339ad87436b3",
+          "3299aa3b3b1a16cd72a1e41f7f1e9bdfc833e7736c806efb9bf778ec277723ff",
+          "eccadc3763f6b2eb9cd094a859dae887cce1e74ceecbbec15190318a40ed021f",
+          "732cb5c3ff2a463f35d7ac7c73041796bb614e8ed3f85fb3825808e0e6215d64",
+          "2a52004caa3af98f988b8108eb03d7c3fe1078b5aed43a61ad5cc5af779fdc5d"
+        ],
+        "uv_hashes": [
+          "748396838cf8ace9fcadb132c2681556bb85b52394b54f0d68a8db9cce4a4674",
+          "a20aaf66358952ac421916e82005a774f610d881052246fccb1266ee724ed70c",
+          "0c1cb91eee89fcb1e580b7bb657df0c6ca4672f2e2336c7018be97d16de20006",
+          "8912f417257c6b7ade31049e60eefe4e9831d0faeaccba00dd30ee6ae5381baf",
+          "76b070f9c856e27919e1c5e0c37332372db59afc40b39f1dc2106ec2604a94d5",
+          "5a082a76a5a4a0d9374c0d480d30abd6f08dc829e7016d326b7144a031b7633f",
+          "9f4382658970121a985b540c19eb27bfb04bad8f504637641da11e825d4b1ea8",
+          "fdd19ea555d4d4d646956b0eac05b878558bb78660b1f545c2bb1237867c9ef8",
+          "fdd19ea555d4d4d646956b0eac05b878558bb78660b1f545c2bb1237867c9ef8",
+          "a9fe3e17ea0c0b5e6643c63cecf1e2a4b7cb9befea0acc1c95b0903ba113b7e3"
+        ]
+      }
+    },
+    {
+      "repository": "trebeljahr/quaternius-showcase",
+      "revision": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+      "path": "public/glb/nature_pack/CommonTree_1.glb",
+      "blob": "1ec431431a6b9ce4ffcefb5460426457f573eafc",
+      "sha256": "61c05d351070fb5fb9f7c1b46b53f59cfd9625ddd16ba8de1ef3855f35557f72",
+      "bytes": 158708,
+      "family": "vegetation",
+      "route": "static",
+      "source": "https://quaternius.com/packs/ultimatenature.html",
+      "license": "CC0-1.0",
+      "creator": "Quaternius",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 2888,
+        "vertices_per_primitive": 5776,
+        "primitives": 2,
+        "nodes": 2,
+        "mesh_nodes": [
+          {
+            "index": 1,
+            "name": "CommonTree_1",
+            "mesh": 0,
+            "skin": null,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          }
+        ],
+        "skins": [],
+        "skinned_vertices_per_instance": 0,
+        "max_weight_sum_error": 0,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [],
+        "animation_channels": 0,
+        "animation_time_range": null,
+        "materials": [
+          {
+            "name": "Wood",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Green",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          }
+        ],
+        "images": [],
+        "missing_uv_primitives": 2,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "3209013315f124851ded1e29c8c87def0c610551919459d89c4e4e065c065e42",
+          "0dce49a34a00c7cab29e93e0d4ea69e241220b25c7e1fcaac788f1605e2b086b"
+        ],
+        "index_hashes": [
+          "c47c0ebe90fa6d01fb1056522627dac3495c42c42f660f4ebbd98b86c3c283d3",
+          "e8c10e1cca0d4c0f9f02bf724296af9d71e4ad303833bd2268d4d315d0446558"
+        ],
+        "normal_hashes": [
+          "9a0ba3bfe8e05527b70609e2a6473268815805a9c8c96836c1d67c74e2d83ffc",
+          "3edd5e83c7e26eb052612e7d29b510f94fa31a0ecb8fa6db9841adacce647e70"
+        ],
+        "uv_hashes": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "repository": "trebeljahr/quaternius-showcase",
+      "revision": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+      "path": "public/glb/nature_pack/CommonTree_Autumn_1.glb",
+      "blob": "3534beb0f18dad64a299479ea366b63e87059521",
+      "sha256": "76b74a8b69713b15d8a52a7d6c3d654136958782349d97ce19e63f1028ff66a9",
+      "bytes": 158724,
+      "family": "vegetation",
+      "route": "static",
+      "source": "https://quaternius.com/packs/ultimatenature.html",
+      "license": "CC0-1.0",
+      "creator": "Quaternius",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 2888,
+        "vertices_per_primitive": 5776,
+        "primitives": 2,
+        "nodes": 2,
+        "mesh_nodes": [
+          {
+            "index": 1,
+            "name": "CommonTree_Autumn_1",
+            "mesh": 0,
+            "skin": null,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          }
+        ],
+        "skins": [],
+        "skinned_vertices_per_instance": 0,
+        "max_weight_sum_error": 0,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [],
+        "animation_channels": 0,
+        "animation_time_range": null,
+        "materials": [
+          {
+            "name": "Wood",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Orange",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          }
+        ],
+        "images": [],
+        "missing_uv_primitives": 2,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "3209013315f124851ded1e29c8c87def0c610551919459d89c4e4e065c065e42",
+          "0dce49a34a00c7cab29e93e0d4ea69e241220b25c7e1fcaac788f1605e2b086b"
+        ],
+        "index_hashes": [
+          "c47c0ebe90fa6d01fb1056522627dac3495c42c42f660f4ebbd98b86c3c283d3",
+          "e8c10e1cca0d4c0f9f02bf724296af9d71e4ad303833bd2268d4d315d0446558"
+        ],
+        "normal_hashes": [
+          "9a0ba3bfe8e05527b70609e2a6473268815805a9c8c96836c1d67c74e2d83ffc",
+          "3edd5e83c7e26eb052612e7d29b510f94fa31a0ecb8fa6db9841adacce647e70"
+        ],
+        "uv_hashes": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "repository": "trebeljahr/quaternius-showcase",
+      "revision": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+      "path": "public/glb/nature_pack/CommonTree_Snow_1.glb",
+      "blob": "16b024ef6865d61ba71f19374d50f5cc9c06b636",
+      "sha256": "8aeac2c3098fb1f04ab7e48f46c66022bae00c726bc517f00e670d5464e9079e",
+      "bytes": 164120,
+      "family": "vegetation",
+      "route": "static",
+      "source": "https://quaternius.com/packs/ultimatenature.html",
+      "license": "CC0-1.0",
+      "creator": "Quaternius",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 2966,
+        "vertices_per_primitive": 5938,
+        "primitives": 3,
+        "nodes": 2,
+        "mesh_nodes": [
+          {
+            "index": 1,
+            "name": "CommonTree_Snow_1",
+            "mesh": 0,
+            "skin": null,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          }
+        ],
+        "skins": [],
+        "skinned_vertices_per_instance": 0,
+        "max_weight_sum_error": 0,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [],
+        "animation_channels": 0,
+        "animation_time_range": null,
+        "materials": [
+          {
+            "name": "Wood",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Green",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Snow",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          }
+        ],
+        "images": [],
+        "missing_uv_primitives": 3,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "3209013315f124851ded1e29c8c87def0c610551919459d89c4e4e065c065e42",
+          "cb8c1523f3276bacaa1fe7b91bbb71751eb754b3d4da301c1d08e59fb87e56b4",
+          "d026623767d5062f96416c9b0540ac03c9332ca5c89cb011b864826f473b9c36"
+        ],
+        "index_hashes": [
+          "c47c0ebe90fa6d01fb1056522627dac3495c42c42f660f4ebbd98b86c3c283d3",
+          "5890206348ebac1ac5c3f9196292e147788f0ab806e84020a394f7b28e59b2b3",
+          "ae004d4d93b08124a87e881d9fa73d33d848e4d9b6986aa104cbe6b68807691b"
+        ],
+        "normal_hashes": [
+          "9a0ba3bfe8e05527b70609e2a6473268815805a9c8c96836c1d67c74e2d83ffc",
+          "cdeb0d22a358e15d132147393a6d40c17ab436ccb963d6dd2263092b50837e8b",
+          "190c2c2883a77158bc82bcbcb78fc1b8f116f2a315ee00c57d3a954c4c9d4324"
+        ],
+        "uv_hashes": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "repository": "trebeljahr/quaternius-showcase",
+      "revision": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+      "path": "public/glb/street_pack/Streetlight_Single.glb",
+      "blob": "e4d712d8f72eb33f51351b138cee771dfde6486d",
+      "sha256": "4f1961684e00c8f3f653213a7cd04233d27a6e88805c940a9930e36469689842",
+      "bytes": 58844,
+      "family": "street_prop",
+      "route": "static",
+      "source": "https://quaternius.com/packs/modularstreets.html",
+      "license": "CC0-1.0",
+      "creator": "Quaternius",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 1028,
+        "vertices_per_primitive": 2036,
+        "primitives": 3,
+        "nodes": 2,
+        "mesh_nodes": [
+          {
+            "index": 1,
+            "name": "Streetlight_Single",
+            "mesh": 0,
+            "skin": null,
+            "children": [],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.707106828689575,
+              0,
+              0,
+              0.707106709480286
+            ]
+          }
+        ],
+        "skins": [],
+        "skinned_vertices_per_instance": 0,
+        "max_weight_sum_error": 0,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [],
+        "animation_channels": 0,
+        "animation_time_range": null,
+        "materials": [
+          {
+            "name": "Green",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Glass",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          },
+          {
+            "name": "Light",
+            "alpha": "OPAQUE",
+            "doubleSided": false
+          }
+        ],
+        "images": [],
+        "missing_uv_primitives": 3,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "34cc932cf61078f9e2c769fcbe087cfff26de9e0c1dc9aeae4f6674ef66223db",
+          "afd5821aa55ace296b157a25bde3c6e763bc7a77013d86a9e56a1b3d406a60da",
+          "86f89d3c7608df5823a107bf00369ae914db563493dca66adeb6e67e44362648"
+        ],
+        "index_hashes": [
+          "1ec45fcfe5ff9aa5bb6eb9c1e389dffb22803870fc86928fdaa80a69350fefd5",
+          "c457f7fa9d595acc1fdd1b5268e45c19865cb16d8d00a4b3e7f451e763076ef7",
+          "166c9e98197d843921448c965b07b53df6279a00d8b8f1826a8cb028fdd9b685"
+        ],
+        "normal_hashes": [
+          "602549c453d1f889859d979c0d939981b62e97eefb7b1103d7a4209f54643d50",
+          "b022eff6e7e817196e7f4dc3272060a3bff11f99ace8d6b2029fa8bda9be30ea",
+          "d74e858927cab32dd92744c4f9595089a311772d878fd9f80ff25855f05f1c73"
+        ],
+        "uv_hashes": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "repository": "nbogie/three-js-cars-2",
+      "revision": "ca560f142239376952b9ca09c992095c95a04e65",
+      "path": "models/car3_minivan.glb",
+      "blob": "fd718485a39a8f71d7a3a31ff93fe8d7e3790c3c",
+      "sha256": "94ca28507fddc91d9f1d1968d632074ba5a3d58632deffffc248ebaea88f69a9",
+      "bytes": 92460,
+      "family": "vehicle",
+      "route": "articulated",
+      "source": "https://github.com/nbogie/three-js-cars-2/blob/ca560f142239376952b9ca09c992095c95a04e65/models/README.md",
+      "license": "CC-BY-4.0",
+      "creator": "Neill Bogie",
+      "status": "TECHNICAL_PROBE_ONLY",
+      "inventory": {
+        "triangles": 1376,
+        "vertices_per_primitive": 2440,
+        "primitives": 7,
+        "nodes": 7,
+        "mesh_nodes": [
+          {
+            "index": 0,
+            "name": "lights_brakes",
+            "mesh": 0,
+            "skin": null,
+            "children": [],
+            "translation": null,
+            "rotation": null
+          },
+          {
+            "index": 1,
+            "name": "lights_head",
+            "mesh": 1,
+            "skin": null,
+            "children": [],
+            "translation": null,
+            "rotation": null
+          },
+          {
+            "index": 2,
+            "name": "wheel_bl",
+            "mesh": 2,
+            "skin": null,
+            "children": [],
+            "translation": [
+              0.4559214115142822,
+              0.22337114810943604,
+              -0.6868171691894531
+            ],
+            "rotation": null
+          },
+          {
+            "index": 3,
+            "name": "wheel_br",
+            "mesh": 3,
+            "skin": null,
+            "children": [],
+            "translation": [
+              -0.4559214115142822,
+              0.22337114810943604,
+              -0.6868171691894531
+            ],
+            "rotation": null
+          },
+          {
+            "index": 4,
+            "name": "wheel_fl",
+            "mesh": 4,
+            "skin": null,
+            "children": [],
+            "translation": [
+              0.4559211730957031,
+              0.22337114810943604,
+              0.6404180526733398
+            ],
+            "rotation": null
+          },
+          {
+            "index": 5,
+            "name": "wheel_fr",
+            "mesh": 5,
+            "skin": null,
+            "children": [],
+            "translation": [
+              -0.4559214115142822,
+              0.22337114810943604,
+              0.6404180526733398
+            ],
+            "rotation": null
+          },
+          {
+            "index": 6,
+            "name": "van_with_wheels_and_lights",
+            "mesh": 6,
+            "skin": null,
+            "children": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "translation": [
+              -3,
+              0,
+              -14.730841636657715
+            ],
+            "rotation": null
+          }
+        ],
+        "skins": [],
+        "skinned_vertices_per_instance": 0,
+        "max_weight_sum_error": 0,
+        "invalid_joint_indices": 0,
+        "negative_weights": 0,
+        "animations": [],
+        "animation_channels": 0,
+        "animation_time_range": null,
+        "materials": [
+          {
+            "name": "lospec material",
+            "alpha": "OPAQUE",
+            "doubleSided": true
+          }
+        ],
+        "images": [
+          {
+            "mime": "image/png",
+            "bytes": 155,
+            "sha256": "e0595fc0c2e2ac45c9f28d4ed7f47f9210c55a86ee84c5895e91ac6c4f2c6384"
+          }
+        ],
+        "missing_uv_primitives": 0,
+        "missing_normal_primitives": 0,
+        "extensions": [],
+        "required_extensions": [],
+        "position_hashes": [
+          "ed4d402b0c2d1585a626f57f8ddb47565b2ddcb82b17b36cc16c0b6fef1cab36",
+          "b6ee4e93b8b4b4e73d992a31df9a9e5603bc06bb551010c75b2a4c884f59bc5a",
+          "a4421c77415fb891e023492b4900cadd2af6ebb993b8db34d3cb183a005e94ef",
+          "4529d7b8fb8e659a97a03cd4bf20a8b6d7e1e3b0402d9ec46a8aff43cbbbda76",
+          "8e3031bfe857f4d36c55744056d483bcc40c7a498bf5f3222a02bb74b0af4f42",
+          "a5e86c897511324f4551e1f3833dc90e166e26c99521a2759179be4dcc1609fa",
+          "fd2dea6dce8a2e7acaa462352a6de98b1f0daf7b24cd194e0ff7e9ce23cfacd2"
+        ],
+        "index_hashes": [
+          "0145a2c9521e0c5f545c5c46696dc3a7e0a0470fe48eb56a86e574465b40bc19",
+          "0145a2c9521e0c5f545c5c46696dc3a7e0a0470fe48eb56a86e574465b40bc19",
+          "c0edf8b13c1a1f19c0ad9412a459227dc328e7ff6cb4de42f60745462086cbc8",
+          "fdb6d673aa9a8a1c411dceba93260013553bb39c0958f411081f0dbdda2feeb2",
+          "14ad63e9dffcb856a17db32e28b8d7445344012fe7a7e5d0c691504afc31c73f",
+          "1faed299667cd11c5be1431fd429cbddb0a14a65dede23816998f2761183fa45",
+          "f1e54fb6996087c1ef38cce47fe07ce053939d9ac94d63270b691d43df8d61af"
+        ],
+        "normal_hashes": [
+          "24b84374d99dd2ecdb8da16aed75ed7129a434ae76fcfbacc1874961a8394b7c",
+          "cb56e14c699919f839bdd8ff909c1af38e54fa4040a6c5dc34b705507b18e07c",
+          "e7b83ebf75cedfd1d4aa25114d5917111cc4d8de16e6d27427644387e75141e3",
+          "4c3c948e2ba43bd9ffe3ebe0ad7f220c2e39d4f3109b4af62b4e5ffb01d3504d",
+          "c5d1327bc35ca25f3b8cc995bf303cbead810e3ba1f3eb3bee0a2738837afb90",
+          "a9ee0f75bd14ace7eae9f98ef8e5142b705b01720124a7ddac3bf63923ce36ff",
+          "0bc6df3eb8e55da87c6be0fbb9b9626ac35f3ea1de7ab58c5d7b62e33130a1c0"
+        ],
+        "uv_hashes": [
+          "dccaf3673b5353701b06063d6562937faf23876c6fd8c2c11fa2d6df2c790b18",
+          "fb1400ade83151f48f01142d6473b5550eacacd818be551f142ddd651598564c",
+          "d429c859bb55fbf0b8c66ec29c0c50de12e5b79ea2db5ff71057a0548845b859",
+          "ffe01dcb4976078c47d0885c8cedc7c1f50e19e84517f0437122ad7b6c82c523",
+          "2a573c886fe73f5aa01818b5c59b7c969d03e1bcf2b52fc8662faa1706296714",
+          "d3bdeda6d18ae289dddfaf3c6bdf464ca20ce9d7d907db369ce9e5cdd6b88518",
+          "4a7d494e53182a25831150f9c18b65990fb2edea74c018096854c7f336e14db6"
+        ]
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "against": "public/glb/nature_pack/CommonTree_1.glb",
+      "path": "public/glb/nature_pack/CommonTree_Autumn_1.glb",
+      "positions_same": true,
+      "indices_same": true,
+      "normals_same": true,
+      "uv_same": true
+    },
+    {
+      "against": "public/glb/nature_pack/CommonTree_1.glb",
+      "path": "public/glb/nature_pack/CommonTree_Snow_1.glb",
+      "positions_same": false,
+      "indices_same": false,
+      "normals_same": false,
+      "uv_same": false
+    }
+  ]
+}

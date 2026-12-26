@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "noir.thread@1",
+  "defaults": {
+    "metallic": 0
+  },
+  "finishes": {
+    "waxed-upholstery": {
+      "roughness": 0.8
+    },
+    "waxed-muted": {
+      "roughness": 0.82
+    },
+    "waxed-luggage": {
+      "roughness": 0.83
+    }
+  },
+  "shades": {
+    "oxblood-waxed": "#AF7966",
+    "oxblood-muted": "#8A5E52",
+    "chestnut-waxed": "#A57958"
+  },
+  "variants": {
+    "noir.thread-oxblood-waxed@1": {
+      "finish": "waxed-upholstery",
+      "shade": "oxblood-waxed",
+      "label": "Вощёная нить бордовой обивки"
+    },
+    "noir.thread-oxblood-muted@1": {
+      "finish": "waxed-muted",
+      "shade": "oxblood-muted",
+      "label": "Приглушённая нить бордовой обивки"
+    },
+    "noir.thread-chestnut-waxed@1": {
+      "finish": "waxed-luggage",
+      "shade": "chestnut-waxed",
+      "label": "Вощёная нить каштановой кожи"
+    }
+  }
+}

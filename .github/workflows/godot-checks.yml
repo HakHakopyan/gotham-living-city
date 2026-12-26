@@ -4,32 +4,110 @@ on:
   push:
     branches: [prod]
   workflow_dispatch:
+    inputs:
+      author_mode:
+        description: 'Integration or explicit fast local-resource diagnostic (no APK)'
+        type: choice
+        options: [integration, draft, material]
+        default: integration
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: quick-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  preview:
+  profile-plan:
+    if: github.event_name != 'workflow_dispatch' || inputs.author_mode == 'integration'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      profile: ${{ steps.select.outputs.profile }}
+    env:
+      REQUESTED_PROFILE: ${{ github.event_name == 'pull_request' && 'auto' || 'full' }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require current local visual preflight
+        run: python3 tools/integration/world_preflight.py --policy docs/examples/first-street-preflight-policy.json gate
+      - uses: actions/setup-go@v5
+        if: env.REQUESTED_PROFILE != 'full'
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - name: Select and verify tool profile
+        id: select
+        shell: bash
+        run: bash tools/integration/select_ci_profile.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-profile-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/gotham-profile/route.json
+            ${{ runner.temp }}/gotham-profile/asset-proof.json
+            ${{ runner.temp }}/gotham-profile/fallback.json
+            ${{ runner.temp }}/gotham-profile/selected.txt
+          if-no-files-found: warn
+          retention-days: 14
+  preview:
+    needs: profile-plan
+    if: needs.profile-plan.outputs.profile != 'asset-build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     env:
       GODOT_VERSION: 4.5.1-stable
     steps:
       - uses: actions/checkout@v4
+      - name: Restore godot vendor archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gotham-toolchain/godot
+          key: gotham-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-godot-${{ hashFiles('toolchain.lock.json') }}
       - name: Install pinned Godot
         shell: bash
+        run: bash tools/integration/provision_godot.sh
+      # Bootstrap offline local authoring with the same verified vendor archive.
+      # Publish only when the exact immutable archive has no live artifact.
+      - name: Check offline Godot bootstrap archive
+        id: local-godot
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          archive="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/${archive}" -o "$RUNNER_TEMP/godot.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
-          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          archive="$(python3 tools/integration/toolchain.py godot "$GODOT_VERSION" "$RUNNER_TEMP/gotham-toolchain/godot")"
+          digest="$(sha256sum "$archive" | cut -d' ' -f1)"
+          name="gotham-local-godot-$digest"
+          found="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" --jq '[.artifacts[] | select(.expired == false)] | length')"
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "publish=$([[ "$found" == 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.local-godot.outputs.publish == 'true'
+        with:
+          name: ${{ steps.local-godot.outputs.name }}
+          path: ${{ steps.local-godot.outputs.path }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Validate portable weather contracts without city content
+        run: python3 tools/integration/content_free_weather.py --godot godot --output "$RUNNER_TEMP/content-free-weather"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gotham-content-free-weather
+          path: ${{ runner.temp }}/content-free-weather/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Import project
         shell: bash
         run: |
@@ -48,3 +126,594 @@ jobs:
           set -euo pipefail
           godot --headless --path . --quit-after 120 2>&1 | tee "$RUNNER_TEMP/preview.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/preview.log"; then exit 1; fi
+
+      # Explicit Asset Authoring v2 proof, no Android export or legacy art rebuild.
+      - uses: actions/setup-go@v5
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: actions/cache@v4
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        with:
+          path: |
+            ${{ runner.temp }}/author-bake-cas
+            ${{ runner.temp }}/author-native-bake-cas
+            ${{ runner.temp }}/author-cas
+            ${{ runner.temp }}/author-prepared-cas
+          key: author-art-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('world-definition/library-v1.assets.json', 'docs/examples/library-v1-family.json', 'world-definition/library-v1.entrance-v05.appearance.json', 'world-definition/library-v1.window-seated.appearance.json', 'sdk/cmd/gotham/grac_author.go', 'sdk/cmd/gotham/grac_preview.go', 'sdk/cmd/gotham/grac/mesh.go', 'sdk/cmd/gotham/grac/graph.go', 'sdk/worlddefinition/assets.go', 'sdk/cmd/gotham/grac_material_bake.go', 'sdk/cmd/gotham/grac_bake_atlas.go', 'sdk/cmd/gotham/grac/prepared.go', 'sdk/cmd/gotham/grac/compiled.go', 'sdk/go.mod', 'world-definition/first-street.json') }}
+          restore-keys: |
+            author-art-v2-${{ runner.os }}-${{ runner.arch }}-
+      - name: Author v2 exact geometry and offline surface production
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 8
+        env:
+          GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/author-v2
+          (cd sdk && go build -trimpath -o ../build/author-v2/gotham ./cmd/gotham)
+          bin=build/author-v2/gotham
+          catalog=world-definition/library-v1.assets.json
+          ref=noir.storefront.entrance.authored@0.5.0
+          family=docs/examples/library-v1-family.json
+          python3 tools/integration/validate_art_direction.py
+          "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family" both 4
+          "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family-warm" both 1
+          "$bin" author-family "$family" "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" "$RUNNER_TEMP/author-family-window" both 2 window
+          cmp "$RUNNER_TEMP/author-family/resources.json" "$RUNNER_TEMP/author-family-warm/resources.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          full=json.loads((root/"author-family/resources.json").read_text())
+          selected=json.loads((root/"author-family-window/resources.json").read_text())
+          assert set(selected["assets"])=={"window"}
+          assert selected["assets"]["window"]==full["assets"]["window"]
+          timing=json.loads((root/"author-family-window/family.json").read_text())
+          assert timing["geometry_stats"]["built"]==0 and timing["material_tasks"]==2
+          receipt=json.loads((root/"author-family-window/window/baked/receipt.json").read_text())
+          assert all(v["status"]=="HIT" for v in receipt["cache"].values())
+          PY
+          cp "$RUNNER_TEMP/author-family/resources.json" build/author-v2/resources.json
+          cp "$RUNNER_TEMP/author-family-window/resources.json" build/author-v2/window-resources.json
+          mv "$RUNNER_TEMP/author-family/entry/preview" build/author-v2/preview
+          mv "$RUNNER_TEMP/author-family/entry/baked" build/author-v2/baked
+          mv "$RUNNER_TEMP/author-family/window" build/author-v2/window
+          cp "$RUNNER_TEMP/author-family/family.json" build/author-v2/batch-timing.json
+          cp "$RUNNER_TEMP/author-family-warm/family.json" build/author-v2/family-warm.json
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/geometry-inspector.html "$ref" world-definition/stylized-noir.assets.json noir.storefront.entrance@0.1.0 --style world-definition/stylized-noir.style.json
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-v2/window/geometry-inspector.html noir.window.office.authored@0.1.1 world-definition/stylized-noir.assets.json noir.window.office@0.1.0 --style world-definition/stylized-noir.style.json
+          python3 -m venv "$RUNNER_TEMP/author-venv"
+          "$RUNNER_TEMP/author-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os
+          p=pathlib.Path("build/author-v2")
+          a=json.loads((p/"preview/author.json").read_text())
+          b=json.loads((p/"baked/receipt.json").read_text())
+          warm=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"author-family-warm/entry/preview/author.json").read_text())
+          assert a["mesh_sha256"]==b["mesh_sha256"]==warm["mesh_sha256"]==hashlib.sha256((p/"preview/mesh.json").read_bytes()).hexdigest()
+          assert a["size_m"][0]==3.1 and a["size_m"][2]==4
+          batch=json.loads((p/"batch-timing.json").read_text())
+          warm_batch=json.loads((p/"family-warm.json").read_text())
+          assert batch["material_tasks"]==warm_batch["material_tasks"]==4
+          assert 1<=batch["material_peak"]<=batch["worker_limit"]<=4
+          assert warm_batch["material_peak"]==warm_batch["worker_limit"]==1
+          assert warm_batch["geometry_stats"]["built"]==0
+          # Actual cold/restore run and warm run have identical resources.
+          for src,dst in ((p/"baked","entry"),(p/"window/baked","window")):
+              other=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-family-warm"/dst/"baked"
+              first=json.loads((src/"receipt.json").read_text())
+              second=json.loads((other/"receipt.json").read_text())
+              assert first["variants"]==second["variants"]
+              for v in ("clean","aged"):
+                  assert second["cache"][v]["status"]=="HIT"
+                  assert first["cache"][v]["key"]==second["cache"][v]["key"]
+                  for n in ("albedo.png","normal.png","orm.png","weather_masks.png","prepared.json","catalog.json"):
+                      assert (src/v/n).read_bytes()==(other/v/n).read_bytes()
+          variants=[json.loads((p/"baked"/v/"prepared.json").read_text()) for v in ("clean","aged")]
+          for x in variants:
+              for s in x["surfaces"]: s.pop("material")
+          assert variants[0]["surfaces"]==variants[1]["surfaces"]
+          assert b["variants"]["clean"]["maps"]["albedo"]!=b["variants"]["aged"]["maps"]["albedo"]
+          PY
+          for variant in clean aged; do
+            "$bin" prepared build "build/author-v2/baked/$variant/catalog.json" "$PWD/build/author-v2/baked/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-prepared-$variant" > "build/author-v2/$variant-prepared.json"
+            shopt -s nullglob
+            glbs=("$RUNNER_TEMP/author-prepared-$variant/"*.glb)
+            test "${#glbs[@]}" = 1
+            cp "${glbs[0]}" "build/author-v2/$variant.glb"
+          done
+      - name: Verify baked reuse and larger prepared assembly
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 6
+        env:
+          GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=build/author-v2
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path("build/author-v2")
+          warm=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-family-warm/entry/baked"
+          a=json.loads((p/"baked/receipt.json").read_text())
+          b=json.loads((warm/"receipt.json").read_text())
+          assert a["variants"]==b["variants"]
+          for mode in ("clean","aged"):
+              assert a["cache"][mode]["key"]==b["cache"][mode]["key"]
+              assert b["cache"][mode]["status"]=="HIT"
+              for name in ("albedo.png","normal.png","orm.png","weather_masks.png","prepared.json"):
+                  assert (p/"baked"/mode/name).read_bytes()==(warm/mode/name).read_bytes()
+          catalog=json.loads((p/"baked/aged/catalog.json").read_text())
+          ref=catalog["roots"][0]
+          parent={"id":"noir.author.facade.reuse.fixture","version":"1.0.0","kind":"facade","compiler":"prepared-assembly/v1","output":"prepared","parameters":{},"parts":[{"role":"entry","ref":ref,"transform":{"translation_cm":[0,0,0]},"repeat":{"count":2,"step_cm":[400,0,0]}}]}
+          catalog["nodes"].append(parent)
+          catalog["roots"]=[parent["id"]+"@1.0.0"]
+          (p/"reuse-catalog.json").write_text(json.dumps(catalog))
+          (p/"bake-reuse.json").write_text(json.dumps({"first":a["cache"],"repeat":b["cache"]},indent=2))
+          PY
+          # With no supplied leaf files, a successful parent build must reuse
+          # the exact prepared DAG stored during the first variant build.
+          mkdir "$RUNNER_TEMP/author-no-inputs"
+          "$root/gotham" prepared build "$root/reuse-catalog.json" "$RUNNER_TEMP/author-no-inputs" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-parent" > "$root/parent-reuse.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path("build/author-v2")
+          temp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          leaf=json.loads((p/"baked/aged/prepared.json").read_text())
+          paths=list((temp/"author-parent").glob("*.prepared.json"))
+          assert len(paths)==1
+          parent=json.loads(paths[0].read_text())
+          assert parent["textures"]==leaf["textures"] and parent["materials"]==leaf["materials"]
+          assert len(parent["surfaces"])==2*len(leaf["surfaces"])
+          for i,surface in enumerate(parent["surfaces"]):
+              original=leaf["surfaces"][i%len(leaf["surfaces"])]
+              assert surface["indices"]==original["indices"] and surface["material"]==original["material"]
+              dx=400*(i//len(leaf["surfaces"]))
+              for x,y in zip(surface["vertices"],original["vertices"]):
+                  assert x["uv"]==y["uv"] and x["normal"]==y["normal"]
+                  assert x["position_cm"]==[y["position_cm"][0]+dx,*y["position_cm"][1:]]
+          report=json.loads((p/"parent-reuse.json").read_text())
+          assert report["stats"]["built"] in (0,1) and report["stats"]["reused"]>=1
+          report["surfaces"]=len(parent["surfaces"])
+          report["unique_textures"]=len(parent["textures"])
+          report["unique_materials"]=len(parent["materials"])
+          (p/"parent-reuse.json").write_text(json.dumps(report,indent=2))
+          PY
+      - name: Library v1 window and prepared context assembly
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 8
+        env:
+          GOTHAM_AUTHOR_BAKE_CAS: ${{ runner.temp }}/author-bake-cas
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=build/author-v2
+          "$root/gotham" prepared build "$root/window/baked/aged/catalog.json" "$PWD/$root/window/baked/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-window" > "$root/window/prepared-receipt.json"
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path("build/author-v2")
+          w=json.loads((p/"window/preview/author.json").read_text())
+          assert w["size_m"][0]==2.2 and w["size_m"][2]==2.5
+          assert w["mesh_sha256"]==hashlib.sha256((p/"window/preview/mesh.json").read_bytes()).hexdigest()
+          a=json.loads((p/"baked/aged/catalog.json").read_text())
+          b=json.loads((p/"window/baked/aged/catalog.json").read_text())
+          ref="noir.library.v1.context@0.1.0"
+          n={"id":"noir.library.v1.context","version":"0.1.0","kind":"facade","compiler":"prepared-assembly/v1","output":"prepared","parameters":{},"parts":[
+              {"role":"entry","ref":a["roots"][0],"transform":{"translation_cm":[0,0,0]}},
+              {"role":"window","ref":b["roots"][0],"transform":{"translation_cm":[-360,0,120]},"repeat":{"count":2,"step_cm":[720,0,0]}}]}
+          result={"schema":2,"units":"cm","nodes":a["nodes"]+b["nodes"]+[n],"roots":[ref]}
+          (p/"context-catalog.json").write_text(json.dumps(result))
+          PY
+          # The context must compose previously prepared children with no new leaf files.
+          "$root/gotham" prepared build "$root/context-catalog.json" "$RUNNER_TEMP/author-no-inputs" "$RUNNER_TEMP/author-prepared-cas" "$RUNNER_TEMP/author-context" > "$root/context-receipt.json"
+          shopt -s nullglob
+          glbs=("$RUNNER_TEMP/author-context/"*.glb)
+          test "${#glbs[@]}" = 1
+          cp "${glbs[0]}" "$root/context.glb"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path("build/author-v2")
+          t=pathlib.Path(os.environ["RUNNER_TEMP"])/"author-context"
+          a=json.loads((p/"baked/aged/prepared.json").read_text())
+          b=json.loads((p/"window/baked/aged/prepared.json").read_text())
+          c=json.loads(next(t.glob("*.prepared.json")).read_text())
+          assert c["textures"]==dict(a["textures"],**b["textures"])
+          assert c["materials"]==dict(a["materials"],**b["materials"])
+          assert len(c["surfaces"])==len(a["surfaces"])+2*len(b["surfaces"])
+          r=json.loads((p/"context-receipt.json").read_text())
+          assert (r["stats"]["built"]==1 and r["stats"]["reused"]>=2) or (r["stats"]["built"]==0 and r["stats"]["reused"]>=1)
+          PY
+      - name: Native Go material producer parity on window and entrance
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/window/preview/mesh.json world-definition/library-v1.window-seated.appearance.json build/author-v2/native-atlas-ab.json --native-output build/author-v2/window/baked
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/benchmark_author_atlas.py build/author-v2/gotham build/author-v2/preview/mesh.json world-definition/library-v1.entrance-v05.appearance.json build/author-v2/native-entrance-ab.json --native-output build/author-v2/baked
+      - name: Author v2 actual Godot Mobile wear comparison
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '' }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/author-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          timeout 540 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_author_v2.gd 2>&1 | tee "$RUNNER_TEMP/author-v2.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/author-v2.log"; then exit 1; fi
+          "$RUNNER_TEMP/author-venv/bin/python" - <<'PY'
+          import json,hashlib,pathlib
+          from PIL import Image,ImageChops,ImageStat,ImageDraw
+          root=pathlib.Path("build/author-v2")
+          p=root/"frames"
+          m=json.loads((p/"metadata.json").read_text())
+          assert m["renderer"]=="mobile"
+          for variant in ("clean","aged"):
+              assert hashlib.sha256((root/(variant+".glb")).read_bytes()).hexdigest()==m[variant+"_glb_sha256"]
+          groups=[("day","pbr"),("day","noir"),("dusk","noir")]
+          views=("entry","detail")
+          expected={f"{a}_{b}_{v}_{c}.png" for a,b in groups for v in ("clean","aged") for c in views}|{f"{p}_context_{v}.png" for p in ("day","dusk") for v in ("facade","window")}
+          assert hashlib.sha256((root/"context.glb").read_bytes()).hexdigest()==m["context_glb_sha256"]
+          assert set(m["frames"])==expected
+          for name,digest in m["frames"].items():
+              f=p/name
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==digest
+              with Image.open(f) as im: assert im.size==(960,720) and max(ImageStat.Stat(im.convert("RGB")).stddev)>4
+          results={}
+          for profile,mode in groups:
+              sheet=Image.new("RGB",(960,780),"#18243b");d=ImageDraw.Draw(sheet)
+              for i,view in enumerate(views):
+                  x=Image.open(p/f"{profile}_{mode}_clean_{view}.png").convert("RGB")
+                  y=Image.open(p/f"{profile}_{mode}_aged_{view}.png").convert("RGB")
+                  delta=sum(ImageStat.Stat(ImageChops.difference(x,y)).mean)/3
+                  results[profile+"_"+mode+"_"+view]=delta
+                  assert delta>0.15,"wear not visible in frame"
+                  for j,(im,label) in enumerate(((x,"clean"),(y,"aged"))):
+                      im.thumbnail((480,360))
+                      sheet.paste(im,(j*480,i*390+26));d.text((j*480+8,i*390+7),f"{profile} / {mode} / {view} / {label}",fill="white")
+              sheet.save(root/(profile+"-"+mode+"-comparison.jpg"),quality=95)
+          (root/"metrics.json").write_text(json.dumps({"scope":"author_v2_diagnostic","mean_rgb_delta":results,"renderer":"mobile"},indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/examples/library-v1-request.json') != '') }}
+        with:
+          name: gotham-library-v1-review
+          path: |
+            build/author-v2/preview/
+            build/author-v2/geometry-inspector.html
+            build/author-v2/baked/receipt.json
+            build/author-v2/baked/*-comparison.png
+            build/author-v2/baked/material-zones.png
+            build/author-v2/baked/surface-inspector.html
+            build/author-v2/baked/clean/*.png
+            build/author-v2/baked/aged/*.png
+            build/author-v2/clean.glb
+            build/author-v2/aged.glb
+            build/author-v2/*-prepared.json
+            build/author-v2/*-comparison.jpg
+            build/author-v2/frames/
+            build/author-v2/metrics.json
+            build/author-v2/bake-reuse.json
+            build/author-v2/batch-timing.json
+            build/author-v2/family-warm.json
+            build/author-v2/resources.json
+            build/author-v2/window-resources.json
+            build/author-v2/native-atlas-ab.json
+            build/author-v2/native-entrance-ab.json
+            build/author-v2/parent-reuse.json
+            build/author-v2/window/preview/
+            build/author-v2/window/geometry-inspector.html
+            build/author-v2/window/baked/receipt.json
+            build/author-v2/window/baked/material-zones.png
+            build/author-v2/window/baked/surface-inspector.html
+            build/author-v2/window/prepared-receipt.json
+            build/author-v2/context.glb
+            build/author-v2/context-receipt.json
+            ${{ runner.temp }}/author-v2.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: First fixed street — prepared Asset Factory and real Godot views
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/first-street
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("world-definition")
+          kit=json.loads((p/"stylized-noir.assets.json").read_text())
+          street=json.loads((p/"first-street.json").read_text())
+          rows=street["entities"]
+          assert street["length_m"]==150 and len({r["id"] for r in rows})==len(rows)
+          assert {r["asset"] for r in rows}==set(street["roots"])
+          buildings=[r for r in rows if r["kind"]=="building"]
+          assert len(buildings)==10 and len([r for r in rows if r["kind"]=="fire_escape"])>=6
+          for sign in (-1,1):
+              spans=sorted((r["position"][0]-r["footprint_m"][0]/2,r["position"][0]+r["footprint_m"][0]/2) for r in buildings if r["position"][2]*sign>0)
+              assert len(spans)==5 and all(b[0]-a[1]>=4 for a,b in zip(spans,spans[1:]))
+          for alley in street["alleyways"]:
+              assert alley["width_m"]>=4
+              left=alley["center_x"]-alley["width_m"]/2
+              right=alley["center_x"]+alley["width_m"]/2
+              sign=-1 if alley["side"]=="north" else 1
+              assert all(r["position"][0]+r["footprint_m"][0]/2<=left+1e-8 or r["position"][0]-r["footprint_m"][0]/2>=right-1e-8 for r in buildings if r["position"][2]*sign>0)
+          PY
+          bin="$PWD/build/author-v2/gotham"
+          python3 tools/integration/factory_world.py build --root "$PWD" --sdk "$bin" \
+            --cache "$RUNNER_TEMP" --raw-cas "$RUNNER_TEMP/author-cas" --bake-cas "$RUNNER_TEMP/author-native-bake-cas" \
+            --kit world-definition/stylized-noir.assets.json --layout world-definition/first-street.json \
+            --policy docs/examples/street-factory-bindings.json --style world-definition/stylized-noir.style.json \
+            --capture tools/visual/capture_first_street.gd --out "$PWD/$out"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_urban_surfaces.py world-definition/urban-surface-pack.json "$out/surface-pack"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_street_light_field.py "$out/runtime-layout.json" "$out"
+          "$RUNNER_TEMP/author-venv/bin/python" -m unittest discover -s tools/integration -p test_street_light_field.py
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/street-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          timeout 660 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- res://build/first-street/runtime-layout.json res://world-definition/stylized-noir.style.json res://build/first-street --cinematic 2>&1 | tee "$RUNNER_TEMP/first-street.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/first-street.log"; then exit 1; fi
+          "$RUNNER_TEMP/author-venv/bin/python" - <<'PY'
+          import json,hashlib,pathlib
+          from PIL import Image,ImageStat,ImageDraw
+          root=pathlib.Path("build/first-street")
+          p=root/"frames"
+          m=json.loads((p/"metadata.json").read_text())
+          assert m["cinematic"] and m["light_field_sha256"]==hashlib.sha256((root/"light-field.json").read_bytes()).hexdigest()
+          assert m["surface_pack_sha256"]==hashlib.sha256((root/"surface-pack/manifest.json").read_bytes()).hexdigest()
+          assert m["renderer"]=="mobile" and m["factory_mode"] and m["building_count"]==10 and m["entity_counts"]["fire_escape"]>=6
+          runtime=json.loads((root/"runtime-layout.json").read_text())
+          assert m["entity_counts"]["prepared_instances"]==len(runtime["factory"]["instances"]) and m["factory_batches"]>0
+          assert m["definition_sha256"]==hashlib.sha256((root/"runtime-layout.json").read_bytes()).hexdigest()
+          assert len(m["assets"])==len(runtime["roots"])+len(runtime["factory"]["resources"]) and len(m["geometry_signature"])==64
+          for ref,digest in m["assets"].items():
+              assert hashlib.sha256((root/(ref+".glb")).read_bytes()).hexdigest()==digest
+          expected={f'{c["id"]}_{v["id"]}.png' for c in m["conditions"] for v in m["views"]}
+          assert len(expected)==len(runtime["views"])*len(runtime["conditions"]) and set(m["frames"])==expected
+          sheet=Image.new("RGB",(480*len(m["views"]),288*len(m["conditions"])),"#18243b"); draw=ImageDraw.Draw(sheet)
+          for y,c in enumerate(m["conditions"]):
+              for x,v in enumerate(m["views"]):
+                  name=f'{c["id"]}_{v["id"]}.png'
+                  f=p/name
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==m["frames"][name]
+                  with Image.open(f) as im:
+                      assert im.size==(1280,720) and max(ImageStat.Stat(im.convert("RGB")).stddev)>4
+                      sheet.paste(im.convert("RGB").resize((480,270)),(x*480,y*288+18))
+                  draw.text((x*480+8,y*288+3),name,fill="white")
+          sheet.save(root/"contact-sheet.jpg",quality=95)
+          PY
+      - name: Stylized Noir materials A/B on identical Mobile scene
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/first-street
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/material-ab-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          backup="$RUNNER_TEMP/illustrated-surface-pack"
+          frames_backup="$RUNNER_TEMP/illustrated-frames"
+          test ! -e "$backup"
+          test ! -e "$frames_backup"
+          mkdir -p "$out/material-ab"
+          test ! -e "$out/material-ab/before"
+          restore_capture() {
+            if [ -d "$frames_backup" ]; then
+              if [ -d "$out/frames" ]; then mv "$out/frames" "$out/material-ab/before"; fi
+              mv "$frames_backup" "$out/frames"
+            fi
+            if [ -d "$backup" ]; then
+              rm -rf "$out/surface-pack"
+              mv "$backup" "$out/surface-pack"
+            fi
+          }
+          trap restore_capture EXIT
+          cp "$out/surface-pack/manifest.json" "$out/material-ab/after-pack.json"
+          mv "$out/surface-pack" "$backup"
+          "$RUNNER_TEMP/author-venv/bin/python" tools/materials/bake_urban_surfaces.py world-definition/urban-surface-pack.json "$out/surface-pack" --legacy-walls
+          cp "$out/surface-pack/manifest.json" "$out/material-ab/before-pack.json"
+          mv "$out/frames" "$frames_backup"
+          # Match the already verified full illustrated capture, including weather/actor progression.
+          # Do not accept a timeout or nonzero renderer exit even if PNGs exist.
+          timeout --kill-after=20s 660 xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" res://world-definition/stylized-noir.style.json "res://$out" --cinematic 2>&1 | tee "$RUNNER_TEMP/material-before.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/material-before.log"; then exit 1; fi
+          restore_capture
+          trap - EXIT
+          python3 - <<'PY'
+          import hashlib,json,pathlib,struct
+          p=pathlib.Path("build/first-street/material-ab")
+          roots={"before":p/"before","after":p.parent/"frames"}
+          def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+          before,after=(json.loads((roots[v]/"metadata.json").read_text()) for v in ("before","after"))
+          a,b=(json.loads((p/(v+"-pack.json")).read_text()) for v in ("before","after"))
+          assert before["noir_art_review"] is False and after["noir_art_review"] is False
+          assert a["wall_finish"]=="legacy" and b["wall_finish"]=="illustrated-v1"
+          for key in ("recipe_sha256","producer_sha256","font_sha256","signs"):
+              assert a[key]==b[key], key
+          assert a["tiles"].keys()==b["tiles"].keys()
+          for key,tile in a["tiles"].items():
+              candidate=b["tiles"][key]
+              assert tile["size_m"]==candidate["size_m"]
+              if key=="stone" or key.startswith("masonry"):
+                  assert tile["maps"]["orm"]==candidate["maps"]["orm"]
+                  for channel in ("albedo","normal"):
+                      assert tile["maps"][channel]!=candidate["maps"][channel], (key,channel)
+              else:
+                  assert tile==candidate, key
+          for key in ("renderer","driver","geometry_signature","assets","definition_sha256","style_sha256","light_field_sha256","conditions","views","weather_states","actor_frames","resolution","entity_counts","selection","cinematic","factory_mode","factory_batches","actor_count","building_count"):
+              assert before[key]==after[key], key
+          assert before["renderer"]=="mobile" and before["driver"]=="vulkan"
+          assert before["selection"]=="full" and before["cinematic"] and before["resolution"]==[1280,720]
+          assert before["surface_pack_sha256"]!=after["surface_pack_sha256"]
+          expected={f'{c["id"]}_{v["id"]}.png' for c in after["conditions"] for v in after["views"]}
+          selected={f"{c}_{v}.png" for c in ("wet_night","dusk") for v in ("street","reverse","alley","sidewalk_detail")}
+          assert set(before["frames"])==set(after["frames"])==expected and selected<=expected
+          for variant,metadata in (("before",before),("after",after)):
+              assert digest(p/(variant+"-pack.json"))==metadata["surface_pack_sha256"]
+              for name,h in metadata["frames"].items():
+                  path=roots[variant]/name
+                  assert digest(path)==h, name
+                  with path.open("rb") as f:
+                      header=f.read(24)
+                  assert header[:8]==b"\x89PNG\r\n\x1a\n" and header[12:16]==b"IHDR" and struct.unpack(">II",header[16:24])==(1280,720), name
+          assert all(before["frames"][name]!=after["frames"][name] for name in selected), "missing frame delta"
+          assert digest(p.parent/"surface-pack/manifest.json")==after["surface_pack_sha256"]
+          report={"scope":"diagnostic_only","renderer":"mobile","driver":"vulkan","selection":"full","before":"material-ab/before","after":"frames","review_frames":sorted(selected),"verified_frames_per_variant":len(expected),"metadata_sha256":{v:digest(root/"metadata.json") for v,root in roots.items()}}
+          (p/"comparison.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+          PY
+      - name: Material-local tones and sampled through-passage on Mobile
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/first-street
+          review="$out/tonal-review"
+          style=world-definition/stylized-noir.style.json
+          authoring=world-definition/noir_01/art-direction.json
+          presentation=world-definition/noir_01/street-presentation.json
+          matrix=world-definition/noir_01/visual-direction-lock.md
+          py="$RUNNER_TEMP/author-venv/bin/python"
+          icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -n "$icd"
+          export VK_DRIVER_FILES="$icd" XDG_RUNTIME_DIR="$RUNNER_TEMP/tonal-review-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          test ! -e "$review"
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review" "$style" --views street --conditions day --authoring-profile "$authoring" --presentation-profile "$presentation" --review-matrix "$matrix" --validate-profile-only
+          capture() {
+            local group="$1" mode="$2" views="$3" conditions="$4" seconds="$5"
+            shift 5
+            local log="$RUNNER_TEMP/tonal-$group-$mode.log"
+            timeout --kill-after=20s "$seconds" xvfb-run -a godot --path . --rendering-method mobile --audio-driver Dummy --script res://tools/visual/capture_first_street.gd -- "res://$out/runtime-layout.json" "res://$style" "res://$out" --cinematic --review-quick --tone-review "--surface-treatment=$mode" "--review-views=$views" "--review-conditions=$conditions" "--review-dir=res://$review/$group/$mode" "--authoring-profile=res://$authoring" "--presentation-profile=res://$presentation" "$@" 2>&1 | tee "$log"
+            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$log"; then return 1; fi
+            printf 'Clean renderer exit: %s/%s\n' "$group" "$mode" | tee -a "$log"
+          }
+          views=street,reverse,alley,sidewalk_detail
+          conditions=day,dusk,wet_night,snow_night
+          for mode in baseline profile_material profile_lighting profile_full; do
+            capture fixed "$mode" "$views" "$conditions" 240
+          done
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/fixed" "$style" --views "$views" --conditions "$conditions" --authoring-profile "$authoring" --presentation-profile "$presentation" --review-matrix "$matrix"
+          for mode in baseline profile_full; do
+            capture passage "$mode" alley wet_night 300 --review-passage=north_through
+          done
+          "$py" tools/visual/verify_mobile_tonal_scope.py "$out" "$review/passage" "$style" --views alley --conditions wet_night --passage north_through --authoring-profile "$authoring" --presentation-profile "$presentation"
+      - name: Produce verified data-only phone delivery
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/phone-delivery
+          python3 tools/integration/street_runtime_bundle.py build/first-street build/phone-bundle \
+            --kit world-definition/stylized-noir.assets.json --layout world-definition/first-street.json \
+            --bindings docs/examples/street-factory-bindings.json --style world-definition/stylized-noir.style.json \
+            --capture tools/visual/capture_first_street.gd --zip build/phone-delivery/city.zip
+          printf '%s\n' "$(git rev-parse HEAD)" > build/phone-delivery/checkout.txt
+          (cd build/phone-delivery && sha256sum city.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        with:
+          name: gotham-city-data
+          path: build/phone-delivery/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify optional atmosphere on staged Mobile Vulkan city
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        timeout-minutes: 8
+        shell: bash
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ATMOSPHERE_STYLE: world-definition/stylized-noir.style.json
+          ATMOSPHERE_STAGE_DATA_REL: assets/generated/street
+        run: bash docs/examples/atmospheric-weather-review/run-mobile.sh "$ATMOSPHERE_STYLE" "$ATMOSPHERE_STAGE_DATA_REL"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/component-integration' && github.event.pull_request.head.repo.full_name == github.repository }}
+        with:
+          name: gotham-first-street-review
+          path: |
+            build/first-street/frames/
+            build/first-street/material-ab/
+            build/first-street/tonal-review/
+            build/first-street/atmosphere-review/
+            build/first-street/contact-sheet.jpg
+            build/first-street/factory-world-receipt.json
+            build/first-street/runtime-layout.json
+            build/first-street/residual-build.json
+            build/first-street/residual-plan.json
+            build/first-street/*.glb
+            build/first-street/light-field.json
+            build/first-street/light_*.png
+            build/first-street/wet-mask.png
+            build/first-street/surface-pack/
+            ${{ runner.temp }}/first-street.log
+            ${{ runner.temp }}/material-before.log
+            ${{ runner.temp }}/tonal-*.log
+            ${{ runner.temp }}/atmosphere-mobile.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  author-draft:
+    if: github.event_name == 'workflow_dispatch' && (inputs.author_mode == 'draft' || inputs.author_mode == 'material')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: true
+          cache-dependency-path: sdk/go.mod
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/author-bake-cas
+            ${{ runner.temp }}/author-native-bake-cas
+            ${{ runner.temp }}/author-cas
+            ${{ runner.temp }}/author-prepared-cas
+          key: author-draft-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.author_mode }}-${{ hashFiles('world-definition/library-v1*.json', 'sdk/cmd/gotham/grac*.go', 'sdk/cmd/gotham/grac/*.go', 'sdk/worlddefinition/*.go', 'sdk/cmd/gotham/grac_material_bake.go', 'sdk/cmd/gotham/grac_bake_atlas.go', 'sdk/go.mod') }}
+          restore-keys: |
+            author-draft-v1-${{ runner.os }}-${{ runner.arch }}-
+            author-art-v2-${{ runner.os }}-${{ runner.arch }}-
+      - name: Generate exact geometry previews for declared library candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/integration/validate_art_direction.py
+          mkdir -p build/author-draft
+          (cd sdk && go build -trimpath -o ../build/author-draft/gotham ./cmd/gotham)
+          bin=build/author-draft/gotham
+          catalog=world-definition/library-v1.assets.json
+          mode=draft
+          if [[ "${{ inputs.author_mode }}" == material ]]; then mode=aged; fi
+          "$bin" author-family docs/examples/library-v1-family.json "$RUNNER_TEMP/author-cas" "$RUNNER_TEMP/author-native-bake-cas" build/author-draft/family "$mode" 4
+          "$bin" grac inspect "$catalog" "$RUNNER_TEMP/author-cas" build/author-draft/window.html noir.window.office.authored@0.1.1 --style world-definition/stylized-noir.style.json
+      - name: Material only — assemble requested prepared resources, no render
+        if: inputs.author_mode == 'material'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for kind in entry window; do
+            folder="build/author-draft/family/$kind/baked"
+            build/author-draft/gotham prepared build "$folder/aged/catalog.json" "$PWD/$folder/prepared-input" "$RUNNER_TEMP/author-prepared-cas" "build/author-draft/$kind-prepared" > "build/author-draft/$kind-receipt.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotham-author-draft-${{ inputs.author_mode }}
+          path: |
+            build/author-draft/
+            !build/author-draft/gotham
+          if-no-files-found: error
+          retention-days: 14

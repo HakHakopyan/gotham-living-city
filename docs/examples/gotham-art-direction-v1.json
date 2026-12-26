@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "art.stylized_noir@1.0.0",
+  "concept": "gotham-stylized-noir@1.0.0",
+  "view_independent": true,
+  "shape_language": "expressive Art Deco, complete volumetric modules; silhouette and broad material masses before detail",
+  "detail_scale_cm": 20,
+  "material": {
+    "palette": {
+      "stone": "#52666C",
+      "stone_base": "#34445F",
+      "metal": "#26434D",
+      "touch": "#B08042",
+      "glass": "#15252E"
+    },
+    "palette_mix": 0.28,
+    "relief_scale": 0.32,
+    "scratch_scale": 0.2,
+    "chip_scale": 0.5,
+    "runoff_scale": 0.85,
+    "edge_width_scale": 1.75
+  },
+  "road": {
+    "color": "#34404A",
+    "cells": 4,
+    "crack_width_px": 2.1,
+    "grain_strength": 1.5,
+    "tone_strength": 15,
+    "patch_contrast": 12
+  },
+  "lighting_intent": "cold blue-green environment, motivated warm amber accents, no camera lights",
+  "atmosphere_intent": "spatial depth, muted violet dusk and broad wet reflection masses; runtime weather separate"
+}

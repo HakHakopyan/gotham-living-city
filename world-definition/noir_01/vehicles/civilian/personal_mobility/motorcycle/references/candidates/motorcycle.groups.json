@@ -1,0 +1,105 @@
+{
+  "definition_node": "vehicles/civilian/personal_mobility/motorcycle",
+  "tree": {
+    "id": "motorcycle",
+    "label": "Мотоцикл",
+    "children": [
+      {
+        "id": "front",
+        "label": "Передняя часть",
+        "children": [
+          {
+            "part": "front-wheel"
+          },
+          {
+            "part": "front-fender"
+          },
+          {
+            "part": "handlebars"
+          },
+          {
+            "part": "lamp"
+          }
+        ]
+      },
+      {
+        "id": "core",
+        "label": "Центр",
+        "children": [
+          {
+            "id": "fuel-system",
+            "label": "Бак и отделка",
+            "children": [
+              {
+                "part": "fuel-tank"
+              },
+              {
+                "part": "tank-insert"
+              },
+              {
+                "part": "tank-badges"
+              }
+            ]
+          },
+          {
+            "id": "powertrain",
+            "label": "Силовая часть",
+            "children": [
+              {
+                "part": "engine"
+              },
+              {
+                "part": "engine-cover"
+              },
+              {
+                "part": "exhaust"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cockpit",
+        "label": "Посадка",
+        "children": [
+          {
+            "part": "leather-seat"
+          },
+          {
+            "part": "seat-upholstery"
+          },
+          {
+            "part": "passenger-pad"
+          }
+        ]
+      },
+      {
+        "id": "rear",
+        "label": "Задняя часть",
+        "children": [
+          {
+            "part": "rear-wheel"
+          },
+          {
+            "part": "rear-fender"
+          },
+          {
+            "part": "tail-lamp"
+          },
+          {
+            "id": "luggage",
+            "label": "Кофр и клапан",
+            "children": [
+              {
+                "part": "pannier"
+              },
+              {
+                "part": "pannier-flap"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
