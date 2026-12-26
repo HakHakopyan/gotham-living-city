@@ -484,3 +484,7 @@ Character Studio читает размеры и точки контакта из
 ### 26.12.2026 — Meshy V7.5 как вариант риггинга
 
 По предложению владельца добавили Layer Meshy V7.5 и отдельный Meshy Rigging в [каталог](ART_TOOL_CATALOG.md#риг-движение-и-взаимодействие) и [порядок пилота](ART_PIPELINE.md#optional-meshy-rigging-pilot). Документация подтверждает выбор шаблона скелета, но не отдельный шаблон Godot. Первый тест — на копии исходника курьера, с сопоставлением костей и движений в Godot и сравнением с Rigify/Rigger. Статус: кандидат, фактический прогон, права использования конкретного результата и качество не проверены. Изменены только документы, текущие риги и CI не менялись.
+
+### 26.12.2026 — T01–T06 repository maintenance
+
+[Repository review](REPOSITORY_MAINTENANCE.md): four active repositories, compact CURRENT_STATE and archived history, navigation and architecture map. Kept Definition/approval pins and current task. Hardened Character Studio validation and capture writes; added report regression tests and concise status validation. Lighting reference preflight identifies the unavailable locked run before the matrix; actual baseline recovery still blocked. Storage/Render separate transfer and manifest responsibilities and pair fixture uses verified Storage v0.16.14 source. Asset Factory package architecture preserved. No new art, device acceptance, APK or production promotion. New CI to verify separately.

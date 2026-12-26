@@ -9,7 +9,7 @@ Allowed working refs:
 - HakHakopyan/android-render-agent: `feature/sha256-ci`.
 - HakHakopyan/android-asset-factory: `feature/native-factory` (PR #1).
 
-No prod, unrelated branches, PR #14, facade-quality-lab or merges without approval. Preserve reusable assets and history; retired content and rejected experiments are not active work. No parent repo, redundant orchestrator, EC20/load tests or S02+ expansion without approval. Current task, versions and status belong in CURRENT_STATE and locks, not here.
+No prod, unrelated branches, PR #14, facade-quality-lab or merges without approval. Preserve reusable assets and history; retired content and rejected experiments are not active work. No parent repo, redundant orchestrator, EC20/load tests or S02+ expansion without approval. Current task, versions and status belong in CURRENT_STATE and locks, not here. Keep the current-state document concise and route dated evidence to the journal or docs/archive/. Preserve the active-direction block and links. Maintain the documentation index.
 
 ## 2. Quick Check and delivery
 | Mode | Trigger | Scope |

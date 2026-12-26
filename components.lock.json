@@ -33,11 +33,11 @@
     },
     {
       "id": "render",
-      "version": "0.1.49",
+      "version": "0.1.50",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "470508090c523202b50e5e5ff38ec25db159bc12"
+        "base_commit": "795093913c9471b1dd13407d17deceaa6a9ffe4e"
       },
       "dependencies": {
         "materials": "0.1.16",
@@ -58,10 +58,11 @@
         "tools/visual/capture_material_lab.gd": "690a8a997e1357c9e042661a4c42b165171f58bc",
         "tools/visual/capture_world_lab.gd": "4b45623b0e26c3a5e75e904cb8505ea302ac0272",
         "tools/visual/character_studio/bench.gd": "835aa8af1091ef64dc0c73323b0db0b87cc5609a",
-        "tools/visual/character_studio/check_report.py": "5718f2f2ce9bdc06be2d5f22acc8953da38d4169",
+        "tools/visual/character_studio/check_report.py": "3530eebfae3695d81ef752b2b9838df30b275d4f",
         "tools/visual/character_studio/puppet.gd": "fe286b912d0105a96abf6bae2d9d79f8f1cfa662",
         "tools/visual/character_studio/stow_interaction.gd": "ea8be51e6adbc23c7d00923b47c271cc29028563",
-        "tools/visual/character_studio/studio.gd": "1d03ba9ba422d82a017e20bf22c2faa808d35d05",
+        "tools/visual/character_studio/studio.gd": "0a1189e0bfa613cb4b289d5af272886768d8f0f5",
+        "tools/visual/character_studio/test_check_report.py": "99d545098d7027f311d59f3bfcb0b4a351f3176c",
         "tools/visual/image_to_mesh/modly_job.py": "2a7b75cd44535a1f7e1f26b3b853a7ea672fb928",
         "tools/visual/reference_materials/blender_job.py": "015d80d8061a22abf4d9956a2049951e8a640e1f",
         "tools/visual/reference_materials/projection.py": "5af1e9835ce1c9e932310959e503cf68cdf4112b",
@@ -75,15 +76,15 @@
     },
     {
       "id": "quality",
-      "version": "0.1.52",
+      "version": "0.1.53",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "470508090c523202b50e5e5ff38ec25db159bc12"
+        "base_commit": "795093913c9471b1dd13407d17deceaa6a9ffe4e"
       },
       "dependencies": {
         "materials": "0.1.16",
-        "render": "0.1.49",
+        "render": "0.1.50",
         "runtime": "0.1.47"
       },
       "files": {
@@ -107,16 +108,16 @@
     },
     {
       "id": "core",
-      "version": "0.2.39",
+      "version": "0.2.40",
       "contract": 1,
       "source": {
         "kind": "local",
-        "base_commit": "470508090c523202b50e5e5ff38ec25db159bc12"
+        "base_commit": "795093913c9471b1dd13407d17deceaa6a9ffe4e"
       },
       "dependencies": {
         "materials": "0.1.16",
-        "render": "0.1.49",
-        "quality": "0.1.52",
+        "render": "0.1.50",
+        "quality": "0.1.53",
         "runtime": "0.1.47",
         "world_definition": "0.2.30"
       },

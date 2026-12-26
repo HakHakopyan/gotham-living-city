@@ -243,3 +243,14 @@ class DirectionTests(unittest.TestCase):
         self.assertEqual(self.check(), [])
         self.write(self.scope + "category/leaf/RULES.md", b"unregistered child")
         self.assertTrue(any("unregistered" in e for e in self.check()))
+
+class CurrentStateTests(unittest.TestCase):
+    def test_requires_linked_archive_and_concise_state(self):
+        from validate_docs import check_current_state
+        state = "docs/CURRENT_STATE.md"
+        archive = "docs/archive/status.md"
+        docs = {state: "[History](archive/status.md)", archive: "# History"}
+        self.assertEqual(check_current_state(docs), [])
+        self.assertTrue(check_current_state({state: docs[state]}))
+        docs[state] += "\n" * 121
+        self.assertTrue(check_current_state(docs))

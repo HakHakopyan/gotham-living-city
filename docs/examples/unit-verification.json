@@ -65,6 +65,14 @@
         ],
         "mode": "lighting-lab",
         "verify_task": "lighting_compare"
+      },
+      {
+        "kind": "python-test",
+        "workflow": "sdk-checks.yml",
+        "step": "Test Character Studio report validator",
+        "files": [
+          "tools/visual/character_studio/test_check_report.py"
+        ]
       }
     ],
     "quality.validators": [

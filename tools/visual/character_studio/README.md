@@ -32,6 +32,8 @@ godot --path . --rendering-method mobile --resolution 1280x800 \
 python3 tools/visual/character_studio/check_report.py /absolute/path/to/report.json
 ```
 
+For profiles with stow enabled, add `--require-stow` to the report check. Invalid or incomplete reports fail even with Python optimization enabled.
+
 ## Убрать предмет в сумку
 
 Добавьте в профиль необязательный объект `interaction` со ссылками `definition` на JSON и `model` на GLB сумки. Оба пути считаются от каталога профиля. В `bones` добавьте `free_shoulder`, `free_elbow`, `free_wrist` и `free_finger` для свободной руки. Без этого блока действуют прежние упражнения.

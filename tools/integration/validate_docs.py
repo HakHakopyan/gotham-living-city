@@ -351,6 +351,17 @@ def check_direction(documents, root, tracked):
     return errors
 
 
+def check_current_state(documents):
+    state = documents.get("docs/CURRENT_STATE.md", "")
+    errors = []
+    if len(state.splitlines()) > 120 or len(state) > 16000:
+        errors.append("CURRENT_STATE.md: move dated evidence to the journal or archive")
+    if not any(resolve_link("docs/CURRENT_STATE.md", href) in documents
+               for _, href in links(state) if href.startswith("archive/")):
+        errors.append("CURRENT_STATE.md: missing linked history archive")
+    return errors
+
+
 def validate(root, tracked, profiles):
     documents = {}
     errors = []
@@ -368,7 +379,7 @@ def validate(root, tracked, profiles):
     central_count, adr_count, adr_errors = check_adrs(documents)
     workflow = (root / ".github/workflows/android-preview.yml").read_text(encoding="utf-8")
     profile_count, profile_errors = check_profiles(documents.get("AGENTS.md", ""), profiles, workflow)
-    errors += link_errors + adr_errors + check_required(documents) + profile_errors + check_direction(documents, root, tracked)
+    errors += link_errors + adr_errors + check_required(documents) + check_current_state(documents) + profile_errors + check_direction(documents, root, tracked)
     return {
         "schema": 1, "status": "FAIL" if errors else "PASS",
         "markdown_files": len(documents), "local_links_checked": local_count,

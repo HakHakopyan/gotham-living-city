@@ -303,7 +303,10 @@ func verify(profile: Dictionary) -> void:
 	bench.prop_kind = "envelope"
 	bench.reset()
 	if not capture_folder.is_empty():
-		DirAccess.make_dir_recursive_absolute(capture_folder)
+		if DirAccess.make_dir_recursive_absolute(capture_folder) != OK:
+			push_error("Cannot create capture directory: " + capture_folder)
+			quit(5)
+			return
 		for view: String in (["game", "side"] if bench.stow == null else ["game", "hands"]):
 			bench.set_view(view)
 			bench.set_markers(view == "side")
@@ -312,9 +315,16 @@ func verify(profile: Dictionary) -> void:
 				bench.update_pose(bench.frames_of_interest[key])
 				await process_frame
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png(capture_folder.path_join("%s-%s.png" % [view, key]))
+				var path := capture_folder.path_join("%s-%s.png" % [view, key])
+				if root.get_texture().get_image().save_png(path) != OK:
+					push_error("Cannot save capture: " + path)
+					quit(5)
+					return
 	if not clip_folder.is_empty():
-		DirAccess.make_dir_recursive_absolute(clip_folder)
+		if DirAccess.make_dir_recursive_absolute(clip_folder) != OK:
+			push_error("Cannot create clip directory: " + clip_folder)
+			quit(5)
+			return
 		bench.set_view(clip_view)
 		bench.set_markers(false)
 		for index in range(ceili(24.0*bench.total_time())):

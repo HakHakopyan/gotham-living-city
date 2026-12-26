@@ -1,6 +1,6 @@
 # Gotham — Architecture Map
 
-**Живая карта системы · 03.12.2026 · S01 / PR #13**
+**Живая карта системы · 26.12.2026 · S01 / PR #13**
 
 Обозначения: **[CI]** — реализовано / имеются технические свидетельства CI; **[PART]** — частичная реализация или диагностический режим; **[NEXT]** — целевой контракт, ещё не принят. `[CI]` не означает художественную или физическую приёмку.
 
@@ -17,8 +17,11 @@ flowchart TB
         C --> G["GRAC<br/>DAG, Mesh IR, сборка"]
         G <--> K[("CAS<br/>повторное использование")]
         M["Material Studio"] --> G
+        H["Character Studio / wardrobe<br/>[PART] локальный авторинг и проверка контактов"] --> Q
+        H -.-> B
+        N -.-> H
         G --> B["Prepared assets + layout"]
-        L["Lighting Studio"] --> B
+        L["Lighting Studio<br/>[PART] эталон требует восстановления"] --> B
         B --> Z["city.zip<br/>data-only"]
         B --> R["Godot Mobile / Vulkan CI"]
         W["Weather Studio<br/>[PART] общий WeatherState"] --> R
@@ -33,7 +36,7 @@ flowchart TB
     A --> S
     S --> E["Android Render Agent<br/>[CI] Godot + IPC bridge"]
     E --> S
-    S -.-> X["[NEXT] автономный обмен<br/>через доверенный GitHub"]
+    S -.-> X["[PART] приватные релизы и review queue<br/>физический обмен требует проверки"]
     Q --> VER["REWORK / CANDIDATE<br/>не изменяет эталон"]
     classDef partial fill:#765221,color:#fff,stroke:#bf9755
     classDef target fill:#51446f,color:#fff,stroke:#9b89c7,stroke-dasharray:5 3

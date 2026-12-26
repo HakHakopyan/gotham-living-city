@@ -99,6 +99,8 @@ jobs:
       - name: Verify exact Mobile tonal review scope
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual -p 'test_mobile_tonal_scope.py'
+      - name: Test Character Studio report validator
+        run: python3 -m unittest discover -s ../tools/visual/character_studio -p 'test_check_report.py'
       - name: Test world-independent playtest contracts
         run: |
           "$RUNNER_TEMP/material-test-venv/bin/python" -m unittest discover -s ../tools/visual/gameplay_playtest -p 'test_review.py'

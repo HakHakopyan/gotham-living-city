@@ -51,6 +51,15 @@ jobs:
         id: select
         shell: bash
         run: bash tools/integration/select_ci_profile.sh
+      - name: Verify locked lighting reference is available
+        if: steps.select.outputs.profile != 'asset-build'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id="$(python3 -c 'import json; print(json.load(open("tools/materials/lighting_reference.lock.json"))["run_id"])')"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?per_page=100" > "$RUNNER_TEMP/lighting-reference-artifacts.json"
+          python3 tools/integration/check_lighting_artifacts.py tools/materials/lighting_reference.lock.json "$RUNNER_TEMP/lighting-reference-artifacts.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
